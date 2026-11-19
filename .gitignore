@@ -1,0 +1,9 @@
+# hermitix-pmp 工作区聚合仓库：五个项目是独立 git 仓库（各自远程见 WORKSPACE.md），各自同步到各自远程
+hermitix-orbit/
+hermitix-mock/
+hermitix-kit/
+hermitix-seed/
+hermitix-load/
+# DSH 会话记忆（机器本地，不入库）
+.dsh-memory/
+*.bak
