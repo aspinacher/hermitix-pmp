@@ -333,7 +333,8 @@ public class MockScriptCheck {
         int square = 0;
         int curly = 0;
         for (int i = 0; i < lines.size(); i++) {
-            String line = stripComment(lines.get(i));
+            // 字符串感知：引号字面量内的字符不计括号（S-274 批修复）
+            String line = maskStrings(stripComment(lines.get(i))).masked();
             for (char c : line.toCharArray()) {
                 switch (c) {
                     case '(' -> round++;

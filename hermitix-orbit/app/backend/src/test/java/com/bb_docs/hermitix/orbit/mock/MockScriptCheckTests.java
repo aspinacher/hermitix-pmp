@@ -63,7 +63,7 @@ class MockScriptCheckTests {
     @Test
     void escapedQuoteInsideStringDoesNotBreakStrings() {
         String script = "void execute(request, response) {\n"
-            + "  response.body('it\'s ok')\n"
+            + "  response.body('it\\'s ok')\n"
             + "}\n";
         assertNull(find(MockScriptCheck.check(script, "groovy", rules()), "MOCK.SYNTAX.STRING_UNTERMINATED"),
                 "转义引号不该被判未闭合");
