@@ -1,0 +1,5 @@
+# MQ 交易：账户查询（请求-应答场景）
+# 客户端 SEND 携带 reply-to 头，挡板把应答回发到 reply-to 目的地
+main: main.groovy
+entry: execute
+destination: /queue/account.query

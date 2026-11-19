@@ -1,0 +1,15 @@
+[package]
+name = "hermitix-load-desktop"
+version = "0.1.0"
+edition = "2024"
+description = "hermitix-load 桌面端(Rust + GTK4):设计/运行/结果三页"
+
+[dependencies]
+# GTK4 绑定(gtk-rs)。构建需要 pkg-config 找到 gvsbuild 的 GTK4。
+gtk4 = "0.9"
+
+# 引擎服务端客户端:HTTP(发现文件 engine.json 拿端口)。
+# 与 agent-rs 同一套 reqwest(版本对齐,依赖树共享)。
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

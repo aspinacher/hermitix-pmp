@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!--
+      聚合根（T-11 第 1 步，2026-11-13）：原本的单模块 pom 挪入 app/backend/pom.xml（坐标不变），
+      根 pom 变聚合器——为「插件 jar 改由 Maven 产出」（每插件一个模块）铺路。
+      deploy / test 等仍在仓库根跑 mvn，reactor 会按依赖序构建各模块。
+    -->
+    <groupId>com.bb_docs.hermitix</groupId>
+    <artifactId>hermitix-orbit-parent</artifactId>
+    <version>0.0.1</version>
+    <packaging>pom</packaging>
+    <name>hermitix-orbit (aggregator)</name>
+
+    <modules>
+        <module>app/backend</module>
+        <module>app/plugins/artifact</module>
+        <module>app/plugins/audit</module>
+        <module>app/plugins/chaos</module>
+        <module>app/plugins/daily</module>
+        <module>app/plugins/defect</module>
+        <module>app/plugins/dataset</module>
+        <module>app/plugins/diagnosis</module>
+        <module>app/plugins/docs</module>
+        <module>app/plugins/executor</module>
+        <module>app/plugins/knowledge</module>
+        <module>app/plugins/mock</module>
+        <module>app/plugins/note</module>
+        <module>app/plugins/notification</module>
+        <module>app/plugins/ops</module>
+        <module>app/plugins/plan</module>
+        <module>app/plugins/precise</module>
+        <module>app/plugins/project-board</module>
+        <module>app/plugins/rbac</module>
+        <module>app/plugins/replay</module>
+        <module>app/plugins/report</module>
+        <module>app/plugins/spec-automation</module>
+        <module>app/plugins/spec-frontend</module>
+        <module>app/plugins/spec-performance</module>
+        <module>app/plugins/spec-security</module>
+        <module>app/plugins/testcase</module>
+    </modules>
+</project>

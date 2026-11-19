@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <!--
+      artifact 插件模块（T-11 第 2 步试点，32 册 §四.1）：插件 jar 改由 Maven 产出。
+      - 源码根＝插件目录本身（与宿主 build-helper 时代的编译布局一致：com/bb_docs/hermitix/orbit/artifact/**）；
+      - 内核 SPI 经宿主 jar（reactor 内 com.bb_docs.hermitix:hermitix-orbit）provided 引入——不进插件 jar（运行期由
+        应用类加载器父级提供，PluginRuntime 契约不变）；
+      - 资源只随 plugin.json + db/ + sql/（lib/ 为无人读的死路，评审 ① 裁决不随包；frontend/ 由宿主
+        前端工程统一构建，均不进 jar）；
+      - 试点产物落模块自己的 target/（target/plugins-maven 口径待第 3 步编排器切换时统一）。
+    -->
+    <parent>
+        <groupId>com.bb_docs.hermitix</groupId>
+        <artifactId>hermitix-orbit-parent</artifactId>
+        <version>0.0.1</version>
+        <relativePath>../../../pom.xml</relativePath>
+    </parent>
+    <artifactId>artifact</artifactId>
+    <packaging>jar</packaging>
+    <name>artifact (plugin)</name>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    </properties>
+
+    <dependencies>
+        <!-- 宿主内核 + 第三方依赖（shade fat jar）：仅编译期可见，不进插件 jar -->
+        <dependency>
+            <groupId>com.bb_docs.hermitix</groupId>
+            <artifactId>hermitix-orbit</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <sourceDirectory>${project.basedir}</sourceDirectory>
+        <resources>
+            <resource>
+                <directory>${project.basedir}</directory>
+                <includes>
+                    <include>plugin.json</include>
+                    <include>db/**</include>
+                    <include>sql/**</include>
+                </includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <release>25</release>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

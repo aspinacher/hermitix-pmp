@@ -1,0 +1,7 @@
+# 交易配置：POST 请求带 JSON 请求体
+# 对应路由：POST /api/orders
+method: POST
+path: /api/orders
+description: 创建订单（带 JSON 请求体）
+main: main.groovy
+entry: execute

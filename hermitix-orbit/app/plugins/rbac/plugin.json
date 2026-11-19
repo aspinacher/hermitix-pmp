@@ -1,0 +1,190 @@
+{
+  "id": "rbac",
+  "name": "用户与权限",
+  "version": "1.0.0",
+  "description": "用户管理、角色与权限点维护、角色分配；内置角色由插件清单声明，首个注册用户由内核授予管理员",
+  "vendor": "aspinacher",
+  "permissions": [
+    {
+      "code": "system:user:manage",
+      "name": "用户管理",
+      "type": "MENU",
+      "parent": null,
+      "sort": 80,
+      "scope": "PLATFORM",
+      "description": "用户增删改与角色分配"
+    },
+    {
+      "code": "system:role:manage",
+      "name": "角色管理",
+      "type": "MENU",
+      "parent": null,
+      "sort": 82,
+      "scope": "PLATFORM",
+      "description": "角色与权限点维护"
+    },
+    {
+      "code": "system:department:manage",
+      "name": "部门管理",
+      "type": "MENU",
+      "parent": null,
+      "sort": 81,
+      "scope": "PLATFORM",
+      "description": "部门字典维护（用户表单的部门下拉来源）"
+    }
+  ],
+  "menus": [
+    {
+      "key": "rbac.users",
+      "title": "用户管理",
+      "icon": "TeamOutlined",
+      "order": 80,
+      "path": "/users",
+      "permission": "system:user:manage",
+      "parent": "settings"
+    },
+    {
+      "key": "rbac.roles",
+      "title": "角色管理",
+      "icon": "SafetyOutlined",
+      "order": 82,
+      "path": "/roles",
+      "permission": "system:role:manage",
+      "parent": "settings"
+    },
+    {
+      "key": "rbac.departments",
+      "title": "部门管理",
+      "icon": "ApartmentOutlined",
+      "order": 81,
+      "path": "/departments",
+      "permission": "system:department:manage",
+      "parent": "settings"
+    }
+  ],
+  "frontend": {
+    "routes": [
+      {
+        "key": "rbac.list",
+        "path": "/users",
+        "title": "用户管理",
+        "icon": "TeamOutlined",
+        "permission": "system:user:manage",
+        "platform": true
+      },
+      {
+        "key": "rbac.roles",
+        "path": "/roles",
+        "title": "角色管理",
+        "icon": "SafetyOutlined",
+        "permission": "system:role:manage",
+        "platform": true
+      },
+      {
+        "key": "rbac.departments",
+        "path": "/departments",
+        "title": "部门管理",
+        "icon": "ApartmentOutlined",
+        "permission": "system:department:manage",
+        "platform": true
+      }
+    ]
+  },
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/users",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.UserList",
+      "permission": "system:user:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/users/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.UserDetail",
+      "permission": "system:user:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.UserCreate",
+      "permission": "system:user:manage"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/users/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.UserUpdate",
+      "permission": "system:user:manage"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/users/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.UserDelete",
+      "permission": "system:user:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/users/{id}/reset-password",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.ResetPassword",
+      "permission": "system:user:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/roles",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.RoleList",
+      "permission": "system:role:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/roles",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.RoleCreate",
+      "permission": "system:role:manage"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/roles/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.RoleUpdate",
+      "permission": "system:role:manage"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/roles/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.RoleDelete",
+      "permission": "system:role:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/roles/{id}/permissions",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.GrantPermissions",
+      "permission": "system:role:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/departments",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.DepartmentList",
+      "permission": "system:department:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/departments/options",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.DepartmentOptions"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/departments",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.DepartmentCreate",
+      "permission": "system:department:manage"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/departments/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.DepartmentUpdate",
+      "permission": "system:department:manage"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/departments/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.rbac.DepartmentDelete",
+      "permission": "system:department:manage"
+    }
+  ]
+}

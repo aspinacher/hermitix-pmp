@@ -1,0 +1,16 @@
+[
+  {
+    "op": "replace",
+    "file": "pom.xml",
+    "find": "            <!--\n              Kafka 客户端：provided 作用域——编译/测试可见，**不进 shaded jar**\n              （docs/32 决策 5：重依赖不进主包；缺库时 KafkaSink 报中文指路）。\n              用 kafka-clients 而非 spring-kafka：后者是 Spring 系，与\"不用 Spring Boot\"\n              的核心决策冲突（见 CLAUDE.md）。\n            -->\n            <dependency>\n                <groupId>org.apache.kafka</groupId>\n                <artifactId>kafka-clients</artifactId>\n                <version>${kafka.version}</version>\n                <scope>provided</scope>\n            </dependency>\n",
+    "replace": "",
+    "expect": 1
+  },
+  {
+    "op": "replace",
+    "file": "pom.xml",
+    "find": "    <kafka.version>3.9.0</kafka.version>\n",
+    "replace": "",
+    "expect": 1
+  }
+]

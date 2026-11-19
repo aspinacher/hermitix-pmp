@@ -1,0 +1,14 @@
+[
+  {
+    "op": "replace",
+    "file": "src/main/java/com/bb_docs/hermitix-seed/service/ScriptValidator.java",
+    "find": "            validateNullRate(field, location, issues);",
+    "replace": "            validateNullRate(field, location, issues);\n            validateCustom(field, location, issues);",
+    "expect": 1
+  },
+  {
+    "op": "verify",
+    "file": "src/main/java/com/bb_docs/hermitix-seed/service/ScriptValidator.java",
+    "contains": "validateCustom(field, location, issues);"
+  }
+]

@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "paths": {
+      "@hermitix-orbit/plugin-ui": ["./shared/src/index.ts"],
+      // Monaco 的 package.json 以 `exports.types` 指向 esm/vs/index.d.ts，但本工程用 `*` 通配把裸名
+      // 指到 node_modules（沿用了 `typings` 字段指向的文件名），tsserver 走目录解析读不到声明 → 显式点明。
+      "monaco-editor": ["./node_modules/monaco-editor/esm/vs/index.d.ts"],
+      // 插件前端源码在 app/plugins/ 下，向上找不到宿主的 node_modules；
+      // 统一把裸模块名指到宿主这份依赖上——这正是「一份依赖」的落地方式。
+      // @types 排在前面，否则 react 会命中 node_modules/react 的 .js（无类型声明）。
+      "*": ["./node_modules/@types/*", "./node_modules/*"]
+    }
+  },
+  "include": ["src", "shared/src", "vite.config.ts", "../../app/plugins/*/frontend/src"]
+}

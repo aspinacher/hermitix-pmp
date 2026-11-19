@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.bb_docs.hermitix.orbit.store.TotpMapper">
+
+    <select id="byUser" resultType="map">
+        SELECT secret, enabled FROM sys_user_totp WHERE user_id = #{userId}
+    </select>
+
+    <select id="enabled" resultType="map">
+        SELECT enabled FROM sys_user_totp WHERE user_id = #{userId}
+    </select>
+
+    <select id="secret" resultType="map">
+        SELECT secret FROM sys_user_totp WHERE user_id = #{userId}
+    </select>
+
+    <update id="reset">
+        UPDATE sys_user_totp SET secret = #{secret}, enabled = 0, update_time = #{now} WHERE user_id = #{userId}
+    </update>
+
+    <insert id="insertDisabled">
+        INSERT INTO sys_user_totp (user_id, secret, enabled, create_time, update_time)
+        VALUES (#{userId}, #{secret}, 0, #{now}, #{now})
+    </insert>
+
+    <update id="enable">
+        UPDATE sys_user_totp SET enabled = 1, update_time = #{now} WHERE user_id = #{userId}
+    </update>
+
+    <update id="disable">
+        UPDATE sys_user_totp SET enabled = 0, update_time = #{now} WHERE user_id = #{userId}
+    </update>
+
+</mapper>

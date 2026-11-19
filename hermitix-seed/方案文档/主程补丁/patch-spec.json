@@ -1,0 +1,31 @@
+{
+  "target": "lib/main.js",
+  "baseVersion": "0.2.2-rc.3",
+  "note": "锚点对 rc.1 与 rc.3 逐字节核对一致（main.js 同为 21787 行）；跨版本重打前必须重新核对全部锚点",
+  "edits": [
+    {
+      "label": "E1 host spawn 加堆上限",
+      "expectCount": 1,
+      "find": "\t\tconst child = spawn(this.node, [\n\t\t\t\"--expose-internals\",\n\t\t\t...this.inspectPort === void 0 ? [] : [`--inspect=127.0.0.1:${String(this.inspectPort)}`],",
+      "replace": "\t\tconst child = spawn(this.node, [\n\t\t\t\"--expose-internals\",\n\t\t\t\"--max-old-space-size=6144\",\n\t\t\t...this.inspectPort === void 0 ? [] : [`--inspect=127.0.0.1:${String(this.inspectPort)}`],"
+    },
+    {
+      "label": "E2 补丁状态变量声明",
+      "expectCount": 1,
+      "find": "let workspaceRecovery;",
+      "replace": "let workspaceRecovery;\nlet hostCrashRestarts = 0;\nlet hostLastReadyAt = 0;\nlet rendererGoneTimes = [];"
+    },
+    {
+      "label": "E3 host 死亡自动重启",
+      "expectCount": 1,
+      "find": "\t}, (state) => {\n\t\tif (state.phase === \"error\") reportFatal(state.failure, \"host\");\n\t\telse if (!shuttingDown) backendReady = state.phase === \"ready\";\n\t});",
+      "replace": "\t}, (state) => {\n\t\tif (state.phase === \"error\") {\n\t\t\tif (!quitting && !shuttingDown && !updateStoppedHost && !shellInstallerOwnsQuit) {\n\t\t\t\tif (Date.now() - hostLastReadyAt > 600000) hostCrashRestarts = 0;\n\t\t\t\tif (hostCrashRestarts < 5) {\n\t\t\t\t\thostCrashRestarts += 1;\n\t\t\t\t\tpersistCrashReport(state.failure, \"host\");\n\t\t\t\t\tconsole.error(\"dsh desktop host died; automatic restart attempt \" + String(hostCrashRestarts));\n\t\t\t\t\tconst hostReady = (async () => {\n\t\t\t\t\t\tawait new Promise((resolve) => setTimeout(resolve, 1500 * hostCrashRestarts));\n\t\t\t\t\t\tif (quitting || shuttingDown) throw new Error(\"dsh desktop host restart cancelled\");\n\t\t\t\t\t\treturn await backend.start(prepareHostEnvironment);\n\t\t\t\t\t})();\n\t\t\t\t\tstartup = hostReady;\n\t\t\t\t\tconst restartRecovery = hostReady.then(async () => {\n\t\t\t\t\t\tif (quitting) return;\n\t\t\t\t\t\tnavigation = void 0;\n\t\t\t\t\t\tawait navigateMain(applicationUrl);\n\t\t\t\t\t});\n\t\t\t\t\tworkspaceRecovery = restartRecovery;\n\t\t\t\t\trestartRecovery.catch((error) => {\n\t\t\t\t\t\tif (!quitting && !shuttingDown) reportFatal(error, \"main\");\n\t\t\t\t\t\telse console.error(error);\n\t\t\t\t\t}).finally(() => {\n\t\t\t\t\t\tif (startup === hostReady) startup = void 0;\n\t\t\t\t\t\tif (workspaceRecovery === restartRecovery) workspaceRecovery = void 0;\n\t\t\t\t\t});\n\t\t\t\t\treturn;\n\t\t\t\t}\n\t\t\t}\n\t\t\treportFatal(state.failure, \"host\");\n\t\t} else if (!shuttingDown) {\n\t\t\tbackendReady = state.phase === \"ready\";\n\t\t\tif (state.phase === \"ready\") hostLastReadyAt = Date.now();\n\t\t}\n\t});"
+    },
+    {
+      "label": "E4 renderer 崩溃改重载",
+      "expectCount": 1,
+      "find": "\t\twindow.webContents.on(\"render-process-gone\", (_event, details) => {\n\t\t\tnavigation = void 0;\n\t\t\tif (!quitting && !window.isDestroyed() && details.reason !== \"clean-exit\") reportFatal(/* @__PURE__ */ new Error(`Desktop renderer exited: ${details.reason}`), \"renderer\");\n\t\t});",
+      "replace": "\t\twindow.webContents.on(\"render-process-gone\", (_event, details) => {\n\t\t\tnavigation = void 0;\n\t\t\tif (quitting || window.isDestroyed() || details.reason === \"clean-exit\") return;\n\t\t\tconst now = Date.now();\n\t\t\trendererGoneTimes = rendererGoneTimes.filter((t) => now - t < 600000);\n\t\t\tif (rendererGoneTimes.length < 3) {\n\t\t\t\trendererGoneTimes.push(now);\n\t\t\t\tconsole.error(\"dsh desktop renderer gone; reloading window: \" + String(details.reason));\n\t\t\t\twindow.webContents.reload();\n\t\t\t} else reportFatal(/* @__PURE__ */ new Error(`Desktop renderer exited: ${details.reason}`), \"renderer\");\n\t\t});"
+    }
+  ]
+}

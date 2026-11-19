@@ -1,0 +1,34 @@
+# 脚本 zip 包示例：lua + 配置 + 数据
+# 打包后 zip 根上要有 scenario.yaml / script.lua / data/
+# （打包命令见同目录 README.md）
+
+name: lua包示例
+
+script:
+  type: lua
+  path: script.lua
+
+pool:
+  workers: {compose: 2, send: 2}
+  users: 4
+
+throttle:
+  mode: closed
+
+rampup:
+  mode: all
+
+run:
+  mode: iterations
+  iterations: 40
+
+params:
+  - name: baseUrl
+    source: local
+    local:
+      file: data/baseUrl.dat
+      strategy: sequential
+      oncePerIteration: false
+
+sla:
+  - {name: 错误率, metric: errorRate, comparator: lt, thresholdPercent: 1}

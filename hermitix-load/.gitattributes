@@ -1,0 +1,5 @@
+# vendor 由 go mod vendor 生成,Go 工具链统一写 LF。
+# 本机 core.autocrlf=true 会让 git 把"LF 重写"当成全量改动,
+# 每跑一次 go mod vendor 就冒 300 个文件的假差异——
+# 对 vendor 关闭行尾转换,一次性规范成 LF 后不再复发。
+vendor/** -text

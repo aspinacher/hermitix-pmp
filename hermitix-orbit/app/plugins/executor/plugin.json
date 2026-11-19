@@ -1,0 +1,118 @@
+{
+  "id": "executor",
+  "name": "执行调度中心",
+  "version": "1.0.0",
+  "description": "执行节点注册与心跳、任务下发与分片、结果回收与执行指标",
+  "vendor": "aspinacher",
+  "requires": [
+    "testcase",
+    "plan"
+  ],
+  "permissions": [
+    {
+      "code": "executor:view",
+      "name": "查看执行监控",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10,
+      "description": "查看执行监控（由 executor 插件提供）"
+    },
+    {
+      "code": "executor:manage",
+      "name": "控制执行与节点",
+      "type": "BUTTON",
+      "parent": "executor:view",
+      "sort": 20,
+      "description": "控制执行与节点（由 executor 插件提供）"
+    }
+  ],
+  "roleGrants": {
+    "VIEWER": [
+      "executor:view"
+    ],
+    "MAINTAINER": [
+      "executor:manage"
+    ],
+    "CONTRIBUTOR": [
+      "executor:manage"
+    ]
+  },
+  "menus": [
+    {
+      "key": "executor",
+      "title": "执行监控",
+      "icon": "PlayCircleOutlined",
+      "order": 50,
+      "path": "/nodes",
+      "permission": "executor:view",
+      "workTypes": [
+        "functional",
+        "automation",
+        "security",
+        "frontend"
+      ],
+      "titleByType": {
+        "functional": "执行监控",
+        "automation": "任务执行",
+        "security": "扫描执行",
+        "frontend": "执行监控"
+      }
+    }
+  ],
+  "frontend": {
+    "routes": [
+      {
+        "key": "executor.list",
+        "path": "/nodes",
+        "title": "执行监控",
+        "icon": "DesktopOutlined",
+        "permission": "executor:view",
+        "platform": true
+      }
+    ]
+  },
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/nodes",
+      "handler": "com.bb_docs.hermitix.orbit.executor.NodeList",
+      "permission": "executor:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/nodes",
+      "handler": "com.bb_docs.hermitix.orbit.executor.NodeCreate",
+      "permission": "executor:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/nodes/{nodeId}/online",
+      "handler": "com.bb_docs.hermitix.orbit.executor.NodeOnline",
+      "permission": "executor:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/nodes/{nodeId}/offline",
+      "handler": "com.bb_docs.hermitix.orbit.executor.NodeOffline",
+      "permission": "executor:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/nodes/{nodeId}/maintenance",
+      "handler": "com.bb_docs.hermitix.orbit.executor.NodeMaintenance",
+      "permission": "executor:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/nodes/register",
+      "handler": "com.bb_docs.hermitix.orbit.executor.NodeRegister",
+      "permission": "executor:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/nodes/{nodeId}/heartbeat",
+      "handler": "com.bb_docs.hermitix.orbit.executor.NodeHeartbeat",
+      "permission": "executor:manage"
+    }
+  ]
+}

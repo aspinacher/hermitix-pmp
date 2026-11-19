@@ -1,0 +1,14 @@
+[
+  {
+    "op": "replace",
+    "file": "docs/32-架构设计与最小交付单元.md",
+    "find": "| 12 | **加密与投递** | PGP/AES 加密、SFTP 投递（PostProcessor 实例；依赖可选化，缺库时明确报错） | 5 | #28/#29 |",
+    "replace": "| 12 | **加密与投递** ◐（2026-11-13） | **AES-256-GCM 已通**：`aes-encrypt` 后处理（PBKDF2 600k、盐/IV 确定性派生可复现、口令只走 env/`-D`、明文默认删、JDK 与 .NET 两侧解密冒烟）；**残留**：SFTP 投递（PostProcessor 形态已就绪，待 SSH 依赖立项）、PGP 公钥体系（决策 5：BouncyCastle 不进 shaded jar） | 5 ✓ | #28/#29 |",
+    "expect": 1
+  },
+  {
+    "op": "verify",
+    "file": "docs/32-架构设计与最小交付单元.md",
+    "contains": "AES-256-GCM 已通"
+  }
+]

@@ -1,0 +1,367 @@
+# 冒烟固件数据（团队共享口径）：各模块建单用的命名与取值。
+#
+# 约定：
+#   - 一律带「冒烟」前缀，便于在真实库里认出并清理
+#   - 口径改动只需改这一处，Go 与 Python 两套冒烟同时生效
+#   - 本文件**不含口令**（口令在 accounts.yaml）
+
+# ── 工作空间（所有项目级断言的地基）──────────────────────────────
+workspace:
+  systemCode: smoke-sys
+  systemName: 冒烟系统
+  projectSlug: pay
+  projectName: 支付服务
+  visibility: PUBLIC
+  description: 支付相关
+  # 第二个项目：验「项目角色权限不外溢到别的项目」
+  otherProjectSlug: shop
+  otherProjectName: 商城服务
+  # 工作空间工作类型（拍平成单键——entities 只认两级「模块.字段」）
+  aliasF: functional
+  aliasP: performance
+
+# 制品库（S-275 后无内置分类：冒烟上传带自己的分类值；目录空时后端按「不限」兼容语义放行）
+artifact:
+  uploadCategory: SMOKE
+
+# ── 缺陷（defect）───────────────────────────────────────────────
+defect:
+  title: 登录返回 500
+  description: NPE
+  module: 用户中心
+  category: 应用
+  severity: P1
+  priority: HIGH
+  source: 测试发现                # 结构性字段
+  sourceEdited: 用户反馈           # 编辑后期望值
+  reproChance: 必现
+  reproChanceEdited: 偶现
+  steps: "1. 打开登录页\n2. 提交"
+  expected: 登录成功
+  actual: 返回 500
+  version: v1.2.0
+  fixVersion: v1.2.1
+  fixVersionEdited: v1.3.0
+  dueDate: "2026-11-01"
+  tags: "回归,阻塞"
+  environment: 生产
+  roles:                          # 权限探针用的角色
+    defectViewOnly: DEFECT_VIEW_ONLY
+    defectViewOnlyName: 只看缺陷
+
+# ── 测试用例（testcase）────────────────────────────────────────
+case:
+  name: 登录用例
+  nameEdited: 登录用例-改
+  module: 用户中心
+  caseType: API_TEST
+  description: 验证登录
+  tags: [冒烟, 核心]
+  # H-3 操作级细分探针
+  h3CreateOnly: H3-只建不删
+  h3Umbrella: H3-伞形
+
+# ── 迭代（内核 sys_project_iteration）──────────────────────────
+iteration:
+  name: 冒烟迭代一
+  nameEdited: 冒烟迭代一（改）
+  status: ACTIVE
+  statusEdited: DONE
+  startDate: "2026-10-01"
+  defectIterationName: 冒烟-缺陷迭代
+  planIterationName: 冒烟-计划迭代
+  # 归入迭代用的种子缺陷（工作空间范围隔离那条链路专门建的，与 defect 主链路无关）
+  seedDefectTitle: 范围-功能缺陷
+  seedDefectPerformanceTitle: 范围-性能缺陷
+
+# ── 计划（plan）────────────────────────────────────────────────
+plan:
+  name: 冒烟计划
+  nameDaily: 每日冒烟
+  environment: test
+  description: 冒烟用
+  caseIds: [1, 2, 3]
+
+# ── 运维中心（ops）─────────────────────────────────────────────
+# 新模型（2026-10-17 重构）：机器 nodes / 动作 actions / 编排 pipelines /
+# 运行 runs / 制品 artifacts。旧「组件 / 部署 / 工具 / 检查项」的键已全部删除。
+ops:
+  # 本机节点：编排链路用它——同步执行，断言「两步都成功、带回输出」才可控
+  localNodeName: 冒烟本机
+  localNodeKind: LOCAL
+  localNodeAddress: 127.0.0.1
+  localNodeTags: smoke
+  # 执行机节点：只用于验 agent 分发链路（PENDING → claim → result → 收敛）
+  remoteHostName: 冒烟执行机
+  remoteHostKind: REMOTE
+  nodeName: ops-smoke-node
+  nodeConcurrency: 2
+  workDirLocal: target/ops-smoke-work
+  workDirRemote: /tmp/ops
+  # 动作（旧「组件/工具/检查项」三类合一）
+  toolName: 冒烟-回显工具
+  toolKind: COMMAND
+  toolCommand: "echo {{text}}"
+  toolParamName: text
+  toolRunOutput: smoke-tool
+  toolNameEdited: 冒烟-回显工具（改）
+  # 编排与步骤
+  pipeline: 冒烟编排
+  pipelineDescription: 冒烟
+  stepOneCommand: echo step-one
+  stepTwoCommand: echo step-two
+  stepOneName: 第一步
+  stepTwoName: 第二步
+  stepTimeoutSec: 30
+  badActionName: 冒烟-必失败动作
+  badPipelineName: 冒烟-失败编排
+  remoteActionName: 冒烟-远程动作
+  remotePipelineName: 冒烟-远程编排
+  retryCommand: exit 1
+  retryTimes: 2
+  # agent 回传内容
+  claimOutput: deployed remotely
+  # 制品
+  artifact: 冒烟制品
+  artifactFilename: smoke-artifact.txt
+  artifactContent: hello-artifact
+  artifactVersion: 1.0.0
+
+# ── RBAC / 部门 ────────────────────────────────────────────────
+rbac:
+  qaUser: qa01
+  qaPassword: Qa@123456
+  qaNickname: 小测
+  qaEmail: qa01@example.com
+  roleCode: QA_LEAD
+  roleName: 测试负责人
+  roleDescription: 自定义角色
+  viewPermission: case:view
+  createPermission: case:create
+  managePermission: case:manage
+  platformPermission: system:role:manage
+  department: 冒烟-测试中心
+  departmentEdited: 冒烟-质量中心
+  departmentDescription: 冒烟部门
+  departmentSortOrder: 10
+
+# ── 通知渠道（notification）───────────────────────────────────
+notification:
+  webhookName: 冒烟-Webhook
+  webhookSecret: smoke-secret
+  webhookSignaturePrefix: "sha256="
+  dingtalkName: 冒烟-钉钉
+  dingtalkSecret: ding-secret
+  dingtalkSign: DINGTALK
+  deadName: 冒烟-打不通
+  deadUrl: "http://127.0.0.1:1/hook"
+  mailName: 冒烟-邮件
+  mailTo: qa@example.com
+  testMessageText: 测试消息
+  defectEventTitle: H9-真投递缺陷
+  defectEventSeverity: P2
+  defectEventPriority: LOW
+
+# ── 登录方式（SSO）────────────────────────────────────────────
+# 注意：登录方式 type 只保留**通用协议**（OAUTH2 / OIDC / LDAP / SAML，见 SsoRoutes.TYPES）——
+# S-130 起厂商专属预设已移除，接 GitHub/Keycloak 这类 IdP 一律用「通用 OAuth2/OIDC」自填端点。
+# 故这些 key 用 oauth* 命名：测的是通用 OAuth2 形态，不是 GitHub 厂商。
+sso:
+  invalidType: FOO
+  invalidName: 非法类型
+  oauthName: 冒烟-OAuth2
+  oauthNameEdited: 冒烟-OAuth2（改）
+  oauthClientId: cid-1
+  oauthClientSecret: csecret-1
+  secretMask: "******"
+  oauthAuthorizeUrl: "https://oidc.example.com/authorize"
+  oauthTokenUrl: "https://oidc.example.com/token"
+  oauthUserinfoUrl: "https://oidc.example.com/userinfo"
+  ldapName: 冒烟-LDAP
+  ldapUrl: "ldap://127.0.0.1:9"
+  ldapUsername: nobody
+  ldapPassword: x
+
+# ── 图形验证码（captcha）──────────────────────────────────────
+captcha:
+  username: captcha-demo
+  wrongPassword: wrong-pass
+  wrongAnswer: "0"
+
+# ── 二步验证（TOTP）───────────────────────────────────────────
+totp:
+  username: totp-demo
+  # 错码：取一个不可能恰好等于当前正确码的值；代码里还会兜底避让
+  wrongCode: "654321"
+
+# ── 项目文档（docs）───────────────────────────────────────────
+docs:
+  parentTitle: 冒烟父文档
+  childTitle: 冒烟子文档
+  parentContent: "# 父"
+  childContent: 子
+  tableTitle: 冒烟表格
+  tableKind: TABLE
+  tableContent: '{"header":["a"],"rows":[["1"]]}'
+  tableContentEdited: "{}"
+  markdownKind: MARKDOWN
+  privateTitle: 冒烟-个人文档
+  privateTitleEdited: 冒烟-个人文档（改）
+  privateContent: "# 我的"
+  privateContentEdited: "# 改"
+  aggregateTitle: 不该建在项目下
+
+# ── 便签墙（note / project-board）─────────────────────────────
+note:
+  content: 冒烟便签
+  contentEdited: 冒烟便签（改）
+  color: green
+  colorEdited: blue
+  box: {x: 40, y: 60, w: 260, h: 160}
+  personalCanvas: 冒烟-个人便签墙
+  personalCanvasNote: 个人画布便签
+  personalCanvasColor: cyan
+  clearOne: 清空前1
+  clearTwo: 清空前2
+  tag: 待办
+  taggedNote: 带标签便签
+  taggedWallNote: 带标签墙便签
+  # 带标签便签用的配色（探针便签，与主便签的 color 区分开以免互相干扰）
+  taggedColor: blue
+  taggedWallColor: green
+  # 清空 / 墙便签的配色（探针用，取值仅需合法）
+  clearColor: green
+  clearWallColor: pink
+  batchA: 批量删A
+  batchB: 批量删B
+  batchColor: yellow
+  projectBatchOne: 批量墙0
+  projectBatchTwo: 批量墙1
+  projectBox: {x: 10, y: 10, w: 200, h: 120}
+  wallContent: 冒烟墙便签
+  wallColor: yellow
+  wallBox: {x: 20, y: 30, w: 240, h: 150}
+  wallMovedBox: {x: 50, y: 70, w: 300, h: 180}
+  wallTag: 风险
+  canvas: 冒烟-便签墙
+  projectCanvas: 冒烟-项目便签墙
+  clearNoteOne: 墙便签1
+  clearNoteTwo: 墙便签2
+  noteOneBox: {x: 10, y: 20}
+  aggregateNote: 聚合用便签
+  strokeColor: "#1677ff"
+  strokeWidth: 3
+
+# ── 会议（project-board）──────────────────────────────────────
+meeting:
+  title: 冒烟-迭代评审
+  titleEdited: 冒烟-迭代评审（改）
+  type: 评审
+  status: DONE
+  startTime: "2026-10-12 14:00"
+  attendees: "qa01,dev01"
+  minutesContent: "# 纪要\n- 结论 OK"
+  minutesDecisions: 通过
+  minutesActionItems: 补齐用例
+
+# ── 日历日程（project-board）──────────────────────────────────
+schedule:
+  category: 冒烟-里程碑
+  color: "#1677ff"
+  solarTitle: 冒烟-发版
+  solarStartDate: "2026-10-20"
+  solarEndDate: "2026-10-21"
+  lunarTitle: 冒烟-农历生日
+  lunarTitleEdited: 冒烟-农历生日（改）
+  lunarMd: 08-23
+  lunarMdEdited: 08-24
+  annualTitle: 冒烟-周年
+  annualStartDate: "2026-05-01"
+  workdayDate: "2026-10-01"
+  workdayKind: REST
+  workdayName: 冒烟-国庆
+  workdayYear: "2026"
+
+# ── 卡片协作（project-board）──────────────────────────────────
+card:
+  title: 冒烟-协作卡片
+  comment: "@qa01 帮忙看下这个 @dev01"
+  mentionOne: qa01
+  mentionTwo: dev01
+  worklogHours: 2.5
+  worklogNote: 排查
+  worklogDate: "2026-10-13"
+
+# ── 看板导入导出（project-board）──────────────────────────────
+boardIo:
+  importLane: 冒烟-导入阶段
+  importCardTitle: 冒烟-导入卡片
+  importPriority: HIGH
+  importTags: [导入]
+
+# ── 项目 Webhook ──────────────────────────────────────────────
+webhook:
+  deadUrl: "http://127.0.0.1:9/nowhere"
+  events: todo.created
+  triggerCardTitle: 冒烟-webhook 触发
+
+# ── 知识库（knowledge）────────────────────────────────────────
+knowledge:
+  pitfallKind: PITFALL
+  faqKind: FAQ
+  runbookKind: RUNBOOK
+  title: 冒烟-踩坑
+  content: "# 坑\n细节"
+  tags: "回归,环境"
+  customTitle: 冒烟-自定义类型
+
+# ── 问题分析（diagnosis）──────────────────────────────────────
+diagnosis:
+  caseTitle: 冒烟-慢查询
+  symptom: P99 升高
+  clueKind: AWR
+  clueTitle: AWR 片段
+  clueContent: "Top SQL by Elapsed Time ... TABLE ACCESS FULL ... db file scattered read ... hard parse"
+  matchFullScan: 全表扫描
+  matchHardParse: 硬解析
+  ruleMinCount: 10
+
+# ── 工作汇报（daily）──────────────────────────────────────────
+worklog:
+  weeklyKind: WEEKLY
+  weeklyPeriod: 2026-W42
+  weeklyTitle: 本周周报
+  weeklyTitleEdited: 本周周报（改）
+  weeklyDone: 完成 A
+  weeklyPlan: 做 B
+  weeklyRisk: 缺人手
+  weeklyRiskEdited: 已协调
+  quarterlyKind: QUARTERLY
+  quarterlyPeriod: 2026-Q4
+  yearlyKind: YEARLY
+  yearlyPeriod: "2026"
+
+# ── 挡板工具（mock）───────────────────────────────────────────
+mock:
+  serviceName: 冒烟挡板服务
+  serviceNameEdited: 冒烟挡板服务（改）
+  address: 10.1.13.80
+  addressEdited: 10.1.13.81
+  port: 8080
+  portEdited: 8081
+  description: 冒烟用
+  apiName: 订单查询
+  apiNameEdited: 订单查询（改）
+  apiMethod: GET
+  apiPath: /api/order/query
+  apiMethodEdited: POST
+  marketDescription: 冒烟用的市场条目
+  marketVendor: aspinacher
+
+# ── 通知名单里 @ 到的人（demo 种子）──────────────────────────
+mention:
+  users: [qa01, dev01]
+
+# ── 占位模块（chaos / replay / precise）───────────────────────
+placeholder:
+  expectedStatus: PLANNED

@@ -1,0 +1,17 @@
+apiVersion: 1
+
+# 看板随容器启动自动装配：本目录（`deploy/observability/grafana/dashboards/`）的 `*.json` 全部
+# 加载进「hermitix-orbit」目录。平台页面**按面板 id** 嵌（`d-solo/<uid>/<panelId>`），所以面板 id 是约定：
+# 1/2/3 = 首页数据看板（概览），11/12/13 = 测试记录详情（那一次/那个场景的指标）。
+# 注意：本文件必须与看板 json **同目录**（挂载时整目录进 /etc/grafana/provisioning/dashboards）；
+# json 的更新间隔内自动重载，改看板不必重启容器。
+providers:
+  - name: hermitix-orbit
+    orgId: 1
+    folder: hermitix-orbit
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/provisioning/dashboards

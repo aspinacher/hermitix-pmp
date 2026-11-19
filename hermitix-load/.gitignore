@@ -1,0 +1,63 @@
+# ── 构建产物 ──
+# 注意：gitignore 的模式行**不支持行尾注释**（`/bin/  说明` 会被当成
+# 整个模式，永远匹配不上）。说明要单独占一行。
+*.exe
+*.test
+*.out
+
+# Go 二进制、agent 产物、插件目录
+/bin/
+
+# ── 运行产物 ──
+*.log
+
+# 报告目录（sink 的 dir: 统一指到这里）
+/out/
+
+# 旧路径，留着兜住存量场景
+/results/
+/result-*.json
+/result-*.jsonl
+/result-*.html
+
+# 示例目录里的报告产物：sink 的 dir: 现在统一指到仓库根的 out/，
+# 这些是改动前跑出来的残留，不该被提交。
+examples/*/results/
+examples/*/out/
+
+# script build 的临时目录
+/.hermitix-load-build/
+
+# ── Java 侧 ──
+# javac 产物
+/java/build/
+
+# 第三方 jar（luaj / groovy），不入库
+/java/thirdparty/
+
+# ── Python 辅助脚本 ──
+__pycache__/
+*.pyc
+
+# ── IntelliJ IDEA ──
+.idea/
+!.idea/.gitignore
+!.idea/vcs.xml
+*.iws
+*.iml
+*.ipr
+
+# Rust 构建产物(desktop-rs/engine.json 是桌面会话的发现文件残留)
+agent-rs/target/
+desktop-rs/target/
+desktop-rs/engine.json
+scenarios/
+
+# 桌面评审会话的运行时产物
+demo.jar
+engine.json
+.hermitix-load-ui.json
+
+# ── Maven(P1 起为 Java 构建 canonical)与临时日志目录 ──
+/java/target/
+/.tmp/

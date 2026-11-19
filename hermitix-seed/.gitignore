@@ -1,0 +1,71 @@
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+.kotlin
+
+### IntelliJ IDEA ###
+.idea/modules.xml
+.idea/jarRepositories.xml
+.idea/compiler.xml
+.idea/libraries/
+*.iws
+*.iml
+*.ipr
+
+### Eclipse ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Mac OS ###
+.DS_Store
+
+### hermitix-seed 产出目录（运行期生成，不进版本库）###
+output/
+
+### IntelliJ IDEA —— 工具自己的会话/本地状态，不属于共享仓库 ###
+# Claude Code 插件会把**单个会话**的 UI 状态写在这里：session UUID、cwd、模型名，
+# 连 permissionMode 都写。换会话/换机器就变，纯噪音；也顺带泄漏本机路径。
+.idea/claudeCodeTabState.xml
+# encodings 由 IDE 按本机探测重写，UTF-8 是项目约定（见 CLAUDE.md），不必逐台同步
+.idea/encodings.xml
+
+### Go 辅助脚本的编译产物（tools/README.md 说明如何构建）###
+tools/bin/
+tools/*.exe
+
+### hermitix-seed pack 的默认产出名（不带 -o 时落在当前目录）###
+hermitix-seed-pack.zip
+
+### `hx demo` 默认建的演示工作区（可删可重建，不进版本库）###
+hermitix-seed-demo/
+
+### JDBC 示例本地产物（2026-11-18 P2 起示例改指 docker mysql:8.4，见 examples/jdbc/README.md；
+     旧 h2 文件库 db/customer.mv.db 已删除；此条兜底本地产物不进版本库）###
+db/
+
+### JVM 崩溃日志（历史上 fork JVM OOM 的遗迹；见 CLAUDE.md 的 argLine 约定）###
+hs_err_pid*.log
+replay_pid*.log
+
+### 构建日志与临时产物（降载纪律：构建日志落盘 .tmp/，不进版本库）###
+.tmp/
+

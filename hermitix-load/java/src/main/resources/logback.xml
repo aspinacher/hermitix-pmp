@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 统一技术风格规范 §2:SLF4J 2 + Logback,pattern 含 traceId 占位(MDC)。
+     traceId 约定:引擎一轮压测 = "r"+时间戳36进制(Runner.doRun 注入);
+     serve/controller 的每请求/任务上下文在 Netty 工作线程注入(P2 任务3)。
+     日志走 System.err:stdout 是报表数据通道(TermSink/终局报告),不能被日志污染;
+     构建期也确保中文不乱码(surefire 已设 -Dstderr.encoding=UTF-8)。 -->
+<configuration>
+  <appender name="STDERR" class="ch.qos.logback.core.ConsoleAppender">
+    <target>System.err</target>
+    <encoder>
+      <pattern>%d{HH:mm:ss.SSS} %-5level %logger{24} - %msg [%X{traceId:-}]%n</pattern>
+      <charset>UTF-8</charset>
+    </encoder>
+  </appender>
+  <root level="INFO">
+    <appender-ref ref="STDERR"/>
+  </root>
+</configuration>

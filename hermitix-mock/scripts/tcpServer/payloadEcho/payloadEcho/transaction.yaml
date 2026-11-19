@@ -1,0 +1,9 @@
+# TCP 交易：载荷回显测试（大写转换）
+main: main.groovy
+entry: execute
+cmdId: 500
+port: 10005
+codec:
+  type: fixed-header
+  config:
+    maxBodyLength: 1048576

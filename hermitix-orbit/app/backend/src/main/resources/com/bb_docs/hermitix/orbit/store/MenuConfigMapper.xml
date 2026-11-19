@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.bb_docs.hermitix.orbit.store.MenuConfigMapper">
+
+    <resultMap id="overrideMap" type="com.bb_docs.hermitix.orbit.store.MenuOverride">
+        <constructor>
+            <idArg column="menu_key" javaType="java.lang.String"/>
+            <arg column="title" javaType="java.lang.String"/>
+            <arg column="icon" javaType="java.lang.String"/>
+            <arg column="order_index" javaType="java.lang.Integer"/>
+            <arg column="visible" javaType="java.lang.Integer"/>
+        </constructor>
+    </resultMap>
+
+    <select id="all" resultMap="overrideMap">
+        SELECT menu_key, title, icon, order_index, visible FROM sys_menu_config
+    </select>
+
+    <delete id="clear">
+        DELETE FROM sys_menu_config
+    </delete>
+
+    <insert id="insert">
+        INSERT INTO sys_menu_config (menu_key, title, icon, order_index, visible)
+        VALUES (#{menuKey}, #{title}, #{icon}, #{orderIndex}, #{visible})
+    </insert>
+
+</mapper>

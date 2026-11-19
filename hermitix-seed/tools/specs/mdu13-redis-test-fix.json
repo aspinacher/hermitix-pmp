@@ -1,0 +1,21 @@
+[
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/plugin/builtin/RedisSinkTest.java",
+    "find": "                        field \"custNo\", type: \"seq\", prefix: \"C\", width: 4\n                        field \"城市\", type: \"dict\", dict: \"x\"\n                        output \"r\", sink: \"redis\", host: \"localhost\", port: ${PORT}",
+    "replace": "                        field \"custNo\", type: \"seq\", prefix: \"C\", width: 4\n                        field \"城市\", type: \"const\", value: \"北京\"\n                        output \"r\", sink: \"redis\", host: \"localhost\", port: ${PORT}",
+    "expect": 1
+  },
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/plugin/builtin/RedisSinkTest.java",
+    "find": "            assertTrue(cmds.get(0).contains(\"HSET r:0 姓名 张三\"), \"中文应原样送达：\" + cmds.get(0));",
+    "replace": "            assertTrue(cmds.get(0).contains(\"HSET 客户:0 姓名 张三\"), \"中文应原样送达：\" + cmds.get(0));",
+    "expect": 1
+  },
+  {
+    "op": "verify",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/plugin/builtin/RedisSinkTest.java",
+    "contains": "HSET 客户:0 姓名 张三"
+  }
+]

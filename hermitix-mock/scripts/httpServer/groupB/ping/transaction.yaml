@@ -1,0 +1,6 @@
+# 组 B 交易：ping，验证同名 SharedHelper 加载的是本组实现
+method: GET
+path: /api/groupB/ping
+description: 组 B 隔离测试 - 加载本组同名 SharedHelper
+main: main.groovy
+entry: execute

@@ -1,0 +1,9 @@
+[
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/plugin/builtin/ExcelTemplateSinkTest.java",
+    "find": "            Row data = sheet.getRow(1);\n            assertEquals(\"张三\", data.getCell(0).getStringCellValue());\n            assertEquals(\"123.45\", data.getCell(1).getStringCellValue());",
+    "replace": "            Row data = sheet.getRow(1);\n            assertEquals(\"张三\", data.getCell(0).getStringCellValue());\n            // 数字字面量转数值单元格（Excel 里可参与合计）——这是 {\"123.45\"} 的设计行为\n            assertEquals(123.45, data.getCell(1).getNumericCellValue(), 0.0001);",
+    "expect": 1
+  }
+]

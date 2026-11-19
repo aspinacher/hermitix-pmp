@@ -1,0 +1,7 @@
+# 交易配置：GET 请求带路径参数
+# 对应路由：GET /api/groupA/users/{userId}
+method: GET
+path: /api/groupA/users/{userId}
+description: 获取用户信息（带路径参数）
+main: main.groovy
+entry: execute

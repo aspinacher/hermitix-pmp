@@ -1,0 +1,21 @@
+[
+  {
+    "op": "replace",
+    "file": "docs/31-银行业务测试数据形式梳理.md",
+    "find": "| 26 | Kafka/Redis 消息 | 渠道联调 | ✗ | 插件化新 Sink（docs/04 §162 已预留） |",
+    "replace": "| 26 | Kafka/Redis 消息 | 渠道联调 | ✓ | **已实现（MDU-13，2026-11-13）**：`sink:\"kafka\"`（反射装载 kafka-clients，provided 不进 jar、缺类中文指路）与 `sink:\"redis\"`（JDK 原生 RESP 零依赖，hash/list 两模式）；测试用内存假 Redis 验真实协议交互 |",
+    "expect": 1
+  },
+  {
+    "op": "replace",
+    "file": "docs/32-架构设计与最小交付单元.md",
+    "find": "| 13 | **Kafka/Redis Sink** | 插件化实现，客户端依赖可选（不打进主 jar，缺依赖时报错指路） | — | #26 |",
+    "replace": "| 13 | **Kafka/Redis Sink** ✅（2026-11-13） | Kafka 反射装载（编译期零依赖，缺类中文指路）+ Redis 原生 RESP（hash/list 模式，UTF-8 完整送达）；测试以内存假 Redis 验真实网络路径 | — | #26 |",
+    "expect": 1
+  },
+  {
+    "op": "verify",
+    "file": "docs/31-银行业务测试数据形式梳理.md",
+    "contains": "sink:\"kafka\""
+  }
+]

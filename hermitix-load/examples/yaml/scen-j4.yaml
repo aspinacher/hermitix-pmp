@@ -1,0 +1,14 @@
+# J4 可比性验收：同一负载下 YAML 与 Lua 两种方言的指标是否同口径
+
+name: 可比性-YAML
+script:
+  type: yaml
+  path: j4-lua-parity.yaml
+pool:
+  workers: { compose: 2, send: 4 }
+  users: 2
+throttle: { mode: closed }
+rampup: { mode: all }
+run: { mode: iterations, iterations: 400 }
+sinks:
+  - {type: json, dir: ../../out/yaml-j4}

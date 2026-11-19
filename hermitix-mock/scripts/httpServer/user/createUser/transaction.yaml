@@ -1,0 +1,7 @@
+# 交易配置：创建用户
+# 对应路由：POST /api/users
+method: POST
+path: /api/users
+description: 创建新用户
+main: main.groovy
+entry: execute  # 可选：脚本入口方法名，缺省为 execute；如需自定义可取消注释并修改

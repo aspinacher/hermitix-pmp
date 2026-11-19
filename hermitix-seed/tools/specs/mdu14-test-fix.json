@@ -1,0 +1,37 @@
+[
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/plugin/builtin/ExcelTemplateSinkTest.java",
+    "find": "        Path produced = out.resolve(\"合同_张三.xlsx\");\n        assertTrue(Files.exists(produced), \"应产出每行一份 xlsx\");\n        try (Workbook wb = new XSSFWorkbook(Files.newInputStream(produced))) {",
+    "replace": "        Path produced = find(out, \"合同_张三.xlsx\");\n        assertTrue(produced != null, \"应产出每行一份 xlsx：\" + out);\n        try (Workbook wb = new XSSFWorkbook(Files.newInputStream(produced))) {",
+    "expect": 1
+  },
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/plugin/builtin/ExcelTemplateSinkTest.java",
+    "find": "        Path produced = out.resolve(\"汇总.xlsx\");\n        assertTrue(Files.exists(produced), \"append 应只产出一份\");\n        try (Workbook wb = new XSSFWorkbook(Files.newInputStream(produced))) {",
+    "replace": "        Path produced = find(out, \"汇总.xlsx\");\n        assertTrue(produced != null, \"append 应只产出一份：\" + out);\n        try (Workbook wb = new XSSFWorkbook(Files.newInputStream(produced))) {",
+    "expect": 1
+  },
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/plugin/builtin/ExcelTemplateSinkTest.java",
+    "find": "    private static Path run(Path dir, String scriptBody) throws Exception {",
+    "replace": "    /** 在产出根（含批次子目录）里按文件名找产物；找不到返回 null。 */\n    private static Path find(Path root, String name) throws Exception {\n        try (var walk = Files.walk(root)) {\n            return walk.filter(p -> p.getFileName().toString().equals(name))\n                    .findFirst().orElse(null);\n        }\n    }\n\n    private static Path run(Path dir, String scriptBody) throws Exception {",
+    "expect": 1
+  },
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/plugin/builtin/ImageCanvasSinkTest.java",
+    "find": "        byte[] a = Files.readAllBytes(first.resolve(\"c\").resolve(\"P0001.png\"));\n        byte[] b = Files.readAllBytes(second.resolve(\"c\").resolve(\"P0001.png\"));",
+    "replace": "        byte[] a = Files.readAllBytes(findPng(first));\n        byte[] b = Files.readAllBytes(findPng(second));",
+    "expect": 1
+  },
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/plugin/builtin/ImageCanvasSinkTest.java",
+    "find": "    /** 像素级 byte[] 累加器（避免引入 guava/commons-io）。 */",
+    "replace": "    /** 在批次目录（含子目录）下找唯一 PNG。 */\n    private static Path findPng(Path root) throws Exception {\n        try (var walk = Files.walk(root)) {\n            return walk.filter(p -> p.toString().endsWith(\".png\"))\n                    .findFirst().orElseThrow();\n        }\n    }\n\n    /** 像素级 byte[] 累加器（避免引入 guava/commons-io）。 */",
+    "expect": 1
+  }
+]

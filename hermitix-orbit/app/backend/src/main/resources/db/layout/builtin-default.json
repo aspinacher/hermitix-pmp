@@ -1,0 +1,310 @@
+{
+  "id": "builtin-default",
+  "name": "出厂默认（双栏工作台）",
+  "kind": "sider-only",
+  "home": "dashboard",
+  "regions": {
+    "top": {
+      "items": [
+        {
+          "key": "spec-performance.list",
+          "label": "脚本设计",
+          "order": 10,
+          "workTypes": [
+            "performance"
+          ]
+        },
+        {
+          "key": "spec-performance.scenes",
+          "label": "场景设计",
+          "order": 11,
+          "workTypes": [
+            "performance"
+          ]
+        },
+        {
+          "key": "spec-performance.plans",
+          "label": "场景编排",
+          "order": 12,
+          "workTypes": [
+            "performance"
+          ]
+        },
+        {
+          "key": "spec-performance.records",
+          "label": "测试记录",
+          "order": 13,
+          "workTypes": [
+            "performance"
+          ]
+        },
+        {
+          "key": "spec-performance.monitors",
+          "label": "监控配置",
+          "order": 14,
+          "workTypes": [
+            "performance"
+          ]
+        },
+        {
+          "key": "spec-performance.pools",
+          "label": "压测引擎",
+          "order": 15,
+          "workTypes": [
+            "performance"
+          ]
+        },
+        {
+          "key": "workspace",
+          "label": "工作空间",
+          "order": 90,
+          "builtin": true
+        },
+        {
+          "key": "search",
+          "label": "搜菜单",
+          "order": 95,
+          "builtin": true
+        },
+        {
+          "key": "spec-performance.enginePacks",
+          "label": "引擎管理",
+          "order": 16,
+          "workTypes": [
+            "performance"
+          ]
+        },
+        {
+          "key": "spec-performance.surveys",
+          "label": "需求调研表",
+          "order": 17,
+          "workTypes": [
+            "performance"
+          ]
+        }
+      ]
+    },
+    "sider": {
+      "width": 220,
+      "collapsible": true,
+      "tree": true,
+      "defaultCollapsed": false,
+      "groups": [
+        {
+          "title": "当前类型",
+          "items": [
+            {
+              "key": "type:current",
+              "label": "当前类型",
+              "order": 0
+            }
+          ]
+        },
+        {
+          "title": "跨类型",
+          "items": [
+            {
+              "key": "defect",
+              "label": "缺陷管理",
+              "order": 1
+            },
+            {
+              "key": "report",
+              "label": "报告中心",
+              "order": 2
+            },
+            {
+              "key": "/projects",
+              "order": 3
+            }
+          ]
+        },
+        {
+          "title": "项目资产",
+          "items": [
+            {
+              "key": "pm",
+              "children": [
+                {
+                  "key": "pm.phases",
+                  "label": "项目阶段",
+                  "order": 1
+                },
+                {
+                  "key": "pm.plan",
+                  "label": "项目计划",
+                  "order": 2
+                },
+                {
+                  "key": "plan.list",
+                  "label": "测试计划",
+                  "order": 3
+                },
+                {
+                  "key": "board.view",
+                  "label": "项目看板",
+                  "order": 4
+                },
+                {
+                  "key": "pm.meetings",
+                  "label": "项目会议",
+                  "order": 5
+                },
+                {
+                  "key": "pm.agenda",
+                  "label": "项目日程",
+                  "order": 6
+                },
+                {
+                  "key": "docs",
+                  "label": "项目文档",
+                  "order": 7
+                },
+                {
+                  "key": "knowledge.list",
+                  "label": "项目知识",
+                  "order": 8
+                },
+                {
+                  "key": "daily.list",
+                  "label": "工作汇报",
+                  "order": 9
+                },
+                {
+                  "key": "diag.list",
+                  "label": "问题分析",
+                  "order": 10
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "title": "测试支撑",
+          "items": [
+            {
+              "key": "mock",
+              "order": 1
+            },
+            {
+              "key": "executor",
+              "order": 2
+            },
+            {
+              "key": "ops",
+              "order": 3,
+              "children": [
+                {
+                  "key": "ops.pipelines",
+                  "order": 1
+                },
+                {
+                  "key": "ops.actions",
+                  "order": 2
+                },
+                {
+                  "key": "ops.devices",
+                  "order": 3
+                },
+                {
+                  "key": "artifact",
+                  "order": 4
+                },
+                {
+                  "key": "spec-performance.deployConfig",
+                  "order": 5
+                }
+              ]
+            },
+            {
+              "key": "dataset.list",
+              "order": 4
+            }
+          ]
+        },
+        {
+          "title": "平台管理",
+          "items": [
+            {
+              "key": "rbac.users",
+              "order": 1
+            },
+            {
+              "key": "rbac.departments",
+              "order": 2
+            },
+            {
+              "key": "rbac.roles",
+              "order": 3
+            },
+            {
+              "key": "audit",
+              "order": 4
+            },
+            {
+              "key": "notification",
+              "order": 5
+            },
+            {
+              "key": "policy",
+              "order": 6
+            },
+            {
+              "key": "/settings/config",
+              "order": 7
+            },
+            {
+              "key": "/settings/login",
+              "order": 8
+            },
+            {
+              "key": "/settings/plugins",
+              "order": 9
+            },
+            {
+              "key": "/settings/menu-config",
+              "order": 9
+            },
+            {
+              "key": "/settings/layout",
+              "order": 10
+            },
+            {
+              "key": "/settings/system",
+              "order": 11
+            },
+            {
+              "key": "/settings/topology",
+              "order": 12
+            },
+            {
+              "key": "/settings/apis",
+              "order": 13
+            },
+            {
+              "key": "/settings/scheduler",
+              "order": 14
+            }
+          ]
+        }
+      ]
+    },
+    "command": {
+      "enabled": true
+    },
+    "tabs": {
+      "enabled": false
+    }
+  },
+  "interactions": {
+    "density": "comfortable",
+    "hoverPeek": true,
+    "splitView": false,
+    "workspaceSwitcher": "compact",
+    "firstDayGuide": "full-menu"
+  },
+  "theme": {
+    "density": "default",
+    "brandInHeader": true
+  }
+}

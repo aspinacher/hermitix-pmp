@@ -1,0 +1,21 @@
+[
+  {
+    "op": "replace",
+    "file": "src/main/java/com/bb_docs/hermitix-seed/service/RunService.java",
+    "find": "        long maxRows = maxRowsOf(output);\n        long rows = entity.rows();",
+    "replace": "        requireLocalExecutable(entity, output, executor);\n        long maxRows = maxRowsOf(output);\n        long rows = entity.rows();",
+    "expect": 1
+  },
+  {
+    "op": "replace",
+    "file": "src/main/java/com/bb_docs/hermitix-seed/service/RunService.java",
+    "find": "    private void runPerRow(EntityDef entity, ScriptDef script, Batch batch,\n                           RunOptions options, OutputDef output, String pattern,\n                           List<Path> produced, Manifest manifest) {",
+    "replace": "    private void runPerRow(EntityDef entity, ScriptDef script, Batch batch,\n                           RunOptions options, OutputDef output, String pattern,\n                           List<Path> produced, Manifest manifest) {\n        requireLocalExecutable(entity, output, executor);",
+    "expect": 1
+  },
+  {
+    "op": "verify",
+    "file": "src/main/java/com/bb_docs/hermitix-seed/service/RunService.java",
+    "contains": "requireLocalExecutable(entity, output, executor);"
+  }
+]

@@ -1,0 +1,105 @@
+{
+  "id": "dataset",
+  "name": "测试数据集",
+  "version": "1.0.0",
+  "description": "测试数据的**一等资产**（S-220 MVP）：数据集登记 + CSV 导入（强制脱敏）+ 取值策略声明——数据行在 FileStore（16 册 §一），库里只有登记与元信息。perf 场景的参数化挂钩消费它。",
+  "vendor": "aspinacher",
+  "permissions": [
+    {
+      "code": "dataset:view",
+      "name": "查看数据集",
+      "type": "MENU",
+      "parent": null,
+      "sort": 26,
+      "description": "查看本项目的测试数据集（登记 / 元信息 / 下载）"
+    },
+    {
+      "code": "dataset:manage",
+      "name": "维护数据集",
+      "type": "BUTTON",
+      "parent": "dataset:view",
+      "sort": 27,
+      "description": "新建 / 导入 / 修改 / 删除数据集"
+    }
+  ],
+  "roleGrants": {
+    "VIEWER": [
+      "dataset:view"
+    ],
+    "MAINTAINER": [
+      "dataset:view",
+      "dataset:manage"
+    ],
+    "CONTRIBUTOR": [
+      "dataset:view",
+      "dataset:manage"
+    ]
+  },
+  "frontend": {
+    "routes": [
+      {
+        "key": "dataset.list",
+        "path": "/datasets",
+        "title": "测试数据集",
+        "icon": "DatabaseOutlined",
+        "permission": "dataset:view"
+      }
+    ]
+  },
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetHandler",
+      "permission": "dataset:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetHandler",
+      "permission": "dataset:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetHandler",
+      "permission": "dataset:view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetHandler",
+      "permission": "dataset:manage"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetHandler",
+      "permission": "dataset:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}/import",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetImport",
+      "permission": "dataset:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}/claim",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetHandler",
+      "permission": "dataset:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}/release",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetHandler",
+      "permission": "dataset:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}/content",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetContent",
+      "permission": "dataset:view"
+    }
+  ]
+}

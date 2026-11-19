@@ -1,0 +1,16 @@
+[
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/plugin/builtin/StatementGroupPdfSinkTest.java",
+    "find": "                    title: \"STATEMENT\",",
+    "replace": "                    title: \"STATEMENT\",",
+    "expect": 1
+  },
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/plugin/builtin/StatementGroupPdfSinkTest.java",
+    "find": "                    output \"对账单\", sink: \"statement-group-pdf\",\n                        path: \"statements.pdf\",\n                        groupBy: \"custNo\",\n                        seal: false",
+    "replace": "                    output \"对账单\", sink: \"statement-group-pdf\",\n                        path: \"statements.pdf\",\n                        groupBy: \"custNo\",\n                        title: \"GROUP STATEMENT\",\n                        footer: \"FOR TESTING ONLY\",\n                        seal: false",
+    "expect": 1
+  }
+]

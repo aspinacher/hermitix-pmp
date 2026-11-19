@@ -1,0 +1,16 @@
+[
+  {
+    "op": "replace",
+    "file": "docs/32-架构设计与最小交付单元.md",
+    "find": "| 14 | **Excel 模板填充 + 影像合成** | 保留样式模板填充；底图+文字+图章+噪声的影像 sink | 2 | #18/#24 |",
+    "replace": "| 14 | **Excel 模板填充 + 影像合成** ✅（2026-11-13） | `excel-template`（工作区模板 + `{{字段}}` 占位符；perRow/append 两模式；保留样式；数字字面量转数值单元格）+ `image-canvas`（底图+字段文字+图章虚线圈+**确定性噪声**——同 seed PNG 逐字节可复现） | 2 ✓ | #18/#24 |",
+    "expect": 1
+  },
+  {
+    "op": "replace",
+    "file": "docs/32-架构设计与最小交付单元.md",
+    "find": "```\nMDU-1 ──┐\nMDU-2 ──┼─→ MDU-3/4 ─→ MDU-7 ─→ MDU-8/9\nMDU-5 ──┤\nMDU-6 ──┘   （1/2/5/6 相互独立，可并行）\nMDU-10 → MDU-11 → MDU-12 → MDU-13 → MDU-14 → MDU-15\n```",
+    "replace": "```\nMDU-1 ──┐\nMDU-2 ──┼─→ MDU-3/4 ─→ MDU-7 ─→ MDU-8/9\nMDU-5 ──┤\nMDU-6 ──┘   （1/2/5/6 相互独立，可并行）\nMDU-10 → MDU-11 → MDU-12 → MDU-13 → MDU-14 → MDU-15\n```\n\n**全部已完成（2026-11-13，570 项 Java + 34 项 Go 测试全绿）**。",
+    "expect": 1
+  }
+]

@@ -1,0 +1,9 @@
+[
+  {
+    "op": "replace",
+    "file": "src/main/resources/META-INF/hermitix/builtin.json",
+    "find": "\"com.bb_docs.hermitix.plugin.builtin.KafkaSink\", \"com.bb_docs.hermitix.plugin.builtin.RedisSink\", \"com.bb_docs.hermitix.plugin.builtin.PdfSink\"]}",
+    "replace": "\"com.bb_docs.hermitix.plugin.builtin.KafkaSink\", \"com.bb_docs.hermitix.plugin.builtin.RedisSink\", \"com.bb_docs.hermitix.plugin.builtin.ExcelTemplateSink\", \"com.bb_docs.hermitix.plugin.builtin.ImageCanvasSink\", \"com.bb_docs.hermitix.plugin.builtin.PdfSink\"]}",
+    "expect": 1
+  }
+]

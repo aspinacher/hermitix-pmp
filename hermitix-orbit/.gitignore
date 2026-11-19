@@ -1,0 +1,119 @@
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+
+### 前端产物：**不入库**（S-232 P1 分离部署，2026-11-13 反转原「入库」决策） ###
+# 产物由 `hermitix-orbit-tool build_frontend` / deploy 构建到 `target/frontend-dist/`（target/ 已整体忽略）；
+# 前端与后端各自发版：后端容器经 compose 卷（WEB_DIR）挂产物目录，前端也可独立托管（nginx / CDN）。
+# 依赖只装一份，装在前端工程里（插件前端源码由同一个 Vite 工程统一构建，没有自己的 npm 工程）
+node_modules/
+
+### 防御：根下不该再有 logs/（日志统一落 var/logs/） ###
+/logs/
+
+### 防御：从仓库根启 jar（如工具跑 api_doc）会在根下落 var/ 运行物 ###
+/var/
+
+### 工具二进制：构建产物不入库（2026-11-19 用户定：只有源码和文档进版本管理） ###
+# 重建：cd tools/hermitix-orbit-tool && go build -o ../bin/hermitix-orbit-tool.exe ./cmd/hermitix-orbit-tool（CLAUDE.md 26）
+tools/bin/
+*.bak
+
+### 运行物：全部集中到 var/（**不可删**——含 SQLite 库与上传的文件） ###
+# T-11 模块化防复发：宿主模块 cwd 曾短暂变为 app/backend，测试运行物落在 app/backend/var/ ——
+# 已出库（2026-11-13）；此条确保这类错位运行物不再入库。
+/app/backend/platform/
+
+# 无论从哪个目录启动，SQLite 数据文件与日志都不入库（避免 IDE 从源码目录启动时把产物提交上来）
+*.db
+*.db-shm
+*.db-wal
+
+### Python 缓存 ###
+__pycache__/
+*.pyc
+
+### 辅助工具配置 ###
+# 入库默认配置（团队共享，非敏感）
+!config/defaults.yaml
+# 本机特有配置（JDK/Maven 绝对路径、凭据等），不入库
+tools/config/local.yaml
+tools/config/*.local.yaml
+
+
+### 结果输出消费器的宿主机编译产物（不进库；Dockerfile COPY 它进镜像） ###
+# 宿主机交叉编译命令见 services/consumer/Dockerfile 文件头
+/target/bin/
+
+
+### 可复用二进制：**入库**（各分支复用，不重复构建） ###
+# tools/bin/ 下是跨分支共用的工具二进制（入库，各分支不重复构建）
+# ⚠️ **只入项目自己的产物**（hermitix-orbit-tool.exe）——**第三方发行包不入库**：
+# logstash / filebeat / packetbeat / otelcol / obi / chaosblade / JDK / JMeter 这些
+# 是外部下载物，体积上 GB（曾把 .git 撑到 2.7 GB，一次 push 压后 2.6 GB
+# ⇒ Gitee 报 HTTP 413，推不上去），且**全仓无一处引用**它们。
+# ⇒ 按「不入库」处理；需要时走构建期下载或外挂卷。
+tools/bin/*
+!tools/bin/hermitix-orbit-tool.exe
+# 但构建工具时产生的**备份文件**（hermitix-orbit-tool.exe~）不入库——那是构建残留，不是产物
+*.exe~
+# 其它命名的构建残留（dev 后缀、根目录 bin/ 下的旧版）同样不入库
+tools/bin/hermitix-orbit-tool-dev.exe
+/bin/hermitix-orbit-tool
+
+### Maven shade 生成物 ###
+dependency-reduced-pom.xml
+
+### JMeter 运行期日志（外部引擎 / 插件构建可能落在工作目录） ###
+jmeter.log
+**/jmeter.log
+
+### 页面截图：latest 不入库（每次覆盖），history 入库（布局评审依据） ###
+/e2e-shots/latest/
+!/e2e-shots/history/
+
+### 大模型记忆：**入库**（随项目版本化）###
+# 记忆在 `.claude/memory/`（已从用户目录迁入项目）。忽略 `.claude/` 的其它内容（本地设置等），只放行 memory。
+/.claude/*
+!/.claude/memory/
+app/frontend/target/
+
+# 本机环境覆盖（compose 插值；不入库）
+.env
+
+e2e-shots/
+
+### P1 统一技术改造（2026-11-18）：批次构建日志与 JVM 崩溃残留不入库 ###
+.tmp/
+hs_err_pid*.log
+replay_pid*.log

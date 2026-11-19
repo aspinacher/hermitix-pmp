@@ -1,0 +1,133 @@
+{
+  "id": "spec-automation",
+  "name": "自动化脚本",
+  "version": "1.0.0",
+  "description": "自动化测试脚本：框架、仓库路径与入口",
+  "vendor": "aspinacher",
+  "permissions": [
+    {
+      "code": "script:view",
+      "name": "查看自动化脚本",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10,
+      "description": "自动化测试脚本：框架、仓库路径与入口"
+    },
+    {
+      "code": "script:manage",
+      "name": "维护自动化脚本",
+      "type": "BUTTON",
+      "parent": "script:view",
+      "sort": 20,
+      "description": "新建、编辑、删除自动化脚本"
+    },
+    {
+      "code": "script:create",
+      "name": "新建自动化脚本",
+      "type": "BUTTON",
+      "parent": "script:view",
+      "sort": 21,
+      "description": "新建自动化脚本（由 spec-automation 插件提供）"
+    },
+    {
+      "code": "script:edit",
+      "name": "编辑自动化脚本",
+      "type": "BUTTON",
+      "parent": "script:view",
+      "sort": 22,
+      "description": "编辑自动化脚本（由 spec-automation 插件提供）"
+    },
+    {
+      "code": "script:delete",
+      "name": "删除自动化脚本",
+      "type": "BUTTON",
+      "parent": "script:view",
+      "sort": 23,
+      "description": "删除自动化脚本（由 spec-automation 插件提供）"
+    }
+  ],
+  "roleGrants": {
+    "VIEWER": [
+      "script:view"
+    ],
+    "MAINTAINER": [
+      "script:create",
+      "script:delete",
+      "script:edit",
+      "script:manage",
+      "script:view"
+    ],
+    "CONTRIBUTOR": [
+      "script:create",
+      "script:delete",
+      "script:edit",
+      "script:manage",
+      "script:view"
+    ]
+  },
+  "menus": [
+    {
+      "key": "spec-automation",
+      "title": "自动脚本",
+      "icon": "CodeOutlined",
+      "order": 20,
+      "path": "/scripts",
+      "permission": "script:view",
+      "workTypes": [
+        "automation"
+      ]
+    }
+  ],
+  "frontend": {
+    "routes": [
+      {
+        "key": "spec-automation.list",
+        "path": "/scripts",
+        "title": "自动脚本",
+        "icon": "CodeOutlined",
+        "permission": "script:view"
+      }
+    ]
+  },
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/scripts",
+      "handler": "com.bb_docs.hermitix.orbit.spec.automation.ScriptList",
+      "permission": "script:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/scripts/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.spec.automation.ScriptDetail",
+      "permission": "script:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/scripts",
+      "handler": "com.bb_docs.hermitix.orbit.spec.automation.ScriptCreate",
+      "permission": "script:create"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/scripts/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.spec.automation.ScriptUpdate",
+      "permission": "script:edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/scripts/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.spec.automation.ScriptDelete",
+      "permission": "script:delete"
+    }
+  ],
+  "dashboard": [
+    {
+      "key": "automation.count",
+      "title": "自动脚本",
+      "kind": "stat",
+      "sql": "spec-automation.dashboard.count",
+      "order": 221
+    }
+  ]
+}

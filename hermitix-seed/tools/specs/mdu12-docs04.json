@@ -1,0 +1,14 @@
+[
+  {
+    "op": "replace",
+    "file": "docs/04-输出适配器设计.md",
+    "find": "| `checksum` | 每个产物旁写 `<文件>.<算法小写>` 校验文件（`sha256sum -c` 兼容格式） | `algorithm`（默认 SHA-256） |",
+    "replace": "| `checksum` | 每个产物旁写 `<文件>.<算法小写>` 校验文件（`sha256sum -c` 兼容格式） | `algorithm`（默认 SHA-256） |\n| `aes-encrypt` | AES-256-GCM 就地加密成 `<文件>.enc`（盐/IV 写头部，明文默认删除；盐 IV 确定性派生 → 逐字节可复现） | `passwordEnv`（必填，口令来源；也支持 `-D<同名>` 兜底）, `keepPlain`（默认 false） |",
+    "expect": 1
+  },
+  {
+    "op": "verify",
+    "file": "docs/04-输出适配器设计.md",
+    "contains": "`aes-encrypt`"
+  }
+]

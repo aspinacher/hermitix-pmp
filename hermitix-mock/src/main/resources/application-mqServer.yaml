@@ -1,0 +1,24 @@
+# ============================================================
+# MQ Server（STOMP 1.2）服务专用配置 (--mode=mqServer)
+# ============================================================
+spring:
+  config:
+    activate:
+      on-profile: mqServer
+
+hermitix:
+  mqServer:
+    # STOMP 监听端口（默认 16161，避开 Windows 动态源端口范围 49152-65535；
+#    传统 STOMP 端口 61613 落在动态范围内，会被出站连接随机占用导致 bind 失败）
+    port: ${HERMITIX_MQ_PORT:16161}
+    # Boss/Worker 线程数（Netty）
+    bossThreads: 1
+    workerThreads: 4
+    # 脚本配置
+    scriptDir: ""
+
+    # 脚本异步执行线程池（交易响应时间长短不一，异步卸载事件线程）
+    scriptThreads: 16         # 业务线程数（默认 CPU 核数；挡板交易多为 I/O 等待）
+    scriptQueueCapacity: 1000 # 提交队列容量；满则回 503/ERROR 帧
+    scriptTimeoutMs: 30000    # 单次脚本执行超时（含排队），超时中断并回错误响应
+    scanIntervalSeconds: 5

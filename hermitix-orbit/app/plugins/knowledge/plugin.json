@@ -1,0 +1,118 @@
+{
+  "id": "knowledge",
+  "name": "知识库",
+  "version": "1.0.0",
+  "description": "经验分享 / 踩坑记录 / 最佳实践 / 总结复盘 / FAQ：团队经验的项目级沉淀",
+  "vendor": "aspinacher",
+  "permissions": [
+    {
+      "code": "knowledge:view",
+      "name": "查看知识库",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10,
+      "description": "查看经验分享 / 踩坑记录 / 最佳实践等条目"
+    },
+    {
+      "code": "knowledge:manage",
+      "name": "维护知识库",
+      "type": "BUTTON",
+      "parent": "knowledge:view",
+      "sort": 20,
+      "description": "新建 / 编辑 / 删除知识库条目"
+    },
+    {
+      "code": "knowledge:create",
+      "name": "新建知识条目",
+      "type": "BUTTON",
+      "parent": "knowledge:view",
+      "sort": 21,
+      "description": "新建知识库条目（由 knowledge 插件提供）"
+    },
+    {
+      "code": "knowledge:edit",
+      "name": "编辑知识条目",
+      "type": "BUTTON",
+      "parent": "knowledge:view",
+      "sort": 22,
+      "description": "编辑知识库条目（由 knowledge 插件提供）"
+    },
+    {
+      "code": "knowledge:delete",
+      "name": "删除知识条目",
+      "type": "BUTTON",
+      "parent": "knowledge:view",
+      "sort": 23,
+      "description": "删除知识库条目（由 knowledge 插件提供）"
+    }
+  ],
+  "roleGrants": {
+    "VIEWER": [
+      "knowledge:view"
+    ],
+    "MAINTAINER": [
+      "knowledge:create",
+      "knowledge:delete",
+      "knowledge:edit",
+      "knowledge:manage",
+      "knowledge:view"
+    ],
+    "CONTRIBUTOR": [
+      "knowledge:create",
+      "knowledge:delete",
+      "knowledge:edit",
+      "knowledge:manage",
+      "knowledge:view"
+    ]
+  },
+  "menus": [],
+  "frontend": {
+    "routes": [
+      {
+        "key": "knowledge.list",
+        "path": "/knowledge",
+        "title": "项目知识",
+        "icon": "ReadOutlined",
+        "permission": "knowledge:view"
+      }
+    ]
+  },
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/knowledge",
+      "handler": "com.bb_docs.hermitix.orbit.knowledge.KnowledgeList",
+      "permission": "knowledge:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/knowledge",
+      "handler": "com.bb_docs.hermitix.orbit.knowledge.KnowledgeList",
+      "permission": "knowledge:create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/knowledge/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.knowledge.KnowledgeItem",
+      "permission": "knowledge:view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/knowledge/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.knowledge.KnowledgeItem",
+      "permission": "knowledge:edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/knowledge/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.knowledge.KnowledgeItem",
+      "permission": "knowledge:delete"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/knowledge/{id}/like",
+      "handler": "com.bb_docs.hermitix.orbit.knowledge.KnowledgeLike",
+      "permission": "knowledge:view"
+    }
+  ]
+}

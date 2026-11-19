@@ -1,0 +1,80 @@
+{
+  "id": "audit",
+  "name": "审计日志",
+  "version": "1.0.0",
+  "description": "请求级操作留痕与认证事件审计，提供审计日志查询接口",
+  "vendor": "aspinacher",
+  "permissions": [
+    {
+      "code": "system:audit:view",
+      "name": "审计日志",
+      "type": "MENU",
+      "parent": null,
+      "sort": 85,
+      "description": "查看审计日志"
+    },
+    {
+      "code": "system:audit:purge",
+      "name": "清理审计日志",
+      "type": "BUTTON",
+      "parent": "system:audit:view",
+      "sort": 86,
+      "description": "按保留期删除过期审计记录"
+    }
+  ],
+  "menus": [
+    {
+      "key": "audit",
+      "title": "审计日志",
+      "icon": "AuditOutlined",
+      "order": 85,
+      "path": "/audit-logs",
+      "permission": "system:audit:view",
+      "parent": "settings"
+    }
+  ],
+  "frontend": {
+    "routes": [
+      {
+        "key": "audit.list",
+        "path": "/audit-logs",
+        "title": "审计日志",
+        "icon": "AuditOutlined",
+        "permission": "system:audit:view",
+        "platform": true
+      }
+    ]
+  },
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/audit-logs",
+      "handler": "com.bb_docs.hermitix.orbit.audit.AuditLogList",
+      "permission": "system:audit:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/audit-logs/purge",
+      "handler": "com.bb_docs.hermitix.orbit.audit.AuditPurge",
+      "permission": "system:audit:purge"
+    }
+  ],
+  "hookHandlers": {
+    "afterRequest": "com.bb_docs.hermitix.orbit.audit.AfterRequestHook"
+  },
+  "dashboard": [
+    {
+      "key": "audit.activeUsers",
+      "title": "近 30 天活跃用户",
+      "kind": "line",
+      "sql": "audit.dashboard.activeUsers",
+      "order": 400,
+      "days": 30
+    }
+  ],
+  "roleGrants": {
+    "MAINTAINER": [],
+    "VIEWER": [],
+    "CONTRIBUTOR": []
+  }
+}

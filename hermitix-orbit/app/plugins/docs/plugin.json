@@ -1,0 +1,219 @@
+{
+  "id": "docs",
+  "name": "项目文档",
+  "version": "1.0.0",
+  "description": "项目文档：文档树（每一级都是文档）、Markdown 等 5 种类型、个人 / 工作类型 / 项目三种查看方式",
+  "vendor": "aspinacher",
+  "permissions": [
+    {
+      "code": "doc:view",
+      "name": "查看文档",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10
+    },
+    {
+      "code": "doc:manage",
+      "name": "维护文档",
+      "type": "BUTTON",
+      "parent": "doc:view",
+      "sort": 20
+    },
+    {
+      "code": "doc:create",
+      "name": "新建文档",
+      "type": "BUTTON",
+      "parent": "doc:view",
+      "sort": 21,
+      "description": "新建文档（由 docs 插件提供）"
+    },
+    {
+      "code": "doc:edit",
+      "name": "编辑文档",
+      "type": "BUTTON",
+      "parent": "doc:view",
+      "sort": 22,
+      "description": "编辑文档（由 docs 插件提供）"
+    },
+    {
+      "code": "doc:delete",
+      "name": "删除文档",
+      "type": "BUTTON",
+      "parent": "doc:view",
+      "sort": 23,
+      "description": "删除文档（由 docs 插件提供）"
+    },
+    {
+      "code": "doc:view:project",
+      "name": "查看项目文档",
+      "type": "BUTTON",
+      "parent": "doc:view",
+      "sort": 25,
+      "description": "「当前项目」查看方式：把各工作类型的文档聚合来看（只读）"
+    }
+  ],
+  "roleGrants": {
+    "VIEWER": [
+      "doc:view",
+      "doc:view:project"
+    ],
+    "MAINTAINER": [
+      "doc:create",
+      "doc:delete",
+      "doc:edit",
+      "doc:manage",
+      "doc:view"
+    ],
+    "CONTRIBUTOR": [
+      "doc:create",
+      "doc:delete",
+      "doc:edit",
+      "doc:manage",
+      "doc:view"
+    ]
+  },
+  "menus": [
+    {
+      "key": "docs",
+      "title": "项目文档",
+      "icon": "ReadOutlined",
+      "order": 15,
+      "path": "/docs",
+      "permission": "doc:view"
+    }
+  ],
+  "frontend": {
+    "routes": [
+      {
+        "key": "doc.list",
+        "path": "/docs",
+        "title": "项目文档",
+        "icon": "FileTextOutlined",
+        "permission": "doc:view"
+      },
+      {
+        "key": "doc.editor",
+        "path": "/docs/:id",
+        "title": "文档编辑",
+        "icon": "FileTextOutlined",
+        "permission": "doc:view"
+      },
+      {
+        "key": "doc.share",
+        "path": "/share/docs/:token",
+        "title": "文档分享",
+        "icon": "ShareAltOutlined",
+        "anonymous": true
+      }
+    ]
+  },
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocList",
+      "permission": "doc:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/tree",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocTree",
+      "permission": "doc:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocCreate",
+      "permission": "doc:create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocDetail",
+      "permission": "doc:view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocUpdate",
+      "permission": "doc:edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocDelete",
+      "permission": "doc:delete"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/project-docs/tree",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocTree",
+      "permission": "doc:view:project"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/docs/tree",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocTree",
+      "permission": "doc:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/docs",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocCreate",
+      "permission": "doc:create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/docs/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocDetail",
+      "permission": "doc:view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/docs/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocUpdate",
+      "permission": "doc:edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/me/docs/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocDelete",
+      "permission": "doc:delete"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/{id}/share",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocShareGet",
+      "permission": "doc:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/{id}/share",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocShareCreate",
+      "permission": "doc:manage"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/{id}/share",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocShareDelete",
+      "permission": "doc:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/docs/{token}",
+      "handler": "com.bb_docs.hermitix.orbit.docs.PublicDocGet",
+      "anonymous": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/{id}/move",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocMove",
+      "permission": "doc:manage"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/docs/{id}/move",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocMove"
+    }
+  ]
+}

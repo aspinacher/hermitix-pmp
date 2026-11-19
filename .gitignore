@@ -1,9 +1,4 @@
-# hermitix-pmp 工作区聚合仓库：五个项目是独立 git 仓库（各自远程见 WORKSPACE.md），各自同步到各自远程
-hermitix-orbit/
-hermitix-mock/
-hermitix-kit/
-hermitix-seed/
-hermitix-load/
+# hermitix-pmp = monorepo（2026-11-20 用户定：五项目按当前目录结构入库；各项目 .gitignore 继续生效排除其构建产物）
 # DSH 会话记忆（机器本地，不入库）
 .dsh-memory/
 *.bak

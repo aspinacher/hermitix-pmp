@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>hermitix-seed 造数工具</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+    <h1>hermitix-seed 造数工具</h1>
+    <span id="workspace" class="muted"></span>
+</header>
+
+<main>
+    <section class="panel">
+        <h2>脚本</h2>
+        <ul id="scriptList" class="list"></ul>
+    </section>
+
+    <section class="panel">
+        <h2>脚本详情与预览</h2>
+        <div id="scriptDetail" class="muted">请选择左侧脚本</div>
+        <div class="row">
+            <label>实体 <select id="entitySelect"></select></label>
+            <label>预览行数 <input id="rows" type="number" value="10" min="1" max="200"></label>
+            <label>种子 <input id="seed" type="number" value="1"></label>
+            <button id="previewBtn" disabled>预览</button>
+            <button id="runBtn" disabled class="primary">运行</button>
+        </div>
+        <h3>字段参数</h3>
+        <div id="paramEditor" class="muted">点击上方字段表格里的一行，即可编辑它的参数</div>
+
+        <h3>预览</h3>
+        <pre id="preview" class="mono">尚未预览</pre>
+    </section>
+
+    <section class="panel">
+        <h2>运行结果</h2>
+        <div id="runResult" class="muted">尚未运行</div>
+        <ul id="artifacts" class="list"></ul>
+    </section>
+
+    <section class="panel">
+        <h2>插件</h2>
+        <button id="reloadBtn">重扫插件（热重载）</button>
+        <ul id="pluginList" class="list"></ul>
+    </section>
+</main>
+
+<footer class="muted">
+    提示：脚本里不写编码与连接串，由工作区 <code>hermitix-seed.yaml</code> 提供。
+</footer>
+
+<script src="/app.js"></script>
+</body>
+</html>

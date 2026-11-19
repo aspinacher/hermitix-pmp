@@ -1,0 +1,23 @@
+name: CSV参数化演示
+vars:
+  base: "http://127.0.0.1:18080"
+steps:
+  - name: 用CSV行登录
+    request:
+      method: POST
+      url: "${base}/login"
+      headers: { "Content-Type": "application/json" }
+      body: '{"user":"${userRow}"}'
+    checks:
+      - { name: 状态码200, expr: "${STATUS} == 200" }
+    extract:
+      - name: token
+        left: '"token": "'
+        right: '"'
+  - name: 带token查询
+    request:
+      method: GET
+      url: "${base}/order?id=O1"
+      headers: { X-Token: "${token}" }
+    checks:
+      - { name: 状态码200, expr: "${STATUS} == 200" }

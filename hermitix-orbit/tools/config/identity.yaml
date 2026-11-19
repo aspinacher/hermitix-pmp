@@ -1,0 +1,21 @@
+# 产品身份单点（S-301）：重命名机制的真源。
+#
+# **为什么单独一份**：名字散落在 compose/pom/package.json/文档里，「下次改名」
+# 要靠 hermitixorbit-tool rename 按 identity 推导映射，而不是全仓人肉找。
+#
+# 口径（CLAUDE.md 第三十条）：
+#   - 展示与命名语境用带连字符的 name（镜像名/compose 项目名/安装包/文档）；
+#   - 一切**禁连字符**的语境（MySQL 库名、npm scope 内段）用去掉连字符的小写连写；
+#   - Java 包名 com.bb_docs.hermitix.orbit 是**组织命名空间**——不随产品名变（S-300 豁免）。
+product:
+  name: hermitix-orbit
+  javaPackage: com.bb_docs.hermitix.orbit
+  mysqlSchema: hermitixorbit
+  npmScope: hermitixorbit
+  imagePrefix: hermitix-orbit
+
+# 重命名执行状态（rename 子命令维护）：applied=true 后 compliance 第 32 项开始
+# 强制「无旧名残留」（白名单：决策记录 / memory / 本机制册的历史引用）。
+rename:
+  from: hermitix
+  applied: false

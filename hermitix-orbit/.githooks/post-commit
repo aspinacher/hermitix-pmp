@@ -1,0 +1,25 @@
+#!/bin/sh
+# 方案视图：每次提交后自动重渲染 + 发布到 design 容器（best-effort，失败绝不阻塞提交）。
+#
+# 用户要求「方案每次提交到 git 的时候都发布到容器重新渲染」。装在 .git/hooks/post-commit
+# （由 `tools/bin/hermitix-orbit-tool design_view --install-hook` 安装；**不改 git config**）。
+#
+# 想停掉：删掉 .git/hooks/post-commit 即可（post-commit **不受** git commit --no-verify 影响）。
+#
+# P2 计划（2026-11-18 统一技术改造）：本钩子随辅助工具统一迁入公共 Go 工具 hermitix-kit(hx) 编排，
+# 项目内脚本届时退役（规范 §6/§11：kit 联动，本轮只标注不替换）。
+
+root="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+[ -n "$root" ] || exit 0
+
+# 1) 重新渲染（把最新方案写进 target/design-view/index.html）
+tool="$root/tools/bin/hermitix-orbit-tool.exe"
+[ -f "$tool" ] || tool="$(command -v hermitix-orbit-tool 2>/dev/null)"
+if [ -n "$tool" ] && [ -f "$tool" ]; then
+  ( cd "$root" && "$tool" design_view >/dev/null 2>&1 ) || true
+fi
+
+# 2) 让 design 服务在读这份新文件（bind mount 下重新渲染即已生效；不在跑则尝试起，忽略错误）
+( cd "$root" && docker compose --profile design up -d design >/dev/null 2>&1 ) || true
+
+exit 0

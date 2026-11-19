@@ -1,0 +1,31 @@
+# hermitix-orbit 辅助工具本机特有配置（**不入库**，.gitignore 已屏蔽）
+#
+# 用法：复制本文件为 tools/config/local.yaml，按本机实际情况填写。
+#   cp tools/config/local.yaml.example tools/config/local.yaml
+#
+# 优先级高于 tools/config/defaults.yaml，低于环境变量与命令行标志。
+# 本机绝对路径（JDK / Maven）写这里；口令建议改用环境变量，不要落文件。
+
+build:
+  javaHome: "C:\\Users\\aspinacher\\.jdks\\graalvm-ce-17.0.9"
+  mavenHome: "D:\\SoftWare\\apache-maven"
+
+app:
+  baseUrl: "http://localhost:8080"
+  port: 18080
+  jarPath: "target/hermitix-orbit.jar"
+
+smoke:
+  defaultPort: 18082
+  waitSec: 90
+
+agent:
+  user: "perf-agent"
+  # 建议留空，改用环境变量：export HERMITIX_AGENT_PASSWORD=...
+  password: ""
+
+coverage:
+  minLineCoverage: 84
+
+llm:
+  usageLog: "var/logs/llm_usage.csv"

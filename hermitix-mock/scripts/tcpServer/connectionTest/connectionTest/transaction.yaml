@@ -1,0 +1,11 @@
+# TCP 交易：连接级路由测试
+# 连接建立后绑定到该交易，后续请求直接路由
+main: main.groovy
+entry: execute
+cmdId: 400
+routeKey: connTestKey
+port: 10004
+codec:
+  type: fixed-header
+  config:
+    maxBodyLength: 1048576

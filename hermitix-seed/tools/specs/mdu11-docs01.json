@@ -1,0 +1,14 @@
+[
+  {
+    "op": "replace",
+    "file": "docs/01-造数脚本规范.md",
+    "find": "| `custom` | 自定义（Groovy 闭包） | `generate` closure |",
+    "replace": "| `custom` | 逃生舱（Groovy 闭包，f 为取值上下文） | generate(闭包) |",
+    "expect": 1
+  },
+  {
+    "op": "verify",
+    "file": "docs/01-造数脚本规范.md",
+    "contains": "| `custom` | 逃生舱（Groovy 闭包，f 为取值上下文） | generate(闭包) |"
+  }
+]

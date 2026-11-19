@@ -1,0 +1,6 @@
+# WebSocket 交易示例：/ws/echo 逐消息回显（会话计数）
+method: GET
+path: /ws/echo
+websocket: true
+main: main.groovy
+entry: execute

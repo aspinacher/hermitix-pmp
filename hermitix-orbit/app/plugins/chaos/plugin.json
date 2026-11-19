@@ -1,0 +1,144 @@
+{
+  "id": "chaos",
+  "name": "混沌测试",
+  "version": "1.0.0",
+  "description": "混沌工程：故障注入 / 演练编排 / 稳态校验（P1 演练场景 + 故障模板库已落地；P2 演练记录；P3 演练计划 + 排期；P4 影响面 + 转缺陷）",
+  "vendor": "aspinacher",
+  "permissions": [
+    {
+      "code": "chaos:view",
+      "name": "查看混沌演练",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10,
+      "description": "查看混沌演练（演练场景、故障模板库、演练计划、演练记录）"
+    },
+    {
+      "code": "chaos:manage",
+      "name": "维护混沌演练",
+      "type": "BUTTON",
+      "parent": "chaos:view",
+      "sort": 20,
+      "description": "新建 / 修改 / 删除演练场景与故障模板"
+    }
+  ],
+  "roleGrants": {
+    "VIEWER": [
+      "chaos:view"
+    ],
+    "MAINTAINER": [
+      "chaos:view",
+      "chaos:manage"
+    ],
+    "CONTRIBUTOR": [
+      "chaos:view",
+      "chaos:manage"
+    ]
+  },
+  "menus": [
+    {
+      "key": "chaos",
+      "title": "混沌演练",
+      "icon": "ExperimentOutlined",
+      "order": 20,
+      "path": "/chaos",
+      "permission": "chaos:view",
+      "workTypes": [
+        "chaos"
+      ]
+    }
+  ],
+  "frontend": {
+    "routes": [
+      {
+        "key": "chaos.home",
+        "path": "/chaos",
+        "title": "混沌演练",
+        "icon": "AimOutlined",
+        "permission": "chaos:view"
+      },
+      {
+        "key": "chaos.scenarios",
+        "path": "/chaos/scenarios",
+        "title": "演练场景",
+        "icon": "ToolOutlined",
+        "permission": "chaos:view"
+      },
+      {
+        "key": "chaos.faultTemplates",
+        "path": "/chaos/fault-templates",
+        "title": "故障模板",
+        "icon": "BugOutlined",
+        "permission": "chaos:view"
+      }
+    ]
+  },
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/chaos",
+      "handler": "com.bb_docs.hermitix.orbit.chaos.ChaosHome",
+      "permission": "chaos:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/chaos-scenarios",
+      "handler": "com.bb_docs.hermitix.orbit.chaos.ChaosScenarioHandler",
+      "permission": "chaos:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/chaos-scenarios",
+      "handler": "com.bb_docs.hermitix.orbit.chaos.ChaosScenarioHandler",
+      "permission": "chaos:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/chaos-scenarios/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.chaos.ChaosScenarioHandler",
+      "permission": "chaos:view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/chaos-scenarios/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.chaos.ChaosScenarioHandler",
+      "permission": "chaos:manage"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/chaos-scenarios/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.chaos.ChaosScenarioHandler",
+      "permission": "chaos:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/chaos-fault-templates",
+      "handler": "com.bb_docs.hermitix.orbit.chaos.ChaosFaultTemplateHandler",
+      "permission": "chaos:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/chaos-fault-templates",
+      "handler": "com.bb_docs.hermitix.orbit.chaos.ChaosFaultTemplateHandler",
+      "permission": "chaos:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/chaos-fault-templates/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.chaos.ChaosFaultTemplateHandler",
+      "permission": "chaos:view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/chaos-fault-templates/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.chaos.ChaosFaultTemplateHandler",
+      "permission": "chaos:manage"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/chaos-fault-templates/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.chaos.ChaosFaultTemplateHandler",
+      "permission": "chaos:manage"
+    }
+  ]
+}

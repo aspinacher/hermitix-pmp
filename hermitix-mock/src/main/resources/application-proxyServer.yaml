@@ -1,0 +1,51 @@
+# ============================================================
+# 代理挡板专用配置 (--mode=proxyServer)
+# ============================================================
+spring:
+  config:
+    activate:
+      on-profile: proxyServer
+
+hermitix:
+  proxyServer:
+    # 监听端口（避开 httpServer 11000 / tcp 10002 / mq 16161 / war 18000 / metrics 19999）
+    port: 11100
+    bossThreads: 2
+    workerThreads: 8
+    # 客户端请求体上限（字节）；超限的请求在聚合器阶段即被拒
+    maxContentLength: 10485760
+
+    # 默认上游（交易级 transaction.yaml 的 upstream 节优先）。
+    # **留空更安全**：填了的话，未配上游的交易也会被转发——那就没有"纯观测"档了。
+    # 纯观测 = 记录请求但不转发，脚本自行决定去向；需要它就别填这里。
+    defaultUpstream: {}
+
+    # 单交易上游示例（写在 scripts/proxyServer/<组>/<交易>/transaction.yaml）：
+    #   upstream:
+    #     scheme: http        # 默认 http
+    #     host: 10.1.2.3
+    #     port: 8080
+    #     connectTimeoutMs: 3000
+    #     readTimeoutMs: 10000
+    #
+    # 转发前拦截（可选，写在同一个 transaction.yaml）：
+    #   intercept: intercept   # 入口方法名；脚本里写 void intercept(request, response)
+    # 拦截脚本可 request.setUpstream(Upstream.of(host, port)) 指定下游（按 header/参数分流）、
+    # request.setHeader(name, value) 加出站头、request.setUpstream(null) 短路 +
+    # response.setStatus/setPayloadText 自答。**跑了但没设目标 = 回落静态 upstream**
+    # （不是短路）；**显式置 null = 短路**。拦截脚本抛错按未拦截处理，不 500。
+
+    # 请求/响应记录（交易级 record.enabled 可关闭）
+    record:
+      enabled: true
+      # 目录：默认 <脚本目录>/records/<组名>；交易级 record.dir 可覆盖
+      maxFileBytes: 8388608   # 单文件 8MB，超限停写该文件（防写满磁盘）
+      maxHistoryDays: 14      # 历史文件保留天数，超限删最旧
+
+    # 脚本配置
+    scriptDir: ""
+
+    scriptThreads: 16
+    scriptQueueCapacity: 1000
+    scriptTimeoutMs: 30000
+    scanIntervalSeconds: 5

@@ -1,0 +1,39 @@
+# J4 可比性验收：与 j4-lua-parity.lua 做同样的请求序列
+# 事务名、步骤名与 Lua 版逐字对齐，供 compare.py 比对本轮结论。
+#
+# 目标接口用 /fixed（mockserver 的确定性接口）而非 /order：
+# Python http.server 的 keep-alive 与 Go 客户端组合下会偶发 501，
+# 那是夹具问题而非方言差异，混进来会让验收结论失去意义。
+name: 可比性-YAML
+
+vars:
+  base: "http://127.0.0.1:18080"
+
+init:
+  - name: 探活
+    request: { method: GET, url: "${base}/fixed" }
+
+steps:
+  - name: 登录
+    request:
+      method: POST
+      url: "${base}/login"
+      headers: { "Content-Type": "application/json" }
+      body: '{"user":"u-${USER_ID}"}'
+    transaction: 查询订单
+    extract:
+      - name: token
+        left: '"token": "'
+        right: '"'
+
+  - name: 查询
+    request:
+      method: GET
+      url: "${base}/fixed?id=O1"
+      headers: { X-Token: "${token}" }
+    transactionEnd: 查询订单
+    thinkMs: 20
+
+end:
+  - name: 收尾
+    request: { method: GET, url: "${base}/fixed" }

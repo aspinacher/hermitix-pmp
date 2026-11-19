@@ -1,0 +1,14 @@
+[
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/kernel/CustomGeneratorTest.java",
+    "find": "new groovy.lang.Closure<>(null) {\n            @Override\n            public Object call() {",
+    "replace": "new groovy.lang.Closure<>(null) {\n            @Override\n            public Object doCall(Object... args) {",
+    "expect": 4
+  },
+  {
+    "op": "verify",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/kernel/CustomGeneratorTest.java",
+    "contains": "public Object doCall(Object... args)"
+  }
+]

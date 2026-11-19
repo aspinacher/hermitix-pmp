@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Maven 内网镜像模板（无公网 / 内网隔离环境用）
+
+  用法：
+    1. 把本文件复制为  ~/.m2/settings.xml
+       （Windows： C:\Users\<你>\.m2\settings.xml）
+    2. 把 <url> 改成你单位内网仓库地址（Nexus / Artifactory / 私服均可）
+    3. 构建即可完全走内网：
+         mvnw -o clean package   # 依赖已预热时，-o 强制离线，构建更快更稳
+         mvnw clean package      # 首次从内网仓库拉取依赖
+
+  说明：
+    - <mirrorOf>*</mirrorOf> 表示**所有**仓库请求都交给这个镜像，
+      避免 Maven 仍去访问 repo.maven.apache.org（内网不通时会长时间卡住）。
+    - 若内网仓库需要认证，取消 <servers> 段的注释并填账号。
+    - 完全无仓库、只能靠拷贝 ~/.m2/repository 时，可只用 `mvnw -o`，
+      本文件可保持不配（但 mvnw 自身首次仍需能取到 Maven 发行版）。
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0
+                              https://maven.apache.org/xsd/settings-1.0.0.xsd">
+
+  <mirrors>
+    <mirror>
+      <id>internal-nexus</id>
+      <name>内网 Maven 仓库</name>
+      <!-- TODO: 改成你的内网仓库地址 -->
+      <url>http://nexus.intra/repository/maven-public/</url>
+      <mirrorOf>*</mirrorOf>
+    </mirror>
+  </mirrors>
+
+  <!--
+  <servers>
+    <server>
+      <id>internal-nexus</id>
+      <username>你的账号</username>
+      <password>你的密码</password>
+    </server>
+  </servers>
+  -->
+
+</settings>

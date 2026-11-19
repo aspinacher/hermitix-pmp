@@ -1,0 +1,18 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Go 由 gofmt 强制 Tab(规范 §11 的「4 空格」例外,口径说明见 docs/design.md)
+[*.go]
+indent_style = tab
+
+[*.{yml,yaml,json,md}]
+indent_style = space
+indent_size = 4
+
+[*.{cmd,bat,ps1}]
+end_of_line = crlf

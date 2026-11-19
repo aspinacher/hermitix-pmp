@@ -1,0 +1,22 @@
+# ============================================================
+# WAR Server 服务专用配置 (--mode=warServer)
+# 加载 wars/ 目录下的第三方 war 包作为挡板运行（内嵌 Tomcat 类库方式）
+# ============================================================
+spring:
+  config:
+    activate:
+      on-profile: warServer
+
+hermitix:
+  warServer:
+    # war 包目录（每个 *.war 挂载为独立端口的应用）
+    warsDir: ${HERMITIX_WARS_DIR:wars}
+    # 未在 ports 中指定时，起始端口（顺序自增）
+    basePort: ${HERMITIX_WAR_BASE_PORT:18000}
+    # 指定 war 的端口（war 名 -> 端口）
+    ports: {}
+      # demo-war: 18100
+    # 热加载扫描间隔（秒；war 变更自动重启，0 关闭）
+    scanIntervalSeconds: 5
+    # 脚本配置（war 模式不使用 Groovy 交易）
+    scriptDir: ""

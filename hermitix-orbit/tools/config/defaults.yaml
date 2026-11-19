@@ -1,0 +1,64 @@
+# hermitix-orbit 辅助工具通用配置（入库，团队共享，非敏感）
+#
+# 分层来源优先级（低 -> 高）：
+#   默认值(Go struct tag) < tools/config/defaults.yaml < tools/config/local.yaml
+#   < 环境变量 HERMITIX_* < 命令行标志 --section.key=value
+#
+# Profile：--profile dev|container|ci（或环境变量 HERMITIX_PROFILE）
+#   dev       = 本机开发，app.baseUrl 指向 http://localhost:8080
+#   container = 容器内，  app.baseUrl 指向 http://app:8080
+#   ci        = 持续集成
+# 「本机 vs 容器」两种地址由此收编为一个 profile 值，不再改代码。
+
+build:
+  # JDK / Maven 根目录：**本机绝对路径一律不填这里**（本文件入库、团队共享）。
+  # 请写到 tools/config/local.yaml（.gitignore 已屏蔽）或用环境变量 HERMITIX_BUILD_JAVAHOME。
+  # 留空的后果是 build/package 任务直接报错并提示去哪配，而不是拿一个错路径去 exec。
+  javaHome: ""
+  mavenHome: ""
+
+app:
+  # 被辅助系统地址（--profile container 时改写为 http://app:8080）
+  baseUrl: "http://localhost:8080"
+  port: 18080
+  # 打包产物路径（相对仓库根）
+  jarPath: "target/hermitix-orbit.jar"
+
+# 项目专有项：**换项目时主要改这一段**。留空的语义见 tools/hermitix-orbit-tool/pkg/config/config.go 的
+# ProjectConfig 注释（空 = 不假定，能力据此降级而不是报错）。
+# 注意：本工具的 YAML 解析器只认两级 `key: value`，列表一律写成**逗号分隔字符串**。
+project:
+  # 插件源码目录（相对仓库根，逗号分隔）。换到没有插件机制的项目就留空
+  pluginDirs: "app/plugins"
+
+smoke:
+  defaultPort: 18082
+  # 等待服务就绪的最长秒数：全插件装载实测约 30-40s，90s 留足余量
+  waitSec: 90
+deploy:
+  # 容器部署等待就绪的秒数，**与 smoke 分开**：容器里 20+ 插件要逐个建表 + 注册路由，
+  # 实测约 2.5 分钟；smoke 的 90s 是本地起 jar 的口径，直接套用会误报「未就绪」。
+  waitSec: 180
+
+agent:
+  user: "perf-agent"
+  # 口令是敏感项：绝不入库，只走环境变量 HERMITIX_AGENT_PASSWORD
+  password: ""
+
+coverage:
+  # 行覆盖率门禁基线（%）——**存量下限（ratchet）**：取实测值向下取整，只随补测上调、不回降。
+  # 真正的门禁是「改动行 ≥80%」（`--task coverage_diff`，SonarQube Clean-as-You-Code 口径），
+  # 存量不回溯；这个总数只是防倒退的底线。口径与理由见 docs/07_协作规范/03_必要覆盖.md（T-7 D1）。
+  # 2026-11-06 实测 92.13% → 下限 80 上调至 85（留 ~7 点余量：本机 Windows + SQLite 口径，
+  # 换方言/平台个别分支不可达时仍有缓冲）。补测再涨上去后继续同步上调此值。
+  minLineCoverage: 85
+
+llm:
+  # 大模型调用用量日志
+  usageLog: "var/logs/llm_usage.csv"
+
+compliance:
+
+  # Python 工具统一入口检查：T-20（2026-11-14）全量退役 Python 后置 false——
+  # checkScriptsEntry 读到此开关即跳过（设计好的切换位，见 compliance.go）。
+  pythonEntry: false

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bb_docs.hermitix.load.store.RunRecordMapper">
+
+    <resultMap id="runRecordMap" type="com.bb_docs.hermitix.load.store.RunRecord">
+        <constructor>
+            <!-- record 无 setter,一律构造器映射(列序与 record 组件序一致,seed 同款) -->
+            <idArg column="id" javaType="java.lang.Long"/>
+            <arg column="scenario" javaType="java.lang.String"/>
+            <arg column="started_at" javaType="java.time.Instant"/>
+            <arg column="elapsed_sec" javaType="_double"/>
+            <arg column="iterations" javaType="_long"/>
+            <arg column="tps" javaType="_double"/>
+            <arg column="error_rate" javaType="_double"/>
+            <arg column="exit_code" javaType="_int"/>
+        </constructor>
+    </resultMap>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id"
+            parameterType="com.bb_docs.hermitix.load.store.RunRecordInsert">
+        INSERT INTO run_records
+            (scenario, started_at, elapsed_sec, iterations, tps, error_rate, exit_code, summary)
+        VALUES
+            (#{scenario}, #{startedAt}, #{elapsedSec}, #{iterations},
+             #{tps}, #{errorRate}, #{exitCode}, #{summary})
+    </insert>
+
+    <select id="recent" resultMap="runRecordMap">
+        SELECT id, scenario, started_at, elapsed_sec, iterations, tps, error_rate, exit_code
+        FROM run_records
+        ORDER BY id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM run_records
+    </select>
+</mapper>

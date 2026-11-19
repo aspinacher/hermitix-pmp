@@ -1,0 +1,5 @@
+hermitix:
+  fileServer:
+    port: 12000
+    bossThreads: 1
+    workerThreads: 2

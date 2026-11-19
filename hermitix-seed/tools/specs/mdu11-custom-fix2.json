@@ -1,0 +1,30 @@
+[
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/kernel/CustomGeneratorTest.java",
+    "find": "    private static String runOnce(Path scriptFile, long seed, GeneratorRegistry registry,\n                                 Map<String, String> params)\n            throws Exception {\n        com.bb_docs.hermitix.spi.model.ScriptDef def =\n                new com.bb_docs.hermitix.script.ScriptLoader().load(scriptFile);\n        var entity = def.entities().get(0);\n        Engine engine = new Engine(registry, params, seed, def.entities(),\n                new DictRegistry(), 100);\n        List<com.bb_docs.hermitix.spi.RowData> rows = new java.util.ArrayList<>();\n        engine.generate(entity, rows::add);\n        return rows.get(0).value(\"折后价\").asText();\n    }",
+    "replace": "    private static String runOnce(Path scriptFile, long seed, GeneratorRegistry registry,\n                                 Map<String, String> params, String fieldName)\n            throws Exception {\n        com.bb_docs.hermitix.spi.model.ScriptDef def =\n                new com.bb_docs.hermitix.script.ScriptLoader().load(scriptFile);\n        var entity = def.entities().get(0);\n        Engine engine = new Engine(registry, params, seed, def.entities(),\n                new DictRegistry(), 100);\n        List<com.bb_docs.hermitix.spi.RowData> rows = new java.util.ArrayList<>();\n        engine.generate(entity, rows::add);\n        return rows.get(0).value(fieldName).asText();\n    }",
+    "expect": 1
+  },
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/kernel/CustomGeneratorTest.java",
+    "find": "        String result = runOnce(writeScript(dir, SCRIPT), 1L,\n                DefaultPlugins.generators(), Map.of());\n        assertEquals(\"80.000\", result);",
+    "replace": "        String result = runOnce(writeScript(dir, SCRIPT), 1L,\n                DefaultPlugins.generators(), Map.of(), \"折后价\");\n        assertEquals(\"80.000\", result);",
+    "expect": 1
+  },
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/kernel/CustomGeneratorTest.java",
+    "find": "        String first = runOnce(file, 7L, DefaultPlugins.generators(), Map.of());\n        String second = runOnce(file, 7L, DefaultPlugins.generators(), Map.of());",
+    "replace": "        String first = runOnce(file, 7L, DefaultPlugins.generators(), Map.of(), \"折后价\");\n        String second = runOnce(file, 7L, DefaultPlugins.generators(), Map.of(), \"折后价\");",
+    "expect": 1
+  },
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/kernel/CustomGeneratorTest.java",
+    "find": "        String result = runOnce(writeScript(dir, \"\"\"\n                dataset(\"订单\") {\n                    rows 3\n                    field \"折扣\", type: \"custom\", generate: { f ->\n                        f.rng().nextInt(1, 100)\n                    }\n                }\n                \"\"\"), 3L, DefaultPlugins.generators(), Map.of());\n        int discount = Integer.parseInt(result);",
+    "replace": "        String result = runOnce(writeScript(dir, \"\"\"\n                dataset(\"订单\") {\n                    rows 3\n                    field \"折扣\", type: \"custom\", generate: { f ->\n                        f.rng().nextInt(1, 100)\n                    }\n                }\n                \"\"\"), 3L, DefaultPlugins.generators(), Map.of(), \"折扣\");\n        int discount = Integer.parseInt(result);",
+    "expect": 1
+  }
+]

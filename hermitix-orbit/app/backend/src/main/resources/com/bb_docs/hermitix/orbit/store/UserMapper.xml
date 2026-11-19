@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.bb_docs.hermitix.orbit.store.UserMapper">
+
+    <select id="byUsername" resultType="map">
+        SELECT * FROM sys_user WHERE username = #{username}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT count(*) FROM sys_user
+    </select>
+
+    <select id="idByUsername" resultType="map">
+        SELECT id FROM sys_user WHERE username = #{username}
+    </select>
+
+    <select id="idById" resultType="map">
+        SELECT id FROM sys_user WHERE id = #{id}
+    </select>
+
+    <select id="byId" resultType="map">
+        SELECT * FROM sys_user WHERE id = #{id}
+    </select>
+
+    <select id="idByEmail" resultType="map">
+        SELECT id FROM sys_user WHERE email = #{email}
+    </select>
+
+    <select id="usernameEnabledById" resultType="map">
+        SELECT username, enabled FROM sys_user WHERE id = #{id}
+    </select>
+
+    <select id="countById" resultType="long">
+        SELECT count(*) FROM sys_user WHERE id = #{id}
+    </select>
+
+    <select id="usernames" resultType="string">
+        SELECT username FROM sys_user
+    </select>
+
+    <select id="roles" resultType="string">
+        SELECT role_code FROM sys_user_role WHERE user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="com.bb_docs.hermitix.orbit.store.UserInsert"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (username, password, nickname, email, enabled, create_time, update_time)
+        VALUES (#{username}, #{password}, #{nickname}, #{email}, 1, #{now}, #{now})
+    </insert>
+
+    <insert id="insertRole">
+        INSERT INTO sys_user_role (user_id, role_code) VALUES (#{userId}, #{role})
+    </insert>
+
+    <update id="updatePassword">
+        UPDATE sys_user SET password = #{password}, token_epoch = #{tokenEpoch}, update_time = #{now} WHERE id = #{id}
+    </update>
+
+    <update id="updateProfile">
+        UPDATE sys_user SET nickname = #{nickname}, email = #{email}, phone = #{phone},
+            department = #{department}, avatar = #{avatar}, update_time = #{now} WHERE id = #{id}
+    </update>
+
+</mapper>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  agent 内的 log4j2 配置（JMeter 5.6.3 用 log4j2 记日志）。
+
+  覆盖原因：shade 合并多来源的 log4j2 插件后，JMeter 官方 log4j2.xml 里的转换符
+  （%thread/%level 等）在部分环境报 StatusLogger "Unrecognized conversion specifier"
+  （只影响日志渲染、不影响压测，但会刷屏 stderr）。这里用最小配置：Root + Console，
+  pattern 只用确定可用的基础转换符；JMeter 引擎日志对我们只是排障参考。
+-->
+<Configuration status="ERROR">
+  <Appenders>
+    <Console name="Console" target="SYSTEM_ERR">
+      <PatternLayout pattern="%d %-5p %c{1}: %m%n"/>
+    </Console>
+    <File name="jmeter-log" fileName="${sys:jmeter.logfile:-jmeter.log}" append="false">
+      <PatternLayout pattern="%d %-5p %c{1}: %m%n"/>
+    </File>
+  </Appenders>
+  <Loggers>
+    <Root level="warn">
+      <AppenderRef ref="jmeter-log"/>
+    </Root>
+    <Logger name="org.apache.jmeter.engine" level="info"/>
+    <Logger name="org.apache.jmeter.threads" level="warn"/>
+    <Logger name="org.apache.jmeter.util" level="error"/>
+  </Loggers>
+</Configuration>

@@ -1,0 +1,47 @@
+# hermitix-load 浏览器模拟场景示例
+#
+# 与 01-接口模式.yaml 的差别只在 protocol.mode。
+# 两种模式测的不是同一条曲线——浏览器模式含子资源展开与浏览器网络特征，
+# 单页请求数从 N 个变成数十个（docs/07）。
+
+name: 页面加载压测（浏览器模拟）
+script:
+  type: lua
+  path: order.lua
+
+  protocol:
+    mode: browser
+    browser:
+      profile: chrome-128-win   # 内置画像：决定 header 顺序 / sec-ch-ua / UA
+      subresources: true        # 解析 HTML 并发拉起 CSS/JS/图片
+      maxConnsPerHost: 6        # Chrome 默认值；设过大就不再是浏览器行为
+      maxSubresources: 200      # 防畸形页面拉爆执行机
+      lazyImages: false         # true 则跳过视口外图片
+
+pool:
+  workers:
+    compose: 4
+    send: 4
+  # 4 个虚拟用户：理由同 examples/lua/scenario.yaml
+  # （mockserver.py 的吞吐峰值在并发 4，超过就崩）。
+  users: 4
+
+throttle:
+  mode: closed
+
+rampup:
+  mode: rampup
+  rampupSec: 30
+
+run:
+  mode: duration
+  durationSec: 60
+
+params:
+  - {name: baseUrl, source: local, local: {file: data/baseUrl.dat, strategy: sequential}}
+
+sinks:
+  - term
+
+sla:
+  - {name: 页面P95, transaction: 页面, metric: p95, comparator: lt, thresholdMs: 1500}

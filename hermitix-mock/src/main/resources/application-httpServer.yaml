@@ -1,0 +1,42 @@
+# ============================================================
+# HTTP Server 服务专用配置 (--mode=httpServer)
+# ============================================================
+spring:
+  config:
+    activate:
+      on-profile: httpServer
+
+hermitix:
+  httpServer:
+    # 监听端口，可用环境变量 HERMITIX_HTTP_PORT 覆盖
+    port: ${HERMITIX_HTTP_PORT:11000}
+    # Boss/Worker 线程数（Netty）
+    bossThreads: 2
+    workerThreads: 8
+    # 请求体上限（字节，默认 10MB）
+    maxContentLength: 10485760
+
+    # 脚本异步执行线程池（交易响应时间长短不一，异步卸载事件线程）
+    scriptThreads: 16         # 业务线程数（默认 CPU 核数；挡板交易多为 I/O 等待）
+    scriptQueueCapacity: 1000 # 提交队列容量；满则回 503/ERROR 帧
+    scriptTimeoutMs: 30000    # 单次脚本执行超时（含排队），超时中断并回错误响应
+
+    # 扩展服务化层：把 <脚本目录>/extensions/ 下的 jar 变成 HTTP/JSON 服务（jar → 服务化，
+    # 零配置）。启用后在同一端口多认两条路径：
+    #   GET  /__api              → 自描述 JSON（有哪些类/方法/入参形状）
+    #   POST /<类全限定名>/<方法名>  body {"args":[...]} → {"result":...}|{"error":{...}}
+    # 不做任何配置时该功能完全不介入（管道与不加它时逐字节相同），详见《多语言重构/01》。
+    extensionsEnabled: ${HERMITIX_EXT_ENABLED:false}   # 默认关；true 才启用
+    extensionsScanIntervalSeconds: 5      # jar 变更热扫间隔；0 = 只启动时装载一次
+    # 注意：扩展 jar 里的类拥有 JVM 全部能力（文件/网络/线程/反射）——规则拦截不等于沙箱。
+    # 上传前请确认来源可信；要真正隔离需一 jar 一进程（见《01》§11）。
+
+    # 脚本热加载扫描间隔（秒）
+    scanIntervalSeconds: 5
+
+    # 脚本静态校验（解压后、加载前扫描 Groovy 合规）：strict=不合规拒绝加载 / warn=仅告警 / off=关闭
+    # 不配则回退通用键 hermitix.scriptValidation（默认 strict）
+    # scriptValidation: strict
+
+    # 脚本根目录：留空则按 环境变量HERMITIX_SCRIPT_DIR > scripts/httpServer > 旧资源路径 解析
+    scriptDir: ""

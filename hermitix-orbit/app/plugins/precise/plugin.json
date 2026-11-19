@@ -1,0 +1,60 @@
+{
+  "id": "precise",
+  "name": "精准测试",
+  "version": "1.0.0",
+  "description": "精准测试：需求-代码-用例精准关联、变更影响面分析与覆盖率驱动（模块规划中——先在导航占位）",
+  "vendor": "aspinacher",
+  "permissions": [
+    {
+      "code": "precise:view",
+      "name": "查看精准测试",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10,
+      "description": "精准测试模块（规划中）"
+    }
+  ],
+  "roleGrants": {
+    "VIEWER": [
+      "precise:view"
+    ],
+    "MAINTAINER": [
+      "precise:view"
+    ],
+    "CONTRIBUTOR": [
+      "precise:view"
+    ]
+  },
+  "menus": [
+    {
+      "key": "precise",
+      "title": "精准关联",
+      "icon": "AimOutlined",
+      "order": 20,
+      "path": "/precise",
+      "permission": "precise:view",
+      "workTypes": [
+        "precise"
+      ]
+    }
+  ],
+  "frontend": {
+    "routes": [
+      {
+        "key": "precise.home",
+        "path": "/precise",
+        "title": "精准关联",
+        "icon": "AimOutlined",
+        "permission": "precise:view"
+      }
+    ]
+  },
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/precise",
+      "handler": "com.bb_docs.hermitix.orbit.precise.PreciseHome",
+      "permission": "precise:view"
+    }
+  ]
+}

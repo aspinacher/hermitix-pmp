@@ -1,0 +1,32 @@
+# 压测执行机（agent）镜像：**运行镜像——容器内不构建任何东西**。
+#
+# 与仓库根 Dockerfile 同一哲学（见其文件头）：构建在**宿主**做一次，镜像只负责把产物摆进 JRE。
+# 容器里跑的是另一套工具链（OL9 的旧 Maven vs 宿主的 3.9.x），同一个构建两边结果可能不同，
+# 出问题要两处排查——所以执行机的 fat-jar 也改在宿主产出。
+#
+# 前置（宿主机）：
+#   hermitix-orbit-tool build_agent   → target/hermitix-orbit-agent.jar（等价于
+#                                  mvn -f services/agent/pom.xml -DskipTests package + 拷贝）
+# 然后：
+#   docker build -f services/agent/Dockerfile.agent -t hermitix-orbit-agent .
+#
+# .dockerignore 已放行 target/hermitix-orbit-agent.jar（构建上下文里只有这一份执行机产物 + 主产物）。
+
+FROM oraclelinux:9-slim
+
+# 执行机内嵌 JMeter、要能压被测系统：只装 JRE + curl（健康检查）+ python3（部分探测脚本用）
+RUN microdnf install -y java-25-openjdk-headless curl python3 \
+    && microdnf clean all
+
+WORKDIR /app
+# 产物名由 pom 的 <finalName>hermitix-orbit-agent</finalName> 固定（shade 后即 hermitix-orbit-agent.jar）；
+# build_agent 已把它拷到 target/hermitix-orbit-agent.jar——镜像取用的就是这一份。
+COPY target/hermitix-orbit-agent.jar /app/agent.jar
+
+# 平台地址默认走 compose 服务名（app）；节点名会被 compose 按副本序号覆盖。
+# 执行机要能打到被压系统：必要时用 host 网络部署（network_mode: host）。
+ENV PLATFORM_URL=http://app:8080 \
+    AGENT_NODE_NAME=agent-1 \
+    AGENT_POLL_SECONDS=5
+
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar /app/agent.jar"]

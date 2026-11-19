@@ -1,0 +1,182 @@
+{
+  "id": "plan",
+  "name": "计划管理",
+  "version": "1.0.0",
+  "description": "测试计划的编排、Cron 定时触发与执行记录管理",
+  "vendor": "aspinacher",
+  "requires": [
+    "testcase"
+  ],
+  "permissions": [
+    {
+      "code": "plan:view",
+      "name": "查看计划",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10,
+      "description": "查看计划（由 plan 插件提供）"
+    },
+    {
+      "code": "plan:manage",
+      "name": "维护与执行计划",
+      "type": "BUTTON",
+      "parent": "plan:view",
+      "sort": 20,
+      "description": "维护与执行计划（由 plan 插件提供）"
+    },
+    {
+      "code": "plan:create",
+      "name": "新建计划",
+      "type": "BUTTON",
+      "parent": "plan:view",
+      "sort": 21,
+      "description": "新建计划（由 plan 插件提供）"
+    },
+    {
+      "code": "plan:edit",
+      "name": "编辑计划",
+      "type": "BUTTON",
+      "parent": "plan:view",
+      "sort": 22,
+      "description": "编辑计划（由 plan 插件提供）"
+    },
+    {
+      "code": "plan:delete",
+      "name": "删除计划",
+      "type": "BUTTON",
+      "parent": "plan:view",
+      "sort": 23,
+      "description": "删除计划（由 plan 插件提供）"
+    }
+  ],
+  "roleGrants": {
+    "VIEWER": [
+      "plan:view"
+    ],
+    "MAINTAINER": [
+      "plan:create",
+      "plan:delete",
+      "plan:edit",
+      "plan:manage",
+      "plan:view"
+    ],
+    "CONTRIBUTOR": [
+      "plan:create",
+      "plan:delete",
+      "plan:edit",
+      "plan:manage",
+      "plan:view"
+    ]
+  },
+  "menus": [],
+  "frontend": {
+    "routes": [
+      {
+        "key": "plan.list",
+        "path": "/plans",
+        "title": "测试计划",
+        "icon": "ScheduleOutlined",
+        "permission": "plan:view",
+        "workTypes": [
+          "functional",
+          "automation",
+          "security",
+          "frontend"
+        ]
+      },
+      {
+        "key": "plan.detail",
+        "path": "/plans/:id",
+        "title": "计划详情",
+        "permission": "plan:view"
+      }
+    ]
+  },
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanList",
+      "permission": "plan:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/iteration",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanIteration",
+      "permission": "plan:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/iterations",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanIterations",
+      "permission": "plan:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanDetail",
+      "permission": "plan:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanCreate",
+      "permission": "plan:create"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanUpdate",
+      "permission": "plan:edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanDelete",
+      "permission": "plan:delete"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/{id}/execute",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanExecute",
+      "permission": "plan:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/executions",
+      "handler": "com.bb_docs.hermitix.orbit.plan.MyExecutions",
+      "permission": "plan:view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/{id}/schedule",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanSchedule",
+      "permission": "plan:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/{id}/hook",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanHook",
+      "permission": "plan:manage"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/{id}/hook",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanHook",
+      "permission": "plan:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/hooks/plans/{token}",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanHookTrigger",
+      "anonymous": true
+    }
+  ],
+  "scheduledTasks": [
+    {
+      "key": "plan.due",
+      "cron": "0 * * * * ?",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanScheduler"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+# 交易配置：按 ID 查询用户（正则路由示例）
+# 正则路径：匹配 /api/users/<纯数字>，命名组 id 自动提取为 pathParam
+method: GET
+path: /api/users/(?<id>\d+)
+main: main.groovy
+entry: execute

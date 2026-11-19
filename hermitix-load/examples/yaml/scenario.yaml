@@ -1,0 +1,60 @@
+# hermitix-load 场景示例：YAML 声明式脚本
+#
+# 第三种脚本形态（docs/14）：不写 Lua/Go 代码，用 YAML 描述步骤编排。
+# 每个 request 步骤最终都是一次 api.Http，所以事务、netMs、错误分类
+# 与 Lua 方言零差异——不另起一套口径。
+
+name: 登录后查询订单（YAML 声明式）
+script:
+  type: yaml
+  # 相对路径按场景文件所在目录解析（examples/yaml/），不是进程工作目录
+  path: login-query.yaml
+
+  protocol:
+    mode: api
+
+pool:
+  workers:
+    compose: 4         # 组装/处理段，CPU 密集
+    send: 4            # 发送段，IO 密集
+  # 4 个虚拟用户：理由同 examples/lua/scenario.yaml
+  # （mockserver.py 的吞吐峰值在并发 4，超过就崩）。
+  users: 4
+  queue:
+    request: 4096
+    response: 4096
+
+throttle:
+  mode: closed         # 想精确压 TPS 改成 fixed 并设 tps
+
+rampup:
+  mode: all            # all 同时启动 | rampup 线性 | step 阶梯
+
+run:
+  mode: duration
+  durationSec: 30
+
+# 参数化（本地 .dat 或 TDM 引擎，见 docs/02 §6）
+# YAML 脚本里用 ${orderId} 取这里的值。
+params:
+  - name: orderId
+    source: local
+    local:
+      file: data/orderId.dat
+      strategy: sequential
+      oncePerIteration: true
+
+# 数据回流（见 docs/05）
+sinks:
+  - term                       # 终端实时报表
+  - {type: json, dir: ../../out/yaml}
+
+# SLA 判定
+#
+# 事务级指标（transaction: xxx）要求脚本里**真的声明了那个事务**——
+# 即 login-query.yaml 的步骤带 transaction: / transactionEnd:。
+# 本示例脚本没有声明事务，所以这里判全局指标；
+# 想用事务级 P95，先在脚本的查询步骤上补 transaction。
+sla:
+  - {name: 整体P95, metric: p95, comparator: lt, thresholdMs: 800}
+  - {name: 错误率, metric: errorRate, comparator: lt, thresholdPercent: 1}

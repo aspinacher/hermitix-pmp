@@ -1,0 +1,81 @@
+# 冒烟测试账号（团队共享口径）。
+#
+# 口令双轨：优先环境变量 passwordEnv，取不到再落 passwordFallback。
+# CI 注入真口令、本地开发用兜底值，两处都不用改代码。
+#   - 真口令绝不入库（compliance 扫）
+#   - passwordFallback 只用于本地开发，强度够过平台约束即可
+#
+# 平台口令约束（Authenticator）：长度 6~64。
+# 约定再加一层：含大写、小写、数字、符号——这些兜底值都满足。
+
+# 平台管理员：库中无用户时首个注册即管理员
+admin:
+  username: admin
+  passwordEnv: HERMITIX_ADMIN_PASSWORD
+  passwordFallback: Admin@123456
+  nickname: 平台管理员
+
+# 冒烟建的业务账号。passwordEnv 缺省时按 HERMITIX_PW_<USERNAME 转大写、连字符转下划线> 推导
+accounts:
+  - username: qa01
+    password: Qa@123456
+    nickname: 小测
+    email: qa01@example.com
+    roles: []
+
+  - username: qa-lead
+    password: Qa@123456
+    nickname: 负责人
+    roles: [QA_LEAD]              # 自定义角色，rbac 批次现场建
+
+  - username: dept-user
+    password: Qa@123456
+    nickname: 部门用户
+    roles: []
+    department: 冒烟-测试中心      # 建完部门后回填，验级联改名
+
+  - username: defect-viewer
+    password: Viewer@123456
+    nickname: 只看缺陷
+    roles: [DEFECT_VIEW_ONLY]
+
+  - username: proj-viewer
+    password: Qa@123456
+    nickname: 项目只读
+    roles: []                     # 无系统角色，靠项目角色拿权限
+
+  - username: board-viewer
+    password: Viewer@123456
+    nickname: 只看板
+    roles: [BOARD_VIEW_ONLY]
+
+  # 验证码 / 二步验证专用账号：与 admin 隔开，避免动到真账号
+  - username: captcha-demo
+    password: Captcha@Demo123456
+    nickname: 验证码演示
+    roles: []
+
+  - username: totp-demo
+    password: Totp@Demo123456
+    nickname: 二步验证演示
+    roles: []
+
+# 登录失败锁定探针：故意用**不存在**的账号连错到阈值（别把真账号锁掉）
+lockProbe:
+  username: lock-probe
+  password: wrong
+
+# 演示数据种子（seed_demo）用的账号
+seed:
+  - username: qa02
+    password: Demo@123456
+    nickname: 小测二
+    roles: [QA]
+  - username: dev01
+    password: Demo@123456
+    nickname: 开发一
+    roles: [DEV]
+  - username: executor-demo
+    password: Demo@123456
+    nickname: 执行机服务账号
+    roles: [EXECUTOR]

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.bb_docs.hermitix.orbit.store.LoginAttemptMapper">
+
+    <select id="lockedUntil" resultType="map">
+        SELECT locked_until AS "lockedUntil" FROM sys_login_attempt WHERE username = #{username}
+    </select>
+
+    <select id="failCount" resultType="map">
+        SELECT fail_count AS "failCount" FROM sys_login_attempt WHERE username = #{username}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO sys_login_attempt (username, fail_count, locked_until, update_time)
+        VALUES (#{username}, #{failCount}, #{lockedUntil}, #{now})
+    </insert>
+
+    <update id="update">
+        UPDATE sys_login_attempt SET fail_count = #{failCount}, locked_until = #{lockedUntil}, update_time = #{now}
+        WHERE username = #{username}
+    </update>
+
+    <delete id="clear">
+        DELETE FROM sys_login_attempt WHERE username = #{username}
+    </delete>
+
+</mapper>

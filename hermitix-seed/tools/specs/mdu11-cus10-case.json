@@ -1,0 +1,14 @@
+[
+  {
+    "op": "replace",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/service/ScriptValidatorTest.java",
+    "find": "        cases.put(\"HERMITIX-SEED-CHK12\",\n                \"dataset(\\\"x\\\") { rows 1\\n field \\\"a\\\", type: \\\"seq\\\", width: 2, nullRate: 1.5 }\");",
+    "replace": "        cases.put(\"HERMITIX-SEED-CHK12\",\n                \"dataset(\\\"x\\\") { rows 1\\n field \\\"a\\\", type: \\\"seq\\\", width: 2, nullRate: 1.5 }\");\n        cases.put(\"HERMITIX-SEED-CUS10\",\n                \"dataset(\\\"x\\\") { rows 1\\n field \\\"a\\\", type: \\\"custom\\\" }\");",
+    "expect": 1
+  },
+  {
+    "op": "verify",
+    "file": "src/test/java/com/bb_docs/hermitix-seed/service/ScriptValidatorTest.java",
+    "contains": "cases.put(\"HERMITIX-SEED-CUS10\","
+  }
+]

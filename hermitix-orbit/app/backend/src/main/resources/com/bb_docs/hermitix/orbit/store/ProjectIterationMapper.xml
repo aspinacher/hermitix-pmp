@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.bb_docs.hermitix.orbit.store.ProjectIterationMapper">
+
+    <select id="listByProject" resultType="map">
+        SELECT id, name, code, goal, start_date AS "startDate", end_date AS "endDate", status,
+               create_time AS "createTime", update_time AS "updateTime"
+        FROM sys_project_iteration
+        WHERE project_id = #{projectId} AND is_deleted = 0
+        ORDER BY (start_date IS NULL), start_date DESC, id DESC
+    </select>
+
+    <insert id="insert" parameterType="com.bb_docs.hermitix.orbit.store.ProjectIterationInsert"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_project_iteration
+            (project_id, name, code, goal, start_date, end_date, status, create_time, update_time, is_deleted)
+        VALUES (#{projectId}, #{name}, #{code}, #{goal}, #{startDate}, #{endDate}, #{status}, #{createTime}, #{updateTime}, 0)
+    </insert>
+
+    <select id="idStatus" resultType="map">
+        SELECT id, status FROM sys_project_iteration
+        WHERE id = #{id} AND project_id = #{projectId} AND is_deleted = 0
+    </select>
+
+    <update id="update">
+        UPDATE sys_project_iteration
+        SET name = #{name}, code = #{code}, goal = #{goal}, start_date = #{startDate},
+            end_date = #{endDate}, status = #{status}, update_time = #{now}
+        WHERE id = #{id}
+    </update>
+
+    <update id="softDelete">
+        UPDATE sys_project_iteration SET is_deleted = 1, update_time = #{now}
+        WHERE id = #{id} AND project_id = #{projectId} AND is_deleted = 0
+    </update>
+
+</mapper>

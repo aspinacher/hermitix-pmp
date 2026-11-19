@@ -1,0 +1,7 @@
+# 交易配置：正则路由测试
+# 对应路由：GET /api/users/\d+/posts/\d+
+method: GET
+path: ^/api/users/(?<userId>\d+)/posts/(?<postId>\d+)$
+description: 正则路由测试（带命名捕获组）
+main: main.groovy
+entry: execute

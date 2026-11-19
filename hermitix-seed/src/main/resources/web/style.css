@@ -1,0 +1,177 @@
+:root {
+    --fg: #1f2328;
+    --muted: #6b7280;
+    --line: #d8dee4;
+    --bg: #ffffff;
+    --panel: #f6f8fa;
+    --accent: #0969da;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 16px 20px 40px;
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    color: var(--fg);
+    background: var(--bg);
+    line-height: 1.6;
+}
+
+header {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 8px;
+}
+
+h1 {
+    font-size: 20px;
+    margin: 0;
+}
+
+h2 {
+    font-size: 15px;
+    margin: 0 0 8px;
+}
+
+h3 {
+    font-size: 13px;
+    margin: 16px 0 6px;
+    color: var(--muted);
+}
+
+main {
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) minmax(420px, 2fr) minmax(280px, 1.2fr);
+    gap: 16px;
+    margin-top: 16px;
+    align-items: start;
+}
+
+.panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 12px 14px;
+}
+
+#plugins {
+    grid-column: 1 / 2;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin: 10px 0;
+}
+
+label {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+input, select {
+    font: inherit;
+    font-size: 13px;
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #fff;
+}
+
+button {
+    font: inherit;
+    font-size: 13px;
+    padding: 4px 12px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: #fff;
+    cursor: pointer;
+}
+
+button.primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+}
+
+.list li {
+    padding: 4px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.list li:hover {
+    background: #eaeef2;
+}
+
+.list li.active {
+    background: #dbeafe;
+}
+
+.list li.static {
+    cursor: default;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.mono {
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 8px;
+    overflow: auto;
+    max-height: 320px;
+    white-space: pre;
+}
+
+table {
+    border-collapse: collapse;
+    font-size: 13px;
+    width: 100%;
+}
+
+th, td {
+    border: 1px solid var(--line);
+    padding: 3px 8px;
+    text-align: left;
+}
+
+th {
+    background: #eaeef2;
+}
+
+footer {
+    margin-top: 20px;
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+}
+
+code {
+    background: #eaeef2;
+    padding: 1px 4px;
+    border-radius: 3px;
+}

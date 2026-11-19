@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <!--
+      spec-performance 插件模块（T-11 第 3 步分批迁移，32 册 §四.2）：与 artifact 试点同模板。
+      源码根＝插件目录本身；内核 SPI 经宿主 jar provided（不进插件 jar）；
+      资源只随 plugin.json + db/ + sql/；lib/ 评审①裁死路不随包；frontend/ 归宿主前端工程。
+    -->
+    <parent>
+        <groupId>com.bb_docs.hermitix</groupId>
+        <artifactId>hermitix-orbit-parent</artifactId>
+        <version>0.0.1</version>
+        <relativePath>../../../pom.xml</relativePath>
+    </parent>
+    <artifactId>spec-performance</artifactId>
+    <packaging>jar</packaging>
+    <name>spec-performance (plugin)</name>
+
+    <properties>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.bb_docs.hermitix</groupId>
+            <artifactId>hermitix-orbit</artifactId>
+            <version>${project.version}</version>
+            <scope>provided</scope>
+        </dependency>
+        <!-- S-109：POI 解析（宿主 fat jar 携带，插件经父类加载器——provided 不进插件 jar） -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>5.2.5</version>
+            <scope>provided</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <sourceDirectory>${project.basedir}</sourceDirectory>
+        <resources>
+            <resource>
+                <directory>${project.basedir}</directory>
+                <includes>
+                    <include>plugin.json</include>
+                    <include>db/**</include>
+                    <include>sql/**</include>
+                </includes>
+            </resource>
+        </resources>
+        <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>3.13.0</version>
+                <configuration>
+                    <release>25</release>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

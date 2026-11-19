@@ -1,0 +1,37 @@
+# hermitix-load 场景示例：使用 plugins/echo.dll 这个 C ABI 插件
+#
+# 跑法（详见 ../../plugin/README.md）：
+#   gcc -shared -o echo.dll ../../plugin/echo/echo.c
+#   cp echo.dll ../../bin/plugins/
+#   python tools/mock/mockserver.py
+#   hermitix-load run examples/plugin/scenario.yaml
+#
+# 启动日志里应出现：
+#   [信息] 插件: 已加载 1 个协议插件: [echo]
+# 没出现就说明插件没被加载——先查 plugins/ 目录是否与 hermitix.exe 同级。
+
+name: 插件示例（echo 驱动）
+
+script:
+  type: lua
+  path: plugin-demo.lua      # 本目录下的示例脚本
+  protocol:
+    driver: echo                       # ← 插件报上来的名字
+    mode: api
+    options:
+      # 这些原样进插件的 hermitix_driver_open 收到的 JSON。
+      # echo 不解释它们，真实驱动会在这里取 endpoint 之类。
+      endpoint: "unused-by-echo"
+      note: "options 是 map[string]string，透传给驱动自己解释"
+
+pool:
+  users: 2
+  workers: { compose: 2, send: 2 }
+
+throttle: { mode: closed }
+
+run: { mode: iterations, iterations: 4 }
+
+# 只留终端报表：这个示例要看的不是报告，是"插件链路通没通"。
+sinks:
+  - term

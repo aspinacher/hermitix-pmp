@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.bb_docs.hermitix.orbit.store.ProjectMemberMapper">
+
+    <insert id="insert">
+        INSERT INTO sys_project_member (project_id, user_id, project_role, create_time)
+        VALUES (#{projectId}, #{userId}, #{projectRole}, #{now})
+    </insert>
+
+    <select id="list" resultType="map">
+        SELECT m.user_id AS "userId", u.username AS username, u.nickname AS nickname,
+               m.project_role AS "projectRole"
+        FROM sys_project_member m LEFT JOIN sys_user u ON u.id = m.user_id
+        WHERE m.project_id = #{projectId} ORDER BY m.id
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT count(*) FROM sys_project_member WHERE project_id = #{projectId} AND user_id = #{userId}
+    </select>
+
+    <update id="updateRole">
+        UPDATE sys_project_member SET project_role = #{projectRole}
+        WHERE project_id = #{projectId} AND user_id = #{userId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM sys_project_member WHERE project_id = #{projectId} AND user_id = #{userId}
+    </delete>
+
+    <select id="role" resultType="map">
+        SELECT project_role AS role FROM sys_project_member WHERE project_id = #{projectId} AND user_id = #{userId}
+    </select>
+
+    <select id="roleCounts" resultType="map">
+        SELECT project_role AS "roleCode", count(*) AS cnt FROM sys_project_member GROUP BY project_role
+    </select>
+
+    <select id="countByRole" resultType="long">
+        SELECT count(*) FROM sys_project_member WHERE project_role = #{projectRole}
+    </select>
+
+    <delete id="deleteByProject">
+        DELETE FROM sys_project_member WHERE project_id = #{projectId}
+    </delete>
+
+</mapper>

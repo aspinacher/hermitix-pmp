@@ -1,0 +1,7 @@
+# 声明式交易（示例，不走脚本）：固定响应——用于性能对比「声明式 ≈ HTTP 层」（与 ping 的脚本路径比）。
+method: GET
+path: /api/groupA/decl
+response:
+  json:
+    group: groupA
+    decl: true

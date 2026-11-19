@@ -1,0 +1,13 @@
+{
+  "name": "@hermitix-orbit/plugin-ui",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "宿主与插件页面的共享契约：类型（PluginPageProps / PluginPages / Envelope）+ 共享 UI 组件（DataTable），由单包前端统一解析",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts"
+    }
+  },
+  "types": "./src/index.ts"
+}

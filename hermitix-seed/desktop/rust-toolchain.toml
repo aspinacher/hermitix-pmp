@@ -1,0 +1,3 @@
+# 统一技术风格规范 §2：Rust 钉 stable；桌面端 crate 名 hermitix-seed-desktop。
+[toolchain]
+channel = "stable"

@@ -1,0 +1,448 @@
+package com.bb_docs.hermitix.orbit.plugin;
+
+import com.bb_docs.hermitix.orbit.data.Database;
+import com.bb_docs.hermitix.orbit.data.PluginSchemaMigrator;
+import com.bb_docs.hermitix.orbit.data.SqlCatalog;
+import com.bb_docs.hermitix.orbit.router.Router;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.Enumeration;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
+
+/**
+ * 插件运行时：`扫描插件目录 → 装载 → 执行自带 DDL → 按清单把接口路由注册进 Router`。
+ *
+ * <p>URL 全在 `plugin.json` 的 `api` 里；命中的路由调用**处理器**（Java 插件是实现 {@code ApiHandler}
+ * 的类，脚本插件是 `handle(ctx)` 脚本）。路由的 `permission` 一并带进 Router，由请求处理器统一校验。</p>
+ *
+ * <p>插件目录下可同时存在：**直接子目录**（开发期源码 / 解压后的包）、**`*.zip`**（脚本插件包）、
+ * **`*.jar`**（Java 插件包）。扫描分**三趟</p>
+ *
+ * <p>① 登记全部插件（读清单 + 准备处理器）——依赖判定才能看到彼此；
+ * ② **jar 插件按类路径依赖拓扑排序后装载**（S-233：jar 态各插件的类互相看不见，
+ * 要让 A 能 {@code import} B（公共组件）的类，B 的类加载器必须作 A 的父加载器，
+ * 故 B 必须先装载）；③ 逐个生效（建表 + 注册路由），只对「已启用且**硬依赖**齐备」的插件做。</p>
+ *
+ * <p>否则「按目录名排序在前」的插件会看不到排在它后面的依赖。</p>
+ *
+ * @author aspinacher
+ * @since 2026-10-04
+ */
+public class PluginRuntime {
+
+    private static final Logger log = LoggerFactory.getLogger(PluginRuntime.class);
+
+    private final Router router;
+    private final Database database;
+    private final PluginLoader loader;
+    private final PluginRegistry registry;
+    private final String dialect;
+    private final File pluginRoot;
+    /** 插件包签名校验；未开启签名的部署为 null（此时不做任何校验） */
+    private final PluginSignatureVerifier signatures;
+    /** 内核路由的记号：热加载时只回滚它之后注册的插件路由 */
+    private int kernelMark = -1;
+
+    public PluginRuntime(Router router, Database database, PluginLoader loader, PluginRegistry registry,
+                         String dialect, File pluginRoot) {
+        this(router, database, loader, registry, dialect, pluginRoot, null);
+    }
+
+    public PluginRuntime(Router router, Database database, PluginLoader loader, PluginRegistry registry,
+                         String dialect, File pluginRoot, PluginSignatureVerifier signatures) {
+        this.router = router;
+        this.database = database;
+        this.loader = loader;
+        this.registry = registry;
+        this.dialect = dialect;
+        this.pluginRoot = pluginRoot;
+        this.signatures = signatures;
+    }
+
+    /**
+     * 扫描插件目录：装载 → 执行自带 DDL → 按清单注册接口路由。
+     *
+     * <p>可重复调用：每次先回滚到内核路由的记号，因此不会重复注册。</p>
+     *
+     * <p><b>记号在首次调用时取</b>（而非构造时）：调用方可能在本类构造之后还要注册内核路由，
+     * 记号取早了会把那些路由一并当成插件路由回滚掉。</p>
+     */
+    public void start() {
+        if (kernelMark < 0) {
+            kernelMark = router.mark();
+        }
+        router.resetTo(kernelMark);
+        // 重扫前先关掉上一轮 jar 插件的类加载器：Windows 下它占用着 jar 文件句柄，
+        // 不关会导致「替换 / 删除 jar 包」失败（下一步写入或删除同一个包时）。
+        closeArchiveLoaders();
+        registry.clear();
+        // 插件 SQL 目录也整批重建（内核目录保留）——否则热加载重载目录会因「key 重复」直接失败
+        SqlCatalog.resetExcept(SqlCatalog.KERNEL_SOURCE);
+        if (pluginRoot == null || !pluginRoot.isDirectory()) {
+            log.info("插件目录不存在，跳过插件装载：{}", pluginRoot);
+            return;
+        }
+        File[] entries = pluginRoot.listFiles();
+        if (entries == null) {
+            return;
+        }
+
+        List<File> directories = new ArrayList<>();
+        List<File> javaArchives = new ArrayList<>();
+        for (File entry : entries) {
+            // 点开头的都是运行时工作目录（.work / .staging），不是插件
+            if (entry.getName().startsWith(".")) {
+                continue;
+            }
+            if (entry.isDirectory()) {
+                if (new File(entry, "plugin.json").isFile()) {
+                    directories.add(entry);
+                }
+                continue;
+            }
+            if (!entry.isFile()) {
+                continue;
+            }
+            String lower = entry.getName().toLowerCase(Locale.ROOT);
+            if (lower.endsWith(".zip")) {
+                String id = entry.getName().substring(0, entry.getName().length() - ".zip".length());
+                try {
+                    // 开了签名校验就**在这里也要验**：否则绕过安装接口、直接丢个包进目录就进去了
+                    verifyIfNeeded(entry);
+                    directories.add(PluginArchives.extract(entry, new File(pluginRoot, ".work/" + id)));
+                } catch (Exception ex) {
+                    // 一个坏包不该拖垮整个平台：记下来、跳过它
+                    log.warn("插件包不可用，跳过：{} -> {}", entry.getName(), ex.getMessage());
+                }
+            } else if (lower.endsWith(".jar")) {
+                try {
+                    verifyIfNeeded(entry);
+                    javaArchives.add(entry);
+                } catch (Exception ex) {
+                    log.warn("插件 jar 不可用，跳过：{} -> {}", entry.getName(), ex.getMessage());
+                }
+            }
+        }
+        directories.sort(Comparator.comparing(File::getName));
+        javaArchives.sort(Comparator.comparing(File::getName));
+
+        // 第一趟：登记全部插件（读清单 + 准备处理器），依赖判定才能看到彼此
+        List<PluginLoader.LoadedPlugin> loaded = new ArrayList<>();
+        for (File directory : directories) {
+            PluginManifest manifest = loader.readManifest(directory);
+            if (manifest == null) {
+                continue;
+            }
+            try {
+                PluginLoader.LoadedPlugin plugin = loader.load(directory, manifest);
+                registry.register(plugin);
+                loaded.add(plugin);
+            } catch (Exception ex) {
+                // **一个坏插件不该拖垮整个平台**：脚本编译失败就跳过它，记一条错误，其余照常装载
+                log.error("插件装载失败，已跳过：{} -> {}", directory.getName(), ex.getMessage());
+            }
+        }
+        // **jar 插件**（S-233）：先只**读清单**，不建类加载器——
+        // 类加载器要按 `requires` **串联**（A 的父加载器 = B 的类加载器），
+        // 故必须先知道依赖关系与拓扑顺序（见下面的第二趟）。
+        List<JarPlugin> jars = new ArrayList<>();
+        for (File archive : javaArchives) {
+            String id = archive.getName().substring(0, archive.getName().length() - ".jar".length());
+            try {
+                PluginManifest manifest = loader.readManifestFromArchive(archive, id);
+                if (manifest == null) {
+                    log.warn("插件 jar 缺少 plugin.json，跳过：{}", archive.getName());
+                    continue;
+                }
+                jars.add(new JarPlugin(archive, manifest));
+            } catch (Exception ex) {
+                log.error("插件 jar 读取失败，已跳过：{} -> {}", archive.getName(), ex.getMessage());
+            }
+        }
+        // 按类路径依赖**拓扑排序**（依赖在前，S-233）：jar 插件的类加载器要串联，
+        // 被依赖方必须先装载，其类加载器才能作依赖方的父加载器。
+        List<PluginDependencyOrder.Node> nodes = new ArrayList<>();
+        for (JarPlugin jar : jars) {
+            nodes.add(new PluginDependencyOrder.Node(jar.manifest.id, requiresOf(jar.manifest)));
+        }
+        Map<String, JarPlugin> byId = new java.util.LinkedHashMap<>();
+        for (JarPlugin jar : jars) {
+            byId.put(jar.manifest.id, jar);
+        }
+        List<JarPlugin> ordered = new ArrayList<>();
+        for (PluginDependencyOrder.Node node : PluginDependencyOrder.sort(nodes)) {
+            JarPlugin jar = byId.get(node.id());
+            if (jar != null) {
+                ordered.add(jar);
+            }
+        }
+
+        // 第二趟：装载 jar 插件（类加载器按依赖串联），再逐个生效
+        for (JarPlugin jar : ordered) {
+            try {
+                ClassLoader parent = parentLoaderFor(jar.manifest, loaded);
+                PluginLoader.LoadedPlugin plugin = loader.loadJavaArchive(jar.archive, jar.manifest, parent);
+                registry.register(plugin);
+                loaded.add(plugin);
+            } catch (Exception ex) {
+                log.error("插件 jar 装载失败，已跳过：{} -> {}", jar.archive.getName(), ex.getMessage());
+            }
+        }
+
+        // 第三趟：生效（建表 + 注册路由），只对「已启用且依赖齐备」的插件做
+        for (PluginLoader.LoadedPlugin plugin : loaded) {
+            String id = plugin.manifest.id;
+            if (!registry.isEnabled(id)) {
+                log.info("插件已禁用，跳过生效：{}", id);
+                continue;
+            }
+            List<String> missing = registry.missingDependencies(plugin.manifest);
+            if (!missing.isEmpty()) {
+                log.warn("插件 {} 的依赖未满足，跳过生效：{}", id, String.join(", ", missing));
+                continue;
+            }
+            // 插件 schema 落库（41 册 §3.2-4）：db/migration 走 Flyway/h2 双轨，
+            // 兼容期（老插件只有 db/schema-<dialect>.sql）由 migrator 内部回退
+            PluginSchemaMigrator.migrate(database, plugin);
+            loadSqlCatalog(plugin, plugin.manifest);
+            registerRoutes(plugin);
+            log.info("已装载插件：{}（{} 条接口路由，{} 个页面）", id,
+                    plugin.manifest.api == null ? 0 : plugin.manifest.api.size(),
+                    plugin.manifest.getFrontendRoutes().size());
+        }
+    }
+
+    /**
+     * **拓扑排序**的测试入口（S-233）：给定「插件 id → 它的类路径依赖」，
+     * 返回装载顺序（依赖在前）。
+     *
+     * <p><b>为什么暴露出来</b>：装载顺序是「类加载器串联」能否生效的**前提**，
+     * 但真跑一遍要造 jar 插件、起运行时——太重。故把这个**纯函数**单独暴露给测试钉住。</p>
+     */
+    static List<String> classpathOrderForTests(List<Map.Entry<String, List<String>>> entries) {
+        List<PluginDependencyOrder.Node> nodes = new ArrayList<>();
+        for (Map.Entry<String, List<String>> entry : entries) {
+            nodes.add(new PluginDependencyOrder.Node(entry.getKey(), entry.getValue()));
+        }
+        List<String> order = new ArrayList<>();
+        for (PluginDependencyOrder.Node node : PluginDependencyOrder.sort(nodes)) {
+            order.add(node.id());
+        }
+        return order;
+    }
+
+    /**
+     * 一个待装载的 jar 插件（包 + 清单）。
+     *
+     * @param archive 包文件（测试入口里可为空）
+     * @param manifest 清单（已从包内读出）
+     */
+    private record JarPlugin(File archive, PluginManifest manifest) {
+    }
+
+    /**
+     * 找本插件的**父类加载器**（S-233）：其类路径依赖（{@code requires} ∪ {@code imports}）里
+     * 那些**已装载**插件的类加载器。
+     *
+     * <p>多个依赖时，取**第一个已装载的**（其余依赖的类若不在这条链上，
+     * 消费方只能靠 HTTP 接口或 SQL key 用它们——<b>公共 API 只经一条父链暴露</b>，
+     * 这是 Java 类加载的固有形态：单继承）。</p>
+     *
+     * <p><b>为什么不是「全部依赖的父」</b>：{@code URLClassLoader} 只有一个 parent。
+     * 要让 A 同时看到 B 与 C 的类，得把 B、C 串成一条链（B 的 parent 是 C）——
+     * 那样 B 会「顺带」看到 C 的类，<b>依赖关系被隐式放大</b>，且 C 停用时 B 也会失效。
+     * 故只取一条链，<b>并在清单里用 {@code requires} / {@code imports} 显式声明顺序</b>
+     * （先声明的优先）。</p>
+     */
+    private ClassLoader parentLoaderFor(PluginManifest manifest, List<PluginLoader.LoadedPlugin> loaded) {
+        for (String required : requiresOf(manifest)) {
+            for (PluginLoader.LoadedPlugin plugin : loaded) {
+                if (required.equals(plugin.manifest.id)) {
+                    return plugin.classLoader;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** 取清单的**类路径依赖**（`requires` ∪ `imports`）——与 {@link PluginRegistry#classpathDepsOf} 同一处定义。 */
+    private static List<String> requiresOf(PluginManifest manifest) {
+        return PluginRegistry.classpathDepsOf(manifest);
+    }
+
+    /** 热加载：重扫一遍（路由已按记号回滚）。 */
+    public void reload() {
+        start();
+    }
+
+    /**
+     * {@link #reload()} 是否会从插件目录发现**新**插件——即「重新扫描」这个操作对**新增**插件是否有效。
+     *
+     * <p>Java 恒为 true：reload 关掉旧插件的 URLClassLoader 后重扫目录，目录里新放入的插件包会被装载。
+     * Go / Rust 分支的对应接口只按**编译期已确定的**插件清单重新 apply，扫盘也扫不出新东西——
+     * 那边返回 false，前端据此隐藏「重新扫描」按钮（见 `system/info` 的 {@code pluginCaps}）。</p>
+     *
+     * <p>写成方法而非常量：留出被将来的配置项（如 {@code hermitix-orbit.plugin.rescan.enabled=false}）
+     * 关掉的位置，也让三分支有同名的对照实现。</p>
+     */
+    public boolean rescans() {
+        return true;
+    }
+
+    /** 关掉所有由插件包（jar）自带的类加载器；目录插件用应用类加载器，跳过。 */
+    private void closeArchiveLoaders() {
+        ClassLoader appLoader = PluginLoader.class.getClassLoader();
+        for (PluginLoader.LoadedPlugin plugin : registry.all()) {
+            ClassLoader loader = plugin.classLoader;
+            if (loader instanceof java.net.URLClassLoader urlLoader && loader != appLoader) {
+                try {
+                    urlLoader.close();
+                } catch (Exception ignored) {
+                    // 关不掉不影响重扫
+                }
+            }
+        }
+    }
+
+    /** 开了签名校验才验；否则跳过（与装载流程的其它入口保持一致）。 */
+    private void verifyIfNeeded(File archive) {
+        if (signatures != null) {
+            signatures.verifyPackage(archive);
+        }
+    }
+
+    /**
+     * 载入插件 **SQL 目录**（`sql/*.sql`，key 形如 `<id>.<名称>`）——**按方言分层**。
+     *
+     * <p>与建表脚本 {@code db/schema-<dialect>.sql} 同一套约定：
+     * <ul>
+     *   <li>{@code sql/<name>.sql} 双方言共用；</li>
+     *   <li>{@code sql/<name>-<dialect>.sql} 方言差异，**同 key 覆盖**前者（后加载即覆盖）。</li>
+     * </ul>
+     * 为什么需要：{@code insert or ignore} 只有 SQLite 认、{@code from dual} 只有 MySQL 认，
+     * 而这类幂等插入到处都有。只有「共用一份」时遇到差异只能在调用方绕（先查后插），
+     * 那是退而求其次。</p>
+     *
+     * <p>注意：共通文件里被方言文件覆盖的 key **仍须在另一方言下语法合法**——那份也会被加载。</p>
+     */
+    private void loadSqlCatalog(PluginLoader.LoadedPlugin plugin, PluginManifest manifest) {
+        try {
+            if (plugin.directory != null && plugin.directory.isDirectory()) {
+                File[] files = new File(plugin.directory, "sql").listFiles((dir, name) -> name.endsWith(".sql"));
+                if (files == null) {
+                    return;
+                }
+                // 共通文件先、**当前方言**文件后（后者覆盖前者同 key 语句）。
+                // 只载当前方言那一份：note-mysql.sql 在 sqlite 下也必须跳过，
+                // 否则它会把共通文件覆盖成 MySQL 语法，SQLite 直接语法错。
+                java.util.Arrays.sort(files, Comparator.comparing(f -> dialectRank(f.getName())));
+                for (File file : files) {
+                    int rank = dialectRank(file.getName());
+                    if (rank == -1) {
+                        continue;   // 别的方言的文件
+                    }
+                    SqlCatalog.loadText(manifest.id, Files.readString(file.toPath(), StandardCharsets.UTF_8),
+                            rank == 1);
+                }
+            } else {
+                try (ZipFile zip = new ZipFile(plugin.directory)) {
+                    List<String> names = new ArrayList<>();
+                    Enumeration<? extends ZipEntry> entries = zip.entries();
+                    while (entries.hasMoreElements()) {
+                        String name = entries.nextElement().getName();
+                        if (name.startsWith("sql/") && name.endsWith(".sql")) {
+                            names.add(name);
+                        }
+                    }
+                    names.sort(Comparator.comparing(n -> dialectRank(n.substring(n.lastIndexOf('/') + 1))));
+                    for (String name : names) {
+                        int rank = dialectRank(name.substring(name.lastIndexOf('/') + 1));
+                        if (rank == -1) {
+                            continue;   // 别的方言的文件
+                        }
+                        SqlCatalog.loadText(manifest.id, readArchiveEntry(plugin.directory, name), rank == 1);
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            throw new IllegalStateException("载入插件 SQL 目录失败：" + manifest.id, ex);
+        }
+    }
+
+    /** 已知方言后缀（用于识别「别的方言」的 SQL 目录文件）。新增方言在此登记。 */
+    private static final List<String> DIALECT_SUFFIXES = List.of("sqlite", "mysql");
+
+    /**
+     * SQL 目录文件该不该载、以什么次序载：
+     * <ul>
+     *   <li>{@code -1} —— **别的方言**的文件（当前 sqlite 时的 {@code *-mysql.sql}），跳过；</li>
+     *   <li>{@code 0} —— 双方言共用的文件，先载；</li>
+     *   <li>{@code 1} —— **当前方言**的文件，后载并覆盖共通文件的同 key 语句。</li>
+     * </ul>
+     * 区分 -1 与 1 是必须的：若把别的方言也当 1 载入，它会用 MySQL 语法覆盖 SQLite 的语句（反之亦然）。
+     */
+    private int dialectRank(String fileName) {
+        if (fileName.endsWith("-" + dialect + ".sql")) {
+            return 1;
+        }
+        return DIALECT_SUFFIXES.stream().anyMatch(suffix -> fileName.endsWith("-" + suffix + ".sql")) ? -1 : 0;
+    }
+
+    /** 从 jar/zip 里按名字读一个文本条目；不存在返回 null。 */
+    private static String readArchiveEntry(File archive, String name) {
+        try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(archive)) {
+            java.util.zip.ZipEntry entry = zip.getEntry(name);
+            if (entry == null) {
+                return null;
+            }
+            try (java.io.InputStream input = zip.getInputStream(entry)) {
+                return new String(input.readAllBytes(), StandardCharsets.UTF_8);
+            }
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException("读取插件包条目失败：" + archive.getName() + "#" + name, ex);
+        }
+    }
+
+    /** 按清单把每条接口路由注册进 Router；命中即调用对应的处理器（Java 类或脚本），权限码一并带上。 */
+    private void registerRoutes(PluginLoader.LoadedPlugin plugin) {
+        List<Map<String, Object>> api = plugin.manifest.api == null ? List.of() : plugin.manifest.api;
+        for (Map<String, Object> route : api) {
+            String method = route.get("method") == null ? null : route.get("method").toString();
+            String path = route.get("path") == null ? null : route.get("path").toString();
+            String permission = route.get("permission") == null ? null : route.get("permission").toString();
+            boolean anonymous = Boolean.TRUE.equals(route.get("anonymous"))
+                    || "true".equalsIgnoreCase(String.valueOf(route.get("anonymous")));
+            boolean hasHandler = route.get("handler") != null && !route.get("handler").toString().isEmpty();
+            boolean hasScript = route.get("script") != null && !route.get("script").toString().isEmpty();
+            if (method == null || path == null || (!hasHandler && !hasScript)) {
+                log.warn("插件 {} 有一条无效的接口路由：{}", plugin.manifest.id, route);
+                continue;
+            }
+            Object handler;
+            try {
+                handler = loader.routeHandlerFor(plugin, route);
+            } catch (Exception ex) {
+                log.error("插件 {} 的处理器不可用，跳过该路由：{} -> {}",
+                        plugin.manifest.id, path, ex.getMessage());
+                continue;
+            }
+            if (anonymous) {
+                router.addPluginPublic(method, path, handler, plugin.manifest.id);
+            } else {
+                router.addPlugin(method, path, handler, permission, plugin.manifest.id);
+            }
+        }
+    }
+}

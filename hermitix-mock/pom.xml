@@ -1,0 +1,552 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.bb_docs.hermitix</groupId>
+    <artifactId>hermitix-mock</artifactId>
+    <version>1.1.2</version>
+    <packaging>jar</packaging>
+
+    <name>Hermitix - Service Virtualization Platform</name>
+    <description>Enterprise-grade service virtualization platform (mock/stub system)</description>
+
+    <properties>
+        <!-- Java 工具链：JDK 25（LTS，本机 Temurin 25.0.5；2026-11-18 统一技术风格规范 §1#1，
+             见 docs/开发手册/adr/D5（21 时代记录）与 adr/D6（本次升级）。release=25 ⇒ 字节码 v69：
+             JaCoCo 同步升 0.8.16（支持 Java 25 class 文件）后插桩/报告均可解析；Groovy 4.0.24
+             只在运行期编译「脚本源码」，与平台自身字节码版本无关；平台 class 由 JDK25 JVM 加载。
+             新增代码按规范 §3 使用 JDK25 定稿特性（record / sealed+模式匹配 switch / 虚拟线程 /
+             ScopedValues / text blocks 等）；preview 特性默认禁用。 -->
+        <maven.compiler.release>25</maven.compiler.release>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+        <!-- Netty（仅引入实际使用的模块，避免 netty-all 拖入 30+ 无关模块）。
+             2026-11-18 由 4.1.115.Final 升 4.2.21.Final（随 JDK25，见 adr/D6）：4.1.115 在
+             JDK 22+ 会「连接 Established 但无 IO 事件」（NIO 内部变化未适配，此前把运行时
+             钉在 21 的根因，jdk.go 的 MaxSupportedMajor 亦源于此）；4.2 重写 IO 层并适配新 JDK。
+             API 兼容性由全量测试套件验证（136 个测试类，含大量真 socket 集成测试）。
+             宿主 profile 的 netty-bom 前置仲裁规则保持不变。 -->
+        <netty.version>4.2.21.Final</netty.version>
+
+        <!-- Groovy（4.0.x 补丁线）：2026-11-18 由 4.0.24 升 4.0.33——4.0.24 内置 ASM 上限 v66，
+             语义分析阶段读 v69（release 25）平台类即抛 GroovyBugError（ADR D5 实测过、D6 复现：
+             HttpGroovyScriptEngineIsolationTest 3 失败 + GroupInflightEndToEndTest 惰性编译炸掉后
+             挂死）；4.0.33 内置 ASM 已支持新 JDK 字节码。仅升补丁位，API 不变。 -->
+        <groovy.version>4.0.33</groovy.version>
+
+        <!-- Lua（org.luaj:luaj-jse，纯 Java 实现、零传递依赖、MIT）：
+             挡板交易第二种脚本语言（M13）。运行时同 Groovy 一样随 fat jar 打包，
+             离线可运行；**引入的 jar 已 vendor 到内网仓的说明见 pom 注释下。 -->
+        <luaj.version>3.0.1</luaj.version>
+
+        <!-- Apache MINA SSHD（M14b SFTP 真协议）：嵌入式 SFTP 子系统——SSH 传输层
+             （密钥交换/加密/认证）全由库承担。声明 core/common/sftp 三个（common 是
+             core 的依赖，显式声明防 BOM 仲裁变版本）；jar 已 vendor 到本地仓。 -->
+        <sshd.version>2.12.1</sshd.version>
+
+        <!-- Embedded Tomcat（warServer 模式：类库方式加载 war 包） -->
+        <tomcat.version>9.0.98</tomcat.version>
+
+        <!-- Testing -->
+        <junit.version>5.11.0</junit.version>
+
+        <!-- Dependencies with missing versions -->
+        <snakeyaml.version>2.2</snakeyaml.version>
+        <!-- ASM：jar→服务化的「发现」用（只读字节码元数据，不加载类、不触发 <clinit>）。
+             版本取内网仓已有的最高版；groovy 4.x 自带 asm，但本项目直接用它需显式声明。 -->
+        <!-- ASM：jar→服务化的「发现」用（只读字节码元数据）。9.10.1：认到 Java 25（v69）——
+             用户提供的扩展 jar 可能是高版本字节码，扫描器不能因读不了而误报坏 jar（本地 m2 已有）。 -->
+        <asm.version>9.10.1</asm.version>
+        <jackson.version>2.17.2</jackson.version>
+
+        <!-- Plugins -->
+        <maven.compiler.plugin.version>3.13.0</maven.compiler.plugin.version>
+        <maven.surefire.plugin.version>3.2.5</maven.surefire.plugin.version>
+        <maven.shade.plugin.version>3.6.0</maven.shade.plugin.version>
+
+        <!-- 宿主方向（framework/<宿主>/）经 profile 覆盖；默认 = 纯 Netty 入口。
+             用属性间接引用，profile 才能改 shade 的 Main-Class（直接改配置里的值，
+             profile 只能「合并」插件配置、覆盖不干净）。 -->
+        <hermitix.mainClass>com.bb_docs.hermitix.HermitixApplication</hermitix.mainClass>
+        <build-helper.plugin.version>3.6.0</build-helper.plugin.version>
+    </properties>
+
+    <dependencies>
+        <!-- Netty（仅项目实际使用的模块） -->
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-buffer</artifactId>
+            <version>${netty.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-codec-http</artifactId>
+            <version>${netty.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-handler</artifactId>
+            <version>${netty.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>io.netty</groupId>
+            <artifactId>netty-transport</artifactId>
+            <version>${netty.version}</version>
+        </dependency>
+
+        <!-- SLF4J (logging facade) -->
+        <dependency>
+            <groupId>org.slf4j</groupId>
+            <artifactId>slf4j-api</artifactId>
+            <version>2.0.13</version>
+        </dependency>
+        <dependency>
+            <groupId>ch.qos.logback</groupId>
+            <artifactId>logback-classic</artifactId>
+            <version>1.5.6</version>
+        </dependency>
+
+        <!-- Groovy -->
+        <dependency>
+            <groupId>org.apache.groovy</groupId>
+            <artifactId>groovy</artifactId>
+            <version>${groovy.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.groovy</groupId>
+            <artifactId>groovy-json</artifactId>
+            <version>${groovy.version}</version>
+        </dependency>
+
+        <!-- luaj（Lua 5.2.x 纯 Java 实现，M13）：挡板交易第二种脚本语言。
+             零传递依赖（不引第三方），随 fat jar 打包，离线可运行。 -->
+        <dependency>
+            <groupId>org.luaj</groupId>
+            <artifactId>luaj-jse</artifactId>
+            <version>${luaj.version}</version>
+        </dependency>
+        <!-- luaj END -->
+
+        <!-- Apache MINA SSHD（M14b）：SFTP 真协议（fileServer 进程内起，sshPort 配置启用） -->
+        <dependency>
+            <groupId>org.apache.sshd</groupId>
+            <artifactId>sshd-core</artifactId>
+            <version>${sshd.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.sshd</groupId>
+            <artifactId>sshd-common</artifactId>
+            <version>${sshd.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.sshd</groupId>
+            <artifactId>sshd-sftp</artifactId>
+            <version>${sshd.version}</version>
+        </dependency>
+        <!-- sshd END -->
+
+        <!-- ===== 脚本工具库（《平台公共/13-脚本工具库》）：用成熟库，不自造轮子 ===== -->
+        <!-- BouncyCastle：国密 SM2/SM3/SM4（走轻量级 API，不注册 JCE Provider，避免与宿主框架互扰） -->
+        <dependency>
+            <groupId>org.bouncycastle</groupId>
+            <artifactId>bcprov-jdk18on</artifactId>
+            <version>1.78.1</version>
+        </dependency>
+        <!-- commons-lang3：字符串/日期（空值安全，久经考验） -->
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-lang3</artifactId>
+            <version>3.20.0</version>
+        </dependency>
+        <!-- jackson-dataformat-xml：JSON↔XML（与既有 Jackson 同源，不引第二套 JSON 库） -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.dataformat</groupId>
+            <artifactId>jackson-dataformat-xml</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+        <!-- HikariCP：JDBC 连接池（事实标准、无传递依赖） -->
+        <dependency>
+            <groupId>com.zaxxer</groupId>
+            <artifactId>HikariCP</artifactId>
+            <version>5.1.0</version>
+        </dependency>
+        <!-- H2：仅测试 scope（2026-11-18 统一技术风格规范 §1#6：h2/sqlite 仅 test scope）。
+             历史用途：compile 依赖——脚本工具库 DbFactory 以 jdbc:h2:mem: 让「模拟下游库」
+             零外部依赖（银行挡板高频场景），曾随 fat jar 打包、开箱即用。降级后生产包不再自带
+             H2 驱动：交易组仍可用——把 h2 jar 放组 lib/，经 tools.db.at(url, driverClass)
+             以组类加载器装载（DriverShim 机制不变）；P2 评估（2026-11-18）固化此口径
+             （《13-脚本工具库》§2.2 + DbFactoryGroupLibTest），MySQL 仿真库转为远期选项。
+             测试侧 ScriptToolsInfraTest 等继续用内存库，不受影响。 -->
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
+            <version>2.3.232</version>
+            <scope>test</scope>
+        </dependency>
+        <!-- Jedis：Redis 客户端（最轻的成熟实现） -->
+        <dependency>
+            <groupId>redis.clients</groupId>
+            <artifactId>jedis</artifactId>
+            <version>5.1.0</version>
+        </dependency>
+        <!-- Apache POI：Excel 参数化数据源（xlsx/xls 读；重依赖，取舍见《13》§2.1） -->
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi</artifactId>
+            <version>5.5.1</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.poi</groupId>
+            <artifactId>poi-ooxml</artifactId>
+            <version>5.5.1</version>
+        </dependency>
+        <!-- ===== 脚本工具库 END ===== -->
+
+        <!-- YAML -->
+        <dependency>
+            <groupId>org.yaml</groupId>
+            <artifactId>snakeyaml</artifactId>
+            <version>${snakeyaml.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.ow2.asm</groupId>
+            <artifactId>asm</artifactId>
+            <version>${asm.version}</version>
+        </dependency>
+
+        <!-- JSON -->
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.datatype</groupId>
+            <artifactId>jackson-datatype-jsr310</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+
+        <!-- Embedded Tomcat（warServer 模式加载第三方 war 包；jasper 支持 JSP war） -->
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-core</artifactId>
+            <version>${tomcat.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-jasper</artifactId>
+            <version>${tomcat.version}</version>
+        </dependency>
+
+        <!-- Testing -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Compiler -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven.compiler.plugin.version}</version>
+                <configuration>
+                    <release>${maven.compiler.release}</release>
+                    <encoding>UTF-8</encoding>
+                    <parameters>true</parameters>
+                </configuration>
+            </plugin>
+
+            <!-- Shade Plugin for Fat JAR -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>${maven.shade.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>shade</goal>
+                        </goals>
+                        <configuration>
+                            <createDependencyReducedPom>false</createDependencyReducedPom>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <!-- 默认入口（纯 Netty）；`-P<宿主>` profile 会覆盖为对应宿主入口 -->
+                                    <mainClass>${hermitix.mainClass}</mainClass>
+                                    <!-- ★ 必须声明 Multi-Release：依赖里有 MR-JAR（多版本）实现时，
+                                         少了该清单属性 JVM **不会**加载 `META-INF/versions/N/` 覆盖层，
+                                         依赖会**静默回落旧实现**（耗时难查）。
+                                         当前依赖集无 MR-JAR 依赖，该属性**保留作通用护栏**
+                                         （守卫：tools.dev.check_packaging）。 -->
+                                    <manifestEntries>
+                                        <Multi-Release>true</Multi-Release>
+                                    </manifestEntries>
+                                </transformer>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ServicesResourceTransformer"/>
+                            </transformers>
+                            <!-- 防二次 shade：shaded 产物直接替换主产物，不附加 -shaded 后缀 -->
+                            <shadedArtifactAttached>false</shadedArtifactAttached>
+                            <filters>
+                                <filter>
+                                    <artifact>*:*</artifact>
+                                    <excludes>
+                                        <exclude>META-INF/*.SF</exclude>
+                                        <exclude>META-INF/*.DSA</exclude>
+                                        <exclude>META-INF/*.RSA</exclude>
+                                        <!-- 消除 shade 重叠告警：依赖的构建元数据与 native-image 描述不进 fat jar -->
+                                        <exclude>META-INF/maven/**</exclude>
+                                        <exclude>META-INF/native-image/**</exclude>
+                                        <exclude>module-info.class</exclude>
+                                        <exclude>META-INF/versions/**/module-info.class</exclude>
+                                        <!-- 许可证/版本信息等元资源（每依赖一份，重叠告警主要来源） -->
+                                        <exclude>META-INF/LICENSE*</exclude>
+                                        <exclude>META-INF/NOTICE*</exclude>
+                                        <exclude>about.html</exclude>
+                                        <exclude>META-INF/web-fragment.xml</exclude>
+                                        <exclude>META-INF/io.netty.versions.properties</exclude>
+                                        <exclude>META-INF/groovy-release-info.properties</exclude>
+                                        <exclude>META-INF/DEPENDENCIES</exclude>
+                                        <exclude>META-INF/README*</exclude>
+                                        <!-- MANIFEST 由 ManifestResourceTransformer 统一生成，依赖自带的进 fat jar 无意义 -->
+                                        <exclude>META-INF/MANIFEST.MF</exclude>
+                                        <!-- quarkus 宿主会把 JBoss 的 SLF4J provider（org.slf4j.impl，由 jboss-logmanager 提供）
+                                             带进 fat jar、抢掉 logback，导致控制台日志全丢。默认构建无此类（no-op）、
+                                             `-Pquarkus` 才生效——故直接放这里，避免 profile 改 shade 配置（列表合并不可靠）。 -->
+                                        <exclude>org/slf4j/impl/**</exclude>
+                                    </excludes>
+                                </filter>
+                            </filters>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Surefire (Unit Tests) -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <version>${maven.surefire.plugin.version}</version>
+                <configuration>
+                    <!-- 测试工作目录 = 仓库根（pom 已迁至仓库根：CWD=basedir 即仓库根）。
+                         运行期 CWD 契约是仓库根（scripts/<mode>、wars 按 CWD 相对解析；
+                         tools/run、process、e2e_* 均 cwd=仓库根），此处显式对齐，
+                         保持「测试里 scripts/ 的含义 == 生产里 scripts/ 的含义」。 -->
+                    <workingDirectory>${project.basedir}</workingDirectory>
+                </configuration>
+            </plugin>
+
+            <!-- JaCoCo（覆盖率）：mvn test 即产出 target/site/jacoco/（HTML + jacoco.csv/xml）。
+                 prepare-agent 把探针挂到 Surefire 的 JVM（argLine），report 在 test 阶段生成报告。 -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.16</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                        <configuration>
+                            <!-- 显式排除 JDK/平台外运行时类：挡板只关心自己代码的覆盖率。
+                                 0.8.16 起原生支持 Java 25（v69）class 文件，插桩不再依赖 release 上限。 -->
+                            <excludes>
+                                <exclude>java/**</exclude>
+                                <exclude>javax/**</exclude>
+                                <exclude>jdk/**</exclude>
+                                <exclude>sun/**</exclude>
+                                <exclude>com/sun/**</exclude>
+                            </excludes>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <!-- ===== 宿主方向 profile（framework/<宿主>/）=====
+         默认（不激活任何 profile）= 纯 Netty（= framework/netty）。
+         各 profile = 把 framework/<宿主>/src 挂为源码根 + 加宿主依赖 + 覆盖入口类。
+         构建：mvnw -P<宿主> package。 -->
+    <profiles>
+        <profile>
+            <id>micronaut</id>
+            <properties>
+                <hermitix.mainClass>com.bb_docs.hermitix.boot.MicronautHermitixApplication</hermitix.mainClass>
+            </properties>
+            <dependencies>
+                <dependency>
+                    <groupId>io.micronaut</groupId>
+                    <artifactId>micronaut-context</artifactId>
+                </dependency>
+                <dependency>
+                    <groupId>jakarta.annotation</groupId>
+                    <artifactId>jakarta.annotation-api</artifactId>
+                </dependency>
+                <!-- netty 版本仲裁：**直接声明** netty-common/netty-codec（直接依赖版本优先于任何 BOM）。
+                     否则 micronaut BOM 会把它们拉到比项目低、与 buffer/handler 混装 →
+                     HttpObjectAggregator 静默丢事件（端口在听、请求 READ 进来、零响应零异常）。 -->
+                <dependency>
+                    <groupId>io.netty</groupId>
+                    <artifactId>netty-common</artifactId>
+                    <version>${netty.version}</version>
+                </dependency>
+                <dependency>
+                    <groupId>io.netty</groupId>
+                    <artifactId>netty-codec</artifactId>
+                    <version>${netty.version}</version>
+                </dependency>
+            </dependencies>
+            <dependencyManagement>
+                <dependencies>
+                    <dependency>
+                        <groupId>jakarta.annotation</groupId>
+                        <artifactId>jakarta.annotation-api</artifactId>
+                        <version>3.0.0</version>
+                    </dependency>
+                    <!-- netty-bom 必须排在 micronaut-core-bom **之前**（同 quarkus profile 的记载做法）：
+                         dependencyManagement 对同一构件「先声明者胜」——micronaut BOM 若在前，
+                         会把 netty-resolver/transport-native-unix-common 管到 4.1.114（其余 4.1.115 混装，
+                         1.1.0 发布门禁实测抓到）；common/codec 因有直接依赖声明不受此影响。 -->
+                    <dependency>
+                        <groupId>io.netty</groupId>
+                        <artifactId>netty-bom</artifactId>
+                        <version>${netty.version}</version>
+                        <type>pom</type>
+                        <scope>import</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>io.micronaut</groupId>
+                        <artifactId>micronaut-core-bom</artifactId>
+                        <version>4.7.0</version>
+                        <type>pom</type>
+                        <scope>import</scope>
+                    </dependency>
+                </dependencies>
+            </dependencyManagement>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>${build-helper.plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>add-host-src</id>
+                                <phase>generate-sources</phase>
+                                <goals><goal>add-source</goal></goals>
+                                <configuration>
+                                    <sources><source>framework/micronaut/src/main/java</source></sources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!-- Micronaut 的 bean 靠 APT 生成；须加 micronaut-inject-java 处理器 -->
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <configuration>
+                            <annotationProcessorPaths>
+                                <path>
+                                    <groupId>io.micronaut</groupId>
+                                    <artifactId>micronaut-inject-java</artifactId>
+                                    <version>4.7.0</version>
+                                </path>
+                            </annotationProcessorPaths>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <profile>
+            <id>quarkus</id>
+            <properties>
+                <!-- quarkus 的 fat jar **仍**是 Netty 入口；宿主经 quarkus-run.jar 起 -->
+                <hermitix.mainClass>com.bb_docs.hermitix.HermitixApplication</hermitix.mainClass>
+            </properties>
+            <dependencies>
+                <dependency>
+                    <groupId>io.quarkus</groupId>
+                    <artifactId>quarkus-arc</artifactId>
+                </dependency>
+                <dependency>
+                    <groupId>io.quarkus</groupId>
+                    <artifactId>quarkus-core</artifactId>
+                </dependency>
+            </dependencies>
+            <dependencyManagement>
+                <dependencies>
+                    <!-- netty 版本仲裁：netty-bom 必须在 quarkus-bom **之前**（BOM 顺序） -->
+                    <dependency>
+                        <groupId>io.netty</groupId>
+                        <artifactId>netty-bom</artifactId>
+                        <version>${netty.version}</version>
+                        <type>pom</type>
+                        <scope>import</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>io.quarkus</groupId>
+                        <artifactId>quarkus-bom</artifactId>
+                        <version>3.15.1</version>
+                        <type>pom</type>
+                        <scope>import</scope>
+                    </dependency>
+                </dependencies>
+            </dependencyManagement>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <version>${build-helper.plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>add-host-src</id>
+                                <phase>generate-sources</phase>
+                                <goals><goal>add-source</goal></goals>
+                                <configuration>
+                                    <sources><source>framework/quarkus/src/main/java</source></sources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <!-- Quarkus 应用经此插件构建（fast-jar → target/quarkus-app/）；须 extensions=true。
+                         **必须绑到 prepare-package（早于 shade 的 package）**：profile 的插件在
+                         effective-pom 里排在主 build 之后，若按默认 package 会 **在 shade 之后** 跑——
+                         此时 shade 已把 target/hermitix-*.jar 换成 uber-jar，Quarkus 增量化解析
+                         应用归档时会把「uber-jar + 各依赖 jar」同时当输入 → smallrye-config 等
+                         ServiceLoader 服务在同名双来源下装作「not a subtype」而崩。
+                         （原 framework/quarkus 分支插件声明在 shade 之前故无此问题。） -->
+                    <plugin>
+                        <groupId>io.quarkus.platform</groupId>
+                        <artifactId>quarkus-maven-plugin</artifactId>
+                        <version>3.15.1</version>
+                        <extensions>true</extensions>
+                        <executions>
+                            <execution>
+                                <phase>prepare-package</phase>
+                                <goals><goal>build</goal></goals>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+</project>
