@@ -3,7 +3,6 @@ package tasks
 import (
 	"fmt"
 	"time"
-	"strings"
 
 	"hermitix-orbit/tool/pkg/report"
 )
@@ -41,10 +40,9 @@ func runPerfPoolStrategyChecks(c *Checks, P string, sid int64) {
 		}
 		return id
 	}
-	// 幂等：清掉上一轮残留的冒烟池（同名 1005 根因），顺带解绑节点
+	// 幂等：清掉上一轮残留的冒烟池（同名 1005 根因），顺带解绑节点；名单与 resetSmokeData 兜底共用（S-274）
 	for _, row := range c.expectList("GET /api/v1/ops/pools（清残留）", c.get("/api/v1/ops/pools"), 0) {
-		if name := stringValue(row["name"]); strings.HasPrefix(name, "冒烟轮询池") || strings.HasPrefix(name, "冒烟最闲池") ||
-			strings.HasPrefix(name, "冒烟独占池") || strings.HasPrefix(name, "冒烟离线释放池") {
+		if name := stringValue(row["name"]); smokePoolPrefixMatch(name) {
 			_ = c.del(fmt.Sprintf("/api/v1/ops/pools/%d", numberValue(row["id"])))
 		}
 	}

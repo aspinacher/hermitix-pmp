@@ -186,6 +186,34 @@ func verifyPluginDigests(ids []string) error {
 	return nil
 }
 
+// verifyAllPluginDigests 全量核对：宿主 target/plugins/*.jar ↔ 容器 /app/plugins/*.jar
+// 逐个 sha256 一致（S-274，S-260 收口顺手项）——「app.jar 对了但插件包过期」正是
+// S-260 工件过期的形态，全量 deploy 后加这道哨兵。宿主没有插件产物（异常路径）时
+// 跳过并说明，不阻塞部署。
+func verifyAllPluginDigests() error {
+	outDir := pluginsOutDir()
+	entries, err := os.ReadDir(outDir)
+	if err != nil || len(entries) == 0 {
+		report.Info("跳过插件指纹核对（宿主无插件产物：%s）", outDir)
+		return nil
+	}
+	var ids []string
+	for _, e := range entries {
+		if !e.IsDir() && strings.HasSuffix(e.Name(), ".jar") {
+			ids = append(ids, strings.TrimSuffix(e.Name(), ".jar"))
+		}
+	}
+	if len(ids) == 0 {
+		report.Info("跳过插件指纹核对（宿主无插件产物）")
+		return nil
+	}
+	if err := verifyPluginDigests(ids); err != nil {
+		return err
+	}
+	report.Info("插件 jar 指纹 %d/%d 一致", len(ids), len(ids))
+	return nil
+}
+
 // pluginDeployStamp 记一次增量发布（写进 var/bg/，供 status 查）。
 func pluginDeployStamp(ids []string) {
 	dir := filepath.Join(RepoRoot(), "var", "bg")

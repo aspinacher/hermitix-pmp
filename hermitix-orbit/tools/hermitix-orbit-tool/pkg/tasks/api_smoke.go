@@ -486,6 +486,21 @@ func smokeAgainst(cfg *config.Config, baseURL, only string, keep bool) error {
 // 只删 fixtures 点名的那几条（ops 域的机器 / 动作 / 编排 / 制品）——按名字删而不是
 // 清表：真实业务数据可能与冒烟数据同库，清表会误伤。删失败只警告不中断（空表也报警
 // 会让首次运行看起来很糟）。
+// smokePoolPrefixes：冒烟自建 perf 池的统一名单（S-274）——perf_pool2 预清与 resetSmokeData 兜底共用，防两处漂移。
+func smokePoolPrefixes() []string {
+	return []string{"冒烟轮询池", "冒烟最闲池", "冒烟独占池", "冒烟离线释放池"}
+}
+
+// smokePoolPrefixMatch：池名是否命中冒烟白名单前缀。
+func smokePoolPrefixMatch(name string) bool {
+	for _, prefix := range smokePoolPrefixes() {
+		if strings.HasPrefix(name, prefix) {
+			return true
+		}
+	}
+	return false
+}
+
 func resetSmokeData(c *Checks) {
 	report.Header("清理上一轮冒烟数据")
 	removed := 0
@@ -549,6 +564,25 @@ func resetSmokeData(c *Checks) {
 						c.truthy("POST .../executions/{id}/report（清场交割）", false,
 							fmt.Sprintf("executionId=%d code=%d msg=%s", eid, v.Code, v.Message))
 					}
+				}
+			}
+		}
+	}
+	// perf 池兜底清理（S-274）：批中途被杀时 perf_pool2 的 defer 不执行，残留的「冒烟*」池
+	// 会漏到下一轮（预清虽能兜住，但全局清场负责让任意时刻的库回到干净基线）。只删冒烟前缀
+	// 池（白名单，共享环境不碰用户自建池）；池不存在（全新库/已清）幂等容忍。
+	if resp := c.get("/api/v1/ops/pools"); resp.StatusCode == 200 {
+		if body := map[string]any{}; json.Unmarshal([]byte(resp.Body), &body) == nil {
+			if code, _ := body["code"].(float64); code == 0 {
+				pools := 0
+				for _, row := range c.expectList("GET /api/v1/ops/pools（清场清点）", resp, 0) {
+						if smokePoolPrefixMatch(stringValue(row["name"])) {
+						c.delExpect("DELETE /api/v1/ops/pools/{id}（清场兜底）", fmt.Sprintf("/api/v1/ops/pools/%d", numberValue(row["id"])), 0)
+						pools++
+					}
+				}
+				if pools > 0 {
+					report.Info("清场：删除残留冒烟池 %d 个", pools)
 				}
 			}
 		}

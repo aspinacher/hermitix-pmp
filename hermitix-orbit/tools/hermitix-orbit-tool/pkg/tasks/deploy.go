@@ -187,6 +187,10 @@ func runDeployFull(opts []config.Option, args []string) error {
 	if err := verifyBuildHash(base); err != nil {
 		return err
 	}
+	// 插件 jar 指纹核对（S-274）：宿主 target/plugins/*.jar ↔ 容器逐个 sha256 一致。
+	if err := verifyAllPluginDigests(); err != nil {
+		return err
+	}
 	extra := ""
 	if !noObservability {
 		extra = "（含可观测栈：Prometheus / Grafana / InfluxDB）"
