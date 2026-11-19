@@ -75,6 +75,10 @@ if (inst) {
   await page.goto(`${SHELL}/mock/ide/${inst}`, { waitUntil: 'networkidle' })
   await page.waitForTimeout(3000)
 
+  // S-236 起树默认收起——本脚本断言的是展开态语义，进门先全部展开
+  await page.locator('button:has-text("全部展开")').click()
+  await page.waitForTimeout(700)
+
   // ① 树结构
   check('① 左树用了 antd Tree', (await page.locator('.ant-tree').count()) > 0)
   const txns = await txnNodes().count()

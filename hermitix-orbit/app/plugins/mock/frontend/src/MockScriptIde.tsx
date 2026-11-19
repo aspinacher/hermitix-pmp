@@ -279,6 +279,7 @@ export default function MockScriptIde({ http, hasPermission, navigate, params }:
         if (payload.order !== undefined) payload.orderIndex = payload.order
         delete payload.order
       }
+      console.log('[S98B-DEBUG] save payload=', JSON.stringify(payload), 'activeKind=', active.kind)
       await http.put(`/api/v1/mock-instances/${instanceId}/rules/${activeRule.id}`, payload)
       await loadRules(instanceId)
       setStatus(`已保存 ${active.txnName}/${active.label}`)

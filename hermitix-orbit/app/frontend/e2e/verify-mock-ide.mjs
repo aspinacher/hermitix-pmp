@@ -109,8 +109,8 @@ try {
   // 注意 antd 会在两个汉字间插一个空格（文案实为「保 存」），故用正则而非等值匹配
   const saveButton = page.getByRole('button', { name: /保\s*存/ })
   await saveButton.waitFor({ state: 'attached' })
-  const dirtyShown = await page.locator('text=●').first().isVisible().catch(() => false)
-  if (!dirtyShown) throw new Error('编辑后未出现脏标记（●）——Monaco 没聚焦或 onChange 没连上')
+  const dirtyShown = await page.locator('text=•').first().isVisible().catch(() => false)
+  if (!dirtyShown) throw new Error('编辑后未出现脏标记（•）——Monaco 没聚焦或 onChange 没连上')
   await saveButton.click()
   await page.waitForTimeout(2000)
   console.log('✓ 编辑 + 保存（脏标记已出现）')
