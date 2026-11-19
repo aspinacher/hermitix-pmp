@@ -40,10 +40,10 @@ const inst = await page.evaluate(async (stamp) => {
   const t = sessionStorage.getItem('hermitix-orbit.token')
   const h = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }
   const list = await (await fetch('/api/v1/mock-instances', { headers: h })).json()
-  const first = (list.data ?? [])[0]
+  const first = (list.data?.list ?? list.data ?? [])[0]  // S-234 分页化：data 为 {list,total}
   if (!first) return null
   const rules = await (await fetch(`/api/v1/mock-instances/${first.id}/rules`, { headers: h })).json()
-  if ((rules.data ?? []).length === 0) {
+  if ((rules.data?.list ?? rules.data ?? []).length === 0) {
     await fetch(`/api/v1/mock-instances/${first.id}/rules`, {
       method: 'POST', headers: h,
       body: JSON.stringify({ name: `s171-${stamp}`, method: 'GET', path: '/api/s171',
@@ -54,7 +54,8 @@ const inst = await page.evaluate(async (stamp) => {
 }, STAMP)
 await page.evaluate(() => localStorage.setItem('hermitix-orbit.workspace', JSON.stringify({
   project: { slug: 'pay', name: '支付' }, workType: 'performance' })))
-await page.goto(`${SHELL}/mock/ide${inst ? `?instance=${inst}` : ''}`, { waitUntil: 'networkidle' })
+if (!inst) { console.log('✗ 无挡板实例（先跑 api_smoke 建 fixtures）'); process.exit(1) }
+await page.goto(`${SHELL}/mock/ide/${inst}`, { waitUntil: 'networkidle' })
 await page.waitForTimeout(3500)
 
 const m = await page.evaluate(() => {
@@ -110,7 +111,7 @@ if (inst) {
     const t = sessionStorage.getItem('hermitix-orbit.token')
     const h = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }
     const rules = await (await fetch(`/api/v1/mock-instances/${id}/rules`, { headers: h })).json()
-    for (const r of rules.data ?? []) {
+    for (const r of rules.data?.list ?? rules.data ?? []) {
       if (r.name === `s171-${stamp}`) {
         await fetch(`/api/v1/mock-instances/${id}/rules/${r.id}`, { method: 'DELETE', headers: h })
       }

@@ -55,10 +55,10 @@ const inst = await page.evaluate(async (seed) => {
   const t = sessionStorage.getItem('hermitix-orbit.token')
   const h = { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t }
   const list = await (await fetch('/api/v1/mock-instances', { headers: h })).json()
-  const first = (list.data ?? [])[0]
+  const first = (list.data?.list ?? list.data ?? [])[0]
   if (!first) return null
   const rules = await (await fetch(`/api/v1/mock-instances/${first.id}/rules`, { headers: h })).json()
-  if ((rules.data ?? []).length === 0) {
+  if ((rules.data?.list ?? rules.data ?? []).length === 0) {
     await fetch(`/api/v1/mock-instances/${first.id}/rules`, {
       method: 'POST', headers: h,
       body: JSON.stringify({ name: seed, method: 'GET', path: `/api/${seed}`,
@@ -72,7 +72,7 @@ check('前置：有可用的挡板实例', inst !== null, `instance=${inst}`)
 if (inst) {
   // try/finally：**中途失败也要清掉本条造的 fixture**——否则每挂一次就在（跨 deploy 的）库里留一条垃圾
   try {
-  await page.goto(`${SHELL}/mock/ide?instance=${inst}`, { waitUntil: 'networkidle' })
+  await page.goto(`${SHELL}/mock/ide/${inst}`, { waitUntil: 'networkidle' })
   await page.waitForTimeout(3000)
 
   // ① 树结构

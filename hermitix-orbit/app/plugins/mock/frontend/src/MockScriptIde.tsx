@@ -9,7 +9,7 @@ import {
   SettingOutlined,
 } from '@ant-design/icons'
 import type { MenuProps, TreeDataNode } from 'antd'
-import { CodeEditor, showError } from '@hermitix-orbit/plugin-ui'
+import { CodeEditor, showError, Workbench } from '@hermitix-orbit/plugin-ui'
 import type { PluginPageProps } from '@hermitix-orbit/plugin-ui'
 import {
   BUILTIN_DEPLOY, BUILTIN_STOP,
@@ -829,11 +829,9 @@ export default function MockScriptIde({ http, hasPermission, navigate, params }:
   }
 
   return (
-    <div style={{
-      display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0,
-      background: token.colorBgContainer, border: `1px solid ${token.colorBorderSecondary}`,
-      borderRadius: token.borderRadiusLG, overflow: 'hidden',
-    }}>
+    <Workbench
+      header={
+        <>
       {/* 标题栏：**实例上下文进标题**（S-225 §1.5）——「正在编辑哪个挡板」是标题的一部分，
           不是工具条上的一个控件。工具条只留**动作**。 */}
       <div style={{
@@ -926,9 +924,10 @@ export default function MockScriptIde({ http, hasPermission, navigate, params }:
         <Button size="small" icon={<ApartmentOutlined />}
           onClick={() => { setPoolDrawer(true); void loadNodesAndPools() }}>环境池</Button>
       </div>
-
-      {/* 主体：左树 + 右编辑器 */}
-      <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
+        </>
+      }
+      sidebar={
+        <>
         {/* **右键菜单用 antd Dropdown**（S-236）：受控（`open` 随 `ctxMenu`），
             触发方式是 contextMenu ⇒ 位置由 antd 算，样式与全站菜单同一套。
             此前是**手搓的 div 浮层**（自己定位、自己画阴影圆角、悬停反色突兀）
@@ -1013,44 +1012,16 @@ export default function MockScriptIde({ http, hasPermission, navigate, params }:
           )}
         </div>
         </Dropdown>
-          {/* 标签栏。**双击空白处 = 新建交易**（VS Code 习惯）：点在标签之间的空隙才算 */}
-          {/* **实例状态面板**（S-221）：运行时与交易**两条线**分开显示（细节见组件内注释） */}
-
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-          <div
-            onDoubleClick={(event) => {
-              if ((event.target as HTMLElement).closest('[data-ide-tab]')) return
-              if (canManage) openCreateTxn()
-            }}
-            style={{
-              display: 'flex', overflowX: 'auto',
-              borderBottom: `1px solid ${token.colorBorderSecondary}`, background: token.colorFillQuaternary,
-            }}
-          >
-            {open.map((file) => {
-              const isActive = activeKey === file.key
-              const isDirty = drafts[file.key] !== undefined
-              return (
-                <div key={file.key} data-ide-tab={file.key}
-                  onClick={() => setActiveKey(file.key)}
-                  style={{
-                    display: 'flex', alignItems: 'center', gap: 6, padding: '5px 12px', fontSize: 12,
-                    cursor: 'pointer', whiteSpace: 'nowrap',
-                    background: isActive ? token.colorBgContainer : 'transparent',
-                    borderBottom: isActive ? `2px solid ${token.colorPrimary}` : '2px solid transparent',
-                    color: isActive ? token.colorText : token.colorTextSecondary,
-                  }}
-                >
-                  {file.txnName}/{file.label}{isDirty ? ' •' : ''}
-                  <span onClick={(event) => { event.stopPropagation(); closeFile(file.key) }}
-                    style={{ color: token.colorTextTertiary }}>×</span>
-                </div>
-              )
-            })}
-          </div>
-
-          <MockInstanceStatus instance={instance} rules={rules} />
-
+        </>
+      }
+      tabs={open.map((file) => ({ key: file.key, label: `${file.txnName}/${file.label}`, dirty: drafts[file.key] !== undefined }))}
+      activeKey={activeKey}
+      onSelectTab={setActiveKey}
+      onCloseTab={closeFile}
+      onTabBarDoubleClick={() => { if (canManage) openCreateTxn() }}
+      statusPanel={<MockInstanceStatus instance={instance} rules={rules} />}
+      editor={
+        <>
           {/* **编辑器空白处**的右键菜单（S-236）：单独一个 antd Dropdown——
               它在**树容器之外**（右侧编辑区），收不到树那个 Dropdown 的 contextMenu。
               ⚠️ **Monaco 内部有自己的右键菜单**（复制 / 粘贴 / 格式化），不该被抢——
@@ -1079,9 +1050,10 @@ export default function MockScriptIde({ http, hasPermission, navigate, params }:
             )}
           </div>
           </Dropdown>
-        </div>
-      </div>
-
+        </>
+      }
+      statusBar={
+        <>
       {/* 状态栏 */}
       <div style={{
         display: 'flex', alignItems: 'center', gap: 12, padding: '4px 12px', fontSize: 12,
@@ -1098,7 +1070,9 @@ export default function MockScriptIde({ http, hasPermission, navigate, params }:
         <span style={{ flex: 1 }} />
         <span>{status}</span>
       </div>
-
+        </>
+      }
+    >
       {/* 右键菜单：antd Dropdown（受控），挂在左树容器上——见上面的 <Dropdown>。 */}
 
       {/* 新建 / 重命名交易（S-172：替换原先的 window.prompt） */}
@@ -1227,6 +1201,6 @@ export default function MockScriptIde({ http, hasPermission, navigate, params }:
           </Form.Item>
         </Form>
       </Modal>
-    </div>
+    </Workbench>
   )
 }

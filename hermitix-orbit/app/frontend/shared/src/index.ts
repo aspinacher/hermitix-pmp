@@ -183,3 +183,5 @@ export { default as PageRenderer, pageTitle, blockCount, referencedBlocks, layou
 export type { PageSpec, PageLayout, BlockSlot } from './page/PageRenderer'
 // **运行时配置**（S-232 P1 分离部署）：插件页据此拼后端地址（webhook 这类后端语义的 URL 不能拼前端 origin）。
 export { runtimeConfig, apiUrl, type RuntimeConfig } from '../../src/api/runtimeConfig'
+
+export * from './Workbench'

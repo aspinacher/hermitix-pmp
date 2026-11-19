@@ -83,10 +83,10 @@ try {
   if (rule.json.code !== 0) throw new Error(`建交易失败：${rule.json.message}`)
 
   // 打开 IDE（URL 带 instance/rule → 进门自动选中并打开脚本）
-  await page.goto(`${SHELL}/mock/ide?instance=${instanceId}&rule=${rule.json.data.id}`,
+  await page.goto(`${SHELL}/mock/ide/${instanceId}?rule=${rule.json.data.id}`,
     { waitUntil: 'networkidle' })
-  await page.waitForSelector('text=挡板脚本 IDE', { timeout: 20000 })
-  console.log('✓ IDE 页渲染（挡板脚本 IDE）')
+  await page.waitForSelector('text=挡板脚本', { timeout: 20000 })
+  console.log('✓ IDE 页渲染（挡板脚本）')
 
   // 交易树应有该交易与两个虚拟文件
   await page.waitForSelector(`text=${TXN}`, { timeout: 15000 })
