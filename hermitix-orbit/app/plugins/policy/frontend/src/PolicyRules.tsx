@@ -16,7 +16,7 @@ export interface ProfileOption {
   id: number; scope: string; name: string; work_type?: string | null
 }
 
-/** 一条规则（后端 `kernel.policyRule.list` 原样返回，snake_case）。 */
+/** 一条规则（后端 `policy.rule.list` 原样返回，snake_case）。 */
 interface Rule {
   id: number; profile_id: number; code: string; type: string; target: string
   predicate: string; params?: string | null; strictness: string

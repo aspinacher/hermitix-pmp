@@ -273,57 +273,6 @@ create table if not exists sys_scheduler_lease (
     primary key (name)
 ) engine = InnoDB;
 
--- 测试流程规范：规范档（全局 GLOBAL / 项目 PROJECT × 工作类型）。建表只建不改。
-create table if not exists pm_policy_profile (
-    id          bigint      not null auto_increment,
-    scope       varchar(32) not null,               -- GLOBAL | PROJECT
-    project_id  bigint,                             -- scope=PROJECT 时必填
-    work_type   varchar(32),                        -- 工作类型（scope=PROJECT 时可指定；为空表示该项目全部类型）
-    name        varchar(128) not null,
-    enabled     tinyint     not null default 1,
-    create_time datetime(6),
-    update_time datetime(6),
-    primary key (id),
-    key idx_pm_policy_profile_scope (scope, project_id, work_type)
-) engine = InnoDB;
-
--- 测试流程规范：规则（属于某个规范档，由内置谓词库求值）
-create table if not exists pm_policy_rule (
-    id          bigint      not null auto_increment,
-    profile_id  bigint      not null,
-    code        varchar(128) not null,               -- 规则码，如 defect.transition.verified.requireCase
-    type        varchar(32) not null,                -- MANDATORY / GATE / TRANSITION / REVIEW
-    target      varchar(128) not null,               -- 作用对象：实体 + 动作，如 defect:transition
-    predicate   varchar(128) not null,               -- 内置谓词名（白名单），如 requiredField
-    params      text,                                -- 谓词参数 JSON
-    strictness  varchar(16) not null,                -- WARN | BLOCK
-    message     varchar(512),                        -- 违规提示文案
-    doc_url     varchar(512),                        -- 规范条目链接（可选）
-    enabled     tinyint     not null default 1,
-    create_time datetime(6),
-    update_time datetime(6),
-    primary key (id),
-    key idx_pm_policy_rule_profile (profile_id, enabled)
-) engine = InnoDB;
-
--- 测试流程规范：违规留痕（WARN 也留痕，对齐 ALCOA「可归因 / 同步记录」）
-create table if not exists pm_policy_violation (
-    id          bigint      not null auto_increment,
-    rule_code   varchar(128) not null,
-    subject     varchar(64),                           -- 被操作实体，如 defect
-    subject_id  varchar(64),                           -- 被操作实体 id
-    action      varchar(64),                           -- 动作，如 create / transition
-    outcome     varchar(32) not null,                  -- WARN | BLOCK_ALLOWED | BLOCKED
-    user_id     varchar(128),
-    project_id  bigint,
-    work_type   varchar(32),
-    detail      text,                                  -- 违规细节（JSON）
-    create_time datetime(6),
-    primary key (id),
-    key idx_pm_policy_violation_create (create_time),
-    key idx_pm_policy_violation_subject (subject, subject_id)
-) engine = InnoDB;
-
 -- 站内消息中心（S-79）：收件侧消息，**写入方唯一**＝内核 NotifyKit（各域声明事件、统一落此表）
 create table if not exists me_message (
     id            bigint       not null auto_increment,

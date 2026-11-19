@@ -18,7 +18,7 @@ public class PolicyRuleDelete implements ApiHandler {
     public Object handle(ScriptContext ctx) {
         long ruleId = ctx.pathId("ruleId");
         long profileId = ctx.pathId("profileId");
-        int removed = ctx.db.execute(ctx.sql("kernel.policyRule.delete"), List.of(ruleId, profileId));
+        int removed = ctx.db.execute(ctx.sql("policy.rule.delete"), List.of(ruleId, profileId));
         if (removed == 0) {
             return ctx.error(1004, "规则不存在（或不属于该规范档）");
         }

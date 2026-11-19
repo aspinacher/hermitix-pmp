@@ -53,9 +53,14 @@ class DefectAssignEventTests {
                     Path.of("app/plugins/defect/sql/defect.sql"), StandardCharsets.UTF_8));
         }
         // DefectCreate 走测试流程规范引擎（需内核 SQL 目录与 pm_policy_* 表）
-        if (!SqlCatalog.keys().contains("policy.rule.listEffective")) {
+        if (!SqlCatalog.keys().contains("kernel.config.all")) {
             SqlCatalog.loadText("kernel", Files.readString(
                     Path.of("app/backend/src/main/resources/db/sql/kernel.sql"), StandardCharsets.UTF_8));
+        }
+        // T-17b：policy 键迁插件源，defect 评估经插件源（未装载＝放行）
+        if (!SqlCatalog.keys().contains("policy.profile.list")) {
+            SqlCatalog.loadText("policy", Files.readString(
+                    Path.of("app/plugins/policy/sql/policy.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("defect-assign-event-test");
         PlatformConfig config = new PlatformConfig();
@@ -67,6 +72,8 @@ class DefectAssignEventTests {
                 Path.of("app/plugins/defect/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/policy/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

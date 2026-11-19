@@ -33,7 +33,7 @@ public class PolicyProfileUpsert implements ApiHandler {
 
         if (id <= 0) {
             long newId = ctx.db.insert(
-                    ctx.sql("kernel.policyProfile.insert"),
+                    ctx.sql("policy.profile.insert"),
                     new ArrayList<>(java.util.Arrays.asList(scope, projectId, workType, name.trim(),
                             enabled, now, now)));
             Map<String, Object> result = new LinkedHashMap<>();
@@ -43,7 +43,7 @@ public class PolicyProfileUpsert implements ApiHandler {
             return ctx.ok(result);
         }
 
-        ctx.db.execute(ctx.sql("kernel.policyProfile.update"),
+        ctx.db.execute(ctx.sql("policy.profile.update"),
                 new ArrayList<>(java.util.Arrays.asList(scope, projectId, workType, name.trim(),
                         enabled, now, id)));
         return ctx.ok(Map.of("id", id));

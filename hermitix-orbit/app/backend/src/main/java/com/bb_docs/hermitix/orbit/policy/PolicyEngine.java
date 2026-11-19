@@ -179,9 +179,15 @@ public final class PolicyEngine {
 
     /** 载入当前工作空间下的生效规则（全局 ∪ 项目，按 code 取更严），返回 {@code List<Map>}。 */
     public List<Map<String, Object>> effectiveRules(long projectId, String workType) {
-        List<Map<String, Object>> rows = db.list(
-                ctxSql("policy.rule.listEffective"),
-                java.util.Arrays.asList(projectId, workType == null ? "" : workType));
+        List<Map<String, Object>> rows;
+        try {
+            rows = db.list(
+                    ctxSql("policy.rule.listEffective"),
+                    java.util.Arrays.asList(projectId, workType == null ? "" : workType));
+        } catch (IllegalStateException unregistered) {
+            // 插件未装载＝键未登记（T-17b）：查无规则＝放行（语义自洽）
+            return List.of();
+        }
         // 按 code 合并，取更严的 strictness（BLOCK > WARN）
         Map<String, Map<String, Object>> merged = new LinkedHashMap<>();
         for (Map<String, Object> row : rows) {

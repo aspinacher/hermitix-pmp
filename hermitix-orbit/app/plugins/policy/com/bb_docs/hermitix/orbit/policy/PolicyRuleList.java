@@ -19,17 +19,17 @@ public class PolicyRuleList implements ApiHandler {
         // 先拼 where（` where 1 = 1`）再拼 whereProfile（以 ` and …` 开头）——
         // 不打底直接从 whereProfile 起拼会得到 `from pm_policy_rule and …`，
         // SQLite 宽容、MySQL 必 1064（S-25 / 上游 P-5）。
-        String where = ctx.sql("kernel.policyRule.where") + ctx.sql("kernel.policyRule.whereProfile");
+        String where = ctx.sql("policy.rule.where") + ctx.sql("policy.rule.whereProfile");
         String keyword = ctx.request.param("keyword");
         if (keyword != null && !keyword.isEmpty()) {
-            where += ctx.sql("kernel.policyRule.whereKeyword");
+            where += ctx.sql("policy.rule.whereKeyword");
             params.add("%" + keyword + "%");
             params.add("%" + keyword + "%");
         }
 
         Map<String, Object> page = ctx.db.page(
-                ctx.sql("kernel.policyRule.list") + where + ctx.sql("kernel.policyRule.listOrder"),
-                ctx.sql("kernel.policyRule.count") + where,
+                ctx.sql("policy.rule.list") + where + ctx.sql("policy.rule.listOrder"),
+                ctx.sql("policy.rule.count") + where,
                 params, ctx.getPageNum(), ctx.getPageSize());
         return ctx.ok(page);
     }

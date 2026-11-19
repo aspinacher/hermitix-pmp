@@ -78,7 +78,7 @@ public final class PolicyEnforcer {
 
             Map<String, Object> project = ctx.project;
             db.execute(
-                    ctx.sql("kernel.policyViolation.insert"),
+                    ctx.sql("policy.violation.insert"),
                     java.util.Arrays.asList(
                             v.ruleCode, subject, subjectId, action, outcome,
                             ctx.user == null ? null : ctx.user.get("userId"),

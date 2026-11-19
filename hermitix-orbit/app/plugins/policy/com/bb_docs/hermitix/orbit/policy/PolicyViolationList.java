@@ -13,10 +13,10 @@ public class PolicyViolationList implements ApiHandler {
     @Override
     public Object handle(ScriptContext ctx) {
         List<Object> params = new ArrayList<>();
-        String where = ctx.sql("kernel.policyViolation.where");
+        String where = ctx.sql("policy.violation.where");
         String keyword = ctx.request.param("keyword");
         if (keyword != null && !keyword.isEmpty()) {
-            where += ctx.sql("kernel.policyViolation.whereKeyword");
+            where += ctx.sql("policy.violation.whereKeyword");
             params.add("%" + keyword + "%");
             params.add("%" + keyword + "%");
         }
@@ -26,8 +26,8 @@ public class PolicyViolationList implements ApiHandler {
         }
 
         Map<String, Object> page = ctx.db.page(
-                ctx.sql("kernel.policyViolation.list") + where + ctx.sql("kernel.policyViolation.listOrder"),
-                ctx.sql("kernel.policyViolation.count") + where,
+                ctx.sql("policy.violation.list") + where + ctx.sql("policy.violation.listOrder"),
+                ctx.sql("policy.violation.count") + where,
                 params, ctx.getPageNum(), ctx.getPageSize());
         return ctx.ok(page);
     }

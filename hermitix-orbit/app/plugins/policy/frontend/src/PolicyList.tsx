@@ -9,7 +9,7 @@ import type { PluginPageProps } from '@hermitix-orbit/plugin-ui'
 import PolicyRules from './PolicyRules'
 import PolicyViolations from './PolicyViolations'
 
-/** 规范档（后端 `kernel.policyProfile.list` 原样返回，snake_case）。 */
+/** 规范档（后端 `policy.profile.list` 原样返回，snake_case）。 */
 interface Profile {
   id: number; scope: string; project_id?: number | null; work_type?: string | null
   name: string; enabled: number; create_time?: string | null

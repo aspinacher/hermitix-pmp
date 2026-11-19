@@ -39,9 +39,14 @@ class PolicyProfileUpsertTests {
 
     @BeforeAll
     static void openDatabase() throws Exception {
-        if (!SqlCatalog.keys().contains("kernel.policyProfile.insert")) {
+        if (!SqlCatalog.keys().contains("policy.rule.listEffective")) {
             SqlCatalog.loadText("kernel", Files.readString(
                     Path.of("app/backend/src/main/resources/db/sql/kernel.sql"), StandardCharsets.UTF_8));
+        }
+        // T-17b：policy 键迁插件源（同 JVM 静态目录已装载过则跳过，防重复键）
+        if (!SqlCatalog.keys().contains("policy.profile.list")) {
+            SqlCatalog.loadText("policy", Files.readString(
+                    Path.of("app/plugins/policy/sql/policy.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("policy-upsert-test");
         PlatformConfig config = new PlatformConfig();
@@ -51,6 +56,8 @@ class PolicyProfileUpsertTests {
         db = new DataAccess(database);
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/policy/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

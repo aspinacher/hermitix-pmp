@@ -45,14 +45,14 @@ public class PolicyRuleUpsert implements ApiHandler {
 
         if (ruleId <= 0) {
             long newId = ctx.db.insert(
-                    ctx.sql("kernel.policyRule.insert"),
+                    ctx.sql("policy.rule.insert"),
                     new ArrayList<>(java.util.Arrays.asList(profileId, code.trim(), type, target.trim(),
                             predicate.trim(), params, strictness.toUpperCase(),
                             message, docUrl, enabled, now, now)));
             return ctx.ok(Map.of("id", newId));
         }
 
-        ctx.db.execute(ctx.sql("kernel.policyRule.update"),
+        ctx.db.execute(ctx.sql("policy.rule.update"),
                 new ArrayList<>(java.util.Arrays.asList(profileId, code.trim(), type, target.trim(),
                         predicate.trim(), params, strictness.toUpperCase(), message, docUrl,
                         enabled, now, ruleId)));

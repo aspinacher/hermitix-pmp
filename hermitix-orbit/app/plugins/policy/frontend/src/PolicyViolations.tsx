@@ -3,7 +3,7 @@ import { Tag, Typography } from 'antd'
 import { DataTable, showError } from '@hermitix-orbit/plugin-ui'
 import type { PluginPageProps } from '@hermitix-orbit/plugin-ui'
 
-/** 一条违规留痕（后端 `kernel.policyViolation.list` 原样返回，snake_case）。 */
+/** 一条违规留痕（后端 `policy.violation.list` 原样返回，snake_case）。 */
 interface Violation {
   id: number; rule_code: string; subject?: string | null; subject_id?: string | null
   action?: string | null; outcome: string; user_id?: string | null; project_id?: number | null

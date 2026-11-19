@@ -11,7 +11,7 @@ public class PolicyProfileDelete implements ApiHandler {
     @Override
     public Object handle(ScriptContext ctx) {
         long id = ctx.pathId();
-        ctx.db.execute(ctx.sql("kernel.policyProfile.delete"), java.util.List.of(id));
+        ctx.db.execute(ctx.sql("policy.profile.delete"), java.util.List.of(id));
         return ctx.ok(Map.of("id", id));
     }
 }

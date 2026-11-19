@@ -42,6 +42,9 @@ class PolicyRuleDeleteTests {
         SqlCatalog.clear();
         SqlCatalog.loadText("kernel", Files.readString(
                 Path.of("app/backend/src/main/resources/db/sql/kernel.sql"), StandardCharsets.UTF_8));
+        // T-17b：policy 键迁插件源
+        SqlCatalog.loadText("policy", Files.readString(
+                Path.of("app/plugins/policy/sql/policy.sql"), StandardCharsets.UTF_8));
         Path root = TestTemp.dir("policy-rule-delete-test");
         PlatformConfig config = new PlatformConfig();
         config.dialect = "mysql";
@@ -50,6 +53,8 @@ class PolicyRuleDeleteTests {
         db = new DataAccess(database);
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/policy/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll
@@ -87,7 +92,7 @@ class PolicyRuleDeleteTests {
 
     /** 在 profileId 名下建一条规则，返回其 id。 */
     private long seedRule(long profileId) {
-        return db.insert(SqlCatalog.sql("kernel.policyRule.insert"), List.of(
+        return db.insert(SqlCatalog.sql("policy.rule.insert"), List.of(
                 profileId, "c-" + profileId, "BLOCK", "defect:transition", "requiredField",
                 "", "BLOCK", "m", "", 1, "2026-01-01 00:00:00", "2026-01-01 00:00:00"));
     }
