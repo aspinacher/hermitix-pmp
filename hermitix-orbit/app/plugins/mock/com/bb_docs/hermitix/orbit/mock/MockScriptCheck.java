@@ -275,7 +275,7 @@ public class MockScriptCheck {
         int depth = 0;
         boolean opened = false;
         for (int i = startLine; i < lines.size(); i++) {
-            String line = stripComment(lines.get(i));
+            String line = maskStrings(stripComment(lines.get(i))).masked();
             for (char c : line.toCharArray()) {
                 if (c == '{') {
                     depth++;
@@ -369,38 +369,14 @@ public class MockScriptCheck {
     private static void checkStrings(Rule rule, List<String> lines, List<Violation> found) {
         for (int i = 0; i < lines.size(); i++) {
             String line = stripComment(lines.get(i));
-            if (line.isEmpty()) {
-                continue;
-            }
-            // 引号计数须为偶数（同一行内成对）。转义引号（\"）不计入。
-            int singleQuotes = countUnescaped(line, '\'');
-            int doubleQuotes = countUnescaped(line, '"');
-            if (singleQuotes % 2 != 0 || doubleQuotes % 2 != 0) {
+            // 字符串感知：行尾仍在字符串里 = 引号未闭合（转义引号由扫描器正确跳过）
+            if (maskStrings(line).openAtEol()) {
                 found.add(new Violation(rule.code, rule.level, i + 1,
                         String.format(rule.message, i + 1)));
                 return;
             }
-        }
     }
 
-    /** 数一行里**未被转义**的某字符个数。 */
-    private static int countUnescaped(String line, char target) {
-        int count = 0;
-        for (int i = 0; i < line.length(); i++) {
-            if (line.charAt(i) != target) {
-                continue;
-            }
-            // 前面连续的反斜杠数是偶数 → 该引号未被转义
-            int backslashes = 0;
-            for (int j = i - 1; j >= 0 && line.charAt(j) == '\\'; j--) {
-                backslashes++;
-            }
-            if (backslashes % 2 == 0) {
-                count++;
-            }
-        }
-        return count;
-    }
 
     // ── 规则集与工具 ────────────────────────────────────────────────────
 
@@ -471,16 +447,64 @@ public class MockScriptCheck {
      * 不处理字符串里的 {@code //}（如 {@code "http://x"}）——那是误伤，
      * 但比「把 URL 当注释截断」轻：截断只影响本行的检查，不影响别的行。</p>
      */
+    /** 一行的扫描结果：引号字面量内字符替换为空格后的掩码 + 行尾是否仍在字符串里。 */
+    private record LineScan(String masked, boolean openAtEol) { }
+
+    /**
+     * 字符串感知逐字符扫描（修复：括号配平不跳过字符串字面量——mock 脚本返回 JSON 时
+     * body('{"from"}') 的花括号被计入配平 → 误拒保存）。
+     * 引号字面量内（'…' / "…"）一切字符替换为空格（引号本身保留）；
+     * 反斜杠转义跳过下一字符；三引号字符串暂不支持（已知限制）。
+     */
+    private static LineScan maskStrings(String line) {
+        StringBuilder masked = new StringBuilder(line.length());
+        char openQuote = 0;
+        boolean escaped = false;
+        for (int i = 0; i < line.length(); i++) {
+            char c = line.charAt(i);
+            if (escaped) {
+                masked.append(openQuote != 0 ? ' ' : c);
+                escaped = false;
+                continue;
+            }
+            if (c == '\\') {
+                escaped = true;
+                masked.append(openQuote != 0 ? ' ' : c);
+                continue;
+            }
+            if (openQuote != 0) {
+                if (c == openQuote) {
+                    openQuote = 0;
+                    masked.append(c);
+                } else {
+                    masked.append(' ');
+                }
+                continue;
+            }
+            if (c == '\'' || c == '\"') {
+                openQuote = c;
+                masked.append(c);
+                continue;
+            }
+            masked.append(c);
+        }
+        return new LineScan(masked.toString(), openQuote != 0);
+    }
+
+    /** 在掩码行上找第一条注释（// 或 #）的起点——字符串内的不算。返回 -1 表示无注释。 */
+    private static int firstCommentIndex(String maskedLine) {
+        int slash = maskedLine.indexOf("//");
+        int hash = maskedLine.indexOf('#');
+        if (slash >= 0 && hash >= 0) {
+            return Math.min(slash, hash);
+        }
+        return slash >= 0 ? slash : hash;
+    }
+
     static String stripComment(String line) {
-        int slash = line.indexOf("//");
-        int hash = line.indexOf('#');
-        int cut = -1;
-        if (slash >= 0) {
-            cut = slash;
-        }
-        if (hash >= 0 && (cut < 0 || hash < cut)) {
-            cut = hash;
-        }
+        // 字符串感知（修复误伤：字符串里的 "//"（如 URL）不再是注释）
+        String masked = maskStrings(line).masked();
+        int cut = firstCommentIndex(masked);
         return cut < 0 ? line : line.substring(0, cut);
     }
 }

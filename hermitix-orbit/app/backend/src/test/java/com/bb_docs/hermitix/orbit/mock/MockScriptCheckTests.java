@@ -7,6 +7,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -38,6 +39,41 @@ class MockScriptCheckTests {
                 .filter(v -> v.code.equals(code))
                 .findFirst()
                 .orElse(null);
+    }
+
+    /** 引号里的 JSON 花括号不计入配平（S-274 批修复：括号检查不跳过字符串字面量的功能 bug）。 */
+    @Test
+    void jsonBracesInsideStringDoNotBreakBalance() {
+        String script = "void execute(request, response) {\n"
+            + "  response.status(201).body('{\"from\":\"ide\"}')\n"
+            + "}\n";
+        List<MockScriptCheck.Violation> found = MockScriptCheck.check(script, "groovy", rules());
+        assertNull(find(found, "MOCK.SYNTAX.BRACKET_UNBALANCED"),
+                "字符串字面量里的 JSON 花括号不该被判失衡：" + found);
+    }
+
+    @Test
+    void trulyUnbalancedBracketsStillReported() {
+        String script = "void execute(request, response) {\n  response.status(200)" + "\n";
+        MockScriptCheck.Violation hit = find(
+                MockScriptCheck.check(script, "groovy", rules()), "MOCK.SYNTAX.BRACKET_UNBALANCED");
+        assertNotNull(hit, "真失衡要照报");
+    }
+
+    @Test
+    void escapedQuoteInsideStringDoesNotBreakStrings() {
+        String script = "void execute(request, response) {\n"
+            + "  response.body('it\'s ok')\n"
+            + "}\n";
+        assertNull(find(MockScriptCheck.check(script, "groovy", rules()), "MOCK.SYNTAX.STRING_UNTERMINATED"),
+                "转义引号不该被判未闭合");
+    }
+
+    @Test
+    void unterminatedStringStillReported() {
+        String script = "void execute(request, response) {\n  response.body('未闭合\n}" + "\n";
+        assertNotNull(find(MockScriptCheck.check(script, "groovy", rules()), "MOCK.SYNTAX.STRING_UNTERMINATED"),
+                "字符串未闭合要照报");
     }
 
     @Test
