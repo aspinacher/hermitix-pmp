@@ -44,7 +44,7 @@ const ADMIN = { username: process.env.ADMIN_USER ?? 'admin', password: process.e
 const STAMP = Date.now()
 const INSTANCE = `IDE冒烟挡板${STAMP % 100000}`
 const TXN = `ide${STAMP % 100000}`
-const SCRIPT = `void execute(request, response) {\n    response.status(201).body('{"from":"ide-${STAMP}"}')\n}\n`
+const SCRIPT = `void execute(request, response) {\n    response.status(201).body('{"from":"ide-${STAMP}"}')\n}`
 
 const browser = await chromium.launch({ channel: 'chromium' })
 const page = await browser.newPage()
@@ -103,6 +103,8 @@ try {
   await page.keyboard.press('Control+A')
   await page.keyboard.press('Delete')
   await page.keyboard.insertText(SCRIPT)
+// Monaco autoClosingBrackets 会在 insertText 后补一个 }，退格删掉（读回实证：脚本末尾多 }）
+await page.keyboard.press('Backspace')
   await page.waitForTimeout(400)
 
   // 保存（点顶栏「保存」；先确认已变脏——按钮 disabled 到 dirty 为止，点不动会静默超时）。
