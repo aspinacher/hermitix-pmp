@@ -279,6 +279,7 @@ export default function MockScriptIde({ http, hasPermission, navigate, params }:
         if (payload.order !== undefined) payload.orderIndex = payload.order
         delete payload.order
       }
+      await http.put(`/api/v1/mock-instances/${instanceId}/rules/${activeRule.id}`, payload)
       await loadRules(instanceId)
       setStatus(`已保存 ${active.txnName}/${active.label}`)
       message.success('已保存')
