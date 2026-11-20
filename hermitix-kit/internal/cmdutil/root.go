@@ -68,17 +68,22 @@ mock 域命令(hermitix-mock,蓝本 mock 仓 tools/hutil——高频原生、低
   hx mock e2e-smoke      端到端冒烟(真实进程,八模式 40 项基线)
   hx mock <低频动作>      按 projects.yml 的 actions 表透传(cov/docs/packaging/dist/...)
 
-项目定义在 config/projects.yml:新增项目只加配置,不改核心代码。`,
+项目定义在 config/projects.yml:新增项目只加配置,不改核心代码。
+
+htpc 域命令(hermitix-htpc,蓝本 scripts/gate3.sh):
+  hx htpc gate3     门3 全套核验:16 插件关键端点批量真跑(33 项 PASS/FAIL)
+`,
 		SilenceUsage:  true,
 		SilenceErrors: true, // 统一在 Execute 打印,便于控制退出码
 	}
 	root.AddGroup(&cobra.Group{ID: "common", Title: "通用命令"})
 	root.AddGroup(&cobra.Group{ID: "seed", Title: "seed 域命令(hermitix-seed)"})
 	root.AddGroup(&cobra.Group{ID: "mock", Title: "mock 域命令(hermitix-mock)"})
+	root.AddGroup(&cobra.Group{ID: "htpc", Title: "htpc 域命令(hermitix-htpc)"})
 	root.AddCommand(
 		newDoctorCmd(), newBuildCmd(), newToolsCmd(),
 		newFileCmd(), newDepsCmd(), newProbeCmd(), newRunCmd(),
-		newSeedCmd(), newMockCmd(),
+		newSeedCmd(), newMockCmd(), newHtpcCmd(),
 	)
 	return root
 }
