@@ -206,12 +206,26 @@ public class ExecutionClaim implements ApiHandler {
         // 不把内容塞进 Base64 信封（省带宽、省平台内存）。本地存储 / 生成失败 → downloadUrl 为空，
         // 执行机回落到内容接口；**存储键不下发**（只给直取用的 URL）。
         List<Map<String, Object>> files = new ArrayList<>();
+        // S-98b 遗留修复：**JMX 以「生效脚本版本」为准**——结构化编辑/保存只落版本链（S-103），
+        // perf_scenario_file 行只在上传时写；此前执行机按文件行拿字节 → 编辑保存的版本永远到不了
+        // 执行机（实证：agent 收到 4759 字符旧 JMX，平台 current 已是 12630 自愈版）。
+        Map<String, Object> activeScript = JmxSource.latestScript(ctx, execution.get("scenarioId") instanceof Number
+                ? ((Number) execution.get("scenarioId")).longValue() : -1L, projectId,
+                PerfSupport.text(execution.get("workType"), ""));
+        boolean scriptServed = false;
         for (Map<String, Object> row : fileRows) {
             Map<String, Object> file = new LinkedHashMap<>();
             file.put("id", row.get("id"));
             file.put("kind", row.get("kind"));
             file.put("filename", row.get("filename"));
-            file.put("downloadUrl", presignDownload(ctx, row.get("storedPath")));
+            boolean isJmx = "JMX".equals(row.get("kind"));
+            if (isJmx && !scriptServed && activeScript != null) {
+                // 生效版本的脚本字节（latestScript 回 {filename, storedPath}）——直接对准版本的 stored_path
+                file.put("downloadUrl", presignDownload(ctx, activeScript.get("storedPath")));
+                scriptServed = true;
+            } else {
+                file.put("downloadUrl", presignDownload(ctx, row.get("storedPath")));
+            }
             files.add(file);
         }
         result.put("files", files);
