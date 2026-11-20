@@ -24,7 +24,7 @@ import MockInstanceStatus from './MockInstanceStatus'
 import MockEnvPoolDrawer from './MockEnvPoolDrawer'
 import { listRows } from './listRows'
 import {
-  metaText, parseMeta, SCRIPT_SKELETON, RUNTIME_LINE_HINT, TXN_LINE_HINT,
+  buildSavePayload, metaText, parseMeta, SCRIPT_SKELETON, RUNTIME_LINE_HINT, TXN_LINE_HINT,
 } from './ideTypes'
 import type { IdeContextMenu, MockRuleRow, TxnTreeNode, VFile } from './ideTypes'
 

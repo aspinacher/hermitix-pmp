@@ -185,3 +185,4 @@ export type { PageSpec, PageLayout, BlockSlot } from './page/PageRenderer'
 export { runtimeConfig, apiUrl, type RuntimeConfig } from '../../src/api/runtimeConfig'
 
 export * from './Workbench'
+export * from './WorkbenchAdapter'

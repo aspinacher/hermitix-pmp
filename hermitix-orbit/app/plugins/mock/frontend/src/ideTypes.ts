@@ -172,3 +172,29 @@ export function languageLabel(language: string): string {
   return language === 'ini' ? 'ini（nginx 近似）' : language
 }
 
+
+
+/**
+ * 保存载荷构建（S-98b W2 抽取）：虚拟文件文本 → 规则更新载荷。
+ * script 文件 → scriptMode:1 + 全文；meta 文件 → parseMeta 解析回写声明字段。
+ * saveActive 与 WorkbenchAdapter.writeFile 共用——「所见即所发」的单一实现。
+ */
+export function buildSavePayload(rule: MockRuleRow, kind: 'meta' | 'script', text: string): Record<string, unknown> {
+  const payload: Record<string, unknown> = {
+    name: rule.name, method: rule.method, path: rule.path,
+    respStatus: rule.respStatus, respHeaders: rule.respHeaders,
+    respBody: rule.respBody, delayMs: rule.delayMs,
+    enabled: rule.enabled === 1, orderIndex: rule.orderIndex,
+    scriptMode: rule.scriptMode ?? 0, scriptBody: rule.scriptBody ?? '',
+  }
+  if (kind === 'script') {
+    payload.scriptMode = 1
+    payload.scriptBody = text
+  } else {
+    Object.assign(payload, parseMeta(text))
+    if (payload.enabled !== undefined) payload.enabled = Boolean(payload.enabled)
+    if (payload.order !== undefined) payload.orderIndex = payload.order
+    delete payload.order
+  }
+  return payload
+}
