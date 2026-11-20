@@ -19,6 +19,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
+
+import tools.jackson.databind.ObjectMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -59,9 +62,14 @@ class ExecutionReportSaveTests {
         db = new DataAccess(database);
         database.runScript(Files.readString(
                 Path.of("app/plugins/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
-        // 释放并发位要写 executor_node（执行机表在 executor 插件里）
+        // S-309 R2：释放并发位写 Machine.status（ops_resource 在 ops 插件 V1+V2 里）
+        // V2 迁移引用 executor_node（旧执行机表）——须先建
         database.runScript(Files.readString(
                 Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll
@@ -153,10 +161,9 @@ class ExecutionReportSaveTests {
     }
 
     @Test
-    void releasesExecutorNodeSlotAndDeletesHoldingRow() {
+    void releasesExecutorNodeSlotAndDeletesHoldingRow() throws Exception {
         seedExecution();
-        long nodeId = db.insert("insert into executor_node (name, running_tasks, concurrency)"
-                + " values ('执行机A', 2, 4)", List.of());
+        long nodeId = seedMachine("执行机A", 2);
         db.execute("insert into perf_execution_node (execution_id, node_id) values (?, ?)",
                 List.of(EXECUTION, nodeId));
 
@@ -167,10 +174,9 @@ class ExecutionReportSaveTests {
     }
 
     @Test
-    void withoutHoldingRowLeavesNodeCountAlone() {
+    void withoutHoldingRowLeavesNodeCountAlone() throws Exception {
         seedExecution();
-        long nodeId = db.insert("insert into executor_node (name, running_tasks, concurrency)"
-                + " values ('执行机B', 3, 4)", List.of());
+        long nodeId = seedMachine("执行机B", 3);
 
         run(body(Map.of()));
 
@@ -197,9 +203,20 @@ class ExecutionReportSaveTests {
                 + " values (?, ?, ?, ?, 'RUNNING', 'alice')", List.of(EXECUTION, PROJECT, TYPE, SCENARIO));
     }
 
-    private static int runningTasks(long nodeId) {
-        return ((Number) db.one("select running_tasks as r from executor_node where id = ?", List.of(nodeId))
-                .get("r")).intValue();
+    /** S-309 R2：并发位种子=Machine 资源行。 */
+    private static long seedMachine(String name, int runningTasks) {
+        return db.insert("insert into ops_resource (kind, name, namespace, labels, spec, status, generation, uid, creator, create_time, modify_time) "
+                + "values ('Machine', ?, 'default', '{\"domain\":\"perf\"}', '{\"concurrency\":4}', '{\"phase\":\"ONLINE\",\"runningTasks\":" + runningTasks + "}', 1, ?, 'test', now(6), now(6))",
+                List.of(name, UUID.randomUUID().toString().replace("-", "")));
+    }
+
+    /** S-309 R2：占用位活在 Machine.status JSON（H2 读回字符串/byte[] 都认）。 */
+    @SuppressWarnings("unchecked")
+    private static int runningTasks(long nodeId) throws Exception {
+        Object raw = db.one("select status as s from ops_resource where id = ?", List.of(nodeId)).get("s");
+        String text = raw instanceof byte[] bytes ? new String(bytes, StandardCharsets.UTF_8) : String.valueOf(raw);
+        Map<String, Object> status = new ObjectMapper().readValue(text, Map.class);
+        return ((Number) status.get("runningTasks")).intValue();
     }
 
     private static Map<String, Object> body(Map<String, Object> fields) {

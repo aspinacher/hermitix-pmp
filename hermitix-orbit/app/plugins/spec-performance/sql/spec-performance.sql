@@ -17,16 +17,9 @@ select id from sys_project_iteration where id = ? and project_id = ? and is_dele
 select id, name, code, status from sys_project_iteration where project_id = ? and is_deleted = 0 order by (start_date is null), start_date desc, id desc
 
 -- name: spec-performance.node.get
-select id, name, json_value(status, '$.phase') as status, cast(json_value(spec, '$.concurrency') as int) as concurrency, cast(json_value(status, '$.runningTasks') as int) as running_tasks from ops_resource where kind = 'Machine' and id = ?
--- name: spec-performance.node.heartbeat
--- S-309 R2：H2/MySQL 双兼容——整列写由 handler 读改写
-update ops_resource set status = ?, modify_time = ? where kind = 'Machine' and id = ?
--- name: spec-performance.node.incRunning
-update ops_resource set status = ?, modify_time = ? where kind = 'Machine' and id = ?
--- name: spec-performance.node.decRunning
-update ops_resource set status = ?, modify_time = ? where kind = 'Machine' and id = ?
--- name: spec-performance.node.idExists
-select id from ops_resource where kind = 'Machine' and id = ?
+-- S-309 R2：执行机=Machine 资源（ops_resource）——spec/status 原文列直查，handler 侧 Jackson 拆装
+--（H2 实证：json_value/json_extract/json_set 不存在；json 列收字符串、读回 byte[]，方言函数一律不碰）
+select id, name, spec as "specJson", status as "statusJson" from ops_resource where kind = 'Machine' and id = ?
 
 -- name: spec-performance.scenario.idExists
 select id from perf_scenario where id = ? and project_id = ? and work_type = ? and is_deleted = 0
@@ -604,7 +597,7 @@ select id from ops_pool where id = ? and scope = 'TYPE' and project_id = ? and w
 select p.name, s.mode from ops_pool p left join ops_pool_sched s on s.pool_id = p.id where p.id = ? and p.is_deleted = 0
 
 -- name: spec-performance.poolNode.eligible
--- S-309 R2：成员节点=Machine 资源（池成员 node_id 已重映射到资源 id）——status 原文给 handler 解
+-- S-309 R2：成员节点=Machine 资源（R2 起建池即用资源 id；迁移期不做重映射）——status 原文给 handler 解
 select pn.node_id as "nodeId", pn.role as role,
        r.status as "statusJson", r.name as "machineName"
   from ops_pool_node pn
@@ -921,10 +914,6 @@ select id, engine_code as "engineCode", role_code as "roleCode", role_name as "r
  where is_deleted = 0 and (engine_code = ? or engine_code = '')
  order by is_execution desc, role_code;
 
-
--- name: spec-performance.execution.statusById
--- S-309 R2：Machine.status 原文（handler 读改写整列）
-select status as "statusJson" from ops_resource where kind = 'Machine' and id = ?
 
 -- name: spec-performance.node.updateStatus
 update ops_resource set status = ?, modify_time = ? where kind = 'Machine' and id = ?

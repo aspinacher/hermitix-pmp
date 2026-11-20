@@ -2,16 +2,20 @@
 -- 旧表在本节点保留只读（数据已迁入），R5 节点删除。
 -- 列名以 V1/show columns 实证为准（ops_node 无 access/creator；ops_action 无 creator；
 -- ops_pipeline 无 scope/creator；ops_run 用 trigger_by；ops_pool 无 domain 单列）。
+-- S-309 R2 修正：labels/annotations/spec/status/spec_schema 一律 **text**（原 json）——
+-- H2 实证：json 列对字符串参数（含 cast as json）一律「包成 JSON 字符串标量」而非解析，
+-- 参数化写入在 H2 上无法正确落对象；text 列双方言行为一致（json_object / 字符串参数都正常），
+-- 结构语义由 handler 侧 Jackson 序列化保证。存量库走小手术重建本表，无 checksum 冲突。
 
 create table if not exists ops_resource (
     id          bigint       not null auto_increment,
     kind        varchar(64)  not null,
     name        varchar(255) not null,
     namespace   varchar(64)  not null default 'default',
-    labels      json         null,
-    annotations json         null,
-    spec        json         null,
-    status      json         null,
+    labels      text         null,
+    annotations text         null,
+    spec        text         null,
+    status      text         null,
     generation  bigint       not null default 1,
     uid         varchar(64)  not null,
     creator     varchar(64),
@@ -26,11 +30,12 @@ create table if not exists ops_resource_kind (
     kind        varchar(64)  not null primary key,
     plural      varchar(64)  not null,
     description varchar(255),
-    spec_schema json         null,
+    spec_schema text         null,
     create_time datetime(6)
 ) engine = innodb default charset = utf8mb4;
 
-insert into ops_resource_kind (kind, plural, description, create_time) values
+-- insert ignore：插件 reload/重装会重放迁移，kind 注册必须幂等（迁移器铁律：create-if-not-exists + insert ignore）
+insert ignore into ops_resource_kind (kind, plural, description, create_time) values
     ('Machine',        'machines',         '可寻址执行目标（统一 ops_node 与 executor_node）', now(6)),
     ('MachineClass',   'machineclasses',   '设备类型＝执行路径声明', now(6)),
     ('Pool',           'pools',            '资源池（成员=spec.selector 圈定）', now(6)),
@@ -110,15 +115,7 @@ from ops_pool p
 where p.is_deleted = 0
   and not exists (select 1 from ops_resource r where r.kind = 'Pool' and r.name = p.name);
 
--- EngineVersion ← perf_engine_pack（字节留制品库：storeKey/artifactId/downloadToken 引用）
-insert into ops_resource (kind, name, namespace, labels, annotations, spec, status, generation, uid, creator, create_time, modify_time)
-select 'EngineVersion', concat(p.engine_code, ':', p.version), 'default',
-       json_object('engine', p.engine_code),
-       null,
-       json_object('version', p.version, 'filename', p.filename, 'storeKey', p.store_key,
-                   'artifactId', p.artifact_id, 'sizeBytes', p.size_bytes, 'sha256', p.sha256,
-                   'downloadToken', p.download_token),
-       json_object('phase', 'Available'),
-       1, replace(uuid(), '-', ''), p.uploader, now(6), now(6)
-from perf_engine_pack p
-where not exists (select 1 from ops_resource r where r.kind = 'EngineVersion' and r.name = concat(p.engine_code, ':', p.version));
+-- EngineVersion ← perf_engine_pack：**本块已移除（S-309 R2 / FP-06 修复）**。
+-- 原块引用 spec-performance 插件的表——插件迁移按字母序执行时 ops 先于 spec-performance，
+-- 全新库（H2 测试轨 / 全新 MySQL 同构）在此必炸（H2 集成套件 2 错实证）。
+-- 引擎版本数据不做迁移期搬迁：kind 注册保留，数据随 R4 EngineInstall/运行时链路重建。

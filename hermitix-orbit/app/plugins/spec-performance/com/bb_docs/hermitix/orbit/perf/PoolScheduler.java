@@ -89,7 +89,7 @@ final class PoolScheduler {
         List<Map<String, Object>> eligible = new ArrayList<>();
         for (Map<String, Object> member : members) {
             // S-309 R2：Machine.status JSON 在 Java 侧解（H2/MySQL 双兼容）
-            Map<String, Object> st = parseStatus(member.get("statusJson"));
+            Map<String, Object> st = PerfSupport.parseJson(member.get("statusJson"));
             if (!"ONLINE".equals(st.get("phase"))) {
                 continue;
             }
@@ -166,16 +166,4 @@ final class PoolScheduler {
         return value instanceof Number ? ((Number) value).intValue() : 0;
     }
 
-    /** Machine.status JSON 解析（S-309 R2）。 */
-    @SuppressWarnings("unchecked")
-    private static Map<String, Object> parseStatus(Object json) {
-        if (json instanceof Map<?, ?> m) {
-            return new LinkedHashMap<>((Map<String, Object>) m);
-        }
-        try {
-            return new tools.jackson.databind.ObjectMapper().readValue(String.valueOf(json), Map.class);
-        } catch (Exception e) {
-            return Map.of();
-        }
-    }
 }

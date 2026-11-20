@@ -8,8 +8,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import tools.jackson.databind.ObjectMapper;
-
 /**
  * 执行机**领取任务**（`POST .../executions/claim`，需 `executor:manage`）。
  *
@@ -42,21 +40,23 @@ public class ExecutionClaim implements ApiHandler {
         long nodeId = nodeIdValue;
 
         // 节点必须是 ONLINE：管理员置维护/下线的节点不派活
-        Map<String, Object> node = ctx.db.one(
+        // S-309 R2：执行机=Machine 资源——spec/status 原文列直查，Jackson 侧拆装（双方言等价）
+        Map<String, Object> machine = ctx.db.one(
                 ctx.sql("spec-performance.node.get"),
                 List.of(nodeId));
-        if (node == null) {
+        if (machine == null) {
             return ctx.error(1004, "节点不存在");
         }
-        if (!"ONLINE".equals(node.get("status"))) {
-            return ctx.error(1005, "节点不在线（" + node.get("status") + "），不能领取任务");
+        Map<String, Object> machineStatus = PerfSupport.parseJson(machine.get("statusJson"));
+        if (!"ONLINE".equals(machineStatus.get("phase"))) {
+            return ctx.error(1005, "节点不在线（" + machineStatus.get("phase") + "），不能领取任务");
         }
-        // 领取轮询即心跳：没活也刷 last_heartbeat（证明执行机活着）——
+        // 领取轮询即心跳：没活也刷 lastSeen（证明执行机活着）——
         // 执行机空闲期不单独发心跳，平台的离线判定只看这一处时间戳
-        // S-309 R2：H2/MySQL 双兼容——状态 JSON 整列读改写（handler 侧，不用 json_set）
-        heartbeatMachine(ctx, nodeId, ctx.now());
-        Integer concurrency = PerfSupport.asInt(node.get("concurrency"));
-        Integer running = PerfSupport.asInt(node.get("running_tasks"));
+        machineStatus.put("lastSeen", ctx.now());
+        PerfSupport.writeMachineStatus(ctx, nodeId, machineStatus);
+        Integer concurrency = PerfSupport.asInt(PerfSupport.parseJson(machine.get("specJson")).get("concurrency"));
+        Integer running = PerfSupport.asInt(machineStatus.get("runningTasks"));
         if (concurrency != null && concurrency > 0 && running != null && running >= concurrency) {
             return ctx.ok(Map.of("claimed", false, "reason", "并发已满（" + running + "/" + concurrency + "）"));
         }
@@ -111,10 +111,10 @@ public class ExecutionClaim implements ApiHandler {
         // S-192：把**执行机**落到执行行（节点 id + 名字快照）——认领行回传时会被删，
         // 记录页要能自证「谁跑的」，故快照留在执行行上。
         ctx.db.execute(ctx.sql("spec-performance.execution.setClaimNode"),
-                List.of(nodeId, PerfSupport.text(node.get("name"), ""), executionId));
+                List.of(nodeId, PerfSupport.text(machine.get("name"), ""), executionId));
         // 领取即占用一个并发位；释放发生在回传/停止时（progress 归零前不算完）
         // 并发位占用 = runningTasks+1（读改写，S-309 R2）
-        shiftRunning(ctx, nodeId, +1);
+        PerfSupport.shiftMachineRunning(ctx, nodeId, +1);
 
         // ── 组装执行材料 ──
         Map<String, Object> result = new LinkedHashMap<>();
@@ -312,42 +312,4 @@ public class ExecutionClaim implements ApiHandler {
         return platform != null && !platform.isEmpty() ? platform : fallback;
     }
 
-
-    /** Machine.status JSON 读改写（S-309 R2：H2/MySQL 双兼容，SQL 只做整列更新）。 */
-    private static void heartbeatMachine(ScriptContext ctx, long nodeId, String now) {
-        Map<String, Object> row = ctx.db.one(ctx.sql("spec-performance.execution.statusById"), List.of(nodeId));
-        Map<String, Object> status = parseStatus(row == null ? null : row.get("statusJson"));
-        status.put("lastSeen", now);
-        ctx.db.execute(ctx.sql("spec-performance.node.updateStatus"),
-                List.of(toJson(status), now, "Machine", nodeId));
-    }
-
-    private static void shiftRunning(ScriptContext ctx, long nodeId, int delta) {
-        Map<String, Object> row = ctx.db.one(ctx.sql("spec-performance.execution.statusById"), List.of(nodeId));
-        Map<String, Object> status = parseStatus(row == null ? null : row.get("statusJson"));
-        int running = status.get("runningTasks") instanceof Number n ? n.intValue() : 0;
-        status.put("runningTasks", Math.max(running + delta, 0));
-        ctx.db.execute(ctx.sql("spec-performance.node.updateStatus"),
-                List.of(toJson(status), ctx.now(), "Machine", nodeId));
-    }
-
-    @SuppressWarnings("unchecked")
-    private static Map<String, Object> parseStatus(Object json) {
-        if (json == null) {
-            return new LinkedHashMap<>();
-        }
-        try {
-            return new ObjectMapper().readValue(json.toString(), Map.class);
-        } catch (Exception e) {
-            return new LinkedHashMap<>();
-        }
-    }
-
-    private static String toJson(Map<String, Object> status) {
-        try {
-            return new ObjectMapper().writeValueAsString(status);
-        } catch (Exception e) {
-            return "{}";
-        }
-    }
 }
