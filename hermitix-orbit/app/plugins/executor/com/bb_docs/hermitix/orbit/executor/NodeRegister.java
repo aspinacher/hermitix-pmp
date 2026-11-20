@@ -5,7 +5,6 @@ import com.bb_docs.hermitix.orbit.spi.ApiHandler;
 
 import java.util.Arrays;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -16,8 +15,9 @@ import java.util.Map;
  * 「认领」它在清单里的身份；平台侧没有的机器冒出来就注册，等于谁拿到地址谁就能挂机，失去池化
  * 管理的意义。匹配不到或状态是维护中都会被拒，由管理员处理后再注册。</p>
  *
- * <p>注册成功即上线（status = ONLINE）并刷新心跳——「注册」是执行机与平台之间唯一的握手，
- * 不需要再调 online。</p>
+ * <p>注册成功即上线（status.phase = ONLINE）并刷新心跳——「注册」是执行机与平台之间唯一的握手，
+ * 不需要再调 online。S-309 R2：认领对象是 **Machine 资源**，响应的 nodeId 即资源 id；
+ * 占用计数（runningTasks）归零是注册语义的一部分。</p>
  */
 public class NodeRegister implements ApiHandler {
 
@@ -31,26 +31,29 @@ public class NodeRegister implements ApiHandler {
         String address = body.get("address") == null ? null : body.get("address").toString().trim();
         Integer concurrency = parseConcurrency(body.get("concurrency"));
 
-        Map<String, Object> node = ctx.db.one(
-                ctx.sql("executor.node.byName"), List.of(name));
+        Map<String, Object> node = MachineSupport.byName(ctx, name);
         if (node == null) {
             return ctx.error(1004, "平台没有预建这个节点（请管理员先建节点：" + name + "）");
         }
-        if ("MAINTENANCE".equals(node.get("status"))) {
+        Map<String, Object> status = MachineSupport.parse(node.get("status"));
+        if ("MAINTENANCE".equals(status.get("phase"))) {
             return ctx.error(1005, "节点在维护中，管理员解除维护后再注册");
         }
         long nodeId = ((Number) node.get("id")).longValue();
 
         String now = ctx.now();
-        // 注意：SQLite 驱动对 `coalesce(?, col)` 里函数内占位符的参数计数不可靠
-        // （报 wrong number of parameters），并发上限为空与否走两条普通 UPDATE。
-        if (concurrency == null) {
-            ctx.db.execute(ctx.sql("executor.nodeRegister.update"),
-                    Arrays.asList(address, now, nodeId));
-        } else {
-            ctx.db.execute(ctx.sql("executor.nodeRegister.updateWithConcurrency"),
-                    Arrays.asList(address, concurrency, now, nodeId));
+        // 注册即上线：phase/占用归零/存活时间一起落；并发上限只在显式传入时覆盖（空值沿用节点已有声明）。
+        // 读改写整列落回——不区分「传没传并发」的两条 UPDATE，handler 侧统一口径。
+        Map<String, Object> spec = MachineSupport.parse(node.get("spec"));
+        spec.put("address", address);
+        if (concurrency != null) {
+            spec.put("concurrency", concurrency);
         }
+        status.put("phase", "ONLINE");
+        status.put("runningTasks", 0);
+        status.put("lastSeen", now);
+        ctx.db.execute(ctx.sql("executor.node.update"),
+                Arrays.asList(MachineSupport.toJson(spec), MachineSupport.toJson(status), now, nodeId));
 
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("nodeId", nodeId);

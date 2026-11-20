@@ -20,6 +20,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -27,11 +28,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * {@link PoolScheduler} 的**分配策略裁决**（TD-1）：PULL 模型下「这一单该不该给本机」——
- * 三种策略（LEAST_BUSY / EXCLUSIVE / ROUND_ROBIN）+ 资格成员过滤（离线跳过、主从只留控制机）
- * 此前除轮询推进外**整块未覆盖**。
+ * 三种策略（LEAST_BUSY / EXCLUSIVE / ROUND_ROBIN）+ 资格成员过滤（离线跳过、主从只留控制机）。
  *
- * <p>真 SQLite + 真三域 schema（perf 的绑定与游标 / ops 的池与成员 / executor 的执行机状态）
- * + 真 SQL 目录；`denyReason` / `advanceCursor` 是包可见静态（与既有 perf 测试同法直调）。</p>
+ * <p>S-309 R2：成员=Machine 资源（ops_resource，status JSON 带 phase/runningTasks）——夹具跑
+ * **真插件迁移**（perf/ops/executor 三个 V1 + ops V2 资源模型）建出真表；Machine 行用 JSON
+ * 文本直插（H2 实证：json 列收字符串）。`denyReason` / `advanceCursor` 是包可见静态（与既有
+ * perf 测试同法直调）。</p>
  *
  * <p>**记不追**：`runningOf` 的「未命中返回 0」分支——唯一调用方 `leastBusyDeny`
  * 在 `denyReason` 已做过 `contains` 过滤后才进入，节点必在集合内，防御尾巴。</p>
@@ -62,6 +64,9 @@ class PoolSchedulerTests {
                 Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
                 Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        // S-309：资源模型真 DDL（ops V2）——池成员 join 的就是它；库是全新的，迁移里的旧数据搬运全是空转
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll
@@ -79,7 +84,7 @@ class PoolSchedulerTests {
         db.execute("delete from ops_pool_node");
         db.execute("delete from ops_pool_sched");
         db.execute("delete from ops_pool");
-        db.execute("delete from executor_node");
+        db.execute("delete from ops_resource where kind = 'Machine'");
     }
 
     private ScriptContext context() {
@@ -105,8 +110,12 @@ class PoolSchedulerTests {
         }
         List<Long> nodes = new ArrayList<>();
         for (int i = 0; i < statuses.size(); i++) {
-            long nodeId = db.insert("insert into executor_node (name, status, running_tasks) values (?, ?, ?)",
-                    Arrays.asList("exec-" + poolId + "-" + i, statuses.get(i), running.get(i)));
+            // S-309 R2：成员=Machine 资源（status JSON：phase/runningTasks）
+            long nodeId = db.insert("insert into ops_resource (kind, name, namespace, labels, spec, status, generation, uid, creator, create_time, modify_time) "
+                            + "values ('Machine', ?, 'default', '{\"domain\":\"perf\"}', '{\"concurrency\":1}', ?, 1, ?, 'test', now(6), now(6))",
+                    Arrays.asList("exec-" + poolId + "-" + i,
+                            "{\"phase\":\"" + statuses.get(i) + "\",\"runningTasks\":" + running.get(i) + "}",
+                            UUID.randomUUID().toString().replace("-", "")));
             nodes.add(nodeId);
             db.execute("insert into ops_pool_node (pool_id, node_id, role) values (?, ?, ?)",
                     Arrays.asList(poolId, nodeId, roles.get(i)));
@@ -155,7 +164,8 @@ class PoolSchedulerTests {
                 List.of("WORKER", "WORKER"));
         assertNull(PoolScheduler.denyReason(context(), p.scenarioId(), p.nodes().get(0)),
                 "无人占用 ⇒ 放行");
-        db.execute("update executor_node set running_tasks = 3 where id = ?", List.of(p.nodes().get(1)));
+        db.execute("update ops_resource set status = '{\"phase\":\"ONLINE\",\"runningTasks\":3}' where id = ?",
+                List.of(p.nodes().get(1)));
         String denied = PoolScheduler.denyReason(context(), p.scenarioId(), p.nodes().get(0));
         assertTrue(denied != null && denied.contains("EXCLUSIVE"), "有别的执行机在跑 ⇒ 拒：" + denied);
     }

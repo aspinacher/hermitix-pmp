@@ -3,6 +3,7 @@ package com.bb_docs.hermitix.orbit.perf;
 import com.bb_docs.hermitix.orbit.script.ScriptContext;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -87,9 +88,12 @@ final class PoolScheduler {
                 List.of(poolId));
         List<Map<String, Object>> eligible = new ArrayList<>();
         for (Map<String, Object> member : members) {
-            if (!"ONLINE".equals(member.get("status"))) {
+            // S-309 R2：Machine.status JSON 在 Java 侧解（H2/MySQL 双兼容）
+            Map<String, Object> st = parseStatus(member.get("statusJson"));
+            if (!"ONLINE".equals(st.get("phase"))) {
                 continue;
             }
+            member.put("running", st.get("runningTasks") instanceof Number n ? n.intValue() : 0);
             if ("MASTER_SLAVE".equals(mode) && !"CONTROLLER".equals(member.get("role"))) {
                 continue;
             }
@@ -160,5 +164,18 @@ final class PoolScheduler {
     private static int running(Map<String, Object> member) {
         Object value = member.get("running");
         return value instanceof Number ? ((Number) value).intValue() : 0;
+    }
+
+    /** Machine.status JSON 解析（S-309 R2）。 */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> parseStatus(Object json) {
+        if (json instanceof Map<?, ?> m) {
+            return new LinkedHashMap<>((Map<String, Object>) m);
+        }
+        try {
+            return new tools.jackson.databind.ObjectMapper().readValue(String.valueOf(json), Map.class);
+        } catch (Exception e) {
+            return Map.of();
+        }
     }
 }
