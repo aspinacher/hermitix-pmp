@@ -522,6 +522,16 @@ func resetSmokeData(c *Checks) {
 	} {
 		rows := c.expectList("GET "+path, c.get(path), 0)
 		for _, row := range rows {
+			// FP-13：环境资产不进清场——W4 真实引擎包制品（category=ENGINE 且非 smoke- 前缀）
+			// 被 engine_pack.artifact_id 引用着，删除守卫会（正确地）挡下并报 1005。
+			// 冒烟只清自己建的：SMOKE 类制品 + smoke- 前缀的 ENGINE 类（引擎段自传自清的余量）。
+			if path == "/api/v1/artifacts" {
+				name := stringValue(row["name"])
+				category := stringValue(row["category"])
+				if category == "ENGINE" && !strings.HasPrefix(name, "smoke-") {
+					continue
+				}
+			}
 			c.delExpect("DELETE "+path+"/{id}", fmt.Sprintf("%s/%d", path, numberValue(row["id"])), 0)
 			removed++
 		}
