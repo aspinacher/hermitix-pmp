@@ -79,8 +79,10 @@ where deploy_artifact_id = ? and is_deleted = 0
 -- **这条是 P1 补的**：动作引用制品前，「制品 → 动作」这条链**完全断了**
 -- （模板里只有 {token}，动作不知道自己对应哪个制品）⇒ 制品删了没人拦。
 -- 动作引了制品 ⇒ 制品不能删（删了那条动作下次执行就拉不到包）。
--- name: artifact.usage.byAction
-select count(1) as c from ops_action where artifact_id = ?
+-- name: artifact.usage.actionTemplates
+-- S-309 R3-2：动作 = ActionTemplate 资源——artifactId 活在 spec JSON 里，H2 无 JSON 函数
+-- 不能 SQL 过滤 ⇒ 计数/明细都取**资源行原文**，由 ArtifactUsage 在 Java 侧比对（容错口径不变）。
+select id, name, spec from ops_resource where kind = 'ActionTemplate'
 
 -- ---------- 「谁在用」的**明细**（S-234 P6）----------
 --
@@ -103,12 +105,6 @@ select id, version as label from engine_pack where artifact_id = ?
 -- 用户看到「没人在用」却其实有 ⇒ **静默的空清单**，比报错更坏。
 select id, name as label from mock_instance
 where deploy_artifact_id = ? and is_deleted = 0
-
--- name: artifact.usage.actions
--- **只取必然存在的列**（id / name）——`code` 是 S-234 P1 **新加的**，
--- 老库（未按新 DDL 重建）上压根没这一列 ⇒ 查它报「列不存在」，
--- 明细被容错吞成空 ⇒ **静默的空清单**。
-select id, name as label from ops_action where artifact_id = ?
 
 -- ===== 制品分类目录（S-224）=====
 -- 真源：表 `artifact_category`（S-275：无任何内置预置，分类由用户自建；

@@ -641,4 +641,64 @@ final class OpsSupport {
             return "写配置文件失败（忽略）：" + error.getMessage() + "\n";
         }
     }
+
+    // ── ActionTemplate 资源拆装（S-309 R3-2）：动作存储切 ops_resource 后的共享读写面 ──
+
+    private static final ObjectMapper RESOURCE_JSON = new ObjectMapper();
+
+    /** JSON 文本/二进制/Map → 可变 Map（H2 json 列读回 byte[]、MySQL 读回字符串，都认；损坏按空对象兜底）。 */
+    @SuppressWarnings("unchecked")
+    static LinkedHashMap<String, Object> parseResourceJson(Object json) {
+        if (json instanceof Map<?, ?> map) {
+            return new LinkedHashMap<>((Map<String, Object>) map);
+        }
+        if (json instanceof byte[] bytes) {
+            return parseResourceJson(new String(bytes, StandardCharsets.UTF_8));
+        }
+        if (json == null) {
+            return new LinkedHashMap<>();
+        }
+        try {
+            return new LinkedHashMap<>(RESOURCE_JSON.readValue(json.toString(), Map.class));
+        } catch (Exception e) {
+            return new LinkedHashMap<>();
+        }
+    }
+
+    /** Map → JSON 文本（失败按空对象兜底）。 */
+    static String writeResourceJson(Map<String, Object> value) {
+        try {
+            return RESOURCE_JSON.writeValueAsString(value == null ? Map.of() : value);
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
+    /**
+     * ActionTemplate 资源行 → 旧 API 响应形状（逐字段还原，前端零改动）：
+     * id·code·name·kind·category·description·example·command·stopCommand·params·defaultPort·
+     * config·interpreter·artifactId·builtin·effect。OpsActionHandler 与编排执行链共用。
+     */
+    static Map<String, Object> flattenAction(Map<String, Object> row) {
+        Map<String, Object> labels = parseResourceJson(row.get("labels"));
+        Map<String, Object> spec = parseResourceJson(row.get("spec"));
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("id", row.get("id"));
+        out.put("code", spec.get("code"));
+        out.put("name", row.get("name"));
+        out.put("kind", spec.get("kind"));
+        out.put("category", labels.get("category"));
+        out.put("description", spec.get("description"));
+        out.put("example", spec.get("example"));
+        out.put("command", spec.get("command"));
+        out.put("stopCommand", spec.get("stopCommand"));
+        out.put("params", spec.get("params"));
+        out.put("defaultPort", spec.get("defaultPort"));
+        out.put("config", spec.get("config"));
+        out.put("interpreter", spec.get("interpreter"));
+        out.put("artifactId", spec.get("artifactId"));
+        out.put("builtin", labels.get("builtin"));
+        out.put("effect", spec.get("effect"));
+        return out;
+    }
 }

@@ -16,9 +16,11 @@ import org.junit.jupiter.api.Test;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import tools.jackson.databind.ObjectMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -70,6 +72,13 @@ class MockRuntimeTests {
                 Path.of("app/plugins/mock/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
                 Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        // S-309 R3-2：动作=ActionTemplate 资源（ops_resource 在 ops V2；V2 引用 executor_node；V4 全字段重同步）
+        database.runScript(Files.readString(
+                Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V4__action_template_full.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll
@@ -82,6 +91,7 @@ class MockRuntimeTests {
     @BeforeEach
     void clean() {
         db.execute("delete from mock_runtime");
+        db.execute("delete from ops_resource where kind = 'ActionTemplate'");
         db.execute("delete from ops_action");
     }
 
@@ -162,11 +172,24 @@ class MockRuntimeTests {
     // ── ② ops 的模板不再有实现专属字面量 ────────────────────────────────
 
     @Test
-    void builtinActionTemplatesHaveNoImplementationLiterals() {
+    void builtinActionTemplatesHaveNoImplementationLiterals() throws Exception {
         new OpsActionHandler().handle(ctx());
 
-        List<Map<String, Object>> actions = db.list("select code, command, stop_command as stop, params"
-                + " from ops_action where code like 'disguiser.%'");
+        List<Map<String, Object>> actions = new ArrayList<>();
+        for (Map<String, Object> row : db.list("select id, name, spec from ops_resource"
+                + " where kind = 'ActionTemplate'")) {
+            Map<String, Object> spec = specOf(row.get("spec"));
+            String code = String.valueOf(spec.get("code"));
+            if (!code.startsWith("disguiser.")) {
+                continue;
+            }
+            Map<String, Object> action = new LinkedHashMap<>(row);
+            action.put("code", code);
+            action.put("command", spec.get("command"));
+            action.put("stop", spec.get("stopCommand"));
+            action.put("params", spec.get("params"));
+            actions.add(action);
+        }
         assertTrue(actions.size() >= 4, "内置挡板动作都在：" + actions.size());
 
         for (Map<String, Object> action : actions) {
@@ -185,8 +208,7 @@ class MockRuntimeTests {
         // （断言写成「每个动作都要有」会误判：停止动作没有 scriptDir 是**对的**。）
         for (String code : new String[]{"disguiser.deploy", "disguiser.dispatch",
                 "disguiser.deploy.container"}) {
-            Map<String, Object> action = db.one("select command, params from ops_action where code = ?",
-                    List.of(code));
+            Map<String, Object> action = actionByCode(code);
             assertNotNull(action, "内置动作应在：" + code);
             assertTrue(String.valueOf(action.get("command")).contains("{scriptDir}")
                             || String.valueOf(action.get("params")).contains("scriptDir"),
@@ -197,7 +219,7 @@ class MockRuntimeTests {
     // ── ③ 参数默认值来自运行时表 ────────────────────────────────────────
 
     @Test
-    void actionParamDefaultsComeFromRuntimeTable() {
+    void actionParamDefaultsComeFromRuntimeTable() throws Exception {
         // 改运行时表里的默认值
         new MockRuntimeHandler().handle(ctx());
         db.execute("update mock_runtime set param_defaults = ? where code = 'disguiser'",
@@ -206,11 +228,11 @@ class MockRuntimeTests {
                         + "\"containerPort\":18080,\"image\":\"custom-image\"}"));
 
         // **重新种**动作（先清掉旧的，才能看到新的参数声明）
+        db.execute("delete from ops_resource where kind = 'ActionTemplate'");
         db.execute("delete from ops_action");
         new OpsActionHandler().handle(ctx());
 
-        Map<String, Object> deploy = db.one("select params from ops_action where code = 'disguiser.deploy'");
-        assertNotNull(deploy, "内置部署动作应种入");
+        Map<String, Object> deploy = actionByCode("disguiser.deploy");
         String params = String.valueOf(deploy.get("params"));
         assertTrue(params.contains("customMode"), "**启动模式默认值取自运行时表**：" + params);
         assertTrue(params.contains("custom/dir"), "热加载目录默认值取自运行时表：" + params);
@@ -219,13 +241,38 @@ class MockRuntimeTests {
                 "旧默认值不该残留（表里的值才是真源）：" + params);
 
         // **容器镜像**只在**容器形态**的动作里（进程式不用镜像）⇒ 查那一条
-        Map<String, Object> container = db.one(
-                "select params from ops_action where code = 'disguiser.deploy.container'");
+        Map<String, Object> container = actionByCode(
+                "disguiser.deploy.container");
         assertNotNull(container, "容器形态动作应种入");
         String containerParams = String.valueOf(container.get("params"));
         assertTrue(containerParams.contains("custom-image"), "容器镜像默认值取自运行时表：" + containerParams);
         assertTrue(containerParams.contains("18080"), "容器内端口默认值取自运行时表：" + containerParams);
         assertTrue(containerParams.contains("cst"), "容器名前缀默认值取自运行时表：" + containerParams);
+    }
+
+    /** S-309 R3-2：按 spec.code 找一条 ActionTemplate 资源（id/.name + command/stop/params 拍平）。 */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> actionByCode(String code) throws Exception {
+        for (Map<String, Object> row : db.list("select id, name, spec from ops_resource"
+                + " where kind = 'ActionTemplate'")) {
+            Map<String, Object> spec = specOf(row.get("spec"));
+            if (code.equals(spec.get("code"))) {
+                Map<String, Object> out = new LinkedHashMap<>(row);
+                out.put("command", spec.get("command"));
+                out.put("stop", spec.get("stopCommand"));
+                out.put("params", spec.get("params"));
+                return out;
+            }
+        }
+        return null;
+    }
+
+    /** spec JSON（H2 读回 byte[]/字符串都认）→ Map。 */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> specOf(Object raw) throws Exception {
+        String text = raw instanceof byte[] bytes ? new String(bytes, StandardCharsets.UTF_8)
+                : String.valueOf(raw);
+        return new ObjectMapper().readValue(text, Map.class);
     }
 
     /** 造一个最小上下文（不需要登录态——这两个处理器自己不做权限判定）。 */

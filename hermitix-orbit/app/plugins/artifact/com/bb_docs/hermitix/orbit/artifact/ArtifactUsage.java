@@ -1,7 +1,8 @@
 package com.bb_docs.hermitix.orbit.artifact;
 
 import com.bb_docs.hermitix.orbit.script.ScriptContext;
-
+import com.bb_docs.hermitix.orbit.script.ScriptContext;
+import tools.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -44,10 +45,11 @@ public final class ArtifactUsage {
      *
      * <p>顺序＝用户最可能关心的顺序（引擎包 → 挡板实例 → 动作）。</p>
      */
+    // **运维动作**（S-309 R3-2 起 = ActionTemplate 资源）不走 SQL 计数：artifactId 在 spec JSON 内，
+    // H2 无 JSON 函数不能 SQL 过滤——由 actionTemplateUsages 在 Java 侧比对（见 usages 尾部）。
     private static final List<String[]> SOURCES = List.of(
             new String[]{"压测引擎安装包", "artifact.usage.byEnginePack", "artifact.usage.enginePacks"},
-            new String[]{"挡板实例", "artifact.usage.byMockInstance", "artifact.usage.mockInstances"},
-            new String[]{"运维动作", "artifact.usage.byAction", "artifact.usage.actions"});
+            new String[]{"挡板实例", "artifact.usage.byMockInstance", "artifact.usage.mockInstances"});
 
     /**
      * 数一遍：这个制品被谁引用着。
@@ -70,7 +72,62 @@ public final class ArtifactUsage {
                 found.add(item);
             }
         }
+        // **运维动作**（ActionTemplate 资源）：artifactId 活在 spec JSON 里，Java 侧逐行比对。
+        List<Map<String, Object>> actionItems = actionTemplateUsages(ctx, artifactId);
+        if (!actionItems.isEmpty()) {
+            Map<String, Object> item = new LinkedHashMap<>();
+            item.put("source", "运维动作");
+            item.put("count", actionItems.size());
+            item.put("items", actionItems);
+            found.add(item);
+        }
         return found;
+    }
+
+    /**
+     * 数 **ActionTemplate 资源**里 spec.artifactId 指向该制品的引用（跨插件只读 ops_resource，
+     * 容错口径同前：表不存在 = ops 插件没启用 = 没有引用方）。
+     */
+    private static List<Map<String, Object>> actionTemplateUsages(ScriptContext ctx, long artifactId) {
+        List<Map<String, Object>> items = new ArrayList<>();
+        try {
+            for (Map<String, Object> row : ctx.db.list(
+                    ctx.sql("artifact.usage.actionTemplates"), List.of())) {
+                Map<String, Object> spec = parseResourceSpec(row.get("spec"));
+                if (spec.get("artifactId") instanceof Number n && n.longValue() == artifactId) {
+                    Map<String, Object> item = new LinkedHashMap<>();
+                    item.put("id", row.get("id"));
+                    item.put("ref", row.get("name"));
+                    item.put("label", String.valueOf(row.get("name")));
+                    items.add(item);
+                }
+            }
+        } catch (RuntimeException ex) {
+            if (!isMissingTable(ex)) {
+                throw ex;
+            }
+            // ops 插件未启用 / 表不存在 ⇒ 没有引用方
+        }
+        return items;
+    }
+
+    /** spec JSON（文本/byte[]/Map）→ Map；损坏按空 Map（无引用）。 */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> parseResourceSpec(Object json) {
+        if (json instanceof Map<?, ?> map) {
+            return new LinkedHashMap<>((Map<String, Object>) map);
+        }
+        if (json instanceof byte[] bytes) {
+            json = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+        }
+        if (json == null) {
+            return Map.of();
+        }
+        try {
+            return new ObjectMapper().readValue(json.toString(), Map.class);
+        } catch (Exception e) {
+            return Map.of();
+        }
     }
 
     /**

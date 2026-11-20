@@ -19,6 +19,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import tools.jackson.databind.ObjectMapper;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -68,6 +69,13 @@ class ActionArtifactTests {
         db = new DataAccess(database);
         database.runScript(Files.readString(
                 Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        // S-309 R3-2：动作=ActionTemplate 资源（ops_resource 在 ops V2；V2 引用 executor_node；V4 全字段重同步）
+        database.runScript(Files.readString(
+                Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V4__action_template_full.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
                 Path.of("app/plugins/artifact/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
@@ -81,6 +89,7 @@ class ActionArtifactTests {
 
     @BeforeEach
     void clean() {
+        db.execute("delete from ops_resource where kind = 'ActionTemplate'");
         db.execute("delete from ops_action");
         db.execute("delete from artifact");
     }
@@ -88,7 +97,7 @@ class ActionArtifactTests {
     // ── ① 参数自动带出 ──────────────────────────────────────────────────
 
     @Test
-    void selectingArtifactFillsTokenAndFilenameIntoParams() {
+    void selectingArtifactFillsTokenAndFilenameIntoParams() throws Exception {
         long artifactId = seedArtifact("disguiser.jar", "abc123token");
 
         Map<String, Object> body = new LinkedHashMap<>();
@@ -101,8 +110,7 @@ class ActionArtifactTests {
         Map<String, Object> saved = data(call("POST", BASE, ctx(body)));
         assertNotNull(saved.get("id"), "动作应保存成功");
 
-        String declarations = String.valueOf(db.one(
-                "select params as p from ops_action where id = ?", List.of(saved.get("id"))).get("p"));
+        String declarations = paramsOf(((Number) saved.get("id")).longValue());
         assertTrue(declarations.contains("abc123token"),
                 "**令牌自动带进参数声明**（不用去制品库手抄）：" + declarations);
         assertTrue(declarations.contains("disguiser.jar"),
@@ -111,7 +119,7 @@ class ActionArtifactTests {
 
     /** 用户自己填的缺省值优先——自动带出只填空缺。 */
     @Test
-    void userProvidedDefaultWinsOverEnrichment() {
+    void userProvidedDefaultWinsOverEnrichment() throws Exception {
         long artifactId = seedArtifact("disguiser.jar", "abc123token");
 
         Map<String, Object> body = new LinkedHashMap<>();
@@ -121,8 +129,7 @@ class ActionArtifactTests {
         body.put("params", "[{\"name\":\"token\",\"required\":true,\"defaultValue\":\"我自己的值\"}]");
 
         Map<String, Object> saved = data(call("POST", BASE, ctx(body)));
-        String declarations = String.valueOf(db.one(
-                "select params as p from ops_action where id = ?", List.of(saved.get("id"))).get("p"));
+        String declarations = paramsOf(((Number) saved.get("id")).longValue());
         assertTrue(declarations.contains("我自己的值"), "用户的显式缺省值优先：" + declarations);
         assertTrue(!declarations.contains("abc123token"), "不覆盖用户填的值：" + declarations);
     }
@@ -187,7 +194,15 @@ class ActionArtifactTests {
                 Arrays.asList(filename, filename, "artifacts/" + filename, token));
     }
 
-    /** 走制品库的删除口（跨插件读 ops_action 判引用）。 */
+    /** S-309 R3-2：动作=ActionTemplate 资源——params 读 spec JSON（H2 读回 byte[]/字符串都认）。 */
+    private static String paramsOf(long id) throws Exception {
+        Object raw = db.one("select spec as s from ops_resource where kind = 'ActionTemplate' and id = ?",
+                List.of(id)).get("s");
+        String text = raw instanceof byte[] bytes ? new String(bytes, StandardCharsets.UTF_8) : String.valueOf(raw);
+        Map<String, Object> spec = new ObjectMapper().readValue(text, Map.class);
+        return String.valueOf(spec.get("params"));
+    }
+    /** 走制品库的删除口（跨插件读 ActionTemplate 资源 spec 判引用）。 */
     private static int deleteArtifactCode(long artifactId) {
         ScriptContext ctx = new ScriptContext(db);
         ctx.user = Map.of("username", "admin", "roles", List.of("ADMIN"));

@@ -145,9 +145,11 @@ public class OpsPipelineHandler implements ApiHandler {
      * （步骤状态记 {@link #PENDING}，见 {@code OpsAgentHandler}）。</p>
      */
     private boolean execStep(ScriptContext ctx, Map<String, Object> step, Map<String, String> vars) {
-        Map<String, Object> action = step.get("actionId") == null
+        // S-309 R3-2：动作=ActionTemplate 资源——原始行经 flattenAction 还原旧形状（前端/执行链零改动）
+        Map<String, Object> actionRow = step.get("actionId") == null
                 ? null
                 : ctx.db.one(ctx.sql("action.select"), List.of(OpsSupport.asLong(step.get("actionId"))));
+        Map<String, Object> action = actionRow == null ? null : OpsSupport.flattenAction(actionRow);
         String command = action == null
                 ? OpsSupport.text(step.get("command"))
                 : OpsSupport.text(action.get("command"));

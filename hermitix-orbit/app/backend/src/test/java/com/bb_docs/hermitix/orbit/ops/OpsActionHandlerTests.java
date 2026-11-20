@@ -11,6 +11,7 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import tools.jackson.databind.ObjectMapper;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -27,17 +28,18 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 动作库（{@link OpsActionHandler}）：真 SQLite + 真 SQL 目录，直调 handler。
+ * **动作库**（{@link OpsActionHandler}）处理器层用例：真 H2 + 真 SQL 目录，直调 handler。
  *
- * <p>钉两类行为：**按名幂等补种**内置动作（挡板部署/停止/下发 + 容器形态 + 两条集群探测，共 7 条；
- * 重复打开不重复种、用户改过的不被覆盖），以及走 `{id}` 的增删改守卫（空名 / 空命令 1001、
- * 重名 1005、改不存在 1004）。命令文本本身是数据（改命令不必改代码），故只钉「种子条数与标记」不钉逐字。</p>
+ * <p>S-309 R3-2：存储切 **ActionTemplate 资源**（ops_resource 单表，spec/labels JSON 拆装在
+ * handler 侧）——夹具跑 ops V1+V2+V4 真迁移建表；直读库的断言改读 ops_resource 的 spec。
+ * 对外 API 的响应形状与旧 ops_action 时代逐字段一致（前端零改动）。</p>
  *
  * @author aspinacher
- * @since 2026-11-05
+ * @since 2026-11-06
  */
 class OpsActionHandlerTests {
 
+    private static final ObjectMapper JSON = new ObjectMapper();
     private static final String BASE = "/api/v1/ops/actions";
 
     private static Database database;
@@ -57,6 +59,13 @@ class OpsActionHandlerTests {
         db = new DataAccess(database);
         database.runScript(Files.readString(
                 Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        // S-309 R3-2：V2 引用 executor_node（Machine 迁移源），V4 引用 ops_action（全字段重同步）
+        database.runScript(Files.readString(
+                Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V4__action_template_full.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll
@@ -68,19 +77,15 @@ class OpsActionHandlerTests {
 
     @BeforeEach
     void clean() {
-        db.execute("delete from ops_action");
+        db.execute("delete from ops_resource where kind = 'ActionTemplate'");
     }
 
     // ── 内置补种 ────────────────────────────────────────────────────────
 
     /**
-     * **种出来的动作，每列的值都要落在对的列上**（S-234 P3 补）。
-     *
-     * <p><b>为什么这条必要</b>：{@code action.insertBuiltin} 的 values 里混着**字面量**
-     * （{@code '内置'} / {@code null} / {@code 1}）——字面量的**位置**必须与列序对齐。
-     * 错位时（列多了一列而字面量没跟着挪）**SQLite 与 MySQL 都不报错**（列数对、类型也宽松），
-     * 只有**读出来**才发现：比如 {@code effect} 的值落进了 {@code artifact_id} 列、
-     * {@code params} 落进了 {@code effect} 列——**静默的数据错位**，最难查。</p>
+     * **种出来的动作，每个字段的值都要落在对的字段上**（S-234 P3 补）。
+     * 存储换 ActionTemplate 资源后，错位风险从「SQL 列错位」变成「flatten 映射错位」——
+     * 这条断言原样保留，钉的还是同一类静默错位。
      */
     @Test
     void seededActionValuesLandInTheRightColumns() {
@@ -88,8 +93,8 @@ class OpsActionHandlerTests {
 
         for (Map<String, Object> row : list(listAll())) {
             String code = String.valueOf(row.get("code"));
-            // **artifact_id**：内置动作是**通用模板**，不引用具体制品 ⇒ 必须是 null
-            assertNull(row.get("artifactId"), "内置动作不该引用制品（artifact_id 应为 null）：" + code);
+            // **artifactId**：内置动作是**通用模板**，不引用具体制品 ⇒ 必须是 null
+            assertNull(row.get("artifactId"), "内置动作不该引用制品（artifactId 应为 null）：" + code);
             // **effect**：START / STOP / NONE —— 不能是参数声明那种 JSON 串
             String effect = String.valueOf(row.get("effect"));
             assertTrue("START".equals(effect) || "STOP".equals(effect) || "NONE".equals(effect),
@@ -125,13 +130,12 @@ class OpsActionHandlerTests {
     }
 
     @Test
-    void seedKeepsExistingRowUntouched() {
+    void seedKeepsExistingRowUntouched() throws Exception {
         listAll();
-        db.execute("update ops_action set command = '我改过的命令' where name = '挡板停止'");
+        patchSpec("挡板停止", "command", "我改过的命令");
 
         assertEquals(7, list(listAll()).size());
-        assertEquals("我改过的命令",
-                db.one("select command as c from ops_action where name = '挡板停止'").get("c"),
+        assertEquals("我改过的命令", specByName("挡板停止").get("command"),
                 "已存在的内置不被补种覆盖（命令是数据，改命令不必改代码）");
     }
 
@@ -143,25 +147,22 @@ class OpsActionHandlerTests {
      * （走真实路径，不直接调私有方法）。</p>
      */
     @Test
-    void migratesLegacyBuiltinMockActionToJarParameter() {
+    void migratesLegacyBuiltinMockActionToJarParameter() throws Exception {
         listAll();   // 种出内置动作
         // 改回**老形态**：写死包名，且参数声明里没有 jar
-        db.execute("update ops_action set command = ?, stop_command = ?, params = ? where name = ?",
-                Arrays.asList(
-                        "curl -sf $PLATFORM_URL/api/v1/public/artifacts/{token} -o {workDir}/disguiser.jar && "
-                                + "cd {workDir} && nohup java -jar disguiser.jar --port {port} &",
-                        "ps -eo pid,args | grep 'disguiser.jar.*{port}' | grep -v grep | awk '{print $1}' | xargs -r kill",
-                        "[{\"name\":\"workDir\",\"required\":true}]",
-                        "挡板部署"));
+        patchSpec("挡板部署", "command",
+                "curl -sf $PLATFORM_URL/api/v1/public/artifacts/{token} -o {workDir}/disguiser.jar && "
+                        + "cd {workDir} && nohup java -jar disguiser.jar --port {port} &");
+        patchSpec("挡板部署", "stopCommand",
+                "ps -eo pid,args | grep 'disguiser.jar.*{port}' | grep -v grep | awk '{print $1}' | xargs -r kill");
+        patchSpec("挡板部署", "params", "[{\"name\":\"workDir\",\"required\":true}]");
 
         listAll();   // 再走一次：这次应触发迁移
 
-        String command = String.valueOf(db.one(
-                "select command as c from ops_action where name = '挡板部署'").get("c"));
+        String command = String.valueOf(specByName("挡板部署").get("command"));
         assertTrue(command.contains("{jar}"), "老模板要迁成 {jar} 参数：" + command);
         assertFalse(command.contains("disguiser.jar"), "迁完不该再有写死的包名：" + command);
-        String params = String.valueOf(db.one(
-                "select params as p from ops_action where name = '挡板部署'").get("p"));
+        String params = String.valueOf(specByName("挡板部署").get("params"));
         assertTrue(params.contains("\"jar\""), "参数声明里要补上 jar：" + params);
     }
 
@@ -170,14 +171,13 @@ class OpsActionHandlerTests {
      * 用户改过（不含那个串）就不动。
      */
     @Test
-    void migrationLeavesUserEditedBuiltinAlone() {
+    void migrationLeavesUserEditedBuiltinAlone() throws Exception {
         listAll();
-        db.execute("update ops_action set command = '我自己写的启动命令' where name = '挡板部署'");
+        patchSpec("挡板部署", "command", "我自己写的启动命令");
 
         listAll();
 
-        assertEquals("我自己写的启动命令",
-                db.one("select command as c from ops_action where name = '挡板部署'").get("c"),
+        assertEquals("我自己写的启动命令", specByName("挡板部署").get("command"),
                 "用户改过的内置动作不该被迁移覆盖（命令是数据，改命令不必改代码）");
     }
 
@@ -186,10 +186,6 @@ class OpsActionHandlerTests {
     /**
      * 挡板运行时**由实例选**（S-218）：命令模板里的包名必须是**参数** {@code {jar}}，
      * 不能写死 {@code disguiser.jar}。
-     *
-     * <p>**为什么钉这条**：写死包名的话，「换一种挡板实现」在数据层做得到（实例有
-     * {@code deployArtifactId}）、在命令层却做不成——拉下来的是 disguiser.jar、
-     * 起的也只认它，用户选了别的包也没用。参数化之后，实例选哪个包就拉哪个、起哪个。</p>
      */
     @Test
     void mockDeployUsesJarParameterNotHardcodedName() {
@@ -216,7 +212,7 @@ class OpsActionHandlerTests {
         assertEquals("挡板部署", row.get("name"));
         assertEquals("DEPLOY", row.get("kind"));
         assertNotNull(row.get("params"), "动作带参数声明");
-        assertFalse(row.containsKey("updateTime"), "详情不暴露 updateTime（与 SQL 选择列一致）");
+        assertFalse(row.containsKey("updateTime"), "详情不暴露 updateTime（与响应形状一致）");
 
         assertEquals(1004, code(callType("GET", 999999L)));
     }
@@ -251,9 +247,7 @@ class OpsActionHandlerTests {
 
     /**
      * **脚本类型**（S-227）：落库 + 归一化。
-     *
-     * <p>钉三件事：① 不填 ⇒ 缺省 {@code SHELL}（**存量动作零行为变化**）；
-     * ② 填了就存下来；③ **不认识的值回落 SHELL**（不静默存成别的类型）。</p>
+     * 钉三件事：① 不填 ⇒ 缺省 SHELL；② 填了就存下来；③ 不认识的值**原样存下**。
      */
     @Test
     void interpreterIsStoredAndNormalized() {
@@ -290,9 +284,7 @@ class OpsActionHandlerTests {
     }
 
     /**
-     * 改不存在的动作、或改名撞上别的动作名，都必须**报错**——与新建同口径。
-     * 修前 `save(id!=null)` 既不查行是否存在、也不查重名：PUT 一个不存在的 id 回 `{saved:true}`
-     * （凭空「成功」），把 A 改名成 B 的名字则静默造出重名（动作库按名被编排引用，重名即歧义）（S-205）。
+     * 改不存在的动作、或改名撞上别的动作名，都必须**报错**——与新建同口径（S-205）。
      */
     @Test
     void updateRejectsMissingRowAndDuplicateName() {
@@ -320,7 +312,8 @@ class OpsActionHandlerTests {
         long id = create(Map.of("name", "待删", "command", "echo x"));
 
         assertEquals(Boolean.TRUE, data(callType("DELETE", id)).get("deleted"));
-        assertNull(db.one("select id from ops_action where id = ?", List.of(id)), "行已删");
+        assertNull(db.one("select id from ops_resource where kind = 'ActionTemplate' and id = ?", List.of(id)),
+                "行已删");
         assertEquals(Boolean.TRUE, data(callType("DELETE", 999999L)).get("deleted"), "删不存在也回成功（幂等清理）");
         assertEquals(1001, code(call("DELETE", BASE, null, null, null)), "无 id → 1001");
     }
@@ -355,8 +348,8 @@ class OpsActionHandlerTests {
 
     private static long anyBuiltinId(String name) {
         listAll();
-        return ((Number) db.one("select id from ops_action where name = ?", List.of(name)).get("id"))
-                .longValue();
+        return ((Number) db.one("select id from ops_resource where kind = 'ActionTemplate' and name = ?",
+                List.of(name)).get("id")).longValue();
     }
 
     private static Object call(String method, String path, String varName, Object varValue,
@@ -374,6 +367,23 @@ class OpsActionHandlerTests {
         }
         context.request = request;
         return new OpsActionHandler().handle(context);
+    }
+
+    /** S-309 R3-2：动作行住在 ops_resource（spec JSON，H2 读回 byte[]/字符串都认）。 */
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> specByName(String name) throws Exception {
+        Object raw = db.one("select spec as s from ops_resource where kind = 'ActionTemplate' and name = ?",
+                List.of(name)).get("s");
+        String text = raw instanceof byte[] bytes ? new String(bytes, StandardCharsets.UTF_8) : String.valueOf(raw);
+        return JSON.readValue(text, Map.class);
+    }
+
+    /** 直改某动作的 spec 字段（模拟用户改库 / 老形态数据）。 */
+    private static void patchSpec(String name, String key, String value) throws Exception {
+        Map<String, Object> spec = specByName(name);
+        spec.put(key, value);
+        db.execute("update ops_resource set spec = ? where kind = 'ActionTemplate' and name = ?",
+                List.of(JSON.writeValueAsString(spec), name));
     }
 
     @SuppressWarnings("unchecked")

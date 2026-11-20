@@ -106,44 +106,43 @@ delete from ops_device_type where id = ? and builtin = 0
 
 -- ============ ops_action ============
 
+-- ============ 动作 = ActionTemplate 资源（S-309 R3-2）============
+-- 存储切 ops_resource 单表：name=动作名，labels{category,builtin}，
+-- spec{code,kind,description,example,command,stopCommand,interpreter,artifactId,effect,params,defaultPort,config}，
+-- status{phase:Active}。**SQL 层零方言 JSON 函数**（H2 实证 json_extract/json_set 不存在）——
+-- spec/labels/status 原文列直查，拆装在 OpsActionHandler 侧用 Jackson 完成；
+-- code 的查重也在 handler 侧过滤（code 在 spec 内，SQL 够不着）；旧 16 列形状由 handler 的
+-- flatten 逐字段还原（前端零改动）。V4 迁移负责把 R1 有损映射的字段补全（按名 join ops_action）。
+
 -- name: action.list
--- S-189：`expectation` 列已删（S-188 移了前端，这里把 DB/SQL 一并清干净——留着列就是留欺骗：
--- CHECK 类宣称「跑完判通过与否」却从不判定）
--- S-227：加 `interpreter`（脚本类型）——动作库据此决定用什么解释器跑这条命令。
--- S-234：加 `code`（稳定键）/ `artifact_id`（引用的制品）/ `builtin`（内置标记）。
-select id, code, name, kind, category, description, example, command, stop_command as "stopCommand",
-       params, default_port as "defaultPort", config, interpreter,
-       artifact_id as "artifactId", builtin, effect
-  from ops_action order by id desc
+select id, name, labels, spec, status from ops_resource where kind = 'ActionTemplate' order by id desc
 
 -- name: action.select
-select id, code, name, kind, category, description, example, command, stop_command as "stopCommand",
-       params, default_port as "defaultPort", config, interpreter,
-       artifact_id as "artifactId", builtin, effect
-  from ops_action where id = ?
+select id, name, labels, spec, status from ops_resource where kind = 'ActionTemplate' and id = ?
 
--- name: action.existsCode
--- 查重：同 code 已存在 ⇒ 1005。excludeId 给编辑时排除自己。
-select count(1) as c from ops_action where code = ? and id <> ?
+-- name: action.byName
+select id, name, labels, spec, status from ops_resource where kind = 'ActionTemplate' and name = ? limit 1
+
+-- name: action.existsName
+select count(1) as c from ops_resource where kind = 'ActionTemplate' and name = ?
+
+-- name: action.existsNameExcl
+-- 改名查重：撞**别的**动作才算冲突（排除自己）——与 action.existsName 合用构成「新建/改名同口径」
+select count(1) as c from ops_resource where kind = 'ActionTemplate' and name = ? and id <> ?
 
 -- name: action.insert
--- **16 列 / 16 个 ?**（S-227 加了 interpreter ⇒ +1；S-234 再加 code·artifact_id·effect·builtin ⇒ +4；
--- 漏改会报 No value specified for parameter N —— 容器（MySQL）报、单测（SQLite）不报，
--- 动作库整个白掉而单测全绿。这是「占位符逐条核」那条教训的由来）。
---
--- 列序：code·name·kind·category·description·command·stop_command·interpreter·artifact_id
---       ·effect·params·default_port·config·builtin·create_time·update_time
-insert into ops_action (code, name, kind, category, description, example, command, stop_command,
-       interpreter, artifact_id, effect, params, default_port, config, builtin, create_time, update_time)
-values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+-- 8 个 ?：name·labels·spec·status·uid·creator·create_time·modify_time（labels/spec/status 由 handler 组 JSON 文本）
+insert into ops_resource (kind, name, namespace, labels, spec, status, generation, uid, creator, create_time, modify_time)
+values ('ActionTemplate', ?, 'default', ?, ?, ?, 1, ?, ?, ?, ?)
 
 -- name: action.update
--- **15 列 / 15 个 ?**（同上：加 code·artifact_id·effect·builtin ⇒ +4）
-update ops_action set code = ?, name = ?, kind = ?, category = ?, description = ?, example = ?, command = ?,
-       stop_command = ?, interpreter = ?, artifact_id = ?, effect = ?, params = ?, default_port = ?,
-       config = ?, builtin = ?, update_time = ?
-where id = ?
+-- 6 个 ?：labels·spec·status·name·modify_time·id（**改名是受支持的操作**——
+-- existsNameExcl 就是它的查重闸；generation 自增与 R1 统一资源 API 同口径）
+update ops_resource set labels = ?, spec = ?, status = ?, name = ?, generation = generation + 1, modify_time = ?
+where kind = 'ActionTemplate' and id = ?
 
+-- name: action.delete
+delete from ops_resource where kind = 'ActionTemplate' and id = ?
 -- ============ 脚本解释器（S-227）============
 
 -- name: interpreter.list
@@ -182,44 +181,6 @@ update ops_interpreter set code = ?, name = ?, extension = ?, command = ?, descr
 
 -- name: interpreter.delete
 delete from ops_interpreter where id = ? and builtin = 0
-
--- name: action.delete
-delete from ops_action where id = ?
--- name: action.existsName
-select count(1) as c from ops_action where name = ?
-
--- name: action.existsNameExcl
--- 改名查重：撞**别的**动作才算冲突（排除自己）——与 action.existsName 合用构成「新建/改名同口径」
-select count(1) as c from ops_action where name = ? and id <> ?
-
--- name: action.byName
--- 按名取一条内置动作（迁移用；自带 category / description / command / stop_command / params）。
--- **为什么不用 action.select**：那条按 id 取，而迁移是**按名**找的。
-select id, name, kind, category, description, command, stop_command, params, interpreter
-from ops_action where name = ? limit 1
-
--- name: action.migrateBuiltin
--- 迁移**内置**动作的命令模板（S-218：写死的 disguiser.jar → 参数 {jar}）。
--- 4 列（command / stop_command / params / update_time）+ id = **5 个 ?**。
--- **不碰 name / kind / category / description**——那些是「这条动作是什么」，不是「怎么执行」。
-update ops_action set command = ?, stop_command = ?, params = ?, update_time = ?
-where id = ?
-
--- name: action.insertBuiltin
--- 内置动作种入（**唯一一处**，DEPLOY / CHECK 共用）：kind 由实参给。
--- **16 列 / 12 个 ?**（code·name·kind | '内置' | description·command·stop_command·interpreter·
--- artifact_id·effect·params | null(default_port)·null(config) | 1(builtin) | create_time·update_time）
--- ⚠️ **字面量的位置必须与列序对齐**（列错位 ⇒ 值落错列，且 SQLite/MySQL 都不报错）
--- + '内置' + null(default_port) + null(config) + 0(artifact_id) + 1(builtin)。
--- **为什么只有这一条**：曾按 kind 拆成 insertBuiltin / insertCheckBuiltin 两条，改一处忘另一处，
--- 实参与占位符数不符，容器（MySQL）报 No value specified for parameter N 而单测（SQLite）不报——
--- 动作库整个白掉、单测全绿。合并后只有一处会用错。
---
--- ⚠️ **interpreter 用实参**（不写死 'SHELL'）：内置动作要能按脚本类型执行（S-227），
--- 且**缺省解释器将来要外置**（用户可能全员 Bash）——写死在这里就多一处真源。
-insert into ops_action (code, name, kind, category, description, example, command, stop_command,
-       interpreter, artifact_id, effect, params, default_port, config, builtin, create_time, update_time)
-values (?, ?, ?, '内置', ?, ?, ?, ?, ?, ?, ?, ?, null, null, 1, ?, ?)
 
 
 -- 内置动作种子（S-92b）：挡板部署/停止/下发三条命令模板——「挡板工具」页引用，
