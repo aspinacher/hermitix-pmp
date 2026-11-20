@@ -260,3 +260,11 @@ projects:
           - -am
       - name: all
         builder: maven
+
+  hermitix-htpc:
+    path: ../../hermitix-htpc
+    desc: HTPC 家庭平台(插件化后端 server-host + 五域插件 + lobby 客户端 Rust+GTK4)
+    modules:
+      - name: server
+        builder: maven
+        workdir: hermitix-htpc-server
