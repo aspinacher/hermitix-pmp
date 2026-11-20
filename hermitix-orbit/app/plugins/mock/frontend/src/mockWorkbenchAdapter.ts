@@ -6,7 +6,7 @@ import { buildSavePayload } from './ideTypes'
 import type { MockRuleRow, VFile } from './ideTypes'
 import type { PluginPageProps } from '@hermitix-orbit/plugin-ui'
 import type { MockInstanceLite } from './mockOps'
-import { packAndDownload } from './mockOps'
+import { dispatchInstance, packAndDownload } from './mockOps'
 
 /**
  * 挡板域适配器（S-98b W2）：WorkbenchAdapter 契约的 **mock 实现**。
@@ -71,6 +71,10 @@ export function createMockWorkbenchAdapter(deps: MockWorkbenchDeps): WorkbenchAd
         {
           key: 'mock.pack', label: '打包', disabled: !lite,
           run: async () => { if (lite) await packAndDownload(deps.http, lite) },
+        },
+        {
+          key: 'mock.dispatch', label: '下发', disabled: !lite,
+          run: async () => { if (lite) await dispatchInstance(deps.http, lite) },
         },
       ]
       return runs

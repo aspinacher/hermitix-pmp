@@ -83,6 +83,16 @@ try {
   if (!dirty) throw new Error('脏标记未出现')
   console.log('✓ 编辑 + 脏标记')
 
+  // W4：适配器动作组渲染（S-92b 形态一般化——动作由 adapter 声明、页面统一渲染）
+  const dbgBtn = page.getByRole('button', { name: '调试脚本' })
+  if (!(await dbgBtn.isVisible().catch(() => false))) throw new Error('适配器动作按钮（调试脚本）未渲染')
+  console.log('✓ 适配器动作组渲染（调试脚本）')
+  await dbgBtn.click()
+  await page.waitForTimeout(1500)
+  const msg = await page.locator('.ant-message').textContent().catch(() => '')
+  if (!msg || !msg.includes('脚本校验')) throw new Error('调试动作未产生校验消息：' + msg)
+  console.log('✓ 调试动作执行（' + msg.trim().slice(0, 60) + '）')
+
   // 保存
   await page.getByRole('button', { name: /保\s*存/ }).click()
   await page.waitForTimeout(2000)

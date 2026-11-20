@@ -91,6 +91,11 @@ export default function PerfWorkbench({ http, hasPermission, navigate, params }:
           <Button size="small" icon={<ArrowLeftOutlined />} onClick={() => navigate('/perf/scenarios')}>返回列表</Button>
           <Button size="small" icon={<SaveOutlined />} disabled={!canManage || !dirty || busy} onClick={() => void save()}>保存{dirty ? ' •' : ''}</Button>
           <Button size="small" icon={<ReloadOutlined />} onClick={() => { if (file) setFile({ ...file }) }}>重载</Button>
+          {adapter.actions(instance).map((act) => (
+            <Button key={act.key} size="small" disabled={act.disabled} onClick={() => void act.run()}>
+              {act.label}
+            </Button>
+          ))}
         </>
       }
       sidebar={

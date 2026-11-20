@@ -1,3 +1,4 @@
+import { message } from 'antd'
 import type {
   WorkbenchAction, WorkbenchAdapter, WorkbenchFile, WorkbenchFileGroup,
   WorkbenchInstance, WorkbenchStatusLine,
@@ -74,7 +75,16 @@ export function createPerfWorkbenchAdapter(deps: PerfWorkbenchDeps): WorkbenchAd
       const acts: WorkbenchAction[] = [
         {
           key: 'perf.debug', label: '调试脚本', disabled: !id || !deps.canManage,
-          run: async () => { if (id) await http.post(`/api/v1/scenarios/${id}/debug-script`, {}) },
+          run: async () => {
+            if (!id) return
+            interface DebugDiag { level?: string; message?: string }
+            const res = await http.post<{ ok?: boolean; items?: DebugDiag[] }>(
+              `/api/v1/scenarios/${id}/debug-script`, {},
+            )
+            const items = res.items ?? []
+            const bad = items.filter((it) => it.level === 'error').length
+            message[bad ? 'warning' : 'success'](`脚本校验：${bad ? bad + ' 项问题' : '通过'}（${items.length} 条诊断）`)
+          },
         },
       ]
       return acts
