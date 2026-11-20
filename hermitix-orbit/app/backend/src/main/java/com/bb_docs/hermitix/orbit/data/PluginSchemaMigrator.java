@@ -130,10 +130,25 @@ public final class PluginSchemaMigrator {
         }
     }
 
+    /** history 表探测 SQL（外置于 resources/db/sql/kernel/schema-migrator.sql——合规规范「源码不含 SQL 字面量」）。 */
+    private static final String HISTORY_EXISTS_SQL = loadResource("/db/sql/kernel/schema-migrator.sql");
+
+    private static String loadResource(String path) {
+        try (var in = PluginSchemaMigrator.class.getResourceAsStream(path)) {
+            if (in == null) {
+                throw new IllegalStateException("缺失资源：" + path);
+            }
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).trim()
+                    .replaceAll("(?m)^--.*$", "").trim();  // 去注释行
+        } catch (IOException ex) {
+            throw new IllegalStateException("读取资源失败：" + path, ex);
+        }
+    }
+
     /** history 表是否已在（information_schema；双方言口径同 PluginRuntimeTests.tableExists）。 */
     private static boolean historyTableExists(Database database, String table) {
         Map<String, Object> row = database.queryOne(
-                "select count(1) as c from information_schema.tables where table_schema = database() and table_name = ?",
+                HISTORY_EXISTS_SQL,
                 List.of(table));
         return row != null && ((Number) row.get("c")).intValue() > 0;
     }

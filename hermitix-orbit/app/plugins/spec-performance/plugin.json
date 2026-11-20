@@ -813,6 +813,17 @@
       "path": "/api/v1/perf-engines/catalog/{id}",
       "handler": "com.bb_docs.hermitix.orbit.perf.PerfEngineCatalog",
       "permission": "engine:manage:platform"
+    },    {
+      "method": "GET",
+      "path": "/api/v1/perf-engines/{id}/components",
+      "handler": "com.bb_docs.hermitix.orbit.perf.EngineComponentList",
+      "permission": "engine:view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/perf-engines/{id}/components",
+      "handler": "com.bb_docs.hermitix.orbit.perf.EngineComponentSave",
+      "permission": "engine:manage:platform"
     },
     {
       "method": "DELETE",
