@@ -185,6 +185,10 @@ select id from perf_scenario_file where scenario_id = ? and project_id = ? and w
 select filename, stored_path as "storedPath" from perf_scenario_file where scenario_id = ? and project_id = ? and work_type = ? and kind = 'JMX' order by id desc limit 1
 -- name: spec-performance.scenarioFile.listEnabled
 select f.id, f.kind, f.filename, f.stored_path as "storedPath" from perf_scenario_file f left join perf_file_state st on st.file_id = f.id where f.scenario_id = ? and coalesce(st.enabled, 1) = 1 order by f.id
+-- name: spec-performance.scenarioFile.updateScript
+-- S-98b 遗留修复：保存脚本版本时把场景的 JMX 文件行指到当前版本字节——文件行与版本链收敛，
+-- 执行机 claim/内容接口任何通道都拿「生效版本」（此前文件行只在上传时写，编辑保存的版本到不了执行机）。
+update perf_scenario_file set stored_path = ?, size = ? where scenario_id = ? and kind = 'JMX'
 -- name: spec-performance.scenarioFile.listProject
 select f.id, f.scenario_id as "scenarioId", s.name as "scenarioName", f.kind, f.filename, f.size, f.creator, f.create_time as "createTime", coalesce(st.enabled, 1) as enabled from perf_scenario_file f left join perf_scenario s on s.id = f.scenario_id left join perf_file_state st on st.file_id = f.id where f.project_id = ? and f.work_type = ? order by f.id desc limit 500
 -- name: spec-performance.scenarioFile.list

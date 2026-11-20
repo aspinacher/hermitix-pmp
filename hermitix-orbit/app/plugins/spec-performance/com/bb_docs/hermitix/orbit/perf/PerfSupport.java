@@ -73,6 +73,10 @@ final class PerfSupport {
                         ctx.user == null ? null : ctx.user.get("username"), ctx.now()));
         // S-18：新存一版即**生效版本**——把「生效指针」移到它（除「切版本」外，所有保存都走这里）。
         setActiveScript(ctx, scenarioId, versionId);
+        // S-98b 遗留修复：JMX 文件行同步指到当前版本——文件行与版本链收敛，执行机任何取用通道
+        // （claim 下发 / presign 直取 / 内容接口回落）都拿「生效版本」字节，而非上传时的旧字节。
+        ctx.db.execute(ctx.sql("spec-performance.scenarioFile.updateScript"),
+                java.util.Arrays.asList(stored, content.getBytes(java.nio.charset.StandardCharsets.UTF_8).length, scenarioId));
         return nextVersion;
     }
 
