@@ -31,6 +31,8 @@ const pages: PluginPages = {
   'spec-performance.enginePacks': lazy(() => import('./PerfEnginePacks')),
   // 脚本编辑：独立整页入口（列表点名称进入；也供深链 /perf/scenario/:id）
   'spec-performance.editor': lazy(() => import('./PerfScenarioEditor')),
+  // 压测脚本工作台（S-98b W3）：独立整页（列表/深链 /perf/workbench/:id）
+  'spec-performance.workbench': lazy(() => import('./PerfWorkbench')),
   // 报告模板（子页，S-192 补缺）：正式报告正文模板——此前只有接口没有页面，入口在「测试记录」工具条
   'spec-performance.reportTemplates': lazy(() => import('./PerfReportTemplates')),
 }

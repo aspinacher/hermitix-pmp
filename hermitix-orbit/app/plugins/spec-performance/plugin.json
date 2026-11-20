@@ -185,7 +185,7 @@
         "path": "/perf/report-templates",
         "title": "报告模板",
         "permission": "scenario:view"
-      },
+      },      {        "key": "spec-performance.workbench",        "path": "/perf/workbench/:id?",        "title": "压测脚本工作台",        "permission": "scenario:view"      },
       {
         "key": "spec-performance.editor",
         "path": "/perf/scenario/:id",
