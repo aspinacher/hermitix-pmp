@@ -2,3 +2,5 @@
 # DSH 会话记忆（机器本地，不入库）
 .dsh-memory/
 *.bak
+
+.tmp/
