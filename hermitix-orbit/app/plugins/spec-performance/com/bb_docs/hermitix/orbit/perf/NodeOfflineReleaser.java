@@ -40,5 +40,7 @@ public class NodeOfflineReleaser implements EventHandler {
                     Arrays.asList(now, "执行机离线，执行中断", executionId));
             ctx.db.execute(ctx.sql("spec-performance.executionNode.delete"), Arrays.asList(executionId));
         }
+        // S-305 等价语义：离线回收同步归零占用位（S-309 R2：Machine.status.runningTasks）
+        PerfSupport.clearMachineRunning(ctx, nodeId);
     }
 }

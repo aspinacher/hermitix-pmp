@@ -143,14 +143,24 @@ public class OpsResourceHandler implements ApiHandler {
         }
     }
 
-    /** PATCH 语义：没给（null）= 保留现值；给了（含空对象）= 覆盖。 */
+    /** PATCH 语义：没给（null）= 保留现值；给了（含空对象）= 覆盖。
+     *  H2 的 json 列读回是 byte[]——现值回写前还原成文本（MySQL 读回字符串，两种都认）。 */
     private static String jsonOrExisting(Object given, Object existing) {
-        return given == null ? (existing == null ? null : existing.toString()) : jsonOrNull(given);
+        if (given != null) {
+            return jsonOrNull(given);
+        }
+        if (existing instanceof byte[] bytes) {
+            return new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
+        }
+        return existing == null ? null : existing.toString();
     }
 
     private static Map<?, ?> parse(Object json) {
         if (json instanceof Map<?, ?> m) {
             return m;
+        }
+        if (json instanceof byte[] bytes) {
+            json = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
         }
         try {
             return JSON.readValue(String.valueOf(json), Map.class);

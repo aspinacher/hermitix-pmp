@@ -3,6 +3,7 @@ package com.bb_docs.hermitix.orbit.perf;
 import com.bb_docs.hermitix.orbit.script.ScriptContext;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -87,9 +88,12 @@ final class PoolScheduler {
                 List.of(poolId));
         List<Map<String, Object>> eligible = new ArrayList<>();
         for (Map<String, Object> member : members) {
-            if (!"ONLINE".equals(member.get("status"))) {
+            // S-309 R2：Machine.status JSON 在 Java 侧解（H2/MySQL 双兼容）
+            Map<String, Object> st = PerfSupport.parseJson(member.get("statusJson"));
+            if (!"ONLINE".equals(st.get("phase"))) {
                 continue;
             }
+            member.put("running", st.get("runningTasks") instanceof Number n ? n.intValue() : 0);
             if ("MASTER_SLAVE".equals(mode) && !"CONTROLLER".equals(member.get("role"))) {
                 continue;
             }
@@ -161,4 +165,5 @@ final class PoolScheduler {
         Object value = member.get("running");
         return value instanceof Number ? ((Number) value).intValue() : 0;
     }
+
 }

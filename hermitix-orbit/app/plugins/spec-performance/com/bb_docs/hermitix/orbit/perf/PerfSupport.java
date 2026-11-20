@@ -6,6 +6,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.nio.charset.StandardCharsets;
+
+import tools.jackson.databind.ObjectMapper;
 
 /** 性能插件的公共小工具：数字解析、请求体取值。 */
 final class PerfSupport {
@@ -528,5 +531,78 @@ final class PerfSupport {
             return false;
         }
         return fallback;
+    }
+
+    // ── Machine 资源（S-309 R2）：执行机 spec/status 的拆装与整列写回 ──
+
+    private static final ObjectMapper MAPPER = new ObjectMapper();
+
+    /** JSON 文本/二进制/Map → 可变 Map（H2 json 列读回 byte[]、MySQL 读回字符串，都认；损坏按空对象兜底）。 */
+    @SuppressWarnings("unchecked")
+    static Map<String, Object> parseJson(Object json) {
+        if (json instanceof Map<?, ?> map) {
+            return new LinkedHashMap<>((Map<String, Object>) map);
+        }
+        if (json instanceof byte[] bytes) {
+            return parseJson(new String(bytes, StandardCharsets.UTF_8));
+        }
+        if (json == null) {
+            return new LinkedHashMap<>();
+        }
+        try {
+            return new LinkedHashMap<>(MAPPER.readValue(json.toString(), Map.class));
+        } catch (Exception e) {
+            return new LinkedHashMap<>();
+        }
+    }
+
+    /** Map → JSON 文本（失败按空对象兜底）。 */
+    static String writeJson(Map<String, Object> value) {
+        try {
+            return MAPPER.writeValueAsString(value == null ? Map.of() : value);
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
+    /**
+     * 读一台执行机 Machine（含 spec/status 原文）；不存在返回 null。
+     * S-309 R2：执行机=Machine 资源（ops_resource），id 即资源 id——NodeCreate/NodeRegister
+     * 发放的就是它，agent 持有的 nodeId 与资源 id 同一空间。
+     */
+    static Map<String, Object> machine(ScriptContext ctx, long nodeId) {
+        return ctx.db.one(ctx.sql("spec-performance.node.get"), List.of(nodeId));
+    }
+
+    /** 整列写回 Machine.status（handler 读改写后的落库出口；modify_time 一并刷新）。 */
+    static void writeMachineStatus(ScriptContext ctx, long nodeId, Map<String, Object> status) {
+        ctx.db.execute(ctx.sql("spec-performance.node.updateStatus"),
+                List.of(writeJson(status), ctx.now(), nodeId));
+    }
+
+    /**
+     * 占用位增减（claim +1 / report −1）：runningTasks 活在 status JSON 里，**读改写整列**是
+     * 双方言唯一安全写法（H2 无 json_set）。夹到 0 以下按 0（幂等兜底）；Machine 不存在即跳过。
+     */
+    static void shiftMachineRunning(ScriptContext ctx, long nodeId, int delta) {
+        Map<String, Object> machine = machine(ctx, nodeId);
+        if (machine == null) {
+            return;
+        }
+        Map<String, Object> status = parseJson(machine.get("statusJson"));
+        int running = status.get("runningTasks") instanceof Number number ? number.intValue() : 0;
+        status.put("runningTasks", Math.max(running + delta, 0));
+        writeMachineStatus(ctx, nodeId, status);
+    }
+
+    /** 离线回收：占用位直接归零（S-305 语义在 Machine 侧的等价落法）。 */
+    static void clearMachineRunning(ScriptContext ctx, long nodeId) {
+        Map<String, Object> machine = machine(ctx, nodeId);
+        if (machine == null) {
+            return;
+        }
+        Map<String, Object> status = parseJson(machine.get("statusJson"));
+        status.put("runningTasks", 0);
+        writeMachineStatus(ctx, nodeId, status);
     }
 }

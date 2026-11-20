@@ -186,9 +186,9 @@ public class ExecutionReportSave implements ApiHandler {
             return;
         }
         Object nodeId = holding.get("nodeId");
-        if (nodeId != null) {
-            ctx.db.execute(ctx.sql("spec-performance.node.decRunning"),
-                    List.of(nodeId));
+        if (nodeId instanceof Number number) {
+            // S-309 R2：占用位活在 Machine.status JSON——读改写 −1（report 即交割）
+            PerfSupport.shiftMachineRunning(ctx, number.longValue(), -1);
         }
         ctx.db.execute(ctx.sql("spec-performance.executionNode.delete"), List.of(executionId));
     }
