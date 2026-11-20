@@ -122,6 +122,44 @@
   "api": [
     {
       "method": "GET",
+      "path": "/api/v1/ops/resources",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsResourceHandler",
+      "permission": "ops:view",
+      "description": "资源种类注册表"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ops/resources/{plural}",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsResourceHandler",
+      "permission": "ops:view",
+      "description": "LIST 资源（?labelSelector=）"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/ops/resources/{plural}",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsResourceHandler",
+      "permission": "ops:action"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ops/resources/{plural}/{name}",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsResourceHandler",
+      "permission": "ops:view"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/ops/resources/{plural}/{name}",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsResourceHandler",
+      "permission": "ops:action"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/ops/resources/{plural}/{name}",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsResourceHandler",
+      "permission": "ops:action"
+    },
+    {
+      "method": "GET",
       "path": "/api/v1/ops/nodes",
       "handler": "com.bb_docs.hermitix.orbit.ops.OpsNodeHandler",
       "permission": "ops:view"

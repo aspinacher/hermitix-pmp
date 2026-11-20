@@ -323,3 +323,37 @@ update ops_pool_sched set mode = ?, strategy = ?, max_concurrency = ? where pool
 insert into ops_pool_sched (pool_id, mode, strategy, max_concurrency) values (?, ?, ?, ?)
 -- name: pool.schedDelete
 delete from ops_pool_sched where pool_id = ?
+
+
+-- name: ops.resource.kindList
+select kind, plural, description from ops_resource_kind order by kind
+
+-- name: ops.resource.kindByPlural
+select kind, plural, description from ops_resource_kind where plural = ?
+
+-- name: ops.resource.byKind
+-- LIST：按 kind + 可选 labelSelector（k=v 单键或 k1=v1,k2=v2 全匹配）
+select id, kind, name, namespace, labels, annotations, spec, status, generation, uid, creator, create_time as "createTime", modify_time as "modifyTime"
+  from ops_resource where kind = ? order by name
+
+-- name: ops.resource.byName
+select id, kind, name, namespace, labels, annotations, spec, status, generation, uid, creator, create_time as "createTime", modify_time as "modifyTime"
+  from ops_resource where kind = ? and name = ? limit 1
+
+-- name: ops.resource.byId
+select id, kind, name, namespace, labels, annotations, spec, status, generation, uid, creator, create_time as "createTime", modify_time as "modifyTime"
+  from ops_resource where id = ?
+
+-- name: ops.resource.insert
+insert into ops_resource (kind, name, namespace, labels, annotations, spec, status, generation, uid, creator, create_time, modify_time)
+values (?, ?, ?, ?, ?, ?, ?, 1, replace(uuid(), '-', ''), ?, ?, ?)
+
+-- name: ops.resource.update
+-- PATCH：spec/labels/annotations 覆盖 + generation 自增（乐观并发的基础）
+update ops_resource set labels = ?, annotations = ?, spec = ?, status = ?, generation = generation + 1, modify_time = ? where kind = ? and name = ? and namespace = ?
+
+-- name: ops.resource.delete
+delete from ops_resource where kind = ? and name = ? and namespace = ?
+
+-- name: ops.resource.touch
+update ops_resource set status = ?, modify_time = ? where kind = ? and name = ?
