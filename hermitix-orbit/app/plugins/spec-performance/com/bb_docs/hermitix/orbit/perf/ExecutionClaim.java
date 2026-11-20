@@ -133,6 +133,10 @@ public class ExecutionClaim implements ApiHandler {
         }
         result.put("projectSlug", project.get("slug"));
         result.put("workType", execution.get("workType"));
+        // S-98b 遗留修复：**testType 兼容别名**——hermitix-agent-go 仍按旧命名读 testType 拼回传
+        // URL（agent 日志实证 testType=""→/projects/pay//executions/…双斜杠 404）。平台迁移改名
+        // workType 时漏了给执行机的兼容字段；别名与 workType 同值，agent 拼回传即恢复正确路径。
+        result.put("testType", execution.get("workType"));
 
         // 压力参数（线程组明细）
         List<Map<String, Object>> groups = ctx.db.list(
