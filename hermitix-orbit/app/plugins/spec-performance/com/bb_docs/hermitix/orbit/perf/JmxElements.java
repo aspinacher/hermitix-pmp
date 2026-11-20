@@ -104,6 +104,9 @@ final class JmxElements {
 
     /** 把属性写回元件：attrs 覆盖/新增 XML 属性；props 按 `tag + name` 定位子元素改文本（没有就补一个）。 */
     static void apply(Document doc, Element element, Map<String, Object> attrs, List<Map<String, Object>> props) {
+        // S-98b 遗留修复：载荷没带 guiclass 时**保留原属性**（此前覆盖式写回会把
+        // 结构化编辑丢掉的 guiclass 抹掉，JMeter 5.6.3 因缺 guiclass 拒载整份脚本）。
+        String keepGuiclass = attrs == null || !attrs.containsKey("guiclass") ? Jmx.attr(element, "guiclass") : null;
         if (attrs != null) {
             for (Map.Entry<String, Object> entry : attrs.entrySet()) {
                 String key = entry.getKey();
@@ -112,6 +115,13 @@ final class JmxElements {
                 }
                 element.setAttribute(key, entry.getValue().toString());
             }
+        }
+        // 数据修复兜底：testclass 在而 guiclass 缺 → 按 JMeter 惯例合成（TestPlanGui / ThreadGroupGui…）。
+        if (keepGuiclass != null && !keepGuiclass.isEmpty()) {
+            element.setAttribute("guiclass", keepGuiclass);
+        } else if (element.getAttribute("testclass") != null && !element.getAttribute("testclass").isEmpty()
+                && element.getAttribute("guiclass").isEmpty()) {
+            element.setAttribute("guiclass", element.getAttribute("testclass") + "Gui");
         }
         if (props == null) {
             return;
