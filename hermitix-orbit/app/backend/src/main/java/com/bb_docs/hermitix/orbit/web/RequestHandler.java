@@ -456,6 +456,19 @@ public class RequestHandler {
 
     @SuppressWarnings("unchecked")
     private static Map<String, String> asStringMap(Object value) {
-        return value instanceof Map ? (Map<String, String>) value : new LinkedHashMap<>();
+        if (!(value instanceof Map)) {
+            return new LinkedHashMap<>();
+        }
+        Map<String, String> out = new LinkedHashMap<>();
+        for (Map.Entry<String, String> e : ((Map<String, String>) value).entrySet()) {
+            // 路径变量按客户端编码过（中文资源名会被 %XX 转义）——这里统一解码，
+            // 未编码的 ASCII 串解码是恒等操作，不受影响。
+            try {
+                out.put(e.getKey(), java.net.URLDecoder.decode(e.getValue(), java.nio.charset.StandardCharsets.UTF_8));
+            } catch (Exception ignored) {
+                out.put(e.getKey(), e.getValue());
+            }
+        }
+        return out;
     }
 }

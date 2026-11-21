@@ -331,6 +331,11 @@ public class OpsPipelineHandler implements ApiHandler {
     /** 解析内联的 steps JSON；形状不对按空处理（保存端已校验）。 */
     @SuppressWarnings("unchecked")
     static List<Map<String, Object>> stepsOf(Object raw) {
+        // 资源 API 直建的编排：spec.steps 是真数组（JSON 落库读回即 List）——直接用；
+        // handler 域创建的（EngineInstall 编排生成）：steps 是 JSON 字符串——解串。双形态兼容。
+        if (raw instanceof List) {
+            return (List<Map<String, Object>>) raw;
+        }
         if (!(raw instanceof String) || ((String) raw).isBlank()) {
             return List.of();
         }
