@@ -68,7 +68,7 @@ public class OpsActionHandler implements ApiHandler {
      * 模板里的 `{参数}` 由编排步骤的 params 渲染（{@code OpsSupport.render}）。
      * 拉包用 **`$PLATFORM_URL`**（agent 自己连平台的地址）。</p>
      */
-    private static void seedBuiltinActions(ScriptContext ctx) {
+    static void seedBuiltinActions(ScriptContext ctx) {
         String now = ctx.now();
         String deploy = "mkdir -p {workDir}/{scriptDir} && "
                 + "curl -sf \"$PLATFORM_URL/api/v1/public/artifacts/{token}\" -o {workDir}/{jar} && "

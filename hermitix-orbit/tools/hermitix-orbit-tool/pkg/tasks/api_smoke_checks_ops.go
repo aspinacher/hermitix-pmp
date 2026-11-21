@@ -20,7 +20,11 @@ import (
 func reuseMachineByName(c *Checks, name string, spec map[string]any) int64 {
 	for _, row := range c.expectList("GET /ops/resources/machines（找 "+name+"）", c.get("/api/v1/ops/resources/machines"), 0) {
 		if stringValue(row["name"]) == name {
-			return numberValue(row["id"])
+			id := numberValue(row["id"])
+			// 幂等复用也要对齐**期望 spec**（上一轮建的机器可能缺新字段，如 localExec）——调和到最新
+			c.patchExpect("PATCH /ops/resources/machines/{name}（复用对齐 spec）",
+				"/api/v1/ops/resources/machines/"+name, map[string]any{"spec": spec}, 0)
+			return id
 		}
 	}
 	created := c.postExpect("POST /ops/resources/machines（"+name+"）", "/api/v1/ops/resources/machines",
@@ -41,7 +45,7 @@ func runOpsChecks(c *Checks) {
 	// S-286：非 fresh 复跑按名复用（上次登记的机器还在——幂等优先）
 	localID := reuseMachineByName(c, c.entity("ops.localNodeName"), map[string]any{
 		"address": c.entity("ops.localNodeAddress"), "deviceType": "平台本机",
-		"tags": c.entity("ops.localNodeTags"), "status": "ONLINE"})
+		"tags": c.entity("ops.localNodeTags"), "status": "ONLINE", "localExec": true})
 	c.truthy("本机可登记（Machine 资源）", localID > 0, fmt.Sprintf("id=%d", localID))
 
 	remoteID := reuseMachineByName(c, c.entity("ops.remoteHostName"), map[string]any{
@@ -59,7 +63,7 @@ func runOpsChecks(c *Checks) {
 	// 动作库：三种用途的命令模板——ActionTemplate 资源
 	action := c.postExpect("POST /ops/resources/actiontemplates", "/api/v1/ops/resources/actiontemplates", map[string]any{
 		"name": c.entity("ops.toolName"),
-		"spec": map[string]any{"kind": c.entity("ops.toolKind"), "command": c.entity("ops.toolCommand"),
+		"spec": map[string]any{"kind": c.entity("ops.toolKind"), "command": c.entity("ops.toolCommand"), "interpreter": "SHELL",
 			"params": []any{map[string]any{"name": c.entity("ops.toolParamName")}}},
 	}, 0)
 	actionID := numberValue(action["id"])
@@ -77,7 +81,7 @@ func runOpsChecks(c *Checks) {
 			fmt.Sprintf("%v", detail["spec"]))
 		c.patchExpect("PATCH /ops/resources/actiontemplates/{name}", "/api/v1/ops/resources/actiontemplates/"+c.entity("ops.toolName"),
 			map[string]any{"spec": map[string]any{"kind": c.entity("ops.toolKind"),
-				"command": c.entity("ops.stepOneCommand")}}, 0)
+				"command": c.entity("ops.stepOneCommand"), "interpreter": "SHELL"}}, 0)
 		edited := c.getExpect("GET /ops/resources/actiontemplates/{name}（改后）",
 			"/api/v1/ops/resources/actiontemplates/"+c.entity("ops.toolName"), 0)
 		c.truthy("动作可编辑（PATCH 覆盖 spec）",
@@ -227,7 +231,7 @@ func runOpsPipelineChecks(c *Checks, localID, actionID int64) {
 	// 失败语义：命令非零退出 → 该步 FAILED，且默认 STOP 让后续步骤 SKIPPED
 	bad := c.postExpect("POST /ops/resources/actiontemplates（必失败）", "/api/v1/ops/resources/actiontemplates", map[string]any{
 		"name": c.entity("ops.badActionName"),
-		"spec": map[string]any{"kind": "COMMAND", "command": c.entity("ops.retryCommand")},
+		"spec": map[string]any{"kind": "COMMAND", "command": c.entity("ops.retryCommand"), "interpreter": "SHELL"},
 	}, 0)
 	badID := numberValue(bad["id"])
 	if badID > 0 {
@@ -262,7 +266,7 @@ func runOpsAgentChecks(c *Checks, remoteID int64) {
 
 	action := c.postExpect("POST /ops/resources/actiontemplates（远程用）", "/api/v1/ops/resources/actiontemplates", map[string]any{
 		"name": c.entity("ops.remoteActionName"),
-		"spec": map[string]any{"kind": "COMMAND", "command": c.entity("ops.stepOneCommand")},
+		"spec": map[string]any{"kind": "COMMAND", "command": c.entity("ops.stepOneCommand"), "interpreter": "SHELL"},
 	}, 0)
 	actionID := numberValue(action["id"])
 	if actionID <= 0 {
@@ -274,7 +278,8 @@ func runOpsAgentChecks(c *Checks, remoteID int64) {
 		map[string]any{"nodeId": remoteID}, 0)
 	machines := c.expectList("GET /ops/resources/machines（心跳后）", c.get("/api/v1/ops/resources/machines"), 0)
 	me := findWhere(machines, func(row map[string]any) bool { return numberValue(row["id"]) == remoteID })
-	c.truthy("agent 领取即使无活也刷新机器在线状态", me["status"] == "ONLINE",
+	c.truthy("agent 领取即使无活也刷新机器在线状态",
+		strings.Contains(stringValue(me["status"]), "ONLINE"),
 		fmt.Sprintf("status=%v", me["status"]))
 
 	pipe := c.postExpect("POST /ops/resources/pipelines（远程编排）", "/api/v1/ops/resources/pipelines", map[string]any{

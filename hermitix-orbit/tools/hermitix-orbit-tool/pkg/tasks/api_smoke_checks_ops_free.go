@@ -23,10 +23,10 @@ func runOpsFreeStepChecks(c *Checks, localID int64) {
 		}
 	}
 	c.truthy("解释器目录含 LUA（S-277 P1：加一种解释器只加一行数据）", luaHit, fmt.Sprintf("共 %d 种", len(interpreters)))
-	pipeline := c.postExpect("POST /api/v1/ops/pipelines（自由脚本步骤）", "/api/v1/ops/pipelines", map[string]any{
-		"name": "冒烟自由脚本编排", "steps": []any{
+	pipeline := c.postExpect("POST /ops/resources/pipelines（自由脚本步骤）", "/api/v1/ops/resources/pipelines", map[string]any{
+		"name": "冒烟自由脚本编排", "spec": map[string]any{"steps": []any{
 			map[string]any{"seq": 1, "nodeId": localID, "language": "BASH",
-				"command": "echo smoke-free-8271", "timeoutSec": 30}},
+				"command": "echo smoke-free-8271", "timeoutSec": 30}}},
 	}, 0)
 	freeID := numberValue(pipeline["id"])
 	if freeID <= 0 {
@@ -34,7 +34,7 @@ func runOpsFreeStepChecks(c *Checks, localID int64) {
 		return
 	}
 	defer func() {
-		_ = c.del(fmt.Sprintf("/api/v1/ops/pipelines/%d", freeID))
+		_ = c.del("/api/v1/ops/resources/pipelines/冒烟自由脚本编排")
 	}()
 	run := c.postExpect("POST run（自由脚本编排）", fmt.Sprintf("/api/v1/ops/pipelines/%d/run", freeID), map[string]any{}, 0)
 	runID := numberValue(run["runId"])

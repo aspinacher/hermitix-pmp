@@ -147,7 +147,7 @@ func runMockChecks(c *Checks) {
 		map[string]any{"status": "ZOMBIE"}, 1001)
 
 	// S-92b / S-94：内置动作（进程式部署/停止 + 容器式部署/停止 + 下发）按名幂等种入
-	actions := c.expectList("GET /api/v1/ops/actions（触发种入）", c.get("/api/v1/ops/actions"), 0)
+	actions := c.expectList("GET /ops/resources/actiontemplates（触发种入）", c.get("/api/v1/ops/resources/actiontemplates"), 0)
 	seedNames := map[string]bool{
 		"挡板部署": false, "挡板停止": false, "挡板下发": false,
 		"挡板部署(容器)": false, "挡板停止(容器)": false,

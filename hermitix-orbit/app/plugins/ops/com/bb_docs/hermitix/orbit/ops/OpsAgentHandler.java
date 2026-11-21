@@ -49,8 +49,8 @@ public class OpsAgentHandler implements ApiHandler {
         if (nodeId <= 0) {
             return ctx.error(1001, "缺少 nodeId / nodeName（无法识别执行机身份）");
         }
-        // 心跳：领不到活也说明 agent 活着
-        ctx.db.execute(ctx.sql("node.beat"), List.of(ctx.now(), ctx.now(), nodeId));
+        // 心跳：领不到活也说明 agent 活着——S-309 R5-3 切 Machine 资源 status（{phase:ONLINE}）+ spec.lastSeen
+        beatMachineResource(ctx, nodeId);
 
         for (long runId : runningRunIds(ctx)) {
             Map<String, Object> row = ctx.db.one(ctx.sql("run.select"), List.of(runId));
@@ -157,10 +157,26 @@ public class OpsAgentHandler implements ApiHandler {
      * 执行机注册（`executor_node`），与本表 id 不同空间；名字是两边共有的标识（同一台机器两处同名）。
      * 名字认不到时退回传来的 `nodeId`（兼容直接传 ops 机器 id 的调用）。
      */
+    /** 心跳落到 Machine 资源：status={phase:ONLINE}、spec.lastSeen=now（资源 API 语义，旧 ops_node 退役）。 */
+    private static void beatMachineResource(ScriptContext ctx, long machineId) {
+        Map<String, Object> row = ctx.db.one(ctx.sql("ops.resource.byId"), List.of(machineId));
+        if (row == null || !"Machine".equals(row.get("kind"))) {
+            return;
+        }
+        Map<String, Object> spec = OpsSupport.parseResourceJson(row.get("spec"));
+        spec.put("lastSeen", ctx.now());
+        // ops.resource.update 签名：labels, annotations, spec, status, modifyTime, kind, name, namespace
+        ctx.db.execute(ctx.sql("ops.resource.update"), java.util.Arrays.asList(
+                row.get("labels"), row.get("annotations"),
+                OpsSupport.writeResourceJson(spec), OpsSupport.writeResourceJson(Map.of("phase", "ONLINE")),
+                ctx.now(), row.get("kind"), row.get("name"), row.get("namespace")));
+    }
+
     private static long resolveNodeId(ScriptContext ctx, Map<String, Object> body) {
         String nodeName = OpsSupport.text(body.get("nodeName"));
         if (nodeName != null) {
-            Map<String, Object> row = ctx.db.one(ctx.sql("node.byName"), List.of(nodeName));
+            // S-309 R5-3：身份桥切 Machine 资源（ops_resource kind=Machine 按名）
+            Map<String, Object> row = ctx.db.one(ctx.sql("ops.resource.byName"), List.of("Machine", nodeName));
             if (row != null) {
                 return OpsSupport.asLong(row.get("id"));
             }

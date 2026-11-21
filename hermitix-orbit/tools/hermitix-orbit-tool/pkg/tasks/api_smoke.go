@@ -516,9 +516,10 @@ func resetSmokeData(c *Checks) {
 	// 直接删列表里的全部对象（nodes / actions / pipelines / artifacts）：
 	// 这些表用**物理删**，冒烟建的最后都要清掉，才能让下一轮幂等。
 	// ops_run 由 collectRunIDs 先收 id、这里之后删（见下）。
+	// S-309 R5-2：运维域清场走统一资源 API（按名删）；制品仍按 id 删（保留原语义）
 	for _, path := range []string{
-		"/api/v1/ops/pipelines", "/api/v1/artifacts",
-		"/api/v1/ops/actions", "/api/v1/ops/nodes",
+		"/api/v1/ops/resources/pipelines", "/api/v1/artifacts",
+		"/api/v1/ops/resources/actiontemplates", "/api/v1/ops/resources/machines",
 	} {
 		rows := c.expectList("GET "+path, c.get(path), 0)
 		for _, row := range rows {
@@ -532,7 +533,16 @@ func resetSmokeData(c *Checks) {
 					continue
 				}
 			}
-			c.delExpect("DELETE "+path+"/{id}", fmt.Sprintf("%s/%d", path, numberValue(row["id"])), 0)
+			if strings.HasPrefix(path, "/api/v1/ops/resources/") {
+				// FP-13 同款护栏（资源域）：环境资产不进清场——挡板内置动作/引擎动作/lab 机器等
+				// 非冒烟前缀的资源保留，只清冒烟自建的（fixtures 实体名都是「冒烟」前缀）。
+				if !strings.HasPrefix(stringValue(row["name"]), "冒烟") {
+					continue
+				}
+				c.delExpect("DELETE "+path+"/{name}", path+"/"+stringValue(row["name"]), 0)
+			} else {
+				c.delExpect("DELETE "+path+"/{id}", fmt.Sprintf("%s/%d", path, numberValue(row["id"])), 0)
+			}
 			removed++
 		}
 	}
@@ -581,13 +591,13 @@ func resetSmokeData(c *Checks) {
 	// perf 池兜底清理（S-274）：批中途被杀时 perf_pool2 的 defer 不执行，残留的「冒烟*」池
 	// 会漏到下一轮（预清虽能兜住，但全局清场负责让任意时刻的库回到干净基线）。只删冒烟前缀
 	// 池（白名单，共享环境不碰用户自建池）；池不存在（全新库/已清）幂等容忍。
-	if resp := c.get("/api/v1/ops/pools"); resp.StatusCode == 200 {
+	if resp := c.get("/api/v1/ops/resources/pools"); resp.StatusCode == 200 {
 		if body := map[string]any{}; json.Unmarshal([]byte(resp.Body), &body) == nil {
 			if code, _ := body["code"].(float64); code == 0 {
 				pools := 0
-				for _, row := range c.expectList("GET /api/v1/ops/pools（清场清点）", resp, 0) {
+				for _, row := range c.expectList("GET /ops/resources/pools（清场清点）", resp, 0) {
 						if smokePoolPrefixMatch(stringValue(row["name"])) {
-						c.delExpect("DELETE /api/v1/ops/pools/{id}（清场兜底）", fmt.Sprintf("/api/v1/ops/pools/%d", numberValue(row["id"])), 0)
+						c.delExpect("DELETE /ops/resources/pools/{name}（清场兜底）", "/api/v1/ops/resources/pools/"+stringValue(row["name"]), 0)
 						pools++
 					}
 				}
@@ -686,15 +696,11 @@ func resetSmokeData(c *Checks) {
 func collectRunIDs(c *Checks) []int64 {
 	seen := map[int64]bool{}
 	var ids []int64
-	pipelines := c.expectList("GET /api/v1/ops/pipelines", c.get("/api/v1/ops/pipelines"), 0)
-	for _, pipeline := range pipelines {
-		pipelineID := numberValue(pipeline["id"])
-		for _, run := range c.expectList("GET /api/v1/ops/pipelines/{id}/runs",
-			c.get(fmt.Sprintf("/api/v1/ops/pipelines/%d/runs", pipelineID)), 0) {
-			if id := numberValue(run["id"]); id > 0 && !seen[id] {
-				seen[id] = true
-				ids = append(ids, id)
-			}
+	runs := c.expectList("GET /ops/resources/runs", c.get("/api/v1/ops/resources/runs"), 0)
+	for _, run := range runs {
+		if id := numberValue(run["id"]); id > 0 && !seen[id] {
+			seen[id] = true
+			ids = append(ids, id)
 		}
 	}
 	return ids

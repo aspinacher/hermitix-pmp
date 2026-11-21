@@ -240,9 +240,15 @@ final class OpsSupport {
      * 两个都给时以单台为准；都不给返回空表（调用方据此报错）。
      */
     static List<Map<String, Object>> resolveTargets(ScriptContext ctx, Object nodeId, Object tags) {
+        // S-309 R5-3：目标解析切 Machine 资源（ops_resource kind=Machine）——旧 ops_node 表退役。
+        // spec 携带 address/deviceType/deviceParams/localExec/tags；status JSON 的 phase 即在线态。
+        List<Map<String, Object>> machines = new ArrayList<>();
+        for (Map<String, Object> row : ctx.db.list(ctx.sql("ops.resource.byKind"), List.of("Machine"))) {
+            machines.add(flattenMachineResource(row));
+        }
         long single = asLong(nodeId);
         if (single > 0) {
-            for (Map<String, Object> item : ctx.db.list(ctx.sql("node.list"))) {
+            for (Map<String, Object> item : machines) {
                 if (asLong(item.get("id")) == single) {
                     return List.of(item);
                 }
@@ -252,7 +258,7 @@ final class OpsSupport {
         String tag = tags == null ? null : tags.toString().trim();
         if (tag != null && !tag.isEmpty()) {
             List<Map<String, Object>> matched = new ArrayList<>();
-            for (Map<String, Object> item : ctx.db.list(ctx.sql("node.list"))) {
+            for (Map<String, Object> item : machines) {
                 String its = item.get("tags") == null ? "" : String.valueOf(item.get("tags"));
                 for (String one : its.split(",")) {
                     if (one.trim().equals(tag)) {
@@ -264,6 +270,22 @@ final class OpsSupport {
             return matched;
         }
         return List.of();
+    }
+
+    /** Machine 资源行 → 执行链目标视图：spec 字段拍平到顶层（id/name/address/localExec/tags/status）。 */
+    static Map<String, Object> flattenMachineResource(Map<String, Object> row) {
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("id", row.get("id"));
+        out.put("name", row.get("name"));
+        Map<String, Object> spec = parseResourceJson(row.get("spec"));
+        for (String key : new String[]{"address", "deviceType", "deviceParams", "localExec", "tags",
+                "description", "concurrency", "status", "lastSeen"}) {
+            if (spec.get(key) != null) {
+                out.put(key, spec.get(key));
+            }
+        }
+        out.put("status", row.get("status"));
+        return out;
     }
 
     /**

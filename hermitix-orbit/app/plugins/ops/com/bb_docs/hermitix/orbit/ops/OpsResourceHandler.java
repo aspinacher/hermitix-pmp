@@ -43,6 +43,11 @@ public class OpsResourceHandler implements ApiHandler {
 
         if ("GET".equals(method)) {
             if (name == null || name.isBlank()) {
+                // S-309 R5-2：内置动作的种入副作用随旧 GET /ops/actions 端点迁到这里——
+                // 挡板/引擎内置动作是平台自有内容，清场后首个读者负责幂等补齐。
+                if ("ActionTemplate".equals(kind)) {
+                    OpsActionHandler.seedBuiltinActions(ctx);
+                }
                 List<Map<String, Object>> rows = ctx.db.list(ctx.sql("ops.resource.byKind"), List.of(kind));
                 String selector = ctx.request.param("labelSelector");
                 return ctx.ok(selector == null || selector.isBlank() ? rows : matchLabels(rows, selector));

@@ -46,24 +46,24 @@ func seedBuildDocs(c *seedClient, f string) map[string]any {
 // seedOps 运维中心演示数据：一台执行机、一个命令动作、一条编排并真跑一次。
 // 模型观：机器（nodes）· 动作（actions）· 编排（pipelines）三件事——没有主机组与组件模板。
 func seedOps(c *seedClient, name string) bool {
-	node := c.ok(c.post("/api/v1/ops/nodes", map[string]any{
-		"name": name + "-执行机", "kind": "REMOTE", "address": "127.0.0.1",
-		"tags": "demo", "description": "演示用的执行机"}), "建运维执行机")
+	node := c.ok(c.post("/api/v1/ops/resources/machines", map[string]any{
+		"name": name + "-执行机", "spec": map[string]any{"address": "127.0.0.1", "deviceType": "执行机",
+			"tags": "demo", "description": "演示用的执行机", "status": "ONLINE"}}), "建运维执行机")
 	if node == nil {
 		return false
 	}
-	action := c.ok(c.post("/api/v1/ops/actions", map[string]any{
-		"name": name + "-演示动作", "kind": "COMMAND", "category": "演示",
-		"description": "只 echo 一行，用来 verify 编排链路",
-		"command": "echo demo-step"}), "建运维动作")
+	action := c.ok(c.post("/api/v1/ops/resources/actiontemplates", map[string]any{
+		"name": name + "-演示动作", "spec": map[string]any{"kind": "COMMAND", "category": "演示",
+			"description": "只 echo 一行，用来 verify 编排链路",
+			"command": "echo demo-step", "interpreter": "SHELL"}}), "建运维动作")
 	if action == nil {
 		return false
 	}
-	nodeID, _ := node["id"].(string)
-	actionID, _ := action["id"].(string)
-	pipeline := c.ok(c.post("/api/v1/ops/pipelines", map[string]any{
-		"name": name + "-演示编排", "description": "查看环境版本",
-		"steps": []any{map[string]any{"seq": 1, "actionId": actionID, "nodeId": nodeID, "timeoutSec": 30}}}), "建运维编排")
+	nodeID := fmt.Sprintf("%v", node["id"])
+	actionID := fmt.Sprintf("%v", action["id"])
+	pipeline := c.ok(c.post("/api/v1/ops/resources/pipelines", map[string]any{
+		"name": name + "-演示编排", "spec": map[string]any{"description": "查看环境版本",
+			"steps": []any{map[string]any{"seq": 1, "actionId": actionID, "nodeId": nodeID, "timeoutSec": 30}}}}), "建运维编排")
 	if pipeline == nil {
 		return false
 	}

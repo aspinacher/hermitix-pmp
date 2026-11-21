@@ -206,8 +206,8 @@ func seedVerify(c *seedClient, report map[string]any, count int) []seedCheck {
 	add("文档树", fmt.Sprintf("%d 篇 / %d 篇挂在父文档下", len(tree), nested), len(tree) >= 5 && nested >= 1)
 	personal := seedListLen(seedDataOf(c.get("/api/v1/me/docs/tree")))
 	add("个人文档", fmt.Sprintf("%d 篇", personal), personal >= 1)
-	add("运维中心", fmt.Sprintf("%d 台机器 / %d 个编排", cnt("/api/v1/ops/nodes"), cnt("/api/v1/ops/pipelines")),
-		cnt("/api/v1/ops/nodes") >= 1 && cnt("/api/v1/ops/pipelines") >= 1)
+	add("运维中心", fmt.Sprintf("%d 台机器 / %d 个编排", cnt("/api/v1/ops/resources/machines"), cnt("/api/v1/ops/resources/pipelines")),
+		cnt("/api/v1/ops/resources/machines") >= 1 && cnt("/api/v1/ops/resources/pipelines") >= 1)
 	walls := seedListLen(seedDataOf(c.get(f + "/notes")))
 	add("便签墙", fmt.Sprintf("%d 张便签", walls), walls >= expectWalls)
 	canvases := seedListLen(seedDataOf(c.get(f + "/canvases")))
