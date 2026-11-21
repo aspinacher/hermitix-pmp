@@ -3,6 +3,7 @@ package tasks
 import (
 	"bytes"
 	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"io"
 	"strings"
@@ -164,7 +165,8 @@ func runMockChecks(c *Checks) {
 	// 模板占位（编排步骤渲染的参数面）
 	for _, row := range actions {
 		name := stringValue(row["name"])
-		command := stringValue(row["command"])
+		// S-309 R5-2：ActionTemplate 资源的命令在 spec JSON 串里（旧扁平字段 command 已随端点删除）
+		command := specField(row, "command")
 		if name == "挡板部署" {
 			c.truthy("进程式部署模板带 workDir/token 占位且用 $PLATFORM_URL 拉包",
 				strings.Contains(command, "{workDir}") && strings.Contains(command, "{token}") &&
@@ -241,4 +243,17 @@ func runMockChecks(c *Checks) {
 	// 收尾：删规则 → 删实例（清场幂等：下一轮建同名不撞——台账无唯一键）
 	c.delExpect("DELETE 挡板规则（清场）", fmt.Sprintf("%s/%d", rulesPath, rid), 0)
 	c.delExpect("DELETE /api/v1/mock-instances/{id}（清场）", fmt.Sprintf("/api/v1/mock-instances/%d", id), 0)
+}
+
+// specField 从资源行 spec JSON 串里取指定字段（解析失败返回空串）。
+func specField(row map[string]any, key string) string {
+	raw, ok := row["spec"].(string)
+	if !ok || raw == "" {
+		return ""
+	}
+	var spec map[string]any
+	if err := json.Unmarshal([]byte(raw), &spec); err != nil {
+		return ""
+	}
+	return stringValue(spec[key])
 }
