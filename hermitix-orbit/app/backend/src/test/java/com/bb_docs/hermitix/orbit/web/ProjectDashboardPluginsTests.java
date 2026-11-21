@@ -45,11 +45,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ProjectDashboardPluginsTests {
 
     /** 本用例覆盖的项目级插件（清单 + SQL 都是仓库里的那一份）。 */
-    private static final List<String> PLUGINS = List.of("testcase", "defect", "spec-performance");
+    private static final List<String> PLUGINS = List.of("delivery", "defect", "spec-performance");
 
     /** 每个插件 SQL 文件里的一个代表键：别的测试已装载过就复用，避免同源重复装载。 */
     private static final Map<String, String> PROBE_KEYS = Map.of(
-            "testcase", "testcase.projectDashboard.casesByType",
+            "delivery", "testcase.projectDashboard.casesByType",
             "defect", "defect.projectDashboard.byStatus",
             "spec-performance", "spec-performance.projectDashboard.execByStatus");
 
@@ -69,8 +69,12 @@ class ProjectDashboardPluginsTests {
         }
         for (String plugin : PLUGINS) {
             if (!SqlCatalog.keys().contains(PROBE_KEYS.get(plugin))) {
-                SqlCatalog.loadText(plugin, Files.readString(
-                        Path.of("app/plugins/" + plugin + "/sql/" + plugin + ".sql"), StandardCharsets.UTF_8));
+                // M2-3 聚合：delivery 的域 SQL 在 sql/<域>/ 子目录，key 前缀保留原插件 id
+                String sqlPrefix = plugin.equals("delivery") ? "testcase" : plugin;
+                String sqlPath = plugin.equals("delivery")
+                        ? "app/plugins/delivery/sql/testcase/testcase.sql"
+                        : "app/plugins/" + plugin + "/sql/" + plugin + ".sql";
+                SqlCatalog.loadText(sqlPrefix, Files.readString(Path.of(sqlPath), StandardCharsets.UTF_8));
             }
         }
 
@@ -84,7 +88,9 @@ class ProjectDashboardPluginsTests {
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         for (String plugin : PLUGINS) {
             database.runScript(Files.readString(
-                    Path.of("app/plugins/" + plugin + "/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                    Path.of(plugin.equals("delivery")
+                            ? "app/plugins/delivery/db/migration/V204__testcase_init.sql"
+                            : "app/plugins/" + plugin + "/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         }
 
         plugins = new PluginRegistry(new SystemConfigStore(database), new MenuConfigStore(database), true);
@@ -94,6 +100,8 @@ class ProjectDashboardPluginsTests {
                     Path.of("app/plugins/" + plugin + "/module.json").toFile(), PluginManifest.class);
             PluginLoader.LoadedPlugin loaded = new PluginLoader.LoadedPlugin();
             loaded.manifest = manifest;
+            // M2-3 聚合后 delivery requires executor/plan——本用例只验小组件 SQL 解析，依赖图不在范围内
+            manifest.requires = null;
             plugins.register(loaded);
         }
 

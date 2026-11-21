@@ -124,6 +124,108 @@
       "parent": "report:view",
       "sort": 23,
       "description": "删除报告（由 report 插件提供）"
+    },
+    {
+      "code": "case:view",
+      "name": "查看用例",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10,
+      "description": "查看用例（由 testcase 插件提供）"
+    },
+    {
+      "code": "case:manage",
+      "name": "维护用例",
+      "type": "BUTTON",
+      "parent": "case:view",
+      "sort": 20,
+      "description": "维护用例（由 testcase 插件提供）"
+    },
+    {
+      "code": "case:create",
+      "name": "新建用例",
+      "type": "BUTTON",
+      "parent": "case:view",
+      "sort": 21,
+      "description": "新建用例（由 testcase 插件提供）"
+    },
+    {
+      "code": "case:edit",
+      "name": "编辑用例",
+      "type": "BUTTON",
+      "parent": "case:view",
+      "sort": 22,
+      "description": "编辑用例（由 testcase 插件提供）"
+    },
+    {
+      "code": "case:delete",
+      "name": "删除用例",
+      "type": "BUTTON",
+      "parent": "case:view",
+      "sort": 23,
+      "description": "删除用例（由 testcase 插件提供）"
+    },
+    {
+      "code": "dataset:view",
+      "name": "查看数据集",
+      "type": "MENU",
+      "parent": null,
+      "sort": 26,
+      "description": "查看本项目的测试数据集（登记 / 元信息 / 下载）"
+    },
+    {
+      "code": "dataset:manage",
+      "name": "维护数据集",
+      "type": "BUTTON",
+      "parent": "dataset:view",
+      "sort": 27,
+      "description": "新建 / 导入 / 修改 / 删除数据集"
+    },
+    {
+      "code": "doc:view",
+      "name": "查看文档",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10
+    },
+    {
+      "code": "doc:manage",
+      "name": "维护文档",
+      "type": "BUTTON",
+      "parent": "doc:view",
+      "sort": 20
+    },
+    {
+      "code": "doc:create",
+      "name": "新建文档",
+      "type": "BUTTON",
+      "parent": "doc:view",
+      "sort": 21,
+      "description": "新建文档（由 docs 插件提供）"
+    },
+    {
+      "code": "doc:edit",
+      "name": "编辑文档",
+      "type": "BUTTON",
+      "parent": "doc:view",
+      "sort": 22,
+      "description": "编辑文档（由 docs 插件提供）"
+    },
+    {
+      "code": "doc:delete",
+      "name": "删除文档",
+      "type": "BUTTON",
+      "parent": "doc:view",
+      "sort": 23,
+      "description": "删除文档（由 docs 插件提供）"
+    },
+    {
+      "code": "doc:view:project",
+      "name": "查看项目文档",
+      "type": "BUTTON",
+      "parent": "doc:view",
+      "sort": 25,
+      "description": "「当前项目」查看方式：把各工作类型的文档聚合来看（只读）"
     }
   ],
   "api": [
@@ -252,6 +354,197 @@
       "path": "/api/v1/projects/{projectSlug}/{workType}/reports/{id}/archive",
       "handler": "com.bb_docs.hermitix.orbit.report.ReportManage",
       "permission": "report:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/cases",
+      "handler": "com.bb_docs.hermitix.orbit.testcase.CaseList",
+      "permission": "case:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/cases/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.testcase.CaseDetail",
+      "permission": "case:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/cases",
+      "handler": "com.bb_docs.hermitix.orbit.testcase.CaseCreate",
+      "permission": "case:create"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/cases/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.testcase.CaseUpdate",
+      "permission": "case:edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/cases/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.testcase.CaseDelete",
+      "permission": "case:delete"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetHandler",
+      "permission": "dataset:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetHandler",
+      "permission": "dataset:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetHandler",
+      "permission": "dataset:view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetHandler",
+      "permission": "dataset:manage"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetHandler",
+      "permission": "dataset:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}/import",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetImport",
+      "permission": "dataset:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}/claim",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetHandler",
+      "permission": "dataset:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}/release",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetHandler",
+      "permission": "dataset:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}/content",
+      "handler": "com.bb_docs.hermitix.orbit.dataset.DatasetContent",
+      "permission": "dataset:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocList",
+      "permission": "doc:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/tree",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocTree",
+      "permission": "doc:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocCreate",
+      "permission": "doc:create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocDetail",
+      "permission": "doc:view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocUpdate",
+      "permission": "doc:edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocDelete",
+      "permission": "doc:delete"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/project-docs/tree",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocTree",
+      "permission": "doc:view:project"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/docs/tree",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocTree",
+      "permission": "doc:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/docs",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocCreate",
+      "permission": "doc:create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/docs/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocDetail",
+      "permission": "doc:view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/docs/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocUpdate",
+      "permission": "doc:edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/me/docs/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocDelete",
+      "permission": "doc:delete"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/{id}/share",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocShareGet",
+      "permission": "doc:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/{id}/share",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocShareCreate",
+      "permission": "doc:manage"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/{id}/share",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocShareDelete",
+      "permission": "doc:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/docs/{token}",
+      "handler": "com.bb_docs.hermitix.orbit.docs.PublicDocGet",
+      "anonymous": true
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/docs/{id}/move",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocMove",
+      "permission": "doc:manage"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/docs/{id}/move",
+      "handler": "com.bb_docs.hermitix.orbit.docs.DocMove"
     }
   ],
   "menus": [
@@ -274,6 +567,25 @@
         "security": "安全报告",
         "frontend": "前端报告"
       }
+    },
+    {
+      "key": "testcase",
+      "title": "功能用例",
+      "icon": "FileTextOutlined",
+      "order": 20,
+      "path": "/cases",
+      "permission": "case:view",
+      "workTypes": [
+        "functional"
+      ]
+    },
+    {
+      "key": "docs",
+      "title": "项目文档",
+      "icon": "ReadOutlined",
+      "order": 15,
+      "path": "/docs",
+      "permission": "doc:view"
     }
   ],
   "frontend": {
@@ -297,6 +609,47 @@
         "path": "/reports/:id",
         "title": "报告详情",
         "permission": "report:view"
+      },
+      {
+        "key": "case.list",
+        "path": "/cases",
+        "title": "功能用例",
+        "icon": "FileTextOutlined",
+        "permission": "case:view"
+      },
+      {
+        "key": "testcase.detail",
+        "path": "/cases/:id",
+        "title": "用例详情",
+        "permission": "case:view"
+      },
+      {
+        "key": "dataset.list",
+        "path": "/datasets",
+        "title": "测试数据集",
+        "icon": "DatabaseOutlined",
+        "permission": "dataset:view"
+      },
+      {
+        "key": "doc.list",
+        "path": "/docs",
+        "title": "项目文档",
+        "icon": "FileTextOutlined",
+        "permission": "doc:view"
+      },
+      {
+        "key": "doc.editor",
+        "path": "/docs/:id",
+        "title": "文档编辑",
+        "icon": "FileTextOutlined",
+        "permission": "doc:view"
+      },
+      {
+        "key": "doc.share",
+        "path": "/share/docs/:token",
+        "title": "文档分享",
+        "icon": "ShareAltOutlined",
+        "anonymous": true
       }
     ]
   },
@@ -308,7 +661,11 @@
     "VIEWER": [
       "daily:view",
       "note:view",
-      "report:view"
+      "report:view",
+      "case:view",
+      "dataset:view",
+      "doc:view",
+      "doc:view:project"
     ],
     "MAINTAINER": [
       "daily:create",
@@ -325,7 +682,19 @@
       "report:delete",
       "report:edit",
       "report:manage",
-      "report:view"
+      "report:view",
+      "case:create",
+      "case:delete",
+      "case:edit",
+      "case:manage",
+      "case:view",
+      "dataset:view",
+      "dataset:manage",
+      "doc:create",
+      "doc:delete",
+      "doc:edit",
+      "doc:manage",
+      "doc:view"
     ],
     "CONTRIBUTOR": [
       "daily:create",
@@ -342,10 +711,40 @@
       "report:delete",
       "report:edit",
       "report:manage",
-      "report:view"
+      "report:view",
+      "case:create",
+      "case:delete",
+      "case:edit",
+      "case:manage",
+      "case:view",
+      "dataset:view",
+      "dataset:manage",
+      "doc:create",
+      "doc:delete",
+      "doc:edit",
+      "doc:manage",
+      "doc:view"
     ]
   },
   "eventHandlers": {
     "perf.execution.changed": "com.bb_docs.hermitix.orbit.report.PerfReportHandler"
-  }
+  },
+  "dashboard": [
+    {
+      "key": "testcase.count",
+      "title": "功能用例",
+      "kind": "stat",
+      "sql": "testcase.dashboard.count",
+      "order": 220
+    }
+  ],
+  "projectDashboard": [
+    {
+      "key": "testcase.projectCasesByType",
+      "title": "用例类型分布",
+      "kind": "stat",
+      "sql": "testcase.projectDashboard.casesByType",
+      "order": 220
+    }
+  ]
 }

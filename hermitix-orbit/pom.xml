@@ -22,9 +22,7 @@
         <module>app/plugins/chaos</module>
         <module>app/plugins/defect</module>
         <module>app/plugins/delivery</module>
-        <module>app/plugins/dataset</module>
         <module>app/plugins/diagnosis</module>
-        <module>app/plugins/docs</module>
         <module>app/plugins/executor</module>
         <module>app/plugins/knowledge</module>
         <module>app/plugins/mock</module>
@@ -36,6 +34,5 @@
         <module>app/plugins/spec-frontend</module>
         <module>app/plugins/spec-performance</module>
         <module>app/plugins/spec-security</module>
-        <module>app/plugins/testcase</module>
     </modules>
 </project>

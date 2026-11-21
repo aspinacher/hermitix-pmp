@@ -5,7 +5,7 @@
   "description": "测试计划的编排、Cron 定时触发与执行记录管理",
   "vendor": "aspinacher",
   "requires": [
-    "testcase"
+    "delivery"
   ],
   "permissions": [
     {

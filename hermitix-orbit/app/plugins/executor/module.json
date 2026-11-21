@@ -5,7 +5,7 @@
   "description": "执行节点注册与心跳、任务下发与分片、结果回收与执行指标",
   "vendor": "aspinacher",
   "requires": [
-    "testcase",
+    "delivery",
     "plan"
   ],
   "permissions": [
