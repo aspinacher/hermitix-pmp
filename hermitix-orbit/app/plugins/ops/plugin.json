@@ -116,6 +116,14 @@
         "icon": "DatabaseOutlined",
         "permission": "ops:view",
         "platform": true
+      },
+      {
+        "key": "ops.browser",
+        "path": "/ops/browser",
+        "title": "资源浏览器",
+        "icon": "AppstoreOutlined",
+        "permission": "ops:view",
+        "platform": true
       }
     ]
   },

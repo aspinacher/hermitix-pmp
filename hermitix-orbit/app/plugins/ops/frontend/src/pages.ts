@@ -18,4 +18,5 @@ export default {
   'ops.devices': lazy(() => import('./OpsDevices')),
   'ops.actions': lazy(() => import('./OpsActions')),
   'ops.resources': lazy(() => import('./OpsResourcesRedirect')),
+  'ops.browser': lazy(() => import('./OpsResourceBrowser')),
 } satisfies PluginPages
