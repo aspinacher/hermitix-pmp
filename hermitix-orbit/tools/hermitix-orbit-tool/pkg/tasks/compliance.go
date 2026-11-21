@@ -178,7 +178,7 @@ func checkMenuIcons() report.Result {
 			unknown = append(unknown, fmt.Sprintf("%s 声明了未映射的图标「%s」", where, name))
 		}
 	}
-	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "plugins", "*", "plugin.json"))
+	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "plugins", "*", "module.json"))
 	for _, entry := range entries {
 		data, err := os.ReadFile(entry)
 		if err != nil {
@@ -261,7 +261,7 @@ func checkLayoutSeedKeys() report.Result {
 			}
 		}
 	}
-	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "plugins", "*", "plugin.json"))
+	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "plugins", "*", "module.json"))
 	for _, entry := range entries {
 		data, err := os.ReadFile(entry)
 		if err != nil {
@@ -404,7 +404,7 @@ func checkRoutesHaveNavEntry() report.Result {
 	}
 	var problems []string
 	allowedCount := 0
-	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "plugins", "*", "plugin.json"))
+	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "plugins", "*", "module.json"))
 	for _, entry := range entries {
 		data, err := os.ReadFile(entry)
 		if err != nil {
@@ -498,7 +498,7 @@ func checkRoleGrantsKeys() report.Result {
 		return report.Check(label, true, "schema 未种内置角色，跳过")
 	}
 	keys := map[string][]string{}
-	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "plugins", "*", "plugin.json"))
+	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "plugins", "*", "module.json"))
 	for _, entry := range entries {
 		data, err := os.ReadFile(entry)
 		if err != nil {
@@ -540,7 +540,7 @@ func checkRoleGrantsKeys() report.Result {
 // 与 checkRoleGrantsKeys 互补：那条查「授出的键是不是真角色」，这条查「该授的是否都授了」。
 func checkProjectPermsGranted() report.Result {
 	label := "项目作用域权限码均已被某项目角色授予"
-	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "plugins", "*", "plugin.json"))
+	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "plugins", "*", "module.json"))
 	var problems []string
 	checked := 0
 	for _, entry := range entries {
@@ -1194,7 +1194,7 @@ func checkPluginPackage() report.Result {
 		hasManifest := false
 		hasClass := false
 		for _, name := range names {
-			if name == "plugin.json" {
+			if name == "module.json" {
 				hasManifest = true
 			}
 			if strings.HasSuffix(name, ".class") {

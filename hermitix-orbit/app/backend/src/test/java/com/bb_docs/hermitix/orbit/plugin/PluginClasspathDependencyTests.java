@@ -139,7 +139,7 @@ class PluginClasspathDependencyTests {
     private PluginLoader.LoadedPlugin dirPlugin(String id, PluginManifest manifest) {
         Path dir = TestTemp.dir("plugin-dep-" + id);
         try {
-            Files.writeString(dir.resolve("plugin.json"), "{\"id\":\"" + id + "\"}");
+            Files.writeString(dir.resolve("module.json"), "{\"id\":\"" + id + "\"}");
         } catch (Exception error) {
             throw new IllegalStateException(error);
         }
@@ -198,7 +198,7 @@ class PluginClasspathDependencyTests {
                 + "    public String greet() { return \"hello from common\"; }\n"
                 + "}\n", classes, null);
         File archive = jar("common.jar", Map.of(
-                "plugin.json", "{\"id\":\"common\",\"name\":\"Common\",\"version\":\"1.0.0\","
+                "module.json", "{\"id\":\"common\",\"name\":\"Common\",\"version\":\"1.0.0\","
                 + "\"provides\":[\"common-api\"]}",
                 "common/Greeter.class", new String(Files.readAllBytes(pkg.resolve("Greeter.class")),
                 StandardCharsets.ISO_8859_1)));
@@ -215,7 +215,7 @@ class PluginClasspathDependencyTests {
                 + "    public String call() { return new Greeter().greet(); }\n"
                 + "}\n", classes, commonClasses.toString());
         return jar("consumer.jar", Map.of(
-                "plugin.json", "{\"id\":\"consumer\",\"name\":\"Consumer\",\"version\":\"1.0.0\","
+                "module.json", "{\"id\":\"consumer\",\"name\":\"Consumer\",\"version\":\"1.0.0\","
                 + "\"imports\":[\"common\"]}",
                 "consumer/Consumer.class", new String(Files.readAllBytes(pkg.resolve("Consumer.class")),
                 StandardCharsets.ISO_8859_1)));

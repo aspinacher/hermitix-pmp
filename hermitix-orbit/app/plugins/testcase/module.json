@@ -1,0 +1,148 @@
+{
+  "id": "testcase",
+  "name": "用例管理",
+  "version": "1.0.0",
+  "description": "测试用例的增删改查、版本管理与导入导出",
+  "vendor": "aspinacher",
+  "permissions": [
+    {
+      "code": "case:view",
+      "name": "查看用例",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10,
+      "description": "查看用例（由 testcase 插件提供）"
+    },
+    {
+      "code": "case:manage",
+      "name": "维护用例",
+      "type": "BUTTON",
+      "parent": "case:view",
+      "sort": 20,
+      "description": "维护用例（由 testcase 插件提供）"
+    },
+    {
+      "code": "case:create",
+      "name": "新建用例",
+      "type": "BUTTON",
+      "parent": "case:view",
+      "sort": 21,
+      "description": "新建用例（由 testcase 插件提供）"
+    },
+    {
+      "code": "case:edit",
+      "name": "编辑用例",
+      "type": "BUTTON",
+      "parent": "case:view",
+      "sort": 22,
+      "description": "编辑用例（由 testcase 插件提供）"
+    },
+    {
+      "code": "case:delete",
+      "name": "删除用例",
+      "type": "BUTTON",
+      "parent": "case:view",
+      "sort": 23,
+      "description": "删除用例（由 testcase 插件提供）"
+    }
+  ],
+  "roleGrants": {
+    "VIEWER": [
+      "case:view"
+    ],
+    "MAINTAINER": [
+      "case:create",
+      "case:delete",
+      "case:edit",
+      "case:manage",
+      "case:view"
+    ],
+    "CONTRIBUTOR": [
+      "case:create",
+      "case:delete",
+      "case:edit",
+      "case:manage",
+      "case:view"
+    ]
+  },
+  "menus": [
+    {
+      "key": "testcase",
+      "title": "功能用例",
+      "icon": "FileTextOutlined",
+      "order": 20,
+      "path": "/cases",
+      "permission": "case:view",
+      "workTypes": [
+        "functional"
+      ]
+    }
+  ],
+  "frontend": {
+    "routes": [
+      {
+        "key": "case.list",
+        "path": "/cases",
+        "title": "功能用例",
+        "icon": "FileTextOutlined",
+        "permission": "case:view"
+      },
+      {
+        "key": "testcase.detail",
+        "path": "/cases/:id",
+        "title": "用例详情",
+        "permission": "case:view"
+      }
+    ]
+  },
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/cases",
+      "handler": "com.bb_docs.hermitix.orbit.testcase.CaseList",
+      "permission": "case:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/cases/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.testcase.CaseDetail",
+      "permission": "case:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/cases",
+      "handler": "com.bb_docs.hermitix.orbit.testcase.CaseCreate",
+      "permission": "case:create"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/cases/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.testcase.CaseUpdate",
+      "permission": "case:edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/cases/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.testcase.CaseDelete",
+      "permission": "case:delete"
+    }
+  ],
+  "dashboard": [
+    {
+      "key": "testcase.count",
+      "title": "功能用例",
+      "kind": "stat",
+      "sql": "testcase.dashboard.count",
+      "order": 220
+    }
+  ],
+  "projectDashboard": [
+    {
+      "key": "testcase.projectCasesByType",
+      "title": "用例类型分布",
+      "kind": "stat",
+      "sql": "testcase.projectDashboard.casesByType",
+      "order": 220
+    }
+  ]
+}

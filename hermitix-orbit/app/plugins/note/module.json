@@ -1,0 +1,148 @@
+{
+  "id": "note",
+  "name": "便签",
+  "version": "1.0.0",
+  "description": "个人便签墙（右上角工具区）：只有本人能读写自己的便签",
+  "vendor": "aspinacher",
+  "permissions": [
+    {
+      "code": "note:view",
+      "name": "查看个人便签墙",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10,
+      "description": "查看自己的个人便签墙（便签）"
+    },
+    {
+      "code": "note:manage",
+      "name": "维护个人便签墙",
+      "type": "BUTTON",
+      "parent": "note:view",
+      "sort": 20,
+      "description": "新建 / 修改 / 删除自己的个人便签墙便签（伞：蕴含下面三个）"
+    },
+    {
+      "code": "note:create",
+      "name": "新建便签",
+      "type": "BUTTON",
+      "parent": "note:view",
+      "sort": 21,
+      "description": "新建自己的便签（由 note 插件提供）"
+    },
+    {
+      "code": "note:edit",
+      "name": "编辑便签",
+      "type": "BUTTON",
+      "parent": "note:view",
+      "sort": 22,
+      "description": "编辑 / 移动 / 打标签自己的便签（由 note 插件提供）"
+    },
+    {
+      "code": "note:delete",
+      "name": "删除便签",
+      "type": "BUTTON",
+      "parent": "note:view",
+      "sort": 23,
+      "description": "删除 / 批量删除 / 清空自己的便签（由 note 插件提供）"
+    }
+  ],
+  "roleGrants": {
+    "VIEWER": [
+      "note:view"
+    ],
+    "MAINTAINER": [
+      "note:create",
+      "note:delete",
+      "note:edit",
+      "note:manage",
+      "note:view"
+    ],
+    "CONTRIBUTOR": [
+      "note:create",
+      "note:delete",
+      "note:edit",
+      "note:manage",
+      "note:view"
+    ]
+  },
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/me/notes",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteList",
+      "permission": "note:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/notes",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteCreate",
+      "permission": "note:create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/notes/batch-delete",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteBatchDelete",
+      "permission": "note:delete"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/notes/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteUpdate",
+      "permission": "note:edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/me/notes",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteClear",
+      "permission": "note:delete"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/me/notes/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteDelete",
+      "permission": "note:delete"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/notes/{id}/box",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteBox",
+      "permission": "note:edit"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/notes/{id}/tag",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteTag",
+      "permission": "note:edit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/notes/{id}/restore",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteRestore",
+      "permission": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/note-canvases",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteCanvasList",
+      "permission": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/note-canvases",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteCanvasList",
+      "permission": null
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/note-canvases/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteCanvasDelete",
+      "permission": null
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/me/note-canvases/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteCanvasDelete",
+      "permission": null
+    }
+  ]
+}

@@ -42,7 +42,7 @@ class LaneOrderTests {
     private static final long PROJECT_B = 2L;
     private static final String FUNCTIONAL = "functional";
     private static final String PERFORMANCE = "performance";
-    private static final Path MANIFEST = Path.of("app/plugins/project-board/plugin.json");
+    private static final Path MANIFEST = Path.of("app/plugins/project-board/module.json");
 
     private static Database database;
     private static DataAccess db;

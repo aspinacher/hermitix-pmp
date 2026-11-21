@@ -171,7 +171,7 @@ class PluginMenusTests {
         ObjectMapper json = new ObjectMapper();
         PluginLoader loader = new PluginLoader(json);
         File pluginDir = Files.createDirectories(dir.resolve("p" + System.nanoTime())).toFile();
-        Files.writeString(pluginDir.toPath().resolve("plugin.json"), manifestJson, StandardCharsets.UTF_8);
+        Files.writeString(pluginDir.toPath().resolve("module.json"), manifestJson, StandardCharsets.UTF_8);
         return loader.load(pluginDir, loader.readManifest(pluginDir));
     }
 

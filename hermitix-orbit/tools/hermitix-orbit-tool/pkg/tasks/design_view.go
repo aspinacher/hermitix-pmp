@@ -176,7 +176,7 @@ func loadPlugins(dir string) (map[string]dvPlugin, error) {
 		if !e.IsDir() {
 			continue
 		}
-		pj := filepath.Join(dir, e.Name(), "plugin.json")
+		pj := filepath.Join(dir, e.Name(), "module.json")
 		data, err := os.ReadFile(pj)
 		if err != nil {
 			continue

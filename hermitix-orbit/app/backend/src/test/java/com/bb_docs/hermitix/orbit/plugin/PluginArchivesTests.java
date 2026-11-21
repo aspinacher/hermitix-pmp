@@ -26,14 +26,14 @@ class PluginArchivesTests {
         Path work = TestTemp.dir("archives");
         Path zip = work.resolve("demo.zip");
         try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(zip))) {
-            entry(out, "plugin.json", "{\"id\":\"demo\"}");
+            entry(out, "module.json", "{\"id\":\"demo\"}");
             entry(out, "db/schema-sqlite.sql", "create table if not exists t (id integer);");
         }
 
         Path target = work.resolve("out");
         PluginArchives.extract(zip.toFile(), target.toFile());
 
-        assertTrue(Files.exists(target.resolve("plugin.json")));
+        assertTrue(Files.exists(target.resolve("module.json")));
         assertTrue(Files.exists(target.resolve("db/schema-sqlite.sql")));
     }
 
@@ -42,7 +42,7 @@ class PluginArchivesTests {
         Path work = TestTemp.dir("archives-repeat");
         Path zip = work.resolve("demo.zip");
         try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(zip))) {
-            entry(out, "plugin.json", "{\"id\":\"demo\"}");
+            entry(out, "module.json", "{\"id\":\"demo\"}");
         }
         Path target = work.resolve("out");
 
@@ -52,7 +52,7 @@ class PluginArchivesTests {
         PluginArchives.extract(zip.toFile(), target.toFile());
 
         assertFalse(Files.exists(target.resolve("stale.txt")));
-        assertTrue(Files.exists(target.resolve("plugin.json")));
+        assertTrue(Files.exists(target.resolve("module.json")));
     }
 
     @Test

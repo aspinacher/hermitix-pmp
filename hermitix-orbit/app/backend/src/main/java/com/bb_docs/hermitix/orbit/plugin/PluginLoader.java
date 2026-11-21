@@ -56,9 +56,9 @@ public class PluginLoader {
         this.json = json;
     }
 
-    /** 读取**目录**插件的 `plugin.json`；不存在返回 null。 */
+    /** 读取**目录**插件的 `module.json`；不存在返回 null。 */
     public PluginManifest readManifest(File directory) {
-        File manifestFile = new File(directory, "plugin.json");
+        File manifestFile = new File(directory, "module.json");
         if (!manifestFile.isFile()) {
             return null;
         }
@@ -69,10 +69,10 @@ public class PluginLoader {
         return manifest;
     }
 
-    /** 读取**归档**（jar/zip）插件内的 `plugin.json`；没有清单返回 null。 */
+    /** 读取**归档**（jar/zip）插件内的 `module.json`；没有清单返回 null。 */
     public PluginManifest readManifestFromArchive(File archive, String fallbackId) {
         try (ZipFile zip = new ZipFile(archive)) {
-            ZipEntry entry = zip.getEntry("plugin.json");
+            ZipEntry entry = zip.getEntry("module.json");
             if (entry == null) {
                 return null;
             }

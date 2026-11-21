@@ -17,12 +17,12 @@ import (
 // 插件打包与检查，逐条对齐 tools/scripts/tools/plugin.py：
 //   - Java 插件（清单 api[].handler 有值）→ <id>.jar：
 //     handler 所在包下**已编译的类**（来自 target/classes，先 mvn compile）
-//     + plugin.json + db/ lib/ sql/
+//     + module.json + db/ lib/ sql/
 //   - 旧脚本插件（无 handler）→ <id>.zip（过渡兼容，当前 13 个插件全走 jar）
 //   - frontend/ 不进包：前端源码由宿主前端工程统一构建
 
 const (
-	manifestName    = "plugin.json"
+	manifestName    = "module.json"
 	frontendDirName = "frontend"
 )
 

@@ -173,10 +173,10 @@ class PluginHandlerKeyTests {
         assertTrue(manifest.handlerKeys.isEmpty(), "没声明就是这个字段的默认值，不是 null");
     }
 
-    /** 建一个目录插件（一个 `plugin.json`），返回其目录。 */
+    /** 建一个目录插件（一个 `module.json`），返回其目录。 */
     private File writePlugin(Path dir, String manifestJson) throws Exception {
         File pluginDir = Files.createDirectories(dir.resolve("p" + System.nanoTime())).toFile();
-        Files.writeString(pluginDir.toPath().resolve("plugin.json"), manifestJson);
+        Files.writeString(pluginDir.toPath().resolve("module.json"), manifestJson);
         return pluginDir;
     }
 }

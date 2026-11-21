@@ -101,7 +101,7 @@ public class PluginRuntime {
                 continue;
             }
             if (entry.isDirectory()) {
-                if (new File(entry, "plugin.json").isFile()) {
+                if (new File(entry, "module.json").isFile()) {
                     directories.add(entry);
                 }
                 continue;
@@ -154,7 +154,7 @@ public class PluginRuntime {
             try {
                 PluginManifest manifest = loader.readManifestFromArchive(archive, id);
                 if (manifest == null) {
-                    log.warn("插件 jar 缺少 plugin.json，跳过：{}", archive.getName());
+                    log.warn("插件 jar 缺少 module.json，跳过：{}", archive.getName());
                     continue;
                 }
                 jars.add(new JarPlugin(archive, manifest));

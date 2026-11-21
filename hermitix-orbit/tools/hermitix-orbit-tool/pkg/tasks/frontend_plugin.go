@@ -82,7 +82,7 @@ var routeKeyRE = regexp.MustCompile(`['"]([A-Za-z0-9_.\-]+)['"]\s*:`)
 func checkFrontendRouteKeys() report.Result {
 	label := "前端路由 key 三方对齐（清单 ↔ pages.ts）"
 	root := RepoRoot()
-	entries, err := filepath.Glob(filepath.Join(root, "app", "plugins", "*", "plugin.json"))
+	entries, err := filepath.Glob(filepath.Join(root, "app", "plugins", "*", "module.json"))
 	if err != nil || len(entries) == 0 {
 		return report.Check(label, true, "没找到插件清单，跳过")
 	}

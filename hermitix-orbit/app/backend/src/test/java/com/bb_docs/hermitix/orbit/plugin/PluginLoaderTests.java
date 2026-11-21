@@ -45,13 +45,13 @@ class PluginLoaderTests {
     void missingManifestFileReturnsNull() throws Exception {
         Path dir = scratch("no-manifest");
 
-        assertNull(loader.readManifest(dir.toFile()), "目录里没有 plugin.json → null（不是抛）");
+        assertNull(loader.readManifest(dir.toFile()), "目录里没有 module.json → null（不是抛）");
     }
 
     @Test
     void manifestIdFallsBackToDirectoryName() throws Exception {
         Path dir = scratch("id-fallback");
-        Files.writeString(dir.resolve("plugin.json"), "{ \"name\": \"无 id 的清单\" }");
+        Files.writeString(dir.resolve("module.json"), "{ \"name\": \"无 id 的清单\" }");
 
         PluginManifest manifest = loader.readManifest(dir.toFile());
 
@@ -64,12 +64,12 @@ class PluginLoaderTests {
     void archiveWithoutManifestReturnsNull() throws Exception {
         File archive = zip("no-manifest.zip", Map.of("readme.txt", "nothing here"));
 
-        assertNull(loader.readManifestFromArchive(archive, "fallback"), "包里没有 plugin.json → null");
+        assertNull(loader.readManifestFromArchive(archive, "fallback"), "包里没有 module.json → null");
     }
 
     @Test
     void archiveManifestIdFallsBackToFileName() throws Exception {
-        File archive = zip("id-fallback.zip", Map.of("plugin.json", "{ \"name\": \"无 id\" }"));
+        File archive = zip("id-fallback.zip", Map.of("module.json", "{ \"name\": \"无 id\" }"));
 
         PluginManifest manifest = loader.readManifestFromArchive(archive, "from-archive");
 
@@ -90,7 +90,7 @@ class PluginLoaderTests {
 
     @Test
     void loadJavaArchiveGetsItsOwnClassLoader() throws Exception {
-        File archive = zip("manual.zip", Map.of("plugin.json", "{ \"id\": \"manual\" }"));
+        File archive = zip("manual.zip", Map.of("module.json", "{ \"id\": \"manual\" }"));
         PluginManifest manifest = loader.readManifestFromArchive(archive, "manual");
 
         PluginLoader.LoadedPlugin plugin = loader.loadJavaArchive(archive, manifest);
@@ -174,10 +174,10 @@ class PluginLoaderTests {
 
     // ───────────────── 夹具 ─────────────────
 
-    /** 目录插件：一个只写了 id 的 `plugin.json`。 */
+    /** 目录插件：一个只写了 id 的 `module.json`。 */
     private PluginLoader.LoadedPlugin dirPlugin(String name) throws Exception {
         Path dir = scratch(name);
-        Files.writeString(dir.resolve("plugin.json"), "{ \"id\": \"" + name + "\" }");
+        Files.writeString(dir.resolve("module.json"), "{ \"id\": \"" + name + "\" }");
         return loader.load(dir.toFile(), loader.readManifest(dir.toFile()));
     }
 

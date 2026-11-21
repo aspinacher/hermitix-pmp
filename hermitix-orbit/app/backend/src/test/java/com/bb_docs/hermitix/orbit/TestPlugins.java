@@ -56,7 +56,7 @@ final class TestPlugins {
                 + ");\n";
 
         try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(jar))) {
-            addEntry(out, "plugin.json", manifest.getBytes(StandardCharsets.UTF_8));
+            addEntry(out, "module.json", manifest.getBytes(StandardCharsets.UTF_8));
             addEntry(out, "db/schema-mysql.sql", schema.getBytes(StandardCharsets.UTF_8));
             for (String resource : DemoHandlers.classResources()) {
                 try (InputStream stream = TestPlugins.class.getResourceAsStream("/" + resource)) {
@@ -75,7 +75,7 @@ final class TestPlugins {
                 + "  \"menus\": [ { \"key\": \"zipped\", \"title\": \"打包插件\", \"order\": 20, \"path\": \"/zipped\" } ]\n"
                 + "}\n";
         try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(pluginRoot.resolve("zipped.zip")))) {
-            addEntry(out, "plugin.json", manifest.getBytes(StandardCharsets.UTF_8));
+            addEntry(out, "module.json", manifest.getBytes(StandardCharsets.UTF_8));
         }
     }
 

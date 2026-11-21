@@ -10649,49 +10649,6 @@
         }
       }
     },
-    "/api/v1/projects/{projectSlug}/{workType}/precise": {
-      "get": {
-        "tags": [
-          "precise"
-        ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_precise",
-        "description": "需要权限：precise:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
     "/api/v1/projects/{projectSlug}/{workType}/meetings": {
       "get": {
         "tags": [
@@ -15008,49 +14965,6 @@
         "parameters": [
           {
             "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/replay": {
-      "get": {
-        "tags": [
-          "replay"
-        ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_replay",
-        "description": "需要权限：replay:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
             "in": "path",
             "required": true,
             "schema": {

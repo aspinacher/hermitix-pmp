@@ -121,7 +121,7 @@ class PluginRuntimeTests {
 
     @Test
     void dotPrefixedEntriesAreNotTreatedAsPlugins(@TempDir Path root) throws Exception {
-        write(root.resolve(".work/ghost/plugin.json"), "{\"id\": \"ghost\"}");
+        write(root.resolve(".work/ghost/module.json"), "{\"id\": \"ghost\"}");
 
         PluginRegistry registry = registry();
         newRuntime(new Router(), root.toFile(), registry).start();
@@ -213,7 +213,7 @@ class PluginRuntimeTests {
     @Test
     void zipPackageIsExtractedAndLoaded(@TempDir Path root) throws Exception {
         writeZip(root.resolve("zipped.zip"), Map.of(
-                "plugin.json", "{\"id\": \"zipped\", \"schema\": {\"mysql\": \"db/schema-mysql.sql\"}}",
+                "module.json", "{\"id\": \"zipped\", \"schema\": {\"mysql\": \"db/schema-mysql.sql\"}}",
                 "db/schema-mysql.sql", "create table zipped_thing(id bigint not null auto_increment primary key);\n",
                 "sql/zipped.sql", "-- name: zipped.k\nselect 'z';\n"));
 
@@ -235,7 +235,7 @@ class PluginRuntimeTests {
     @Test
     void jarPackageIsLoadedWithItsOwnClassLoader(@TempDir Path root) throws Exception {
         writeJar(root.resolve("jared.jar"), Map.of(
-                "plugin.json", "{\"id\": \"jared\", \"version\": \"2.0.0\"}"));
+                "module.json", "{\"id\": \"jared\", \"version\": \"2.0.0\"}"));
 
         PluginRegistry registry = registry();
         newRuntime(new Router(), root.toFile(), registry).start();
@@ -251,7 +251,7 @@ class PluginRuntimeTests {
     /** jar 包的清单**没有 id** 时回落文件名（去掉 .jar）——不许因缺 id 而整包丢掉。 */
     @Test
     void jarWithoutIdFallsBackToFileName(@TempDir Path root) throws Exception {
-        writeJar(root.resolve("fallback.jar"), Map.of("plugin.json", "{\"version\": \"1.0.0\"}"));
+        writeJar(root.resolve("fallback.jar"), Map.of("module.json", "{\"version\": \"1.0.0\"}"));
 
         PluginRegistry registry = registry();
         newRuntime(new Router(), root.toFile(), registry).start();
@@ -260,7 +260,7 @@ class PluginRuntimeTests {
         assertEquals("fallback", registry.all().get(0).manifest.id, "id 回落文件名（去掉 .jar）");
     }
 
-    /** jar 包**没有 plugin.json** → 跳过它（记一条），其余插件照常。 */
+    /** jar 包**没有 module.json** → 跳过它（记一条），其余插件照常。 */
     @Test
     void jarWithoutManifestIsSkipped(@TempDir Path root) throws Exception {
         writeJar(root.resolve("nomanifest.jar"), Map.of("readme.txt", "no manifest here"));
@@ -290,7 +290,7 @@ class PluginRuntimeTests {
     @Test
     void jarSchemaScriptIsReadFromInsideTheArchive(@TempDir Path root) throws Exception {
         writeJar(root.resolve("withschema.jar"), Map.of(
-                "plugin.json", "{\"id\": \"withschema\", \"schema\": {\"mysql\": \"db/schema-mysql.sql\"}}",
+                "module.json", "{\"id\": \"withschema\", \"schema\": {\"mysql\": \"db/schema-mysql.sql\"}}",
                 "db/schema-mysql.sql", "create table withschema_thing(id bigint not null auto_increment primary key);\n"));
 
         newRuntime(new Router(), root.toFile(), registry()).start();
@@ -302,7 +302,7 @@ class PluginRuntimeTests {
     @Test
     void jarWithMissingSchemaEntryIsTolerated(@TempDir Path root) throws Exception {
         writeJar(root.resolve("noschema.jar"), Map.of(
-                "plugin.json", "{\"id\": \"noschema\", \"schema\": {\"mysql\": \"db/schema-mysql.sql\"}}"));
+                "module.json", "{\"id\": \"noschema\", \"schema\": {\"mysql\": \"db/schema-mysql.sql\"}}"));
 
         PluginRegistry registry = registry();
         newRuntime(new Router(), root.toFile(), registry).start();
@@ -315,7 +315,7 @@ class PluginRuntimeTests {
     @Test
     void jarSqlCatalogIsLoadedFromInsideTheArchive(@TempDir Path root) throws Exception {
         writeJar(root.resolve("withsql.jar"), Map.of(
-                "plugin.json", "{\"id\": \"withsql\"}",
+                "module.json", "{\"id\": \"withsql\"}",
                 "sql/withsql.sql", "-- name: withsql.k\nselect 'j';\n",
                 "sql/withsql-sqlite.sql", "-- name: withsql.sqliteOnly\nselect 's';\n"));
 
@@ -343,11 +343,11 @@ class PluginRuntimeTests {
         return router;
     }
 
-    /** 建一个目录插件（只写 plugin.json）并返回其目录。 */
+    /** 建一个目录插件（只写 module.json）并返回其目录。 */
     private static Path plugin(Path root, String id, String manifestJson) throws Exception {
         Path dir = root.resolve(id);
         Files.createDirectories(dir);
-        write(dir.resolve("plugin.json"), manifestJson);
+        write(dir.resolve("module.json"), manifestJson);
         return dir;
     }
 

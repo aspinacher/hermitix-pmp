@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * {@link ProjectRoleRoutes} 的**路由层契约**（L2）：真 {@link Router} + 真 SQLite + 真 SQL 目录
- * + **真 `defect/plugin.json`**（权限点的作用域由真清单推导，不是造出来的）。
+ * + **真 `defect/module.json`**（权限点的作用域由真清单推导，不是造出来的）。
  *
  * <p>钉住两道**安全问题**与一条**读侧回落**：</p>
  * <ol>
@@ -83,7 +83,7 @@ class ProjectRoleRoutesTests {
         PluginRegistry registry = new PluginRegistry(new SystemConfigStore(database),
                 new MenuConfigStore(database), true);
         PluginManifest manifest = new ObjectMapper().readValue(
-                Path.of("app/plugins/defect/plugin.json").toFile(), PluginManifest.class);
+                Path.of("app/plugins/defect/module.json").toFile(), PluginManifest.class);
         PluginLoader.LoadedPlugin loaded = new PluginLoader.LoadedPlugin();
         loaded.manifest = manifest;
         registry.register(loaded);

@@ -41,7 +41,7 @@ class ProcessOverviewTests {
 
     private static final long PROJECT_A = 1L;
     private static final long PROJECT_B = 2L;
-    private static final Path MANIFEST = Path.of("app/plugins/project-board/plugin.json");
+    private static final Path MANIFEST = Path.of("app/plugins/project-board/module.json");
 
     private static Database database;
     private static DataAccess db;

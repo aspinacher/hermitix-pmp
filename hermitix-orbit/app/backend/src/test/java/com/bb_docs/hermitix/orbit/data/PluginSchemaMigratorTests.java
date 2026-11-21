@@ -89,7 +89,7 @@ class PluginSchemaMigratorTests {
     void jarPluginReadsMigrationsFromInsideArchive(@TempDir Path root) throws Exception {
         Path jar = root.resolve("withmig.jar");
         try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(jar))) {
-            zip.putNextEntry(new ZipEntry("plugin.json"));
+            zip.putNextEntry(new ZipEntry("module.json"));
             zip.write("{\"id\": \"jarmig\"}".getBytes(StandardCharsets.UTF_8));
             zip.closeEntry();
             zip.putNextEntry(new ZipEntry("db/migration/V1__init.sql"));
@@ -132,7 +132,7 @@ class PluginSchemaMigratorTests {
             }
             schemaJson.append('}');
         }
-        write(dir.resolve("plugin.json"), "{\"id\": \"" + id + "\"" + schemaJson + "}");
+        write(dir.resolve("module.json"), "{\"id\": \"" + id + "\"" + schemaJson + "}");
         return dir;
     }
 

@@ -260,7 +260,7 @@ class PolicyEngineTests extends PolicyEngineTestBase {
         PolicyRuleUpsert handler = new PolicyRuleUpsert();
         ScriptContext ctx = context(new LinkedHashMap<>());
         ctx.request.pathVars = new java.util.LinkedHashMap<>();
-        // 生产路由是 {profileId}（见 plugin.json）——测试上下文要喂对变量名（S-25 次生修复带出的测试偏差）
+        // 生产路由是 {profileId}（见 module.json）——测试上下文要喂对变量名（S-25 次生修复带出的测试偏差）
         ctx.request.pathVars.put("profileId", "1");
 
         Map<String, Object> badType = new java.util.LinkedHashMap<>();

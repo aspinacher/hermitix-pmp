@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * 项目看板 **各插件贡献段**（S-143 P3）：拿**真** `plugin.json` + **真** 插件 SQL + 真 SQLite，
+ * 项目看板 **各插件贡献段**（S-143 P3）：拿**真** `module.json` + **真** 插件 SQL + 真 SQLite，
  * 走 `GET /projects/{slug}/overview` 直调处理器。
  *
  * <p>钉的是「**声明与 SQL 真的对得上、且真按项目过滤**」：机制层由 {@link DashboardRoutesTests} 验，
@@ -91,7 +91,7 @@ class ProjectDashboardPluginsTests {
         ObjectMapper json = new ObjectMapper();
         for (String plugin : PLUGINS) {
             PluginManifest manifest = json.readValue(
-                    Path.of("app/plugins/" + plugin + "/plugin.json").toFile(), PluginManifest.class);
+                    Path.of("app/plugins/" + plugin + "/module.json").toFile(), PluginManifest.class);
             PluginLoader.LoadedPlugin loaded = new PluginLoader.LoadedPlugin();
             loaded.manifest = manifest;
             plugins.register(loaded);
