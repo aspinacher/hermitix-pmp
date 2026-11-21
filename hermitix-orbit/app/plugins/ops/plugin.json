@@ -143,96 +143,6 @@
       "permission": "ops:action"
     },
     {
-      "method": "GET",
-      "path": "/api/v1/ops/nodes",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsNodeHandler",
-      "permission": "ops:view"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/ops/nodes",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsNodeHandler",
-      "permission": "ops:action"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/v1/ops/nodes/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsNodeHandler",
-      "permission": "ops:action"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/ops/nodes/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsNodeHandler",
-      "permission": "ops:action"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/ops/nodes/{id}/usages",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsNodeHandler",
-      "permission": "ops:view"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/ops/actions",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsActionHandler",
-      "permission": "ops:view"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/ops/actions/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsActionHandler",
-      "permission": "ops:view"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/ops/actions",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsActionHandler",
-      "permission": "ops:action"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/v1/ops/actions/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsActionHandler",
-      "permission": "ops:action"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/ops/actions/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsActionHandler",
-      "permission": "ops:action"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/ops/pipelines",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPipelineHandler",
-      "permission": "ops:view"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/ops/pipelines/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPipelineHandler",
-      "permission": "ops:view"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/ops/pipelines",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPipelineHandler",
-      "permission": "ops:pipeline"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/v1/ops/pipelines/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPipelineHandler",
-      "permission": "ops:pipeline"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/ops/pipelines/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPipelineHandler",
-      "permission": "ops:pipeline"
-    },
-    {
       "method": "POST",
       "path": "/api/v1/ops/pipelines/{id}/run",
       "handler": "com.bb_docs.hermitix.orbit.ops.OpsPipelineHandler",
@@ -251,12 +161,6 @@
       "permission": "ops:pipeline"
     },
     {
-      "method": "GET",
-      "path": "/api/v1/ops/pipelines/{id}/runs",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsRunHandler",
-      "permission": "ops:view"
-    },
-    {
       "method": "POST",
       "path": "/api/v1/ops/agent/claim",
       "handler": "com.bb_docs.hermitix.orbit.ops.OpsAgentHandler",
@@ -273,102 +177,6 @@
       "path": "/api/v1/public/artifacts/{token}",
       "handler": "com.bb_docs.hermitix.orbit.ops.ArtifactPublicDownload",
       "anonymous": true
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/ops/pools",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPoolHandler",
-      "permission": "ops:view"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/ops/pools",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPoolHandler",
-      "permission": "ops:action"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/ops/pools/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPoolHandler",
-      "permission": "ops:view"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/v1/ops/pools/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPoolHandler",
-      "permission": "ops:action"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/ops/pools/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPoolHandler",
-      "permission": "ops:action"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/ops/pools/{id}/usages",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPoolHandler",
-      "permission": "ops:view"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/ops/interpreters",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsInterpreterHandler",
-      "permission": "ops:view"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/ops/interpreters",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsInterpreterHandler",
-      "permission": "ops:action"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/ops/interpreters/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsInterpreterHandler",
-      "permission": "ops:view"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/v1/ops/interpreters/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsInterpreterHandler",
-      "permission": "ops:action"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/ops/interpreters/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsInterpreterHandler",
-      "permission": "ops:action"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/ops/device-types",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsDeviceTypeHandler",
-      "permission": "ops:view"
-    },
-    {
-      "method": "POST",
-      "path": "/api/v1/ops/device-types",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsDeviceTypeHandler",
-      "permission": "ops:action"
-    },
-    {
-      "method": "GET",
-      "path": "/api/v1/ops/device-types/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsDeviceTypeHandler",
-      "permission": "ops:view"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/v1/ops/device-types/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsDeviceTypeHandler",
-      "permission": "ops:action"
-    },
-    {
-      "method": "DELETE",
-      "path": "/api/v1/ops/device-types/{id}",
-      "handler": "com.bb_docs.hermitix.orbit.ops.OpsDeviceTypeHandler",
-      "permission": "ops:action"
     },
     {
       "method": "POST",
@@ -397,6 +205,92 @@
       "handler": "com.bb_docs.hermitix.orbit.ops.EngineInstallHandler",
       "permission": "ops:action",
       "description": "卸载编排（fire-and-forget）+ 删声明行"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ops/pools",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPoolHandler",
+      "permission": "pool:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/ops/pools",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPoolHandler",
+      "permission": "pool:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ops/pools/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPoolHandler",
+      "permission": "pool:view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/ops/pools/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPoolHandler",
+      "permission": "pool:manage"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/ops/pools/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPoolHandler",
+      "permission": "pool:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ops/pools/{id}/usages",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsPoolHandler",
+      "permission": "pool:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ops/interpreters",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsInterpreterHandler"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/ops/interpreters",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsInterpreterHandler"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ops/interpreters/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsInterpreterHandler"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/ops/interpreters/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsInterpreterHandler"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/ops/interpreters/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsInterpreterHandler"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ops/device-types",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsDeviceTypeHandler"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/ops/device-types",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsDeviceTypeHandler"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/ops/device-types/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsDeviceTypeHandler"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/ops/device-types/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsDeviceTypeHandler"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/ops/device-types/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.ops.OpsDeviceTypeHandler"
     }
   ],
   "scheduledTasks": [
