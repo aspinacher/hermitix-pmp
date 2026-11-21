@@ -460,7 +460,7 @@ public class OpsActionHandler implements ApiHandler {
      * 解包按**文件扩展名**分流（.zip→unzip；.tar.gz/.tgz→tar），不引引擎语义进命令。
      */
     private static void seedEngineActions(ScriptContext ctx, String now) {
-        String deployCommand = "curl -sf $PLATFORM_URL/api/v1/public/engine-packs/{token} -o /tmp/{packFilename} && mkdir -p {baseDir}/{version} && case {packFilename} in *.tar.gz|*.tgz) tar -xzf /tmp/{packFilename} -C {baseDir}/{version} ;; *) python3 -c 'import zipfile;zipfile.ZipFile(\"/tmp/{packFilename}\").extractall(\"{baseDir}/{version}\")' ;; esac && test -d {baseDir}/{version} && ls {baseDir}/{version} | head -3";
+        String deployCommand = "curl -sf $PLATFORM_URL/api/v1/public/artifacts/{token} -o /tmp/{packFilename} && mkdir -p {baseDir}/{version} && case {packFilename} in *.tar.gz|*.tgz) tar -xzf /tmp/{packFilename} -C {baseDir}/{version} ;; *) python3 -c 'import zipfile;zipfile.ZipFile(\"/tmp/{packFilename}\").extractall(\"{baseDir}/{version}\")' ;; esac && test -d {baseDir}/{version} && ls {baseDir}/{version} | head -3";
         String deployParams = "[{\"name\":\"token\",\"required\":true},{\"name\":\"packFilename\",\"required\":true},{\"name\":\"version\",\"required\":true},{\"name\":\"baseDir\",\"required\":true}]";
         seedIfAbsent(ctx, now, "DEPLOY", "engine.deploy", "引擎部署",
                 "把引擎安装包装到目标机约定目录（匿名令牌下载→按扩展名解包→校验目录）",

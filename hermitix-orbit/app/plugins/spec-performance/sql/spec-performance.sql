@@ -801,7 +801,7 @@ order by engine_code, version
 
 -- name: spec-performance.engine.pack.byToken
 -- anonymous download (31-jue #2: pack carries its own token; target curls without login)
-select id, engine_code, version, filename, store_key, download_token from perf_engine_pack
+select id, engine_code, version, filename, store_key, download_token from engine_pack
  where download_token = ? limit 1
 
 -- name: spec-performance.engine.pack.get
