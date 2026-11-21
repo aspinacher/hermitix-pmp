@@ -385,6 +385,41 @@
       "path": "/api/v1/ops/device-types/{id}",
       "handler": "com.bb_docs.hermitix.orbit.ops.OpsDeviceTypeHandler",
       "permission": "ops:action"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/engine-installs",
+      "handler": "com.bb_docs.hermitix.orbit.ops.EngineInstallHandler",
+      "permission": "ops:action",
+      "description": "建装机声明并立即调谐"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/engine-installs/deployments",
+      "handler": "com.bb_docs.hermitix.orbit.ops.EngineInstallHandler",
+      "permission": "ops:view",
+      "description": "按目标机分组聚合装机清单"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/engine-installs/{id}/reconcile",
+      "handler": "com.bb_docs.hermitix.orbit.ops.EngineInstallHandler",
+      "permission": "ops:action",
+      "description": "手动调谐一次"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/engine-installs/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.ops.EngineInstallHandler",
+      "permission": "ops:action",
+      "description": "卸载编排（fire-and-forget）+ 删声明行"
+    }
+  ],
+  "scheduledTasks": [
+    {
+      "key": "engineinstall.reconcile",
+      "cron": "0 * * * * ?",
+      "handler": "com.bb_docs.hermitix.orbit.ops.EngineInstallScheduler"
     }
   ]
 }

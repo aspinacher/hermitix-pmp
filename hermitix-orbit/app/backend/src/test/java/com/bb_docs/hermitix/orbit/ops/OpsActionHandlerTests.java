@@ -113,7 +113,7 @@ class OpsActionHandlerTests {
     @Test
     void listSeedsBuiltinsIdempotently() {
         List<Map<String, Object>> rows = list(listAll());
-        assertEquals(7, rows.size(), "5 条挡板动作 + 2 条集群探测");
+        assertEquals(9, rows.size(), "5 条挡板动作 + 2 条集群探测 + 2 条引擎装机");
         assertTrue(rows.stream().allMatch(row -> "内置".equals(row.get("category"))), "都打「内置」标记");
         List<String> names = rows.stream().map(row -> String.valueOf(row.get("name"))).toList();
         assertTrue(names.containsAll(List.of("挡板部署", "挡板停止", "挡板下发",
@@ -126,7 +126,7 @@ class OpsActionHandlerTests {
                 .allMatch(row -> row.get("command") != null && !String.valueOf(row.get("command")).isBlank()),
                 "DEPLOY 动作都带命令文本");
 
-        assertEquals(7, list(listAll()).size(), "重复打开不重复种");
+        assertEquals(9, list(listAll()).size(), "重复打开不重复种");
     }
 
     @Test
@@ -134,7 +134,7 @@ class OpsActionHandlerTests {
         listAll();
         patchSpec("挡板停止", "command", "我改过的命令");
 
-        assertEquals(7, list(listAll()).size());
+        assertEquals(9, list(listAll()).size());
         assertEquals("我改过的命令", specByName("挡板停止").get("command"),
                 "已存在的内置不被补种覆盖（命令是数据，改命令不必改代码）");
     }

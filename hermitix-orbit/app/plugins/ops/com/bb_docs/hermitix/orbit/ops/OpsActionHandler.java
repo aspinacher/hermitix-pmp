@@ -138,6 +138,7 @@ public class OpsActionHandler implements ApiHandler {
                 "停掉目标机上的挡板容器（docker rm -f mock-{port}）", stopContainer, stopContainer, "STOP", stopParams,
                 "容器形态的停止：按容器名 {containerName}-{port} 直接 docker rm -f，不留悬空容器。");
         seedChecks(ctx, now);
+        seedEngineActions(ctx, now);
         migrateBuiltinMockActions(ctx, now);
     }
 
@@ -451,5 +452,22 @@ public class OpsActionHandler implements ApiHandler {
     /** JSON 拆装统一走 OpsSupport（ActionHandler 与编排执行链共用同一份实现）。 */
     private static String toJson(Map<String, Object> value) {
         return OpsSupport.writeResourceJson(value);
+    }
+
+    /**
+     * 内置**引擎装机**动作（S-309 R4 / S-158 P2 落地）：下载+解包+校验 / 卸载。
+     * 引擎包字节不中转——目标机自己 curl 匿名令牌下载（31 册 §二两决定沿用）。
+     * 解包按**文件扩展名**分流（.zip→unzip；.tar.gz/.tgz→tar），不引引擎语义进命令。
+     */
+    private static void seedEngineActions(ScriptContext ctx, String now) {
+        String deployCommand = "curl -sf $PLATFORM_URL/api/v1/public/engine-packs/{token} -o /tmp/{packFilename} && mkdir -p {baseDir}/{version} && case {packFilename} in *.zip) unzip -oq /tmp/{packFilename} -d {baseDir}/{version} ;; *.tar.gz|*.tgz) tar -xzf /tmp/{packFilename} -C {baseDir}/{version} ;; esac && test -d {baseDir}/{version} && ls {baseDir}/{version} | head -3";
+        seedIfAbsent(ctx, now, "DEPLOY", "engine.deploy", "引擎部署",
+                "把引擎安装包装到目标机约定目录（匿名令牌下载→按扩展名解包→校验目录）",
+                "curl -sf $PLATFORM_URL/api/v1/public/engine-packs/{token} -o /tmp/{packFilename} && mkdir -p {baseDir}/{version} && case {packFilename} in *.zip) unzip -oq /tmp/{packFilename} -d {baseDir}/{version} ;; *.tar.gz|*.tgz) tar -xzf /tmp/{packFilename} -C {baseDir}/{version} ;; esac && test -d {baseDir}/{version} && ls {baseDir}/{version} | head -3", null, "START", "[{\"name\":\"token\",\"required\":true},{\"name\":\"packFilename\",\"required\":true},{\"name\":\"version\",\"required\":true},{\"name\":\"baseDir\",\"required\":true}]",
+                "EngineInstall 控制器与引擎包页共用：参数 token/packFilename 由引擎包带出，version/baseDir 按目标机约定填。");
+        seedIfAbsent(ctx, now, "DEPLOY", "engine.uninstall", "引擎卸载",
+                "删掉目标机上已装的引擎版本目录",
+                "rm -rf {baseDir}/{version}", null, "NONE", "[{\"name\":\"version\",\"required\":true},{\"name\":\"baseDir\",\"required\":true}]",
+                "引擎部署的逆操作：version/baseDir 与部署时一致即可。目录删除不可恢复。");
     }
 }
