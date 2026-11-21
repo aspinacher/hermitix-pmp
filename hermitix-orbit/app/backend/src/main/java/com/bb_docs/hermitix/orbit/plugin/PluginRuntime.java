@@ -208,6 +208,66 @@ public class PluginRuntime {
                     plugin.manifest.api == null ? 0 : plugin.manifest.api.size(),
                     plugin.manifest.getFrontendRoutes().size());
         }
+
+        loadClasspathModules();
+    }
+
+    /**
+     * 装载**内核自带模块**（M2-2）：classpath 下 modules 目录内各 module.json 声明的模块——
+     * 其类已在应用类加载器上（与内核同 jar 或同 lib），无独立类加载器；
+     * SQL 目录从 classpath modules/<id>/sql/*.sql 装载。
+     *
+     * <p>46 册：policy / rbac 并入内核后走这条路径；模块 id 冲突（与 pluginDir 重复）报错。</p>
+     */
+    private void loadClasspathModules() {
+        try {
+            ClassLoader cl = PluginRuntime.class.getClassLoader();
+            java.util.Enumeration<java.net.URL> roots = cl.getResources("modules/");
+            java.util.Set<String> seen = new java.util.HashSet<>();
+            while (roots.hasMoreElements()) {
+                java.net.URL root = roots.nextElement();
+                if (!"file".equals(root.getProtocol())) {
+                    continue; // fat-jar 内的资源枚举由 Spring/自研索引另行支持（P2）
+                }
+                File base = new File(root.toURI());
+                File[] mods = base.listFiles();
+                if (mods == null) {
+                    continue;
+                }
+                for (File mod : mods) {
+                    File manifest = new File(mod, "module.json");
+                    if (!manifest.isFile() || !seen.add(mod.getName())) {
+                        continue;
+                    }
+                    PluginManifest cm = loader.readManifest(mod);
+                    if (cm == null) {
+                        continue;
+                    }
+                    PluginLoader.LoadedPlugin plugin = new PluginLoader.LoadedPlugin();
+                    plugin.manifest = cm;
+                    plugin.classLoader = PluginRuntime.class.getClassLoader();
+                    plugin.directory = mod;
+                    if (plugin == null) {
+                        continue;
+                    }
+                    if (registry.all().stream().anyMatch(p -> p.manifest.id.equals(plugin.manifest.id))) {
+                        throw new IllegalStateException("模块 id 冲突：" + plugin.manifest.id + "（内核模块与插件目录重复）");
+                    }
+                    registry.register(plugin);
+                    if (!registry.isEnabled(plugin.manifest.id)) {
+                        log.info("内核模块已禁用，跳过生效：{}", plugin.manifest.id);
+                        continue;
+                    }
+                    PluginSchemaMigrator.migrate(database, plugin);
+                    loadSqlCatalog(plugin, plugin.manifest);
+                    registerRoutes(plugin);
+                    log.info("已装载内核模块：{}（{} 条接口路由）", plugin.manifest.id,
+                            plugin.manifest.api == null ? 0 : plugin.manifest.api.size());
+                }
+            }
+        } catch (Exception ex) {
+            log.error("内核模块装载失败：{}", ex.getMessage(), ex);
+        }
     }
 
     /**
