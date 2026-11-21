@@ -78,7 +78,9 @@ func runDeployChanged(opts []config.Option, args []string) error {
 			return err
 		}
 	}
-	return deployPlugins(pluginIDs, base)
+	// S-310：无热加载——插件变更一律走完整 deploy
+	// S-310：无热加载增量链——插件变更一律走完整 deploy（构建→打包→compose 重建→重启）
+	return runDeployFull(nil, nil)
 }
 
 // classifyDeploySurface 把「已提交 ∪ 工作区」的改动面归成增量发布的结论：

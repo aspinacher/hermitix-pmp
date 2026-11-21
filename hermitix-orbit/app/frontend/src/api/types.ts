@@ -206,13 +206,14 @@ export interface SystemInfo {
 }
 
 /** 插件能力面（后端 `system/info` 下发；字段缺失视为不支持） */
+/** S-310：插件 = jar 拆分——装插/市场/热加载已移除，三值恒 false（保留字段以兼容 system/info 契约）。 */
 export interface PluginCaps {
   /** 能上传安装插件包 */
-  upload: boolean
+  upload: false
   /** 有远程插件市场（列 / 装） */
-  market: boolean
+  market: false
   /** 「重新扫描」能发现新插件（否则 reload 只是重载既有插件，扫不出新东西） */
-  rescan: boolean
+  rescan: false
 }
 
 /** 一条接口路由（`GET /api/v1/system/apis`）：宿主「接口清单」页的数据 */

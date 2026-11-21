@@ -1,14 +1,9 @@
 package tasks
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
 	"fmt"
 	"net"
 	inethttp "net/http"
-	"os"
-	"path/filepath"
 	"strings"
 
 	inthttp "hermitix-orbit/tool/pkg/http"
@@ -23,7 +18,6 @@ func runPlatformChecks(c *Checks) {
 	runRbacChecks(c)
 	runAuditChecks(c)
 	runLocaleChecks(c)
-	runMarketChecks(c)
 }
 
 // ---------- RBAC 与部门字典 ----------
@@ -321,70 +315,7 @@ func (s *marketRepoStub) close() {
 	}
 }
 
-func runMarketChecks(c *Checks) {
-	report.Header("插件市场")
 
-	jarPath := filepath.Join(pluginsOutDir(), "mock.jar")
-	jarBytes, err := os.ReadFile(jarPath)
-	if err != nil {
-		c.fail("插件市场：本机缺少重装用的插件包", jarPath)
-		return
-	}
-	sum := sha256.Sum256(jarBytes)
-	index, err := json.Marshal(map[string]any{"plugins": []any{
-		map[string]any{
-			"id": "mock", "name": "挡板工具", "version": "1.0.0",
-			"vendor":      c.entity("mock.marketVendor"),
-			"description": c.entity("mock.marketDescription"), "download": "mock.jar",
-			"sha256": hex.EncodeToString(sum[:]),
-		},
-	}})
-	if err != nil {
-		c.fail("插件市场：构造 index.json 失败", err.Error())
-		return
-	}
-
-	stub := startMarketRepo(c, index, jarBytes)
-	defer stub.close()
-
-	c.putExpect("PUT plugin.market.url", "/api/v1/system/config",
-		map[string]any{"plugin.market.url": stub.url()}, 0)
-
-	entries := c.expectList("GET /api/v1/plugins/market", c.get("/api/v1/plugins/market"), 0)
-	var hit map[string]any
-	for _, e := range entries {
-		if e["id"] == "mock" {
-			hit = e
-		}
-	}
-	c.truthy("插件市场：列出远程仓库的插件并标注本机安装状态",
-		hit != nil && hit["installed"] == true, fmt.Sprintf("%v", hit))
-
-	// 非法 id → 预期失败（不断言）
-	badResp, err := c.client.PostJSON(c.base+"/api/v1/plugins/market/install",
-		map[string]any{"id": "no-such-plugin"}, c.auth())
-	badCode := -1
-	if err == nil {
-		badCode = httpCode(badResp)
-	}
-	c.truthy("插件市场：安装不存在的插件被拒", badCode != 0 && badCode != -1, fmt.Sprintf("code=%d", badCode))
-
-	// 真装（幂等重装本机已有的插件；会触发一次插件热加载）
-	installed, err := c.client.PostJSON(c.base+"/api/v1/plugins/market/install",
-		map[string]any{"id": "mock"}, c.auth())
-	installedCode := -1
-	if err == nil {
-		installedCode = httpCode(installed)
-	}
-	c.truthy("插件市场：一键安装（下载 + 校验 sha256 + 既有安装链）", installedCode == 0,
-		fmt.Sprintf("code=%d", installedCode))
-
-	// 复位
-	c.putExpect("PUT plugin.market.url 复位", "/api/v1/system/config",
-		map[string]any{"plugin.market.url": ""}, 0)
-}
-
-// httpCode 取响应的信封业务码（请求失败返回 -1）。
 func httpCode(resp inthttp.Response) int {
 	if resp.StatusCode == 0 {
 		return -1
