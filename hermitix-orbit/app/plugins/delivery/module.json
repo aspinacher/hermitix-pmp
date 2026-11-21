@@ -226,6 +226,134 @@
       "parent": "doc:view",
       "sort": 25,
       "description": "「当前项目」查看方式：把各工作类型的文档聚合来看（只读）"
+    },
+    {
+      "code": "defect:view",
+      "name": "查看缺陷",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10,
+      "description": "查看缺陷（由 defect 插件提供）"
+    },
+    {
+      "code": "defect:manage",
+      "name": "维护缺陷",
+      "type": "BUTTON",
+      "parent": "defect:view",
+      "sort": 20,
+      "description": "维护缺陷（由 defect 插件提供）"
+    },
+    {
+      "code": "defect:create",
+      "name": "新建缺陷",
+      "type": "BUTTON",
+      "parent": "defect:view",
+      "sort": 21,
+      "description": "新建缺陷（由 defect 插件提供）"
+    },
+    {
+      "code": "defect:edit",
+      "name": "编辑缺陷",
+      "type": "BUTTON",
+      "parent": "defect:view",
+      "sort": 22,
+      "description": "编辑缺陷（由 defect 插件提供）"
+    },
+    {
+      "code": "defect:delete",
+      "name": "删除缺陷",
+      "type": "BUTTON",
+      "parent": "defect:view",
+      "sort": 23,
+      "description": "删除缺陷（由 defect 插件提供）"
+    },
+    {
+      "code": "defect:view:project",
+      "name": "查看项目缺陷",
+      "type": "BUTTON",
+      "parent": "defect:view",
+      "sort": 15,
+      "description": "查看当前项目下全部工作类型的缺陷（跨工作类型的汇总视图）"
+    },
+    {
+      "code": "plan:view",
+      "name": "查看计划",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10,
+      "description": "查看计划（由 plan 插件提供）"
+    },
+    {
+      "code": "plan:manage",
+      "name": "维护与执行计划",
+      "type": "BUTTON",
+      "parent": "plan:view",
+      "sort": 20,
+      "description": "维护与执行计划（由 plan 插件提供）"
+    },
+    {
+      "code": "plan:create",
+      "name": "新建计划",
+      "type": "BUTTON",
+      "parent": "plan:view",
+      "sort": 21,
+      "description": "新建计划（由 plan 插件提供）"
+    },
+    {
+      "code": "plan:edit",
+      "name": "编辑计划",
+      "type": "BUTTON",
+      "parent": "plan:view",
+      "sort": 22,
+      "description": "编辑计划（由 plan 插件提供）"
+    },
+    {
+      "code": "plan:delete",
+      "name": "删除计划",
+      "type": "BUTTON",
+      "parent": "plan:view",
+      "sort": 23,
+      "description": "删除计划（由 plan 插件提供）"
+    },
+    {
+      "code": "knowledge:view",
+      "name": "查看知识库",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10,
+      "description": "查看经验分享 / 踩坑记录 / 最佳实践等条目"
+    },
+    {
+      "code": "knowledge:manage",
+      "name": "维护知识库",
+      "type": "BUTTON",
+      "parent": "knowledge:view",
+      "sort": 20,
+      "description": "新建 / 编辑 / 删除知识库条目"
+    },
+    {
+      "code": "knowledge:create",
+      "name": "新建知识条目",
+      "type": "BUTTON",
+      "parent": "knowledge:view",
+      "sort": 21,
+      "description": "新建知识库条目（由 knowledge 插件提供）"
+    },
+    {
+      "code": "knowledge:edit",
+      "name": "编辑知识条目",
+      "type": "BUTTON",
+      "parent": "knowledge:view",
+      "sort": 22,
+      "description": "编辑知识库条目（由 knowledge 插件提供）"
+    },
+    {
+      "code": "knowledge:delete",
+      "name": "删除知识条目",
+      "type": "BUTTON",
+      "parent": "knowledge:view",
+      "sort": 23,
+      "description": "删除知识库条目（由 knowledge 插件提供）"
     }
   ],
   "api": [
@@ -545,6 +673,276 @@
       "method": "PUT",
       "path": "/api/v1/me/docs/{id}/move",
       "handler": "com.bb_docs.hermitix.orbit.docs.DocMove"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectList",
+      "permission": "defect:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects/iteration",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectIteration",
+      "permission": "defect:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/iterations",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectIterations",
+      "permission": "defect:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects/statistics",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectStatistics",
+      "permission": "defect:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectDetail",
+      "permission": "defect:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/transitions",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectTransitions",
+      "permission": "defect:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectCreate",
+      "permission": "defect:create"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectUpdate",
+      "permission": "defect:edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectDelete",
+      "permission": "defect:delete"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/transition",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectTransition",
+      "permission": "defect:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/defects",
+      "handler": "com.bb_docs.hermitix.orbit.defect.MyDefects",
+      "permission": "defect:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/links",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectLink",
+      "permission": "defect:manage"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/links/{linkId}",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectUnlink",
+      "permission": "defect:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/attachments",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectAttachments",
+      "permission": "defect:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/attachments",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectAttachAdd",
+      "permission": "defect:manage"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/attachments/{attachmentId}",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectAttachRemove",
+      "permission": "defect:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/project-defects",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectProjectList",
+      "permission": "defect:view:project"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/project-defects/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectProjectDetail",
+      "permission": "defect:view:project"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/defect-categories",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectCategoryHandler",
+      "permission": "defect:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/defect-categories",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectCategoryHandler",
+      "permission": "defect:manage"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/defect-categories/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectCategoryHandler",
+      "permission": "defect:manage"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/defect-categories/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectCategoryHandler",
+      "permission": "defect:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/defect-external-config",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectExternalConfig",
+      "permission": "defect:manage"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/defect-external-config",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectExternalConfig",
+      "permission": "defect:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/external",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectExternal",
+      "permission": "defect:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/external",
+      "handler": "com.bb_docs.hermitix.orbit.defect.DefectExternal",
+      "permission": "defect:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanList",
+      "permission": "plan:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/iteration",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanIteration",
+      "permission": "plan:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/iterations",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanIterations",
+      "permission": "plan:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanDetail",
+      "permission": "plan:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanCreate",
+      "permission": "plan:create"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanUpdate",
+      "permission": "plan:edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanDelete",
+      "permission": "plan:delete"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/{id}/execute",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanExecute",
+      "permission": "plan:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/executions",
+      "handler": "com.bb_docs.hermitix.orbit.plan.MyExecutions",
+      "permission": "plan:view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/{id}/schedule",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanSchedule",
+      "permission": "plan:manage"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/{id}/hook",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanHook",
+      "permission": "plan:manage"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/plans/{id}/hook",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanHook",
+      "permission": "plan:manage"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/hooks/plans/{token}",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanHookTrigger",
+      "anonymous": true
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/knowledge",
+      "handler": "com.bb_docs.hermitix.orbit.knowledge.KnowledgeList",
+      "permission": "knowledge:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/knowledge",
+      "handler": "com.bb_docs.hermitix.orbit.knowledge.KnowledgeList",
+      "permission": "knowledge:create"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/knowledge/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.knowledge.KnowledgeItem",
+      "permission": "knowledge:view"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/knowledge/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.knowledge.KnowledgeItem",
+      "permission": "knowledge:edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/knowledge/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.knowledge.KnowledgeItem",
+      "permission": "knowledge:delete"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/knowledge/{id}/like",
+      "handler": "com.bb_docs.hermitix.orbit.knowledge.KnowledgeLike",
+      "permission": "knowledge:view"
     }
   ],
   "menus": [
@@ -586,6 +984,14 @@
       "order": 15,
       "path": "/docs",
       "permission": "doc:view"
+    },
+    {
+      "key": "defect",
+      "title": "缺陷管理",
+      "icon": "BugOutlined",
+      "order": 70,
+      "path": "/defects",
+      "permission": "defect:view"
     }
   ],
   "frontend": {
@@ -650,13 +1056,57 @@
         "title": "文档分享",
         "icon": "ShareAltOutlined",
         "anonymous": true
+      },
+      {
+        "key": "defect.list",
+        "path": "/defects",
+        "title": "缺陷管理",
+        "icon": "BugOutlined",
+        "permission": "defect:view"
+      },
+      {
+        "key": "defect.detail",
+        "path": "/defects/:id",
+        "title": "缺陷详情",
+        "permission": "defect:view"
+      },
+      {
+        "key": "defect.categories",
+        "path": "/defects/categories",
+        "title": "缺陷类型管理",
+        "icon": "TagsOutlined",
+        "permission": "defect:manage",
+        "platform": true
+      },
+      {
+        "key": "plan.list",
+        "path": "/plans",
+        "title": "测试计划",
+        "icon": "ScheduleOutlined",
+        "permission": "plan:view",
+        "workTypes": [
+          "functional",
+          "automation",
+          "security",
+          "frontend"
+        ]
+      },
+      {
+        "key": "plan.detail",
+        "path": "/plans/:id",
+        "title": "计划详情",
+        "permission": "plan:view"
+      },
+      {
+        "key": "knowledge.list",
+        "path": "/knowledge",
+        "title": "项目知识",
+        "icon": "ReadOutlined",
+        "permission": "knowledge:view"
       }
     ]
   },
-  "requires": [
-    "executor",
-    "plan"
-  ],
+  "requires": [],
   "roleGrants": {
     "VIEWER": [
       "daily:view",
@@ -665,7 +1115,11 @@
       "case:view",
       "dataset:view",
       "doc:view",
-      "doc:view:project"
+      "doc:view:project",
+      "defect:view",
+      "defect:view:project",
+      "plan:view",
+      "knowledge:view"
     ],
     "MAINTAINER": [
       "daily:create",
@@ -694,7 +1148,22 @@
       "doc:delete",
       "doc:edit",
       "doc:manage",
-      "doc:view"
+      "doc:view",
+      "defect:create",
+      "defect:delete",
+      "defect:edit",
+      "defect:manage",
+      "defect:view",
+      "plan:create",
+      "plan:delete",
+      "plan:edit",
+      "plan:manage",
+      "plan:view",
+      "knowledge:create",
+      "knowledge:delete",
+      "knowledge:edit",
+      "knowledge:manage",
+      "knowledge:view"
     ],
     "CONTRIBUTOR": [
       "daily:create",
@@ -723,7 +1192,22 @@
       "doc:delete",
       "doc:edit",
       "doc:manage",
-      "doc:view"
+      "doc:view",
+      "defect:create",
+      "defect:delete",
+      "defect:edit",
+      "defect:manage",
+      "defect:view",
+      "plan:create",
+      "plan:delete",
+      "plan:edit",
+      "plan:manage",
+      "plan:view",
+      "knowledge:create",
+      "knowledge:delete",
+      "knowledge:edit",
+      "knowledge:manage",
+      "knowledge:view"
     ]
   },
   "eventHandlers": {
@@ -736,6 +1220,20 @@
       "kind": "stat",
       "sql": "testcase.dashboard.count",
       "order": 220
+    },
+    {
+      "key": "defect.total",
+      "title": "缺陷总数",
+      "kind": "stat",
+      "sql": "defect.dashboard.total",
+      "order": 200
+    },
+    {
+      "key": "defect.byType",
+      "title": "各工作类型的缺陷数",
+      "kind": "bar",
+      "sql": "defect.dashboard.byType",
+      "order": 210
     }
   ],
   "projectDashboard": [
@@ -745,6 +1243,20 @@
       "kind": "stat",
       "sql": "testcase.projectDashboard.casesByType",
       "order": 220
+    },
+    {
+      "key": "defect.projectByStatus",
+      "title": "缺陷状态分布",
+      "kind": "stat",
+      "sql": "defect.projectDashboard.byStatus",
+      "order": 200
+    }
+  ],
+  "scheduledTasks": [
+    {
+      "key": "plan.due",
+      "cron": "0 * * * * ?",
+      "handler": "com.bb_docs.hermitix.orbit.plan.PlanScheduler"
     }
   ]
 }

@@ -1,7 +1,7 @@
 import { lazy } from 'react'
 import type { PluginPages } from '@hermitix-orbit/plugin-ui'
 
-/** 交付域聚合模块页面注册表（S-312 M2-3：daily + note + report + testcase + dataset + docs）。 */
+/** 交付域聚合模块页面注册表（S-312 M2-3：daily+note+report+testcase+dataset+docs+defect+plan+knowledge）。 */
 export default {
   // —— daily ——
   'daily.board': lazy(() => import('./DailyBoard')),
@@ -19,4 +19,13 @@ export default {
   'doc.editor': lazy(() => import('./DocWorkspace')),
   // 匿名分享页：未登录也能打开（宿主把匿名路由挂在登录墙之外）
   'doc.share': lazy(() => import('./DocShare')),
+  // —— defect ——
+  'defect.list': lazy(() => import('./DefectList')),
+  'defect.detail': lazy(() => import('./DefectDetail')),
+  'defect.categories': lazy(() => import('./DefectCategories')),
+  // —— plan ——
+  'plan.list': lazy(() => import('./PlanList')),
+  'plan.detail': lazy(() => import('./PlanDetail')),
+  // —— knowledge ——
+  'knowledge.list': lazy(() => import('./KnowledgeBoard')),
 } satisfies PluginPages

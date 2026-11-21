@@ -45,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ProjectDashboardPluginsTests {
 
     /** 本用例覆盖的项目级插件（清单 + SQL 都是仓库里的那一份）。 */
-    private static final List<String> PLUGINS = List.of("delivery", "defect", "spec-performance");
+    private static final List<String> PLUGINS = List.of("delivery", "spec-performance");
 
     /** 每个插件 SQL 文件里的一个代表键：别的测试已装载过就复用，避免同源重复装载。 */
     private static final Map<String, String> PROBE_KEYS = Map.of(
@@ -66,6 +66,10 @@ class ProjectDashboardPluginsTests {
         if (!SqlCatalog.keys().contains("kernel.config.all")) {
             SqlCatalog.loadText("kernel", Files.readString(
                     Path.of("app/backend/src/main/resources/db/sql/kernel.sql"), StandardCharsets.UTF_8));
+        }
+        if (!SqlCatalog.keys().contains("defect.projectDashboard.byStatus")) {
+            SqlCatalog.loadText("defect", Files.readString(
+                    Path.of("app/plugins/delivery/sql/defect/defect.sql"), StandardCharsets.UTF_8));
         }
         for (String plugin : PLUGINS) {
             if (!SqlCatalog.keys().contains(PROBE_KEYS.get(plugin))) {
@@ -92,6 +96,8 @@ class ProjectDashboardPluginsTests {
                             ? "app/plugins/delivery/db/migration/V204__testcase_init.sql"
                             : "app/plugins/" + plugin + "/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         }
+        database.runScript(Files.readString(
+                Path.of("app/plugins/delivery/db/migration/V207__defect_init.sql"), StandardCharsets.UTF_8));
 
         plugins = new PluginRegistry(new SystemConfigStore(database), new MenuConfigStore(database), true);
         ObjectMapper json = new ObjectMapper();

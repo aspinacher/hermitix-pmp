@@ -60,7 +60,7 @@ class SystemRoutesDbCheckTests {
         database.runScript(Files.readString(
                 Path.of("app/plugins/delivery/db/migration/V204__testcase_init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/defect/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/plugins/delivery/db/migration/V207__defect_init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
                 Path.of("app/plugins/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
