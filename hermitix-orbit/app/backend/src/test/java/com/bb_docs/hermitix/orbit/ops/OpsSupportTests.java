@@ -56,6 +56,12 @@ class OpsSupportTests {
         db = new DataAccess(database);
         database.runScript(Files.readString(
                 Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        // S-309 R5-3：资源模型表（ops_resource/ops_resource_kind）随 V2 落库——resolveTargets/心跳读资源
+        // V2 的 Machine 迁移段引用 executor 插件的 executor_node 表——先落 executor 的 V1
+        database.runScript(Files.readString(
+                Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll
@@ -68,6 +74,18 @@ class OpsSupportTests {
     @BeforeEach
     void freshNodes() {
         db.execute("delete from ops_node");
+        db.execute("delete from ops_resource where kind = 'Machine'");
+    }
+
+    /** S-309 R5-3：resolveTargets 读 Machine 资源——夹具改为直插 ops_resource（spec 携带 tags/address）。 */
+    private static long insertMachine(String name, String tags) {
+        db.execute("insert into ops_resource (kind, name, namespace, labels, annotations, spec, status, generation, uid, creator, create_time, modify_time) "
+                        + "values ('Machine', ?, 'default', '{}', null, ?, '{}', 1, ?, 'test', '2026-11-02', '2026-11-02')",
+                List.of(name,
+                        "{\"address\":\"127.0.0.1\",\"tags\":\"" + tags + "\",\"deviceType\":\"执行机\"}",
+                        name.replace("-", "")));
+        Map<String, Object> row = db.one("select id from ops_resource where kind = 'Machine' and name = ?", List.of(name));
+        return ((Number) row.get("id")).longValue();
     }
 
     private static ScriptContext ctx() {
@@ -216,10 +234,7 @@ class OpsSupportTests {
 
     @Test
     void resolveTargetsByNodeId() {
-        db.execute("insert into ops_node (name, device_type, tags, status, create_time) values (?, ?, ?, ?, ?)",
-                List.of("srv-1", "执行机", "lab", "ONLINE", "2026-11-02"));
-        Map<String, Object> row = db.one("select id from ops_node where name = 'srv-1'");
-        long id = ((Number) row.get("id")).longValue();
+        long id = insertMachine("srv-1", "lab");
 
         List<Map<String, Object>> out = OpsSupport.resolveTargets(ctx(), id, null);
         assertEquals(1, out.size());
@@ -233,12 +248,9 @@ class OpsSupportTests {
 
     @Test
     void resolveTargetsByTagMatchesCommaSeparated() {
-        db.execute("insert into ops_node (name, device_type, tags, status, create_time) values (?, ?, ?, ?, ?)",
-                List.of("a", "执行机", "lab,prod", "ONLINE", "1"));
-        db.execute("insert into ops_node (name, device_type, tags, status, create_time) values (?, ?, ?, ?, ?)",
-                List.of("b", "执行机", "lab", "ONLINE", "1"));
-        db.execute("insert into ops_node (name, device_type, tags, status, create_time) values (?, ?, ?, ?, ?)",
-                List.of("c", "执行机", "dev", "ONLINE", "1"));
+        insertMachine("a", "lab,prod");
+        insertMachine("b", "lab");
+        insertMachine("c", "dev");
 
         List<Map<String, Object>> out = OpsSupport.resolveTargets(ctx(), null, "lab");
         assertEquals(2, out.size(), "tags 逗号分隔，命中 lab 的两台");
@@ -246,20 +258,15 @@ class OpsSupportTests {
 
     @Test
     void resolveTargetsTagMatchesExactlyNotByPrefix() {
-        db.execute("insert into ops_node (name, device_type, tags, status, create_time) values (?, ?, ?, ?, ?)",
-                List.of("only-lab-1", "执行机", "lab-1", "ONLINE", "1"));
+        insertMachine("only-lab-1", "lab-1");
         assertTrue(OpsSupport.resolveTargets(ctx(), null, "lab").isEmpty(),
                 "标签要整项相等——lab 不该命中 lab-1");
     }
 
     @Test
     void resolveTargetsNodeIdWinsOverTags() {
-        db.execute("insert into ops_node (name, device_type, tags, status, create_time) values (?, ?, ?, ?, ?)",
-                List.of("a", "执行机", "lab", "ONLINE", "1"));
-        db.execute("insert into ops_node (name, device_type, tags, status, create_time) values (?, ?, ?, ?, ?)",
-                List.of("b", "执行机", "lab", "ONLINE", "1"));
-        Map<String, Object> row = db.one("select id from ops_node where name = 'b'");
-        long id = ((Number) row.get("id")).longValue();
+        insertMachine("a", "lab");
+        long id = insertMachine("b", "lab");
 
         List<Map<String, Object>> out = OpsSupport.resolveTargets(ctx(), id, "lab");
         assertEquals(1, out.size(), "nodeId 与 tags 都给了 → 以单台为准");

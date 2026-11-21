@@ -173,8 +173,9 @@ public class EngineInstallHandler implements ApiHandler {
             return out;
         }
         long actionId = OpsSupport.asLong(action.get("id"));
-        Map<String, Object> node = ctx.db.one(ctx.sql("node.byName"),
-                List.of(String.valueOf(spec.get("targetNode"))));
+        // S-309 R5-3：目标机 = Machine 资源（ops_node 退役）
+        Map<String, Object> node = ctx.db.one(ctx.sql("ops.resource.byName"),
+                List.of("Machine", String.valueOf(spec.get("targetNode"))));
         if (node == null) {
             out.put("error", "目标机不存在：" + spec.get("targetNode"));
             return out;

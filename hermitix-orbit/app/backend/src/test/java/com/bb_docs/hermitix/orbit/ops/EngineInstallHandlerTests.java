@@ -147,8 +147,13 @@ public class EngineInstallHandlerTests {
     }
 
     private static long addRemoteNode(String name) {
-        return db.insert("insert into ops_node (name, device_type, status) values (?, '执行机', 'ONLINE')",
-                List.of(name));
+        // S-309 R5-3：目标机 = Machine 资源
+        return db.insert("insert into ops_resource (kind, name, namespace, labels, annotations, spec, status,"
+                + " generation, uid, creator, create_time, modify_time)"
+                + " values ('Machine', ?, 'default', null, null,"
+                + " ?, '{\"phase\":\"ONLINE\"}', 1, replace(uuid(), '-', ''), 'test', now(), now())",
+                List.of(name,
+                        "{\"deviceType\":\"执行机\",\"address\":\"127.0.0.1\"}"));
     }
 
     private static Object create(String engineCode, String version, String token,

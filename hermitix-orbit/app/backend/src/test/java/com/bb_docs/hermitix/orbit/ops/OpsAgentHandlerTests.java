@@ -52,8 +52,11 @@ class OpsAgentHandlerTests {
         db = new DataAccess(database);
         database.runScript(Files.readString(
                 Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        // S-309 R5-3：V2 的 Machine 迁移段引用 executor_node——先落 executor V1，再落资源模型 V2
         database.runScript(Files.readString(
                 Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
                 Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
     }
@@ -85,7 +88,8 @@ class OpsAgentHandlerTests {
 
         Map<String, Object> out = data(claim(Map.of("nodeName", "闲置机")));
         assertEquals(Boolean.FALSE, out.get("claimed"), "没活干回 claimed:false（不报错，免得日志被噪声填满）");
-        assertEquals("ONLINE", db.one("select status from ops_node where id = ?", List.of(nodeId)).get("status"),
+        assertEquals("ONLINE", OpsSupport.parseResourceJson(
+                db.one("select status from ops_resource where id = ?", List.of(nodeId)).get("status")).get("phase"),
                 "领不到活也说明 agent 活着 → 心跳推进为 ONLINE");
     }
 
@@ -136,8 +140,13 @@ class OpsAgentHandlerTests {
     // ── 夹具 ────────────────────────────────────────────────────────────
 
     private static long addNode(String name) {
-        return db.insert("insert into ops_node (name, device_type, status) values (?, '执行机', 'OFFLINE')",
-                List.of(name));
+        // S-309 R5-3：agent 心跳/身份桥切 Machine 资源——夹具改插 ops_resource kind=Machine
+        return db.insert("insert into ops_resource (kind, name, namespace, labels, annotations, spec, status,"
+                + " generation, uid, creator, create_time, modify_time)"
+                + " values ('Machine', ?, 'default', null, null,"
+                + " ?, '{\"phase\":\"ONLINE\"}', 1, replace(uuid(), '-', ''), 'test', now(), now())",
+                List.of(name,
+                        "{\"address\":\"127.0.0.1\",\"deviceType\":\"执行机\"}"));
     }
 
     private static long addRunningRun(String pipelineName, String steps) {

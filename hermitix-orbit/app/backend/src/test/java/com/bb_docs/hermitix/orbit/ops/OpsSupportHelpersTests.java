@@ -53,6 +53,11 @@ class OpsSupportHelpersTests {
         db = new DataAccess(database);
         database.runScript(Files.readString(
                 Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        // S-309 R5-3：executor V1（executor_node）→ 资源模型 V2（ops_resource）——resolveTargets 读资源
+        database.runScript(Files.readString(
+                Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
         // 解释器清单**数据化**（S-227）：执行链按表里的**命令模板**起进程 ⇒ 先把内置解释器种上。
         OpsInterpreterHandler.seedBuiltin(new ScriptContext(db));
     }
@@ -125,8 +130,8 @@ class OpsSupportHelpersTests {
 
     @Test
     void resolveTargetsUnknownIdWithRowsReturnsEmpty() {
-        db.execute("insert into ops_node (name, device_type, tags, status, create_time) values (?, ?, ?, ?, ?)",
-                List.of("srv-1", "执行机", "lab", "ONLINE", "2026-11-05"));
+        db.execute("insert into ops_resource (kind, name, namespace, labels, annotations, spec, status, generation, uid, creator, create_time, modify_time) "
+                + "values ('Machine', 'srv-1', 'default', '{}', null, '{\"address\":\"127.0.0.1\",\"tags\":\"lab\"}', '{}', 1, 'x', 'test', '2026-11-05', '2026-11-05')");
         // 表里有行、但 id 不匹配任何一台 → 走到「查不到返回空表」这条（不是靠空表兜的）
         assertTrue(OpsSupport.resolveTargets(ctx(), 999999, null).isEmpty());
     }

@@ -132,8 +132,8 @@ class ApiIntegrationExtraTests extends ApiIntegrationBase {
     @Test
     void opsBuiltinActionsSeedOnce() throws Exception {
         // S-92b / S-94：内置动作**按名幂等**种入——进程式（部署/停止）+ 容器式（部署/停止）+ 下发，共五条；再读不重复
-        assertOk("GET", "/api/v1/ops/actions", null);
-        java.util.List<Map<String, Object>> actions = dataList(send("GET", "/api/v1/ops/actions", null));
+        assertOk("GET", "/api/v1/ops/resources/actiontemplates", null);
+        java.util.List<Map<String, Object>> actions = dataList(send("GET", "/api/v1/ops/resources/actiontemplates", null));
         java.util.Set<String> builtins = java.util.Set.of(
                 "挡板部署", "挡板停止", "挡板下发", "挡板部署(容器)", "挡板停止(容器)");
         long seeds = actions.stream().filter(row -> builtins.contains(row.get("name"))).count();
@@ -141,7 +141,15 @@ class ApiIntegrationExtraTests extends ApiIntegrationBase {
         // 模板是数据：命令里应含 {占位}（编排步骤渲染）
         for (Map<String, Object> row : actions) {
             String name = String.valueOf(row.get("name"));
-            String command = String.valueOf(row.get("command"));
+            // S-309 R5-2：命令在 spec JSON 串里——解析后取 command
+            String command = "";
+            if (row.get("spec") instanceof String specJson) {
+                try {
+                    command = String.valueOf(new com.fasterxml.jackson.databind.ObjectMapper()
+                            .readTree(specJson).path("command").asText(""));
+                } catch (Exception ignored) {
+                }
+            }
             if ("挡板部署".equals(name)) {
                 assertTrue(command.contains("{workDir}") && command.contains("{token}")
                                 && command.contains("$PLATFORM_URL"),

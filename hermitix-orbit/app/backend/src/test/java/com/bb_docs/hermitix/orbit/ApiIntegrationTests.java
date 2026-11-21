@@ -77,10 +77,10 @@ class ApiIntegrationTests extends ApiIntegrationBase {
         create("POST", "/api/v1/defect-categories", map("workType", "functional", "name", "集成分类A"));
         create("POST", "/api/v1/notification-channels",
                 map("name", "集成渠道A", "type", "EMAIL", "enabled", true, "config", map("to", List.of("a@b.c"))));
-        create("POST", "/api/v1/ops/nodes",
-                map("name", "集成机器A", "deviceType", "平台本机", "address", "127.0.0.1"));
-        create("POST", "/api/v1/ops/actions",
-                map("name", "集成动作A", "kind", "COMMAND", "command", "echo hi"));
+        create("POST", "/api/v1/ops/resources/machines",
+                map("name", "集成机器A", "spec", map("deviceType", "平台本机", "address", "127.0.0.1", "status", "ONLINE")));
+        create("POST", "/api/v1/ops/resources/actiontemplates",
+                map("name", "集成动作A", "spec", map("kind", "COMMAND", "command", "echo hi", "interpreter", "SHELL")));
     }
 
     @Test
@@ -191,16 +191,16 @@ class ApiIntegrationTests extends ApiIntegrationBase {
         assertOk("DELETE", "/api/v1/defect-categories/" + category, null);
 
         // 运维：机器 / 动作的改删（2026-10-17 重构后的新模型）
-        long machine = create("POST", "/api/v1/ops/nodes",
-                map("name", "集成本机器", "deviceType", "平台本机", "address", "127.0.0.1"));
-        assertOk("PUT", "/api/v1/ops/nodes/" + machine,
-                map("name", "集成本机器-改", "deviceType", "平台本机", "address", "127.0.0.1"));
-        assertOk("DELETE", "/api/v1/ops/nodes/" + machine, null);
-        long action = create("POST", "/api/v1/ops/actions",
-                map("name", "集成本动作", "kind", "COMMAND", "command", "echo hi"));
-        assertOk("PUT", "/api/v1/ops/actions/" + action,
-                map("name", "集成本动作-改", "kind", "COMMAND", "command", "echo hi"));
-        assertOk("DELETE", "/api/v1/ops/actions/" + action, null);
+        create("POST", "/api/v1/ops/resources/machines",
+                map("name", "集成本机器", "spec", map("deviceType", "平台本机", "address", "127.0.0.1", "status", "ONLINE")));
+        assertOk("PATCH", "/api/v1/ops/resources/machines/集成本机器",
+                map("spec", map("deviceType", "平台本机", "address", "127.0.0.1", "status", "ONLINE")));
+        assertOk("DELETE", "/api/v1/ops/resources/machines/集成本机器", null);
+        create("POST", "/api/v1/ops/resources/actiontemplates",
+                map("name", "集成本动作", "spec", map("kind", "COMMAND", "command", "echo hi", "interpreter", "SHELL")));
+        assertOk("PATCH", "/api/v1/ops/resources/actiontemplates/集成本动作",
+                map("spec", map("kind", "COMMAND", "command", "echo hi", "interpreter", "SHELL")));
+        assertOk("DELETE", "/api/v1/ops/resources/actiontemplates/集成本动作", null);
 
         // 组织：角色（授权点）→ 删；部门 改删；用户 改删
         long role = create("POST", "/api/v1/roles", map("code", "IT_ROLE2", "name", "集成角色"));
@@ -255,21 +255,17 @@ class ApiIntegrationTests extends ApiIntegrationBase {
     void opsAndMiscLifecycles() throws Exception {
         // 运维（2026-10-17 重构后的新模型）：机器 nodes → 动作 actions → 编排 pipelines
         // 一条链路跑完即删。旧「主机 / 机器组 / 检查项 / 工具」四个域已并入 node / action。
-        long machine = create("POST", "/api/v1/ops/nodes",
-                map("name", "集成本机器", "deviceType", "平台本机", "address", "127.0.0.1"));
-        assertOk("PUT", "/api/v1/ops/nodes/" + machine,
-                map("name", "集成本机器-改", "deviceType", "平台本机", "address", "127.0.0.1"));
+        long machine = create("POST", "/api/v1/ops/resources/machines",
+                map("name", "集成本机器", "spec", map("deviceType", "平台本机", "address", "127.0.0.1", "status", "ONLINE", "localExec", true)));
 
-        long action = create("POST", "/api/v1/ops/actions",
-                map("name", "集成本动作", "kind", "COMMAND", "command", "echo ok"));
-        assertOk("PUT", "/api/v1/ops/actions/" + action,
-                map("name", "集成本动作-改", "kind", "COMMAND", "command", "echo ok"));
+        long action = create("POST", "/api/v1/ops/resources/actiontemplates",
+                map("name", "集成本动作", "spec", map("kind", "COMMAND", "command", "echo ok", "interpreter", "SHELL")));
 
-        long pipeline = create("POST", "/api/v1/ops/pipelines", map("name", "集成本编排", "steps",
-                List.of(Map.of("seq", 1, "actionId", action, "nodeId", machine, "timeoutSec", 30))));
-        assertOk("DELETE", "/api/v1/ops/pipelines/" + pipeline, null);
-        assertOk("DELETE", "/api/v1/ops/actions/" + action, null);
-        assertOk("DELETE", "/api/v1/ops/nodes/" + machine, null);
+        create("POST", "/api/v1/ops/resources/pipelines", map("name", "集成本编排", "spec", map("steps",
+                List.of(Map.of("seq", 1, "actionId", action, "nodeId", machine, "timeoutSec", 30)))));
+        assertOk("DELETE", "/api/v1/ops/resources/pipelines/集成本编排", null);
+        assertOk("DELETE", "/api/v1/ops/resources/actiontemplates/集成本动作", null);
+        assertOk("DELETE", "/api/v1/ops/resources/machines/集成本机器", null);
 
         // 工作汇报：建 → 改 → 删
         long log = create("POST", F + "/worklogs", map("kind", "WEEKLY", "period", "2026-W42", "title", "集成本周报"));

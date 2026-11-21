@@ -53,7 +53,7 @@ public abstract class ApiIntegrationBase {
             "/api/v1/audit-logs", "/api/v1/nodes", "/api/v1/notification-channels",
             "/api/v1/notification-channels/records", "/api/v1/mock-instances",
             "/api/v1/defect-categories?workType=functional", "/api/v1/diag-rules",
-            "/api/v1/ops/nodes", "/api/v1/ops/actions", "/api/v1/ops/pipelines",
+            "/api/v1/ops/resources/machines", "/api/v1/ops/resources/actiontemplates", "/api/v1/ops/resources/pipelines",
             "/api/v1/artifacts", "/api/v1/system/grafana",
             "/api/v1/me/notes", "/api/v1/me/note-canvases", "/api/v1/me/docs/tree",
             "/api/v1/me/todos", "/api/v1/me/defects", "/api/v1/me/executions");
