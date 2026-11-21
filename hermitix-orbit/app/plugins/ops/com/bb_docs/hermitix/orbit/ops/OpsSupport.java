@@ -661,6 +661,7 @@ final class OpsSupport {
         try {
             return new LinkedHashMap<>(RESOURCE_JSON.readValue(json.toString(), Map.class));
         } catch (Exception e) {
+            e.printStackTrace();
             return new LinkedHashMap<>();
         }
     }
@@ -699,6 +700,47 @@ final class OpsSupport {
         out.put("artifactId", spec.get("artifactId"));
         out.put("builtin", labels.get("builtin"));
         out.put("effect", spec.get("effect"));
+        return out;
+    }
+
+    // ── Pipeline / Run 资源拆装（S-309 R3-3）：编排与运行存储切 ops_resource 后的共享读写面 ──
+
+    /**
+     * Pipeline 资源行 → 旧 API 响应形状：id·name·description·steps·inputs·createTime。
+     * steps/inputs 在 spec 内（JSON 串原样透传，与旧 ops_pipeline 列语义一致）。
+     */
+    static Map<String, Object> flattenPipeline(Map<String, Object> row) {
+        Map<String, Object> spec = parseResourceJson(row.get("spec"));
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("id", row.get("id"));
+        out.put("name", row.get("name"));
+        out.put("description", spec.get("description"));
+        out.put("steps", spec.get("steps"));
+        out.put("inputs", spec.get("inputs"));
+        out.put("createTime", row.get("createTime") != null ? row.get("createTime") : row.get("create_time"));
+        return out;
+    }
+
+    /**
+     * Run 资源行 → 旧 API 响应形状：id·pipelineId·pipelineName·status·results·passed·failed·
+     * triggerBy·startTime·endTime。results 内联 JSON 串原样透传（与旧 ops_run 列语义一致）。
+     */
+    static Map<String, Object> flattenRun(Map<String, Object> row) {
+        Map<String, Object> labels = parseResourceJson(row.get("labels"));
+        Map<String, Object> spec = parseResourceJson(row.get("spec"));
+        Map<String, Object> status = parseResourceJson(row.get("status"));
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("id", row.get("id"));
+        out.put("pipelineId", spec.get("pipelineId"));
+        out.put("pipelineName", spec.containsKey("pipelineName") && spec.get("pipelineName") != null
+                ? spec.get("pipelineName") : labels.get("pipeline"));
+        out.put("status", status.get("phase"));
+        out.put("results", status.get("results"));
+        out.put("passed", status.get("passed"));
+        out.put("failed", status.get("failed"));
+        out.put("triggerBy", status.get("triggerBy"));
+        out.put("startTime", status.get("startTime"));
+        out.put("endTime", status.get("endTime"));
         return out;
     }
 }

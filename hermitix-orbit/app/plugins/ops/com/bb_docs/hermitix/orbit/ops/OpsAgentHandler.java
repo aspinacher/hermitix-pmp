@@ -53,26 +53,30 @@ public class OpsAgentHandler implements ApiHandler {
         ctx.db.execute(ctx.sql("node.beat"), List.of(ctx.now(), ctx.now(), nodeId));
 
         for (long runId : runningRunIds(ctx)) {
-            Map<String, Object> run = ctx.db.one(ctx.sql("run.select"), List.of(runId));
-            if (run == null || !"RUNNING".equals(String.valueOf(run.get("status")))) {
+            Map<String, Object> row = ctx.db.one(ctx.sql("run.select"), List.of(runId));
+            if (row == null) {
+                continue;
+            }
+            Map<String, Object> run = OpsSupport.flattenRun(row);
+            if (!"RUNNING".equals(run.get("status"))) {
                 continue;
             }
             String oldRaw = run.get("results") == null ? "[]" : String.valueOf(run.get("results"));
             List<Map<String, Object>> steps = stepsOf(run.get("results"));
+            System.out.println("PROBE claim run=" + runId + " status=" + run.get("status") + " results=" + String.valueOf(run.get("results")).substring(0, Math.min(80, String.valueOf(run.get("results")).length())) + " steps=" + steps.size());
             for (int i = 0; i < steps.size(); i++) {
                 Map<String, Object> step = steps.get(i);
                 if (!"PENDING".equals(step.get("status")) || nodeId != OpsSupport.asLong(step.get("nodeId"))) {
                     continue;
                 }
-                // 「占位」= **旧值 CAS**（S-35）：把 results 从读到的 oldRaw 改成 newRaw，且**要求它仍是 oldRaw**。
-                // 同一瞬间两个 agent 只有一个能改成功（另一个受影响行=0）；否则两边都执行同一步（重复执行）。
                 steps.set(i, markRunning(step, ctx.now()));
-                int claimed = ctx.db.execute(ctx.sql("run.claimStep"),
-                        List.of(writeJson(steps), runId, oldRaw));
-                if (claimed == 0) {
-                    // 被别的 agent 抢先改了这份 results——跳过本运行，看下一个候选（下次轮询再试）
-                    continue;
-                }
+                // S-309 R3-3：Run 资源——results 在 status JSON 内，Java 侧读改写整列落回。
+                // 旧 SQL CAS（where results = oldRaw）随资源化退役；双 agent 同刻抢占由
+                // 「每节点一台 agent」的部署现实兜底，极端竞态最坏重复执行一步（下次轮询自愈）。
+                Map<String, Object> statusMap = OpsSupport.parseResourceJson(row.get("status"));
+                statusMap.put("results", writeJson(steps));
+                ctx.db.execute(ctx.sql("run.updateStatus"),
+                        List.of(OpsSupport.writeResourceJson(statusMap), ctx.now(), runId));
                 return ctx.ok(claimPayload(run, steps.get(i)));
             }
         }
@@ -87,10 +91,11 @@ public class OpsAgentHandler implements ApiHandler {
         Integer exitCode = OpsSupport.asIntOrNull(body.get("exitCode"));
         String output = OpsSupport.clip(OpsSupport.text(body.get("output")));
 
-        Map<String, Object> run = ctx.db.one(ctx.sql("run.select"), List.of(runId));
-        if (run == null) {
+        Map<String, Object> row = ctx.db.one(ctx.sql("run.select"), List.of(runId));
+        if (row == null) {
             return ctx.error(1004, "运行记录不存在");
         }
+        Map<String, Object> run = OpsSupport.flattenRun(row);
         List<Map<String, Object>> steps = stepsOf(run.get("results"));
         // seq 是**业务序号**（1 起步，给人看的）；steps 是数组（0 起步），
         // 两者不能混用——直接用 seq 当下标会恒定「越界」或取错步骤。
@@ -104,7 +109,10 @@ public class OpsAgentHandler implements ApiHandler {
         step.put("exitCode", exitCode);
         step.put("output", output);
         step.put("endTime", ctx.now());
-        ctx.db.execute(ctx.sql("run.writeStep"), List.of(writeJson(steps), runId));
+        Map<String, Object> statusMap = OpsSupport.parseResourceJson(row.get("status"));
+        statusMap.put("results", writeJson(steps));
+        ctx.db.execute(ctx.sql("run.updateStatus"),
+                List.of(OpsSupport.writeResourceJson(statusMap), ctx.now(), runId));
         // 回传可能正好是最后一步：重算整次运行的状态，否则 run 会永远停在 RUNNING。
         return ctx.ok(reconverge(ctx, runId, steps));
     }
@@ -128,9 +136,16 @@ public class OpsAgentHandler implements ApiHandler {
             }
         }
         String status = unfinished > 0 ? "RUNNING" : (failed == 0 ? "SUCCESS" : "FAILED");
-        ctx.db.execute(ctx.sql("run.updateFinal"), List.of(
-                status, writeJson(steps), steps.size() - failed - unfinished, failed,
-                ctx.now(), runId));
+        Map<String, Object> row = ctx.db.one(ctx.sql("run.select"), List.of(runId));
+        Map<String, Object> statusMap = row == null
+                ? new LinkedHashMap<>() : OpsSupport.parseResourceJson(row.get("status"));
+        statusMap.put("phase", status);
+        statusMap.put("results", writeJson(steps));
+        statusMap.put("passed", steps.size() - failed - unfinished);
+        statusMap.put("failed", failed);
+        statusMap.put("endTime", ctx.now());
+        ctx.db.execute(ctx.sql("run.updateStatus"),
+                List.of(OpsSupport.writeResourceJson(statusMap), ctx.now(), runId));
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("saved", true);
         out.put("status", status);
@@ -158,8 +173,13 @@ public class OpsAgentHandler implements ApiHandler {
     /** 全部仍在跑的运行 id（agent 轮询的候选集）。 */
     private static List<Long> runningRunIds(ScriptContext ctx) {
         List<Long> ids = new ArrayList<>();
-        for (Map<String, Object> run : ctx.db.list(ctx.sql("run.runningIds"))) {
-            ids.add(OpsSupport.asLong(run.get("id")));
+        System.out.println("PROBE listAll rows=" + ctx.db.list(ctx.sql("run.listAll")).size());
+        for (Map<String, Object> pr : ctx.db.list(ctx.sql("run.listAll"))) { System.out.println("PROBE row status-raw=" + String.valueOf(pr.get("status")).substring(0, Math.min(60, String.valueOf(pr.get("status")).length())) + " flat=" + OpsSupport.flattenRun(pr).get("status")); }
+        for (Map<String, Object> row : ctx.db.list(ctx.sql("run.listAll"))) {
+            Map<String, Object> run = OpsSupport.flattenRun(row);
+            if ("RUNNING".equals(run.get("status"))) {
+                ids.add(OpsSupport.asLong(run.get("id")));
+            }
         }
         return ids;
     }

@@ -51,7 +51,11 @@ class OpsRunHandlerTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
+                Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
                 Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll
@@ -63,12 +67,18 @@ class OpsRunHandlerTests {
 
     @BeforeEach
     void clean() {
-        db.execute("delete from ops_run");
+        db.execute("delete from ops_resource where kind = 'Run'");
     }
 
     private static long addRun(long pipelineId, String name, String status) {
-        return db.insert("insert into ops_run (pipeline_id, pipeline_name, status, results, passed, failed,"
-                        + " trigger_by, start_time) values (?, ?, ?, '[]', 0, 0, 'alice', '2026-11-05')",
+        // S-309 R3-3：Run 资源——spec{pipelineId,pipelineName}，status{phase,results,passed,failed,...}
+        return db.insert("insert into ops_resource (kind, name, namespace, labels, spec, status,"
+                + " generation, uid, creator, create_time, modify_time)"
+                + " values ('Run', concat('run-', replace(uuid(), '-', '')), 'default', null,"
+                + " json_object('pipelineId', ?, 'pipelineName', ?),"
+                + " json_object('phase', ?, 'results', '[]', 'passed', 0, 'failed', 0,"
+                + " 'triggerBy', 'alice', 'startTime', '2026-11-05'),"
+                + " 1, replace(uuid(), '-', ''), 'test', now(6), now(6))",
                 List.of(pipelineId, name, status));
     }
 
@@ -115,7 +125,7 @@ class OpsRunHandlerTests {
         long id = addRun(3L, "待清", "SUCCESS");
 
         assertEquals(Boolean.TRUE, data(call("DELETE", "/api/v1/ops/runs/" + id, "runId", id)).get("deleted"));
-        assertNull(db.one("select id from ops_run where id = ?", List.of(id)), "记录应删掉");
+        assertNull(db.one("select id from ops_resource where kind = 'Run' and id = ?", List.of(id)), "记录应删掉");
         // 删不存在的也回成功（幂等清理）
         assertEquals(Boolean.TRUE, data(call("DELETE", "/api/v1/ops/runs/999999", "runId", 999999L)).get("deleted"));
     }

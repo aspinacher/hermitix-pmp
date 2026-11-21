@@ -1,5 +1,6 @@
 package com.bb_docs.hermitix.orbit.ops;
 
+import java.util.UUID;
 import com.bb_docs.hermitix.orbit.script.ScriptContext;
 import com.bb_docs.hermitix.orbit.spi.ApiHandler;
 import tools.jackson.databind.ObjectMapper;
@@ -58,14 +59,18 @@ public class OpsPipelineHandler implements ApiHandler {
     }
 
     private Object list(ScriptContext ctx) {
-        return ctx.ok(ctx.db.list(ctx.sql("pipeline.list")));
+        List<Map<String, Object>> rows = ctx.db.list(ctx.sql("pipeline.list"));
+        List<Map<String, Object>> pipelines = new ArrayList<>();
+        for (Map<String, Object> row : rows) {
+            pipelines.add(OpsSupport.flattenPipeline(row));
+        }
+        return ctx.ok(pipelines);
     }
 
     private Object detail(ScriptContext ctx, long id) {
         Map<String, Object> row = ctx.db.one(ctx.sql("pipeline.select"), Arrays.asList(id));
-        return row == null ? ctx.error(1004, "编排不存在") : ctx.ok(row);
+        return row == null ? ctx.error(1004, "编排不存在") : ctx.ok(OpsSupport.flattenPipeline(row));
     }
-
     private Object save(ScriptContext ctx, Long id) {
         Map<String, Object> body = ctx.request.body();
         String name = OpsSupport.text(body.get("name"));
@@ -90,13 +95,15 @@ public class OpsPipelineHandler implements ApiHandler {
         String now = ctx.now();
         if (id == null) {
             long pipelineId = ctx.db.insert(ctx.sql("pipeline.insert"), Arrays.asList(
-                    name, OpsSupport.text(body.get("description")),
-                    OpsSupport.json(body.get("steps")), OpsSupport.json(body.get("inputs")), now, now));
+                    name, OpsSupport.writeResourceJson(pipelineSpec(body)),
+                    OpsSupport.writeResourceJson(pipelineStatus()),
+                    UUID.randomUUID().toString().replace("-", ""),
+                    ctx.user == null ? null : ctx.user.get("username"), now, now));
             return ctx.ok(Map.of("id", pipelineId, "saved", true));
         }
         ctx.db.execute(ctx.sql("pipeline.update"), Arrays.asList(
-                name, OpsSupport.text(body.get("description")),
-                OpsSupport.json(body.get("steps")), OpsSupport.json(body.get("inputs")), now, id));
+                name, OpsSupport.writeResourceJson(pipelineSpec(body)),
+                OpsSupport.writeResourceJson(pipelineStatus()), now, id));
         return ctx.ok(Map.of("id", id, "saved", true));
     }
 
@@ -110,18 +117,28 @@ public class OpsPipelineHandler implements ApiHandler {
     /** POST /pipelines/{id}/run —— 执行一次。 */
     private Object run(ScriptContext ctx) {
         long pipelineId = ctx.pathId();
-        Map<String, Object> pipeline = ctx.db.one(ctx.sql("pipeline.select"), Arrays.asList(pipelineId));
-        if (pipeline == null) {
+        Map<String, Object> pipelineRow = ctx.db.one(ctx.sql("pipeline.select"), Arrays.asList(pipelineId));
+        if (pipelineRow == null) {
             return ctx.error(1004, "编排不存在");
         }
+        Map<String, Object> pipeline = OpsSupport.flattenPipeline(pipelineRow);
         List<Map<String, Object>> steps = stepsOf(pipeline.get("steps"));
         if (steps.isEmpty()) {
             return ctx.error(1001, "该编排还没有步骤");
         }
         String now = ctx.now();
+        String runName = "run-" + UUID.randomUUID().toString().replace("-", "").substring(0, 12);
         long runId = ctx.db.insert(ctx.sql("run.insert"), Arrays.asList(
-                pipelineId, OpsSupport.text(pipeline.get("name")), OpsSupport.operator(ctx), now));
-
+                runName,
+                OpsSupport.writeResourceJson(nullSafe("pipeline", OpsSupport.text(pipeline.get("name")))),
+                OpsSupport.writeResourceJson(nullSafe(
+                        "pipelineId", pipelineId,
+                        "pipelineName", OpsSupport.text(pipeline.get("name")))),
+                OpsSupport.writeResourceJson(nullSafe(
+                        "phase", "RUNNING", "results", "[]", "passed", 0, "failed", 0,
+                        "triggerBy", OpsSupport.operator(ctx), "startTime", now)),
+                UUID.randomUUID().toString().replace("-", ""),
+                ctx.user == null ? null : ctx.user.get("username"), now, now));
         Map<String, String> vars = new LinkedHashMap<>();
         List<Map<String, Object>> results = new ArrayList<>();
         boolean stopRemaining = false;
@@ -272,8 +289,17 @@ public class OpsPipelineHandler implements ApiHandler {
                 : (failed == 0 ? "SUCCESS" : "FAILED");
         int passed = results.size() - failed - unfinished;
         String now = ctx.now();
-        ctx.db.execute(ctx.sql("run.updateFinal"), Arrays.asList(
-                status, OpsSupport.json(results), passed, failed, now, runId));
+        // S-309 R3-3：Run 资源——读改写 status（phase/results/passed/failed/endTime 整列落回）
+        Map<String, Object> runRow = ctx.db.one(ctx.sql("run.select"), Arrays.asList(runId));
+        Map<String, Object> runStatus = runRow == null
+                ? new LinkedHashMap<>() : OpsSupport.parseResourceJson(runRow.get("status"));
+        runStatus.put("phase", status);
+        runStatus.put("results", OpsSupport.json(results));
+        runStatus.put("passed", passed);
+        runStatus.put("failed", failed);
+        runStatus.put("endTime", now);
+        ctx.db.execute(ctx.sql("run.updateStatus"), Arrays.asList(
+                OpsSupport.writeResourceJson(runStatus), now, runId));
         return ctx.ok(Map.of("runId", runId, "status", status,
                 "passed", passed, "failed", failed, "unfinished", unfinished));
     }
@@ -320,5 +346,30 @@ public class OpsPipelineHandler implements ApiHandler {
     private static boolean isSettled(Object status) {
         String s = status == null ? "" : String.valueOf(status);
         return "SUCCESS".equals(s) || "FAILED".equals(s) || "SKIPPED".equals(s);
+    }
+
+    /** spec 组装（LinkedHashMap 容 null——description 可空，Map.of 会炸 NPE）。 */
+    private static Map<String, Object> pipelineSpec(Map<String, Object> body) {
+        Map<String, Object> spec = new LinkedHashMap<>();
+        spec.put("description", OpsSupport.text(body.get("description")));
+        spec.put("steps", OpsSupport.json(body.get("steps")));
+        spec.put("inputs", OpsSupport.json(body.get("inputs")));
+        return spec;
+    }
+
+    /** 编排资源状态：常量 Active。 */
+    private static Map<String, Object> pipelineStatus() {
+        Map<String, Object> status = new LinkedHashMap<>();
+        status.put("phase", "Active");
+        return status;
+    }
+
+    /** 通用容 null 组装：k/v 成对，v 为 null 也照收（Map.of 会炸 NPE）。 */
+    private static Map<String, Object> nullSafe(Object... kv) {
+        Map<String, Object> map = new LinkedHashMap<>();
+        for (int i = 0; i + 1 < kv.length; i += 2) {
+            map.put(String.valueOf(kv[i]), kv[i + 1]);
+        }
+        return map;
     }
 }

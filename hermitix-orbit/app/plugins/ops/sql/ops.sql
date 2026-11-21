@@ -192,67 +192,60 @@ delete from ops_interpreter where id = ? and builtin = 0
 -- 模板文本在 OpsActionHandler.seedBuiltinActions（种完即数据，代码只供初值）。
 
 
+-- ============ 编排 = Pipeline 资源 / 运行 = Run 资源（S-309 R3-3）============
+-- 存储切 ops_resource 单表：name=编排名，spec{description,steps,inputs}，status{phase:Active}；
+-- Run：name=run-<uid8>，labels{pipeline:编排名}，spec{pipelineId,pipelineName}，
+--      status{phase:RUNNING|SUCCESS|FAILED, results, passed, failed, triggerBy, startTime, endTime}。
+-- **SQL 层零方言 JSON 函数**——spec/status 原文列直查，拆装/过滤在 Java 侧
+-- （OpsSupport.flattenPipeline / flattenRun；history 与 runningIds 的过滤也在 Java 侧）。
+
 -- name: pipeline.list
--- `steps` 一并返回：列表要算「步数」、动作页要算「被谁引用」（S-188）——
--- 少这一列时，前端只能对每条编排再打一次详情；而曾经这里干脆没有，导致
--- 「编辑拿列表行开弹窗 → 一保存就把步骤全删了」的静默数据丢失。
-select id, name, description, steps, inputs, create_time as "createTime" from ops_pipeline
-order by id desc
+select id, name, spec, status, create_time as "createTime" from ops_resource
+where kind = 'Pipeline' order by id desc
 
 -- name: pipeline.select
-select id, name, description, steps, inputs, create_time as "createTime"
-  from ops_pipeline where id = ?
-
--- name: pipeline.insert
-insert into ops_pipeline (name, description, steps, inputs, create_time, update_time)
-values (?, ?, ?, ?, ?, ?)
-
--- name: pipeline.update
-update ops_pipeline set name = ?, description = ?, steps = ?, inputs = ?, update_time = ? where id = ?
-
--- name: pipeline.delete
-delete from ops_pipeline where id = ?
+select id, name, spec, status, create_time as "createTime" from ops_resource
+where kind = 'Pipeline' and id = ?
 
 -- name: pipeline.existsName
-select count(1) as c from ops_pipeline where name = ?
+select count(1) as c from ops_resource where kind = 'Pipeline' and name = ?
 
 -- name: pipeline.existsNameExcl
 -- 改名查重：撞**别的**编排才算冲突（排除自己）——与 pipeline.existsName 合用构成「新建/改名同口径」
-select count(1) as c from ops_pipeline where name = ? and id <> ?
+select count(1) as c from ops_resource where kind = 'Pipeline' and name = ? and id <> ?
 
--- ============ ops_run ============
+-- name: pipeline.insert
+-- 6 个 ?：name·spec·status·uid·creator·times×2（labels 为 null——编排无需标签维度）
+insert into ops_resource (kind, name, namespace, labels, spec, status, generation, uid, creator, create_time, modify_time)
+values ('Pipeline', ?, 'default', null, ?, ?, 1, ?, ?, ?, ?)
+
+-- name: pipeline.update
+-- 5 个 ?：name·spec·status·modify_time·id（**改名是受支持的操作**——existsNameExcl 是它的查重闸）
+update ops_resource set name = ?, spec = ?, status = ?, generation = generation + 1, modify_time = ?
+where kind = 'Pipeline' and id = ?
+
+-- name: pipeline.delete
+delete from ops_resource where kind = 'Pipeline' and id = ?
 
 -- name: run.insert
-insert into ops_run (pipeline_id, pipeline_name, status, results, trigger_by, start_time)
-values (?, ?, 'RUNNING', '[]', ?, ?)
+-- 8 个 ?：name·labels·spec·status·uid·creator·times×2
+insert into ops_resource (kind, name, namespace, labels, spec, status, generation, uid, creator, create_time, modify_time)
+values ('Run', ?, 'default', ?, ?, ?, 1, ?, ?, ?, ?)
 
 -- name: run.select
-select id, pipeline_id as "pipelineId", pipeline_name as "pipelineName", status, results,
-       passed, failed, trigger_by as "triggerBy", start_time as "startTime", end_time as "endTime"
-  from ops_run where id = ?
+select id, name, labels, spec, status from ops_resource where kind = 'Run' and id = ?
 
--- name: run.listByPipeline
-select id, pipeline_id as "pipelineId", status, passed, failed, trigger_by as "triggerBy",
-       start_time as "startTime", end_time as "endTime"
-  from ops_run where pipeline_id = ? order by id desc limit 50
+-- name: run.listAll
+-- history 与 agent 轮询都取全量后 Java 侧过滤（spec.pipelineId / status.phase 在 JSON 内，SQL 够不着）
+select id, name, labels, spec, status from ops_resource where kind = 'Run' order by id desc
 
--- name: run.updateFinal
-update ops_run set status = ?, results = ?, passed = ?, failed = ?, end_time = ? where id = ?
-
--- name: run.writeStep
-update ops_run set results = ? where id = ?
-
--- name: run.claimStep
--- 认领一步（S-35 乐观锁）：**仅当 results 仍是读到的同一份**时才改写——两个 agent 同刻读到同一步、
--- 只有一个能改成功（另一个 affected=0，跳过）。步骤内联在 JSON 里、没有按步的行，故 CAS 落在整列上。
-update ops_run set results = ? where id = ? and results = ?
+-- name: run.updateStatus
+-- 3 个 ?：status·modify_time·id（results/passed/failed/endTime 都在 status JSON 内整列落回）
+update ops_resource set status = ?, generation = generation + 1, modify_time = ?
+where kind = 'Run' and id = ?
 
 -- name: run.delete
-delete from ops_run where id = ?
-
--- name: run.runningIds
--- 仍在跑的运行（agent 轮询的候选集）。RUNNING 的每一步都在等它的目标机器来领。
-select id from ops_run where status = 'RUNNING' order by id
+delete from ops_resource where kind = 'Run' and id = ?
 
 -- name: pool.list
 select id, name, `form`, domains, node_kind as "nodeKind", scope, project_id as "projectId", work_type as "workType", description, update_time as "updateTime" from ops_pool where is_deleted = 0 order by id desc

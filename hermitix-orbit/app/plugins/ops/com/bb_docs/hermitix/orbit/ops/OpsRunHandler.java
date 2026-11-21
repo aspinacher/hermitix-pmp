@@ -3,12 +3,13 @@ package com.bb_docs.hermitix.orbit.ops;
 import com.bb_docs.hermitix.orbit.script.ScriptContext;
 import com.bb_docs.hermitix.orbit.spi.ApiHandler;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
 /**
- * **运行记录**：一次编排执行的明细、历史与删除。
+ * **运行记录**：一次编排执行的明细、历史与删除——S-309 R3-3 起存储为 **Run 资源**（ops_resource）。
  *
  * <ul>
  *   <li>{@code GET /runs/{runId}} —— 单次运行的每步结果（含命令 / 状态 / 退出码 / 输出）；</li>
@@ -16,12 +17,9 @@ import java.util.Map;
  *   <li>{@code DELETE /runs/{runId}} —— 删一条运行记录（冒烟 reset 与手工清理用）。</li>
  * </ul>
  *
- * <p>步骤结果**内联**在 {@code ops_run.results}（JSON），不建 run_step 表：一次运行读回来
- * 就是要整体看的，拆表只会让「看一次运行」变成 join。</p>
- *
- * <p>为什么要有 DELETE：ops_run **没有列表接口**（它按 pipeline 归集），于是删 pipeline
- * 之后无主 run 会一直留在库里。下次新建的 pipeline 复用自增 id 时，按 pipeline_id 查历史
- * 就会把旧 run 一起带出来——表现为「新建的编排读到上一次的步骤」。</p>
+ * <p>步骤结果**内联**在 Run 资源的 status.results（JSON 串），不建 run_step 表。
+ * history 按 spec.pipelineId 过滤——pipelineId 在 spec JSON 内，H2 无 JSON 函数不能 SQL 过滤，
+ * 取全量后 Java 侧过滤（规模：冒烟级，量可控）。</p>
  */
 public class OpsRunHandler implements ApiHandler {
 
@@ -39,13 +37,23 @@ public class OpsRunHandler implements ApiHandler {
     }
 
     private Object detail(ScriptContext ctx, long runId) {
-        Map<String, Object> run = ctx.db.one(ctx.sql("run.select"), Arrays.asList(runId));
-        return run == null ? ctx.error(1004, "运行记录不存在") : ctx.ok(run);
+        Map<String, Object> row = ctx.db.one(ctx.sql("run.select"), Arrays.asList(runId));
+        return row == null ? ctx.error(1004, "运行记录不存在") : ctx.ok(OpsSupport.flattenRun(row));
     }
 
     private Object history(ScriptContext ctx, long pipelineId) {
-        List<Map<String, Object>> rows = ctx.db.list(ctx.sql("run.listByPipeline"), Arrays.asList(pipelineId));
-        return ctx.ok(rows);
+        List<Map<String, Object>> rows = ctx.db.list(ctx.sql("run.listAll"));
+        List<Map<String, Object>> runs = new ArrayList<>();
+        for (Map<String, Object> row : rows) {
+            Map<String, Object> run = OpsSupport.flattenRun(row);
+            if (run.get("pipelineId") instanceof Number n && n.longValue() == pipelineId) {
+                runs.add(run);
+                if (runs.size() >= 50) {
+                    break;   // 与旧 SQL 的 limit 50 同口径（id desc 排列下取最近 50 条）
+                }
+            }
+        }
+        return ctx.ok(runs);
     }
 
     private Object remove(ScriptContext ctx, long runId) {

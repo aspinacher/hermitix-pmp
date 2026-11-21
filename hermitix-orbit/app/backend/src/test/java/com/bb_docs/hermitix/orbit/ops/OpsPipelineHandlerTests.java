@@ -55,7 +55,13 @@ class OpsPipelineHandlerTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
+                Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
                 Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V4__action_template_full.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll
@@ -67,8 +73,7 @@ class OpsPipelineHandlerTests {
 
     @BeforeEach
     void clean() {
-        db.execute("delete from ops_run");
-        db.execute("delete from ops_pipeline");
+        db.execute("delete from ops_resource where kind in ('Run', 'Pipeline', 'ActionTemplate')");
     }
 
     // ── CRUD ────────────────────────────────────────────────────────────
@@ -145,12 +150,13 @@ class OpsPipelineHandlerTests {
         assertEquals(0, ((Number) out.get("unfinished")).intValue(), "没有 PENDING，不是未完成");
 
         Map<String, Object> runRow = db.one(
-                "select status, results from ops_run where pipeline_id = ? order by id desc limit 1", List.of(id));
-        assertEquals("FAILED", runRow.get("status"), "run 落库");
-        assertTrue(String.valueOf(runRow.get("results")).contains("未选择目标机器"),
-                "步骤失败原因内联在 results 里：" + runRow.get("results"));
+                "select id, name, labels, spec, status from ops_resource"
+                        + " where kind = 'Run' order by id desc limit 1");
+        Map<String, Object> run = OpsSupport.flattenRun(runRow);
+        assertEquals("FAILED", run.get("status"), "run 落库");
+        assertTrue(String.valueOf(run.get("results")).contains("未选择目标机器"),
+                "步骤失败原因内联在 results 里：" + run.get("results"));
     }
-
     @Test
     void unsupportedMethodRejected() {
         assertEquals(405, code(call("PATCH", BASE, null, null, null)));

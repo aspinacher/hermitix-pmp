@@ -52,6 +52,10 @@ class OpsAgentHandlerTests {
         db = new DataAccess(database);
         database.runScript(Files.readString(
                 Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+        database.runScript(Files.readString(
+                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll
@@ -97,16 +101,16 @@ class OpsAgentHandlerTests {
         assertEquals(runId, ((Number) claimed.get("runId")).longValue(), "认出来的 runId");
         assertEquals("echo hi", claimed.get("command"), "命令一并下发");
         assertEquals("RUNNING", claimed.get("status"), "被占住的那步状态推进为 RUNNING");
-        assertTrue(String.valueOf(db.one("select results from ops_run where id = ?", List.of(runId)).get("results"))
-                .contains("RUNNING"), "占位已落库（CAS 回写）");
+        assertTrue(String.valueOf(runRow(runId).get("results"))
+                .contains("RUNNING"), "占位已落库（读改写回写）");
 
         Map<String, Object> done = data(result(Map.of("runId", runId, "seq", 1, "exitCode", 0, "output", "hi")));
         assertEquals(Boolean.TRUE, done.get("saved"));
         assertEquals("SUCCESS", done.get("status"), "最后一步回传后整次运行收敛为 SUCCESS");
 
-        Map<String, Object> runRow = db.one("select status, results from ops_run where id = ?", List.of(runId));
-        assertEquals("SUCCESS", runRow.get("status"), "run 不再停在 RUNNING");
-        assertTrue(String.valueOf(runRow.get("results")).contains("\"status\":\"SUCCESS\""));
+        Map<String, Object> run = runRow(runId);
+        assertEquals("SUCCESS", run.get("status"), "run 不再停在 RUNNING");
+        assertTrue(String.valueOf(run.get("results")).contains("\"status\":\"SUCCESS\""));
     }
 
     @Test
@@ -116,7 +120,7 @@ class OpsAgentHandlerTests {
 
         Map<String, Object> done = data(result(Map.of("runId", runId, "seq", 1, "exitCode", 1, "output", "boom")));
         assertEquals("FAILED", done.get("status"));
-        assertEquals("FAILED", db.one("select status from ops_run where id = ?", List.of(runId)).get("status"));
+        assertEquals("FAILED", runRow(runId).get("status"));
     }
 
     @Test
@@ -137,9 +141,21 @@ class OpsAgentHandlerTests {
     }
 
     private static long addRunningRun(String pipelineName, String steps) {
-        return db.insert("insert into ops_run (pipeline_id, pipeline_name, status, results, passed, failed,"
-                        + " trigger_by, start_time) values (1, ?, 'RUNNING', ?, 0, 0, 'alice', '2026-11-05')",
+        // S-309 R3-3：Run 资源——spec{pipelineId:1, pipelineName}，status{phase:RUNNING, results, ...}
+        return db.insert("insert into ops_resource (kind, name, namespace, labels, spec, status,"
+                + " generation, uid, creator, create_time, modify_time)"
+                + " values ('Run', concat('run-', replace(uuid(), '-', '')), 'default', null,"
+                + " json_object('pipelineId', 1, 'pipelineName', ?),"
+                + " json_object('phase', 'RUNNING', 'results', ?, 'passed', 0, 'failed', 0,"
+                + " 'triggerBy', 'alice', 'startTime', '2026-11-05'),"
+                + " 1, replace(uuid(), '-', ''), 'test', now(6), now(6))",
                 List.of(pipelineName, steps));
+    }
+
+    /** 读一条 Run 资源并拍平（旧 ops_run 行形状）。 */
+    private static Map<String, Object> runRow(long runId) {
+        return OpsSupport.flattenRun(db.one("select id, name, labels, spec, status from ops_resource"
+                + " where kind = 'Run' and id = ?", List.of(runId)));
     }
 
     private static String stepsJson(long nodeId, String status, String command) {

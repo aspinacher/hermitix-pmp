@@ -1,0 +1,8 @@
+    private long runWithPendingStep(long nodeId) throws Exception {
+        // S-309 R3-3：Run 资源——status JSON 在 Java 侧拼整串、按普通 ? 落 text 列
+        // 教训：H2 json_object 的 ? 参数若是含 JSON 的字符串会被剥掉 [{} ]，不能这么传
+        String results = "[{\"seq\":1,\"nodeId\":" + nodeId
+                + ",\"actionName\":\"echo\",\"targetName\":\"n\",\"status\":\"PENDING\"}]";
+        String status = "{\"phase\":\"RUNNING\",\"results\":" + results + ",\"passed\":0,\"failed\":0,\"triggerBy\":\"alice\",\"startTime\":\"\"}";
+        return db.insert("insert into ops_resource (kind, name, namespace, labels, spec, status, generation, uid, creator, create_time, modify_time) values ('Run', concat('run-', replace(uuid(), '-', '')), 'default', null, json_object('pipelineId', 1, 'pipelineName', 'p'), ?, 1, replace(uuid(), '-', ''), 'test', now(6), now(6))", List.of(status));
+    }
