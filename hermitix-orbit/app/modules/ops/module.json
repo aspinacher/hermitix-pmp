@@ -61,7 +61,7 @@
       "title": "流水编排",
       "icon": "DeploymentUnitOutlined",
       "order": 10,
-      "path": "/ops/pipelines",
+      "path": "/ops/resources",
       "permission": "ops:view"
     },
     {
@@ -70,7 +70,7 @@
       "title": "运维动作",
       "icon": "ToolOutlined",
       "order": 20,
-      "path": "/ops/actions",
+      "path": "/ops/resources",
       "permission": "ops:view"
     },
     {
@@ -79,8 +79,12 @@
       "title": "设备管理",
       "icon": "ClusterOutlined",
       "order": 30,
-      "path": "/ops/devices",
+      "path": "/ops/resources",
       "permission": "ops:view"
+    },
+    {
+      "key": "ops.browser",
+      "path": "/ops/browser"
     }
   ],
   "frontend": {

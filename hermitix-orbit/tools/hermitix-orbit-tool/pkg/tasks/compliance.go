@@ -179,6 +179,8 @@ func checkMenuIcons() report.Result {
 		}
 	}
 	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "modules", "*", "module.json"))
+	kernelEntries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "backend", "src", "main", "resources", "modules", "*", "module.json"))
+	entries = append(entries, kernelEntries...)
 	for _, entry := range entries {
 		data, err := os.ReadFile(entry)
 		if err != nil {
@@ -262,6 +264,8 @@ func checkLayoutSeedKeys() report.Result {
 		}
 	}
 	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "modules", "*", "module.json"))
+	kernelEntries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "backend", "src", "main", "resources", "modules", "*", "module.json"))
+	entries = append(entries, kernelEntries...)
 	for _, entry := range entries {
 		data, err := os.ReadFile(entry)
 		if err != nil {
@@ -405,6 +409,8 @@ func checkRoutesHaveNavEntry() report.Result {
 	var problems []string
 	allowedCount := 0
 	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "modules", "*", "module.json"))
+	kernelEntries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "backend", "src", "main", "resources", "modules", "*", "module.json"))
+	entries = append(entries, kernelEntries...)
 	for _, entry := range entries {
 		data, err := os.ReadFile(entry)
 		if err != nil {
@@ -499,6 +505,8 @@ func checkRoleGrantsKeys() report.Result {
 	}
 	keys := map[string][]string{}
 	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "modules", "*", "module.json"))
+	kernelEntries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "backend", "src", "main", "resources", "modules", "*", "module.json"))
+	entries = append(entries, kernelEntries...)
 	for _, entry := range entries {
 		data, err := os.ReadFile(entry)
 		if err != nil {
@@ -541,6 +549,8 @@ func checkRoleGrantsKeys() report.Result {
 func checkProjectPermsGranted() report.Result {
 	label := "项目作用域权限码均已被某项目角色授予"
 	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "modules", "*", "module.json"))
+	kernelEntries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "backend", "src", "main", "resources", "modules", "*", "module.json"))
+	entries = append(entries, kernelEntries...)
 	var problems []string
 	checked := 0
 	for _, entry := range entries {
@@ -1236,6 +1246,10 @@ func checkNoSQLInSource() report.Result {
 				return nil
 			}
 			if !strings.HasSuffix(path, ".java") {
+				return nil
+			}
+			// M2-3 聚合后域测试随模块走——src/test 是测试夹具（种数据用 SQL 合法），只查生产源
+			if strings.Contains(filepath.ToSlash(path), "/src/test/") {
 				return nil
 			}
 			body, err := os.ReadFile(path)

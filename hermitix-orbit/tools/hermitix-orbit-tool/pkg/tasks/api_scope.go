@@ -129,6 +129,8 @@ func checkFrontendAPIScope() report.Result {
 	label := "前端接口作用域与清单声明一致（宿主补前缀后路由得到）"
 	root := RepoRoot()
 	entries, err := filepath.Glob(filepath.Join(root, "app", "modules", "*", "module.json"))
+	kernelEntries, _ := filepath.Glob(filepath.Join(root, "app", "backend", "src", "main", "resources", "modules", "*", "module.json"))
+	entries = append(entries, kernelEntries...)
 	if err != nil || len(entries) == 0 {
 		return report.Check(label, true, "没找到插件清单，跳过")
 	}

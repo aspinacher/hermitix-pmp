@@ -4,7 +4,7 @@ import type { PluginPages } from '@hermitix-orbit/plugin-ui'
 /** 交付域聚合模块页面注册表（S-312 M2-3：daily+note+report+testcase+dataset+docs+defect+plan+knowledge）。 */
 export default {
   // —— daily ——
-  'daily.board': lazy(() => import('./DailyBoard')),
+  'daily.list': lazy(() => import('./DailyBoard')),
   // —— report ——
   'report.list': lazy(() => import('./ReportList')),
   'report.detail': lazy(() => import('./ReportDetail')),
