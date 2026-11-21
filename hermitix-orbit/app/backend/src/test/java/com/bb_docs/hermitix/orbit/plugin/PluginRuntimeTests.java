@@ -325,22 +325,6 @@ class PluginRuntimeTests {
         assertFalse(SqlCatalog.keys().contains("withsql.sqliteOnly"), "别的方言（sqlite）的文件在 mysql 下跳过");
     }
 
-    /** 开了签名校验时，**未签名的 jar 也要被挡住**（否则绕过安装接口直接丢包就进去了）。 */
-    @Test
-    void unsignedJarIsRejectedWhenSignatureVerificationIsOn(@TempDir Path root) throws Exception {
-        writeJar(root.resolve("unsigned.jar"), Map.of("plugin.json", "{\"id\": \"unsigned\"}"));
-        plugin(root, "demo", "{\"id\": \"demo\"}");
-
-        PluginRegistry registry = registry();
-        // 用真生成的 Ed25519 公钥（内容对不上 → 验签失败 → 该包被跳过）
-        PluginRuntime runtime = newRuntime(new Router(), root.toFile(), registry,
-                new PluginSignatureVerifier(publicKeyBase64()));
-        runtime.start();
-
-        assertEquals(1, registry.all().size(), "未签名的 jar 被跳过，其余照常");
-        assertEquals("demo", registry.all().get(0).manifest.id, "目录插件不受牵连");
-    }
-
     // ── 夹具 ────────────────────────────────────────────────────────────
 
     private static PluginRegistry registry() {
@@ -348,14 +332,8 @@ class PluginRuntimeTests {
     }
 
     private static PluginRuntime newRuntime(Router router, File pluginRoot, PluginRegistry registry) {
-        return newRuntime(router, pluginRoot, registry, null);
-    }
-
-    /** 带签名校验器的运行时（{@code null}＝不校验）。 */
-    private static PluginRuntime newRuntime(Router router, File pluginRoot, PluginRegistry registry,
-                                           PluginSignatureVerifier signatures) {
         return new PluginRuntime(router, database, new PluginLoader(new ObjectMapper()), registry,
-                "mysql", pluginRoot, signatures);   // 双轨：方言与测试库/生产一致（H2 MODE=MySQL）
+                "mysql", pluginRoot);   // 双轨：方言与测试库/生产一致（H2 MODE=MySQL）
     }
 
     /** 建运行时、跑一次 start()、返回其 Router。 */

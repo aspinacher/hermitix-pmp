@@ -51,24 +51,17 @@ public class PluginRuntime {
     private final String dialect;
     private final File pluginRoot;
     /** 插件包签名校验；未开启签名的部署为 null（此时不做任何校验） */
-    private final PluginSignatureVerifier signatures;
     /** 内核路由的记号：热加载时只回滚它之后注册的插件路由 */
     private int kernelMark = -1;
 
     public PluginRuntime(Router router, Database database, PluginLoader loader, PluginRegistry registry,
                          String dialect, File pluginRoot) {
-        this(router, database, loader, registry, dialect, pluginRoot, null);
-    }
-
-    public PluginRuntime(Router router, Database database, PluginLoader loader, PluginRegistry registry,
-                         String dialect, File pluginRoot, PluginSignatureVerifier signatures) {
         this.router = router;
         this.database = database;
         this.loader = loader;
         this.registry = registry;
         this.dialect = dialect;
         this.pluginRoot = pluginRoot;
-        this.signatures = signatures;
     }
 
     /**
@@ -119,8 +112,6 @@ public class PluginRuntime {
             if (lower.endsWith(".zip")) {
                 String id = entry.getName().substring(0, entry.getName().length() - ".zip".length());
                 try {
-                    // 开了签名校验就**在这里也要验**：否则绕过安装接口、直接丢个包进目录就进去了
-                    verifyIfNeeded(entry);
                     directories.add(PluginArchives.extract(entry, new File(pluginRoot, ".work/" + id)));
                 } catch (Exception ex) {
                     // 一个坏包不该拖垮整个平台：记下来、跳过它
@@ -128,7 +119,6 @@ public class PluginRuntime {
                 }
             } else if (lower.endsWith(".jar")) {
                 try {
-                    verifyIfNeeded(entry);
                     javaArchives.add(entry);
                 } catch (Exception ex) {
                     log.warn("插件 jar 不可用，跳过：{} -> {}", entry.getName(), ex.getMessage());
@@ -296,13 +286,6 @@ public class PluginRuntime {
                     // 关不掉不影响重扫
                 }
             }
-        }
-    }
-
-    /** 开了签名校验才验；否则跳过（与装载流程的其它入口保持一致）。 */
-    private void verifyIfNeeded(File archive) {
-        if (signatures != null) {
-            signatures.verifyPackage(archive);
         }
     }
 

@@ -84,10 +84,8 @@ public class PlatformConfig {
     public String pluginDir = env("PLUGIN_DIR", "./build/plugins");
 
     /** 是否强制校验插件包签名（默认关闭；开启时必须配公钥） */
-    public boolean pluginSignatureEnabled = Boolean.parseBoolean(env("PLUGIN_SIGNATURE_ENABLED", "false"));
 
     /** 插件包签名公钥（Base64 的 X.509 Ed25519 公钥）；私钥由发布侧保管 */
-    public String pluginSignaturePublicKey = System.getenv("PLUGIN_SIGNATURE_PUBLIC_KEY");
 
     /** 是否启用插件机制（关闭后一个插件都不装载，用于验证「零插件形态」） */
     public boolean pluginEnabled = Boolean.parseBoolean(env("PLUGIN_ENABLED", "true"));

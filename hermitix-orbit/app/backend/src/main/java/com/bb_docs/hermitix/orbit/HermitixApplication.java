@@ -20,7 +20,6 @@ import com.bb_docs.hermitix.orbit.plugin.PluginLoader;
 import com.bb_docs.hermitix.orbit.plugin.PluginRegistry;
 import com.bb_docs.hermitix.orbit.plugin.PluginRoutes;
 import com.bb_docs.hermitix.orbit.plugin.PluginRuntime;
-import com.bb_docs.hermitix.orbit.plugin.PluginSignatureVerifier;
 import com.bb_docs.hermitix.orbit.plugin.TaskScheduler;
 import com.bb_docs.hermitix.orbit.router.Router;
 import com.bb_docs.hermitix.orbit.security.Authenticator;
@@ -120,8 +119,6 @@ public final class HermitixApplication {
         //    装载仍放在插件路由注册之后（见步骤 5 末的 runtime.start()），保证「取记号」之前只有内核路由。
         PluginLoader loader = new PluginLoader(json);
         File pluginRoot = config.pluginDir == null || config.pluginDir.isEmpty() ? null : new File(config.pluginDir);
-        PluginSignatureVerifier signatures = config.pluginSignatureEnabled
-                ? new PluginSignatureVerifier(config.pluginSignaturePublicKey) : null;
         // 定时任务：调度器 + 其管理路由（路由须在 runtime.start() 取「记号」之前注册，否则会被插件热加载回滚）
         // SSE 广播中心：先建，注入事件总线（转发已发布事件）与请求处理器（建立长连接）
         SseHub sseHub = new SseHub(json);
@@ -130,7 +127,7 @@ public final class HermitixApplication {
         SchedulerRoutes.register(router, scheduler);
 
         PluginRuntime runtime = new PluginRuntime(router, database, loader, registry, config.dialect,
-                pluginRoot, signatures);
+                pluginRoot);
         // 5) 内核路由：先注册，之后的才归插件热加载管（运行时在内核路由之后取「记号」）。
         //    传插件管理组件只为**描述能力面**——零插件 / 未配置插件目录时它们照样在，能力面恒为「不支持」。
         //    布局方案（S-58）：布局是数据——出厂默认方案先种进库，再注册布局端点（catalog / active / 方案 CRUD）。
