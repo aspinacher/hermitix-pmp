@@ -159,6 +159,10 @@ func runDocLint(args []string) error {
 		fmt.Printf("\n（自检发现 %d 处不合规；--list 不判失败）\n", len(problems))
 		return nil
 	}
+	// S-312 P4: 功能设计一致性四查（先行两查）
+	problems = append(problems, checkFpReconcile(docs)...)
+	problems = append(problems, checkDesignFreshness(docs)...)
+
 	if len(problems) > 0 {
 		fmt.Printf("文档规范自检**不通过**：%d 处\n\n", len(problems))
 		for _, p := range problems {
