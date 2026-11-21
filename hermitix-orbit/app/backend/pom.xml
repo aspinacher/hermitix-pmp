@@ -730,6 +730,11 @@
 
 
                     <workingDirectory>${maven.multiModuleProjectDirectory}</workingDirectory>
+                    <!-- M2-3 聚合模块（S-312）：目录插件处理器经应用类加载器装载——聚合后类在 delivery 模块自己的
+                         target/classes 里，surefire 类路径补上它（路径引用不构成 Maven 依赖，无 reactor 环）。 -->
+                    <additionalClasspathElements>
+                        <additionalClasspathElement>${project.basedir}/../plugins/delivery/target/classes</additionalClasspathElement>
+                    </additionalClasspathElements>
 
 
                     <!--

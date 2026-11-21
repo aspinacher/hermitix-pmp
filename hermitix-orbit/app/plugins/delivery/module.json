@@ -1,0 +1,351 @@
+{
+  "id": "delivery",
+  "name": "交付域聚合模块",
+  "version": "1.0.0",
+  "description": "交付域聚合（44 册 M2-3 第一批）：daily + note + report——SQL key 前缀经 sql/<子目录>/ 保留",
+  "vendor": "aspinacher",
+  "permissions": [
+    {
+      "code": "daily:view",
+      "name": "查看汇报",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10,
+      "description": "查看工作汇报（日报 / 周报 / 月报）"
+    },
+    {
+      "code": "daily:manage",
+      "name": "维护汇报",
+      "type": "BUTTON",
+      "parent": "daily:view",
+      "sort": 20,
+      "description": "新建 / 编辑 / 删除工作汇报"
+    },
+    {
+      "code": "daily:create",
+      "name": "新建汇报",
+      "type": "BUTTON",
+      "parent": "daily:view",
+      "sort": 21,
+      "description": "新建工作汇报（由 daily 插件提供）"
+    },
+    {
+      "code": "daily:edit",
+      "name": "编辑汇报",
+      "type": "BUTTON",
+      "parent": "daily:view",
+      "sort": 22,
+      "description": "编辑工作汇报（由 daily 插件提供）"
+    },
+    {
+      "code": "daily:delete",
+      "name": "删除汇报",
+      "type": "BUTTON",
+      "parent": "daily:view",
+      "sort": 23,
+      "description": "删除工作汇报（由 daily 插件提供）"
+    },
+    {
+      "code": "note:view",
+      "name": "查看个人便签墙",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10,
+      "description": "查看自己的个人便签墙（便签）"
+    },
+    {
+      "code": "note:manage",
+      "name": "维护个人便签墙",
+      "type": "BUTTON",
+      "parent": "note:view",
+      "sort": 20,
+      "description": "新建 / 修改 / 删除自己的个人便签墙便签（伞：蕴含下面三个）"
+    },
+    {
+      "code": "note:create",
+      "name": "新建便签",
+      "type": "BUTTON",
+      "parent": "note:view",
+      "sort": 21,
+      "description": "新建自己的便签（由 note 插件提供）"
+    },
+    {
+      "code": "note:edit",
+      "name": "编辑便签",
+      "type": "BUTTON",
+      "parent": "note:view",
+      "sort": 22,
+      "description": "编辑 / 移动 / 打标签自己的便签（由 note 插件提供）"
+    },
+    {
+      "code": "note:delete",
+      "name": "删除便签",
+      "type": "BUTTON",
+      "parent": "note:view",
+      "sort": 23,
+      "description": "删除 / 批量删除 / 清空自己的便签（由 note 插件提供）"
+    },
+    {
+      "code": "report:view",
+      "name": "查看报告",
+      "type": "MENU",
+      "parent": null,
+      "sort": 10,
+      "description": "查看报告（由 report 插件提供）"
+    },
+    {
+      "code": "report:manage",
+      "name": "管理报告",
+      "type": "BUTTON",
+      "parent": "report:view",
+      "sort": 20,
+      "description": "软删 / 归档报告"
+    },
+    {
+      "code": "report:create",
+      "name": "新建报告",
+      "type": "BUTTON",
+      "parent": "report:view",
+      "sort": 21,
+      "description": "新建报告（由 report 插件提供）"
+    },
+    {
+      "code": "report:edit",
+      "name": "编辑报告",
+      "type": "BUTTON",
+      "parent": "report:view",
+      "sort": 22,
+      "description": "编辑报告（由 report 插件提供）"
+    },
+    {
+      "code": "report:delete",
+      "name": "删除报告",
+      "type": "BUTTON",
+      "parent": "report:view",
+      "sort": 23,
+      "description": "删除报告（由 report 插件提供）"
+    }
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/worklogs",
+      "handler": "com.bb_docs.hermitix.orbit.daily.DailyList",
+      "permission": "daily:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/worklogs",
+      "handler": "com.bb_docs.hermitix.orbit.daily.DailyList",
+      "permission": "daily:create"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/worklogs/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.daily.DailyItem",
+      "permission": "daily:edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/worklogs/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.daily.DailyItem",
+      "permission": "daily:delete"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/notes",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteList",
+      "permission": "note:view"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/notes",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteCreate",
+      "permission": "note:create"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/notes/batch-delete",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteBatchDelete",
+      "permission": "note:delete"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/notes/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteUpdate",
+      "permission": "note:edit"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/me/notes",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteClear",
+      "permission": "note:delete"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/me/notes/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteDelete",
+      "permission": "note:delete"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/notes/{id}/box",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteBox",
+      "permission": "note:edit"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/notes/{id}/tag",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteTag",
+      "permission": "note:edit"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/notes/{id}/restore",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteRestore",
+      "permission": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me/note-canvases",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteCanvasList",
+      "permission": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/me/note-canvases",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteCanvasList",
+      "permission": null
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/me/note-canvases/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteCanvasDelete",
+      "permission": null
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/me/note-canvases/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.note.NoteCanvasDelete",
+      "permission": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/reports",
+      "handler": "com.bb_docs.hermitix.orbit.report.ReportList",
+      "permission": "report:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/reports/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.report.ReportDetail",
+      "permission": "report:view"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/reports/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.report.ReportManage",
+      "permission": "report:delete"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/reports/{id}/archive",
+      "handler": "com.bb_docs.hermitix.orbit.report.ReportManage",
+      "permission": "report:manage"
+    }
+  ],
+  "menus": [
+    {
+      "key": "report",
+      "title": "报告中心",
+      "icon": "BarChartOutlined",
+      "order": 60,
+      "path": "/reports",
+      "permission": "report:view",
+      "workTypes": [
+        "functional",
+        "automation",
+        "security",
+        "frontend"
+      ],
+      "titleByType": {
+        "functional": "功能报告",
+        "automation": "自动化报告",
+        "security": "安全报告",
+        "frontend": "前端报告"
+      }
+    }
+  ],
+  "frontend": {
+    "routes": [
+      {
+        "key": "daily.list",
+        "path": "/worklogs",
+        "title": "工作汇报",
+        "icon": "ScheduleOutlined",
+        "permission": "daily:view"
+      },
+      {
+        "key": "report.list",
+        "path": "/reports",
+        "title": "报告中心",
+        "icon": "BarChartOutlined",
+        "permission": "report:view"
+      },
+      {
+        "key": "report.detail",
+        "path": "/reports/:id",
+        "title": "报告详情",
+        "permission": "report:view"
+      }
+    ]
+  },
+  "requires": [
+    "executor",
+    "plan"
+  ],
+  "roleGrants": {
+    "VIEWER": [
+      "daily:view",
+      "note:view",
+      "report:view"
+    ],
+    "MAINTAINER": [
+      "daily:create",
+      "daily:delete",
+      "daily:edit",
+      "daily:manage",
+      "daily:view",
+      "note:create",
+      "note:delete",
+      "note:edit",
+      "note:manage",
+      "note:view",
+      "report:create",
+      "report:delete",
+      "report:edit",
+      "report:manage",
+      "report:view"
+    ],
+    "CONTRIBUTOR": [
+      "daily:create",
+      "daily:delete",
+      "daily:edit",
+      "daily:manage",
+      "daily:view",
+      "note:create",
+      "note:delete",
+      "note:edit",
+      "note:manage",
+      "note:view",
+      "report:create",
+      "report:delete",
+      "report:edit",
+      "report:manage",
+      "report:view"
+    ]
+  },
+  "eventHandlers": {
+    "perf.execution.changed": "com.bb_docs.hermitix.orbit.report.PerfReportHandler"
+  }
+}

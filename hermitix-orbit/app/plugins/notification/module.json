@@ -5,8 +5,8 @@
   "description": "通知渠道配置与执行完成后的告警推送（邮件 / Webhook）",
   "vendor": "aspinacher",
   "requires": [
-    "plan",
-    "report"
+    "delivery",
+    "plan"
   ],
   "permissions": [
     {

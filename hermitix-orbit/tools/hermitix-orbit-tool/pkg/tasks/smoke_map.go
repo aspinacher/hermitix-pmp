@@ -28,9 +28,7 @@ var pluginSmokeBatches = map[string][]string{
 	"project-board": {"wall", "workspace", "platform"},
 	"notification":  {"infra", "realtime"},
 	"docs":     {"workspace"},
-	"note":     {"wall", "workspace"},
 	"knowledge": {"wall"},
-	"daily":    {"wall"},
 	"diagnosis": {"wall"},
 	"mock":     {"business"}, // 挡板（业务批次里跑）
 
@@ -40,7 +38,6 @@ var pluginSmokeBatches = map[string][]string{
 	"spec-frontend":  {"business"},
 	"spec-security":  {"business"},
 	"testcase":       {"business"},
-	"report":         {"business"},
 
 	// —— 性能域 ——
 	"spec-performance": {"engine", "perf"},
