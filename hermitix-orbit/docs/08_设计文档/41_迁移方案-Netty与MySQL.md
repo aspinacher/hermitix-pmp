@@ -81,6 +81,7 @@ I/O 层 3–4 人日；SSE/上传/静态回归 2–3 人日；Router/插件/业�
 2. 内核基线：`V1__baseline.sql`＝**冻结**现行 `db/schema-mysql.sql` 内容；`DB_URL` 为 mysql 时 `SchemaInitializer` 改调 Flyway migrate；sqlite 路径仅保留服务测试。
 3. store 层：`data/` 各 Store 逐个改 Mapper 接口 + XML；过渡期 `Database` 保留为事务桥；`SqlCatalog` 脚本类 SQL 逐个评估收编。
 4. 插件侧（26 个插件）：推荐**内核集中收集插件 `classpath:db/migration` 统一执行**（history 表按 `<pluginId>_` 前缀）——插件类加载器隔离使「插件各自起 Flyway」成本高且版本序难控；现行 `runSchema` 改为迁移模式后，新装插件=执行其未应用的版本。
+   > ⚠ **S-310 废弃标注（2026-11-21）**：动态装插/热加载已删除（43 册）——插件随应用构建部署，迁移只在启动期跑一次；本句中「新装插件」路径不再存在。
 5. 存量数据：`var/*.db`（sqlite）→ 一次性 ETL 脚本（建议入 hermitix-kit：`hx orbit migrate-sqlite`，P2）；新部署直接 Flyway。
 6. 测试：MySQL 集成测试标注 Testcontainers 方案（规范 §11，P2 落地）；现有 sqlite 测试保留为 test-scope 双方言回归，逐步改写。
 
