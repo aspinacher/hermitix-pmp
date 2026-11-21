@@ -1,1 +1,0 @@
-        String status = "{\"phase\":\"RUNNING\",\"results\":\"" + results.replace("\"", "\\\\\"") + ",\"passed\":0,\"failed\":0,\"triggerBy\":\"alice\",\"startTime\":\"\"}";

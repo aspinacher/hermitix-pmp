@@ -1,8 +1,0 @@
-    private long runWithPendingStep(long nodeId) throws Exception {
-        // S-309 R3-3：Run 资源——spec/status 都用 Java 拼好的 JSON 串按普通 ? 落列（不用 json_object）
-        String results = "[{\"seq\":1,\"nodeId\":" + nodeId
-                + ",\"actionName\":\"echo\",\"targetName\":\"n\",\"status\":\"PENDING\"}]";
-        String status = "{\"phase\":\"RUNNING\",\"results\":\"" + results.replace("\"", "\\\"") + ",\"passed\":0,\"failed\":0,\"triggerBy\":\"alice\",\"startTime\":\"\"}";
-        String spec = "{\"pipelineId\":1,\"pipelineName\":\"p\"}";
-        return db.insert("insert into ops_resource (kind, name, namespace, labels, spec, status, generation, uid, creator, create_time, modify_time) values ('Run', concat('run-', replace(uuid(), '-', '')), 'default', null, ?, ?, 1, replace(uuid(), '-', ''), 'test', now(6), now(6))", List.of(spec, status));
-    }
