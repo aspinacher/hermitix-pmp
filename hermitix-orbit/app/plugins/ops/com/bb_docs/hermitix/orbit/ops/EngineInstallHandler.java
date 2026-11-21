@@ -8,6 +8,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 /**
  * **EngineInstall 声明式装机控制器**（S-309 R4，42 册）——「一切皆资源」的第二个控制器。
@@ -127,6 +128,16 @@ public class EngineInstallHandler implements ApiHandler {
                     touch(ctx, name, status, now);
                     return project(row, status);
                 }
+                // 孤儿自愈：run 长时间无终态（目标节点已被删重建/agent 永不领取）——
+                // 超过 15 分钟视为死锁，置 Failed 让下一轮按新目标重试（42 册 §4.2 幂等重入的边界）。
+                String mt = String.valueOf(run.get("modifyTime"));
+                if (isStale(mt, now)) {
+                    status.put("phase", "Failed");
+                    status.put("lastError", "装机编排超时（孤儿 run=" + runId + "），将重试");
+                    status.put("reconciledAt", now);
+                    touch(ctx, name, status, now);
+                    return project(row, status);
+                }
                 return project(row, status);   // 还在跑：保持 Installing
             }
         }
@@ -176,7 +187,7 @@ public class EngineInstallHandler implements ApiHandler {
         step.put("timeoutSec", 900);
         step.put("params", params);
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("name", "install-" + spec.get("engineCode") + "-" + spec.get("version") + ("engine.uninstall".equals(actionCode) ? "-uninstall" : ""));
+        body.put("name", "install-" + spec.get("engineCode") + "-" + spec.get("version") + ("engine.uninstall".equals(actionCode) ? "-uninstall" : "") + "-" + UUID.randomUUID().toString().substring(0, 8));
         body.put("steps", List.of(step));
 
         ScriptContext pipeCtx = fork(ctx, "POST", "/api/v1/ops/pipelines", body, null, null);
@@ -241,6 +252,17 @@ public class EngineInstallHandler implements ApiHandler {
             out.add(group);
         }
         return ctx.ok(out);
+    }
+
+    /** run 是否已卡死：modifyTime 距 now 超过 15 分钟（解析失败按未超时，保守）。 */
+    static boolean isStale(String modifyTime, String now) {
+        try {
+            java.time.LocalDateTime t = java.time.LocalDateTime.parse(modifyTime.replace(' ', 'T').substring(0, 19));
+            java.time.LocalDateTime n = java.time.LocalDateTime.parse(now.replace(' ', 'T').substring(0, 19));
+            return java.time.Duration.between(t, n).toMinutes() >= 15;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     // ── 小工具 ──────────────────────────────────────────────────────────

@@ -84,7 +84,7 @@ public class EngineInstallHandlerTests {
         // 编排真实生成：单步 REMOTE，动作=engine.deploy，目标机=声明里的 node
         List<Map<String, Object>> pipes = list(listPipelines());
         assertEquals(1, pipes.size(), "控制器生成了一条装机编排");
-        assertEquals("install-jmeter-5.6.3", pipes.get(0).get("name"));
+        assertTrue(String.valueOf(pipes.get(0).get("name")).startsWith("install-jmeter-5.6.3"));
     }
 
     @Test
