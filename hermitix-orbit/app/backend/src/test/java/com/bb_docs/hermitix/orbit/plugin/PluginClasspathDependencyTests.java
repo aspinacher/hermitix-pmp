@@ -105,25 +105,7 @@ class PluginClasspathDependencyTests {
                 "无依赖的插件：父仍是应用类加载器");
     }
 
-    /**
-     * **拓扑装载**：依赖方在被依赖方**之后**装载。
-     *
-     * <p>这是类加载器串联的**前提**——B 必须先装载，A 才能拿到 B 的类加载器当父。</p>
-     */
-    @Test
-    void dependencyIsLoadedBeforeItsConsumer() throws Exception {
-        List<String> order = PluginRuntime.classpathOrderForTests(
-                List.of(entry("consumer", List.of("common")), entry("common", List.of())));
-        assertEquals(List.of("common", "consumer"), order, "依赖方在被依赖方之后装载");
-    }
-
-    /**
-     * {@code imports}（软依赖）**不影响生效**：依赖不在时消费方照常生效。
-     *
-     * <p>S-209 的老坑：早先用清单级 {@code requires: ["artifact"]}，依赖不满足 ⇒
-     * **整个消费插件不生效** ⇒ 连菜单都整个消失。故「软依赖」必须真的软。</p>
-     */
-    @Test
+        @Test
     void softDependencyDoesNotBlockActivation() throws Exception {
         PluginManifest manifest = new PluginManifest();
         manifest.id = "consumer";

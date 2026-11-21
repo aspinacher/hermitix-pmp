@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -161,29 +162,24 @@ public class PluginRuntime {
                 log.error("插件 jar 读取失败，已跳过：{} -> {}", archive.getName(), ex.getMessage());
             }
         }
-        // 按类路径依赖**拓扑排序**（依赖在前，S-233）：jar 插件的类加载器要串联，
-        // 被依赖方必须先装载，其类加载器才能作依赖方的父加载器。
-        List<PluginDependencyOrder.Node> nodes = new ArrayList<>();
+        // S-310 L2 单类加载：全部插件 jar 共享一个 URLClassLoader（父 = 应用类加载器）——
+        // 模块 = 构建产物（44 册），同仓同构建同部署，无需每-jar 隔离与 requires 串联。
+        java.util.List<URL> allJarUrls = new ArrayList<>();
         for (JarPlugin jar : jars) {
-            nodes.add(new PluginDependencyOrder.Node(jar.manifest.id, requiresOf(jar.manifest)));
-        }
-        Map<String, JarPlugin> byId = new java.util.LinkedHashMap<>();
-        for (JarPlugin jar : jars) {
-            byId.put(jar.manifest.id, jar);
-        }
-        List<JarPlugin> ordered = new ArrayList<>();
-        for (PluginDependencyOrder.Node node : PluginDependencyOrder.sort(nodes)) {
-            JarPlugin jar = byId.get(node.id());
-            if (jar != null) {
-                ordered.add(jar);
+            try {
+                allJarUrls.add(jar.archive.toURI().toURL());
+            } catch (Exception ex) {
+                log.error("插件 jar URL 解析失败，已跳过：{}", jar.archive.getName());
             }
         }
+        ClassLoader sharedLoader = allJarUrls.isEmpty()
+                ? PluginLoader.class.getClassLoader()
+                : new java.net.URLClassLoader(allJarUrls.toArray(new URL[0]), PluginLoader.class.getClassLoader());
 
-        // 第二趟：装载 jar 插件（类加载器按依赖串联），再逐个生效
-        for (JarPlugin jar : ordered) {
+        // 第二趟：装载 jar 插件（共享类加载），再逐个生效
+        for (JarPlugin jar : jars) {
             try {
-                ClassLoader parent = parentLoaderFor(jar.manifest, loaded);
-                PluginLoader.LoadedPlugin plugin = loader.loadJavaArchive(jar.archive, jar.manifest, parent);
+                PluginLoader.LoadedPlugin plugin = loader.loadJavaArchive(jar.archive, jar.manifest, sharedLoader);
                 registry.register(plugin);
                 loaded.add(plugin);
             } catch (Exception ex) {
@@ -215,25 +211,6 @@ public class PluginRuntime {
     }
 
     /**
-     * **拓扑排序**的测试入口（S-233）：给定「插件 id → 它的类路径依赖」，
-     * 返回装载顺序（依赖在前）。
-     *
-     * <p><b>为什么暴露出来</b>：装载顺序是「类加载器串联」能否生效的**前提**，
-     * 但真跑一遍要造 jar 插件、起运行时——太重。故把这个**纯函数**单独暴露给测试钉住。</p>
-     */
-    static List<String> classpathOrderForTests(List<Map.Entry<String, List<String>>> entries) {
-        List<PluginDependencyOrder.Node> nodes = new ArrayList<>();
-        for (Map.Entry<String, List<String>> entry : entries) {
-            nodes.add(new PluginDependencyOrder.Node(entry.getKey(), entry.getValue()));
-        }
-        List<String> order = new ArrayList<>();
-        for (PluginDependencyOrder.Node node : PluginDependencyOrder.sort(nodes)) {
-            order.add(node.id());
-        }
-        return order;
-    }
-
-    /**
      * 一个待装载的 jar 插件（包 + 清单）。
      *
      * @param archive 包文件（测试入口里可为空）
@@ -256,22 +233,7 @@ public class PluginRuntime {
      * 故只取一条链，<b>并在清单里用 {@code requires} / {@code imports} 显式声明顺序</b>
      * （先声明的优先）。</p>
      */
-    private ClassLoader parentLoaderFor(PluginManifest manifest, List<PluginLoader.LoadedPlugin> loaded) {
-        for (String required : requiresOf(manifest)) {
-            for (PluginLoader.LoadedPlugin plugin : loaded) {
-                if (required.equals(plugin.manifest.id)) {
-                    return plugin.classLoader;
-                }
-            }
-        }
-        return null;
-    }
-
     /** 取清单的**类路径依赖**（`requires` ∪ `imports`）——与 {@link PluginRegistry#classpathDepsOf} 同一处定义。 */
-    private static List<String> requiresOf(PluginManifest manifest) {
-        return PluginRegistry.classpathDepsOf(manifest);
-    }
-
     // S-310：插件 = jar 拆分的构建产物——无热加载/重扫；插件变更 = 重新构建 + 重新部署（43 册）。
 
     /** 关掉所有由插件包（jar）自带的类加载器；目录插件用应用类加载器，跳过。 */
