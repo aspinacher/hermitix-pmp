@@ -210,9 +210,10 @@ class HermitixSmokeTests {
         Map<String, Object> info = data(get("/api/v1/system/info", login()));
         Map<String, Object> caps = asMap(info.get("pluginCaps"));
         assertNotNull(caps, "system/info 应下发 pluginCaps（前端据此显示插件管理页的入口）");
-        assertEquals(true, caps.get("upload"), "Java 分支应支持上传安装插件包");
-        assertEquals(true, caps.get("market"), "Java 分支应支持远程插件市场");
-        assertEquals(true, caps.get("rescan"), "Java 分支的 reload 应能扫出新插件");
+        // S-310：插件 = jar 拆分——无装插/市场/热加载能力（恒 false）
+        assertEquals(false, caps.get("upload"), "装插已随 S-310 移除");
+        assertEquals(false, caps.get("market"), "市场已随 S-310 移除");
+        assertEquals(false, caps.get("rescan"), "热加载已随 S-310 移除");
     }
 
     /**

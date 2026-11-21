@@ -148,52 +148,6 @@ class ApiIntegrationLayoutTests extends ApiIntegrationBase {
         assertEquals(401, sendAnon("GET", "/api/v1/layout/active").statusCode());
     }
 
-    /**
-     * S-81 联动自检：**启停插件后，权限树 / 项目角色可授面立即变化**。
-     *
-     * <p>这条用例存在的原因：S-81 给 {@code PluginRegistry} 加了进程内缓存（启停快照 /
-     * 权限码→作用域索引 / roleGrants 合并结果）。「缓存不失效」的静默漂移会让用户禁用插件后
-     * 它的权限点仍可被授予项目角色（提权面残留）。缓存与启停热更新的联动必须被测住。</p>
-     *
-     * <p>选 {@code note} 插件作探针：它是真实插件目录里的成员、只声明权限点（无菜单），
-     * 且 {@code note:view} 是 PROJECT 作用域（未显式声明 scope、无 {@code system:} 前缀）——
-     * 「权限树是否含 note 域」与「项目角色能否保存 note:view」正好覆盖 scope 索引与 roleGrants
-     * 两层缓存。</p>
-     */
-    @Test
-    void enableDisableInvalidatesPermissionCaches() throws Exception {
-        List<Map<String, Object>> treeBefore = dataList(send("GET", "/api/v1/permissions", null));
-        if (treeBefore.stream().noneMatch((row) -> String.valueOf(row.get("code")).equals("module:note"))) {
-            return;   // 插件目录里没有 note（如部分最小化部署）——跳过，不假装测过
-        }
-
-        // 禁用 → 权限树立即不含 note 域
-        assertOk("PUT", "/api/v1/plugins/note/enabled", map("enabled", false));
-        List<Map<String, Object>> treeOff = dataList(send("GET", "/api/v1/permissions", null));
-        assertTrue(treeOff.stream().noneMatch((row) -> String.valueOf(row.get("code")).startsWith("module:note")),
-                "禁用后权限树不应再含 note 域：" + treeOff);
-        // roleGrants / scope 索引同步失效验证：禁用后 note:view 不再是 PROJECT 作用域，
-        // 保存时被 isProjectScoped 过滤——接口不报错，但**存进去的是空列表**（静默过滤是路由语义）
-        long roleId = create("POST", "/api/v1/project-roles", map("code", "NOTEPROBE", "name", "缓存探针"));
-        Map<String, Object> saveOff = data(send("POST", "/api/v1/project-roles/" + roleId + "/permissions",
-                map("permissionCodes", List.of("note:view"))));
-        assertTrue(((List<?>) saveOff.get("permissionCodes")).isEmpty(),
-                "禁用后 note:view 应被作用域过滤（存不进项目角色）：" + saveOff);
-
-        // 重新启用 → 立即恢复（缓存重建，不是返回旧缓存）
-        assertOk("PUT", "/api/v1/plugins/note/enabled", map("enabled", true));
-        List<Map<String, Object>> treeOn = dataList(send("GET", "/api/v1/permissions", null));
-        assertTrue(treeOn.stream().anyMatch((row) -> String.valueOf(row.get("code")).startsWith("module:note")),
-                "重新启用后权限树应含 note 域");
-        // 保存结果含 note:view 即代表 scope 索引已恢复 note:view → PROJECT（否则会被过滤成空）
-        Map<String, Object> saveOn = data(send("POST", "/api/v1/project-roles/" + roleId + "/permissions",
-                map("permissionCodes", List.of("note:view"))));
-        assertTrue(((List<?>) saveOn.get("permissionCodes")).contains("note:view"),
-                "重新启用后 note:view 应可保存进项目角色：" + saveOn);
-        // 探针角色用完即删（不动内置角色）
-        assertOk("DELETE", "/api/v1/project-roles/" + roleId, null);
-    }
-
     /** 找不到的方案 → 404（不是 500）。 */
     @Test
     void missingSchemeIsNotFound() throws Exception {

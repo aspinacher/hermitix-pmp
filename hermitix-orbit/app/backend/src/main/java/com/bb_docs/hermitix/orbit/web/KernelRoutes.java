@@ -18,8 +18,6 @@ import com.bb_docs.hermitix.orbit.data.SystemStore;
 import com.bb_docs.hermitix.orbit.data.SysUploadStore;
 import com.bb_docs.hermitix.orbit.data.TotpStore;
 import com.bb_docs.hermitix.orbit.data.SystemConfigStore;
-import com.bb_docs.hermitix.orbit.plugin.PluginInstaller;
-import com.bb_docs.hermitix.orbit.plugin.PluginMarket;
 import com.bb_docs.hermitix.orbit.plugin.PluginRegistry;
 import com.bb_docs.hermitix.orbit.plugin.PluginRuntime;
 import com.bb_docs.hermitix.orbit.router.Router;
@@ -43,13 +41,13 @@ public final class KernelRoutes {
     /** 把内核路由注册进路由表。 */
     public static void register(Router router, PlatformConfig config, Database database,
                                 SystemConfigStore configStore, PluginRegistry registry,
-                                PluginInstaller installer, PluginMarket market, PluginRuntime runtime,
+                                PluginRuntime runtime,
                                 CacheStore cache, ScopedFileStores scopedFiles,
                                 ProjectConfigStore projectConfigStore,
                                 JwtService jwt, Authenticator authenticator, LayoutRoutes layoutRoutes) {
         // 系统自述：健康检查 / 系统状态 / 基础配置 / 接口清单 —— 登录页与运维探针依赖它，必须零插件可用。
         // 插件管理组件只为描述**能力面**（这个部署支持上传安装 / 市场 / 重扫吗），不改变内核路由的可用性。
-        new SystemRoutes(config, database, configStore, registry, installer, market, runtime,
+        new SystemRoutes(config, database, configStore, registry, runtime,
                 cache, scopedFiles).register(router);
         // 编辑器上传：长文本（Markdown）里的插图与任意格式附件（登录上传 + 匿名 token 读）
         new UploadRoutes(new SysUploadStore(database)).register(router);

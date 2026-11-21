@@ -11,8 +11,6 @@ import com.bb_docs.hermitix.orbit.data.Reloadable;
 import com.bb_docs.hermitix.orbit.data.Database;
 import com.bb_docs.hermitix.orbit.data.SqlCatalog;
 import com.bb_docs.hermitix.orbit.data.SystemConfigStore;
-import com.bb_docs.hermitix.orbit.plugin.PluginInstaller;
-import com.bb_docs.hermitix.orbit.plugin.PluginMarket;
 import com.bb_docs.hermitix.orbit.plugin.PluginRegistry;
 import com.bb_docs.hermitix.orbit.plugin.PluginRuntime;
 import com.bb_docs.hermitix.orbit.router.Router;
@@ -38,9 +36,6 @@ public class SystemRoutes {
     private final SystemConfigStore configStore;
     private final PluginRegistry plugins;
     /** 插件安装链：有它才能「上传安装」插件包（能力面 {@code pluginCaps.upload}）。 */
-    private final PluginInstaller installer;
-    /** 插件市场：有它才能列 / 装远程仓库里的插件（能力面 {@code pluginCaps.market}）。 */
-    private final PluginMarket market;
 
     /** 插件运行时：它的 {@code reload()} 是否真的扫盘（能力面 {@code pluginCaps.rescan}）。 */
     private final PluginRuntime runtime;
@@ -61,14 +56,12 @@ public class SystemRoutes {
     }
 
     public SystemRoutes(PlatformConfig config, Database database, SystemConfigStore configStore,
-                        PluginRegistry plugins, PluginInstaller installer, PluginMarket market,
+                        PluginRegistry plugins,
                         PluginRuntime runtime, CacheStore cache, ScopedFileStores fileStore) {
         this.config = config;
         this.database = database;
         this.configStore = configStore;
         this.plugins = plugins;
-        this.installer = installer;
-        this.market = market;
         this.runtime = runtime;
         this.cache = cache;
         this.fileStore = fileStore;
@@ -405,9 +398,10 @@ public class SystemRoutes {
      */
     private Map<String, Object> pluginCaps() {
         Map<String, Object> caps = new LinkedHashMap<>();
-        caps.put("upload", installer != null);            // 有安装链才能上传安装
-        caps.put("market", market != null);              // 有市场才能列 / 装
-        caps.put("rescan", runtime != null && runtime.rescans());   // reload 是否真扫盘
+        // S-310：插件 = jar 拆分——无装插/市场/热加载能力面（全部恒 false 或直接删除）
+        caps.put("upload", false);
+        caps.put("market", false);
+        caps.put("rescan", false);
         return caps;
     }
 

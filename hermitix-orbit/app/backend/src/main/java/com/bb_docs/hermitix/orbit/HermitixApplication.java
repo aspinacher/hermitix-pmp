@@ -16,9 +16,7 @@ import com.bb_docs.hermitix.orbit.plugin.EventInvoker;
 import com.bb_docs.hermitix.orbit.plugin.HookInvoker;
 import com.bb_docs.hermitix.orbit.policy.PolicyEnforcer;
 import com.bb_docs.hermitix.orbit.policy.PolicyEngine;
-import com.bb_docs.hermitix.orbit.plugin.PluginInstaller;
 import com.bb_docs.hermitix.orbit.plugin.PluginLoader;
-import com.bb_docs.hermitix.orbit.plugin.PluginMarket;
 import com.bb_docs.hermitix.orbit.plugin.PluginRegistry;
 import com.bb_docs.hermitix.orbit.plugin.PluginRoutes;
 import com.bb_docs.hermitix.orbit.plugin.PluginRuntime;
@@ -133,20 +131,17 @@ public final class HermitixApplication {
 
         PluginRuntime runtime = new PluginRuntime(router, database, loader, registry, config.dialect,
                 pluginRoot, signatures);
-        PluginInstaller installer = new PluginInstaller(runtime, registry, json, pluginRoot, signatures);
-        PluginMarket market = new PluginMarket(installer, registry, configStore);
-
         // 5) 内核路由：先注册，之后的才归插件热加载管（运行时在内核路由之后取「记号」）。
         //    传插件管理组件只为**描述能力面**——零插件 / 未配置插件目录时它们照样在，能力面恒为「不支持」。
         //    布局方案（S-58）：布局是数据——出厂默认方案先种进库，再注册布局端点（catalog / active / 方案 CRUD）。
         LayoutStore layoutStore = new LayoutStore(database);
         LayoutRoutes layoutRoutes = new LayoutRoutes(layoutStore, registry, new DataAccess(database));
         layoutRoutes.seedBuiltin();
-        KernelRoutes.register(router, config, database, configStore, registry, installer, market, runtime,
+        KernelRoutes.register(router, config, database, configStore, registry, runtime,
                 cache, scopedFiles, projectConfigStore, jwt, authenticator, layoutRoutes);
 
         // 6) 插件管理路由（装插件的入口不能依赖插件自己），再扫描装载
-        new PluginRoutes(registry, runtime, menuStore, installer, market).register(router);
+        new PluginRoutes(registry, runtime, menuStore).register(router);
         runtime.start();
         scheduler.start();
 

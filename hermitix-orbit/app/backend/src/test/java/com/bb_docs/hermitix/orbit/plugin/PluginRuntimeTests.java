@@ -115,9 +115,8 @@ class PluginRuntimeTests {
         PluginRuntime runtime = newRuntime(new Router(), root.toFile(), registry);
         runtime.start();
         runtime.start();
-        runtime.reload();
 
-        assertEquals(1, registry.all().size(), "重扫先清空再登记，不会越扫越多（reload 就是再跑一次 start）");
+        assertEquals(1, registry.all().size(), "重复 start 先清空再登记，不会越扫越多");
     }
 
     @Test
@@ -226,11 +225,6 @@ class PluginRuntimeTests {
         assertEquals("select 'z';", SqlCatalog.sql("zipped.k"), "包内 SQL 目录已载入");
     }
 
-    @Test
-    void rescansReportsTrueForTheJavaRuntime(@TempDir Path root) {
-        assertTrue(newRuntime(new Router(), root.toFile(), registry()).rescans(),
-                "Java 分支重新扫盘能发现新插件，故为 true");
-    }
 
     // ── jar 包（Java 插件）─────────────────────────────────────────────
     //

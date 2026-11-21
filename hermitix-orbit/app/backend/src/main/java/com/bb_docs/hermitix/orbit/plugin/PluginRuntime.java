@@ -282,24 +282,7 @@ public class PluginRuntime {
         return PluginRegistry.classpathDepsOf(manifest);
     }
 
-    /** 热加载：重扫一遍（路由已按记号回滚）。 */
-    public void reload() {
-        start();
-    }
-
-    /**
-     * {@link #reload()} 是否会从插件目录发现**新**插件——即「重新扫描」这个操作对**新增**插件是否有效。
-     *
-     * <p>Java 恒为 true：reload 关掉旧插件的 URLClassLoader 后重扫目录，目录里新放入的插件包会被装载。
-     * Go / Rust 分支的对应接口只按**编译期已确定的**插件清单重新 apply，扫盘也扫不出新东西——
-     * 那边返回 false，前端据此隐藏「重新扫描」按钮（见 `system/info` 的 {@code pluginCaps}）。</p>
-     *
-     * <p>写成方法而非常量：留出被将来的配置项（如 {@code hermitix-orbit.plugin.rescan.enabled=false}）
-     * 关掉的位置，也让三分支有同名的对照实现。</p>
-     */
-    public boolean rescans() {
-        return true;
-    }
+    // S-310：插件 = jar 拆分的构建产物——无热加载/重扫；插件变更 = 重新构建 + 重新部署（43 册）。
 
     /** 关掉所有由插件包（jar）自带的类加载器；目录插件用应用类加载器，跳过。 */
     private void closeArchiveLoaders() {

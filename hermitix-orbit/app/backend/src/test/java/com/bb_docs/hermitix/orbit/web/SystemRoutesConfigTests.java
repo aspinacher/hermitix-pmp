@@ -83,7 +83,7 @@ class SystemRoutesConfigTests {
 
         router = new Router();
         // installer / market / runtime 给 null（能力面里会显示「没有这能力」，注册期不 deref）
-        new SystemRoutes(config, database, configStore, plugins, null, null, null, cache, fileStore)
+        new SystemRoutes(config, database, configStore, plugins, null, cache, fileStore)
                 .register(router);
     }
 

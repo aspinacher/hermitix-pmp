@@ -66,7 +66,7 @@ class SystemRoutesEndpointsTests {
                 new LocalFileStore(root.resolve("uploads").toString()));
 
         router = new Router();
-        new SystemRoutes(config, database, configStore, plugins, null, null, null,
+        new SystemRoutes(config, database, configStore, plugins, null,
                 new NoopCache(), fileStore).register(router);
     }
 
