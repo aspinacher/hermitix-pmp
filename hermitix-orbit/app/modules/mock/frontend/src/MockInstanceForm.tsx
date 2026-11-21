@@ -33,6 +33,7 @@ export interface MockInstanceRow {
 
 /** 运维中心的机器（`GET /ops/nodes`）。S-189 起设备类型数据化：用 `access` 判是否平台本机（LOCAL）。 */
 export interface OpsNode { id: number; name: string; deviceType?: string; access?: string; status?: string }
+// S-309 R5：节点 = Machine 资源（spec JSON 串）——access 由 spec.localExec 映射，解析器复用 mockOps.parseSpec
 /** 挡板部署环境池（S-94）。 */
 export interface EnvPool { id: number; name: string; form: string; description?: string; nodeIds?: number[] }
 
@@ -89,7 +90,14 @@ export default function MockInstanceForm({ http, form, editing, onSubmit, step }
 
   useEffect(() => {
     void (async () => {
-      setNodes((await http.get<OpsNode[]>('/api/v1/ops/nodes').catch(() => [])) ?? [])
+      setNodes(((await http.get<{ id: number; name: string; spec?: string }[]>('/api/v1/ops/resources/machines')
+      .catch(() => [])) ?? []).map((row) => {
+    const spec = parseSpec(row.spec)
+    return { id: row.id, name: row.name,
+      deviceType: typeof spec.deviceType === 'string' ? spec.deviceType : undefined,
+      status: typeof spec.status === 'string' ? spec.status : undefined,
+      access: spec.localExec ? 'LOCAL' : 'REMOTE' }
+  }))
       // P5/S-215 池合并：环境池在 ops_pool（MOCK 域）；无 ops:view 的用户拿到空列表（池选填，可后补）
       setPools((await http.get<EnvPool[]>('/api/v1/ops/pools?domain=MOCK').catch(() => [])) ?? [])
       setArtifacts((await http.get<ArtifactLite[]>('/api/v1/artifacts').catch(() => [])) ?? [])

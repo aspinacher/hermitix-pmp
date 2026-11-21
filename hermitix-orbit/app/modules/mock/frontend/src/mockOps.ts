@@ -9,6 +9,17 @@ import type { PluginPageProps } from '@hermitix-orbit/plugin-ui'
  * <p>跨插件只走运维中心的**公开接口**（`/ops/actions`、`/ops/pipelines`、`/ops/runs`），
  * 不读它的表——插件解耦。</p>
  */
+/** ActionTemplate/Pipeline 资源的 spec 是 JSON 串（S-309 R5 资源模型）——安全解析为对象。 */
+export function parseSpec(raw?: string): Record<string, unknown> {
+  if (!raw) return {}
+  try {
+    const v = JSON.parse(raw)
+    return typeof v === 'object' && v !== null ? v as Record<string, unknown> : {}
+  } catch {
+    return {}
+  }
+}
+
 export interface MockInstanceLite {
   id: number
   name: string
@@ -65,9 +76,9 @@ export interface RunOutcome {
  */
 export async function runBuiltin(http: Http, instance: MockInstanceLite, actionCode: string,
                                  extraParams: Record<string, string>): Promise<RunOutcome> {
-  const actions = await http.get<{ id: number; name: string; code?: string; effect?: string }[]>('/api/v1/ops/actions')
+  const actions = await http.get<{ id: number; name: string; spec?: string }[]>('/api/v1/ops/resources/actiontemplates')
   // **按稳定键找**（S-234 P2），不是按显示名——显示名可能被改、被翻译。
-  const action = actions.find((row) => row.code === actionCode)
+  const action = actions.find((row) => parseSpec(row.spec).code === actionCode)
   if (!action) {
     throw new Error(`找不到内置动作「${actionCode}」——先打开一次「运维中心 › 动作」让内置动作种入`)
   }
@@ -83,12 +94,14 @@ export async function runBuiltin(http: Http, instance: MockInstanceLite, actionC
   }]
   // 编排名也用**稳定键**（此前用中文动作名 ⇒ 换语言后编排名会变，等于每种语言建一批编排）
   const pipelineName = `mock-${instance.id}-${actionCode}`
-  const pipelines = await http.get<{ id: number; name: string }[]>('/api/v1/ops/pipelines')
+  const pipelines = await http.get<{ id: number; name: string }[]>('/api/v1/ops/resources/pipelines')
   let pipelineId = pipelines.find((row) => row.name === pipelineName)?.id
   if (pipelineId) {
-    await http.put(`/api/v1/ops/pipelines/${pipelineId}`, { name: pipelineName, steps })
+    // 资源 API 更新按**名**寻址（PATCH 覆盖 spec；steps 进 spec.steps）
+    await http.patch(`/api/v1/ops/resources/pipelines/${encodeURIComponent(pipelineName)}`, { spec: { steps } })
   } else {
-    const created = await http.post<{ id: number }>('/api/v1/ops/pipelines', { name: pipelineName, steps })
+    const created = await http.post<{ id: number }>('/api/v1/ops/resources/pipelines',
+      { name: pipelineName, spec: { steps } })
     pipelineId = created.id
   }
   const run = await http.post<{ runId: number; status: string }>(`/api/v1/ops/pipelines/${pipelineId}/run`)
@@ -101,7 +114,7 @@ export async function runBuiltin(http: Http, instance: MockInstanceLite, actionC
     status: final?.status ?? 'RUNNING',
     ok: final?.status === 'SUCCESS',
     // **带上后端声明的 effect**（S-234 P2）：调用方据此回写状态，不必自己猜。
-    effect: action.effect,
+    effect: String(parseSpec(action.spec).effect ?? ''),
   }
 }
 

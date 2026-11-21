@@ -19,6 +19,7 @@ import type { MockInstanceLite } from './mockOps'
 import { mockRuntimes, useRuntimeFiles } from './mockRuntimes'
 import MockInstanceForm, { DEPLOY_FORMS, instancePayload } from './MockInstanceForm'
 import MockInstanceWizard from './MockInstanceWizard'
+import { parseSpec } from './mockOps'
 import type { EnvPool, MockInstanceRow, OpsNode } from './MockInstanceForm'
 import MockInstanceStatus from './MockInstanceStatus'
 import MockEnvPoolDrawer from './MockEnvPoolDrawer'
@@ -172,7 +173,14 @@ export default function MockScriptIde({ http, hasPermission, navigate, params }:
 
   /** 环境池抽屉的数据源：运维中心机器（池成员候选）+ 已有池 */
   const loadNodesAndPools = useCallback(async () => {
-    setNodes((await http.get<OpsNode[]>('/api/v1/ops/nodes').catch(() => [])) ?? [])
+    setNodes(((await http.get<{ id: number; name: string; spec?: string }[]>('/api/v1/ops/resources/machines')
+      .catch(() => [])) ?? []).map((row) => {
+    const spec = parseSpec(row.spec)
+    return { id: row.id, name: row.name,
+      deviceType: typeof spec.deviceType === 'string' ? spec.deviceType : undefined,
+      status: typeof spec.status === 'string' ? spec.status : undefined,
+      access: spec.localExec ? 'LOCAL' : 'REMOTE' }
+  }))
     // P5/S-215 池合并：环境池在 ops_pool（MOCK 域）；无 ops:view 的用户拿到空列表（池选填，可后补）
     setPools((await http.get<EnvPool[]>('/api/v1/ops/pools?domain=MOCK').catch(() => [])) ?? [])
   }, [http])

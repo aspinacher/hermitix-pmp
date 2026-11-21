@@ -107,7 +107,7 @@ export default function MockList({ http, hasPermission }: PluginPageProps) {
 
   // 机器名：跨插件不互读表（插件解耦），用运维中心的节点清单在前端对上
   useEffect(() => {
-    http.get<{ id: number; name?: string }[]>('/api/v1/ops/nodes')
+    http.get<{ id: number; name?: string }[]>('/api/v1/ops/resources/machines')
       .then((list) => setNodes(list ?? []))
       .catch(() => setNodes([]))
   }, [http])
