@@ -461,9 +461,10 @@ public class OpsActionHandler implements ApiHandler {
      */
     private static void seedEngineActions(ScriptContext ctx, String now) {
         String deployCommand = "curl -sf $PLATFORM_URL/api/v1/public/engine-packs/{token} -o /tmp/{packFilename} && mkdir -p {baseDir}/{version} && case {packFilename} in *.tar.gz|*.tgz) tar -xzf /tmp/{packFilename} -C {baseDir}/{version} ;; *) python3 -c \"import zipfile;zipfile.ZipFile(\"/tmp/{packFilename}\").extractall(\"{baseDir}/{version}\")\" ;; esac && test -d {baseDir}/{version} && ls {baseDir}/{version} | head -3";
+        String deployParams = "[{\"name\":\"token\",\"required\":true},{\"name\":\"packFilename\",\"required\":true},{\"name\":\"version\",\"required\":true},{\"name\":\"baseDir\",\"required\":true}]";
         seedIfAbsent(ctx, now, "DEPLOY", "engine.deploy", "引擎部署",
                 "把引擎安装包装到目标机约定目录（匿名令牌下载→按扩展名解包→校验目录）",
-                "curl -sf $PLATFORM_URL/api/v1/public/engine-packs/{token} -o /tmp/{packFilename} && mkdir -p {baseDir}/{version} && case {packFilename} in *.zip) unzip -oq /tmp/{packFilename} -d {baseDir}/{version} ;; *.tar.gz|*.tgz) tar -xzf /tmp/{packFilename} -C {baseDir}/{version} ;; esac && test -d {baseDir}/{version} && ls {baseDir}/{version} | head -3", null, "START", "[{\"name\":\"token\",\"required\":true},{\"name\":\"packFilename\",\"required\":true},{\"name\":\"version\",\"required\":true},{\"name\":\"baseDir\",\"required\":true}]",
+                deployCommand, null, "START", deployParams,
                 "EngineInstall 控制器与引擎包页共用：参数 token/packFilename 由引擎包带出，version/baseDir 按目标机约定填。");
         seedIfAbsent(ctx, now, "DEPLOY", "engine.uninstall", "引擎卸载",
                 "删掉目标机上已装的引擎版本目录",
