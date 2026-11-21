@@ -162,6 +162,10 @@ public class EngineInstallHandler implements ApiHandler {
     private static Map<String, Object> launch(ScriptContext ctx, Map<String, Object> spec,
                                               String actionCode, String now) {
         Map<String, Object> out = new LinkedHashMap<>();
+        if (findActionByCode(ctx, actionCode) == null) {
+            // 全新库上用户可能从未打开过动作库页——种子链未跑。此处触发一次再找（幂等）。
+            new OpsActionHandler().handle(ctx);
+        }
         Map<String, Object> action = findActionByCode(ctx, actionCode);
         if (action == null) {
             out.put("error", "内置动作不存在：" + actionCode);
