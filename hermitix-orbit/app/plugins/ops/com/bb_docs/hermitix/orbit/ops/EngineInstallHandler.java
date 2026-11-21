@@ -164,7 +164,8 @@ public class EngineInstallHandler implements ApiHandler {
         Map<String, Object> out = new LinkedHashMap<>();
         if (findActionByCode(ctx, actionCode) == null) {
             // 全新库上用户可能从未打开过动作库页——种子链未跑。此处触发一次再找（幂等）。
-            new OpsActionHandler().handle(ctx);
+            // 调度上下文无 request（OpsActionHandler.handle 读 method 会 NPE）——fork 一个合成 GET。
+            new OpsActionHandler().handle(fork(ctx, "GET", "/api/v1/ops/actions", null, null, null));
         }
         Map<String, Object> action = findActionByCode(ctx, actionCode);
         if (action == null) {
