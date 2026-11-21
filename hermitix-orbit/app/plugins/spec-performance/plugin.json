@@ -185,7 +185,13 @@
         "path": "/perf/report-templates",
         "title": "报告模板",
         "permission": "scenario:view"
-      },      {        "key": "spec-performance.workbench",        "path": "/perf/workbench/:id?",        "title": "压测脚本工作台",        "permission": "scenario:view"      },
+      },
+      {
+        "key": "spec-performance.workbench",
+        "path": "/perf/workbench/:id?",
+        "title": "压测脚本工作台",
+        "permission": "scenario:view"
+      },
       {
         "key": "spec-performance.editor",
         "path": "/perf/scenario/:id",
@@ -813,7 +819,8 @@
       "path": "/api/v1/perf-engines/catalog/{id}",
       "handler": "com.bb_docs.hermitix.orbit.perf.PerfEngineCatalog",
       "permission": "engine:manage:platform"
-    },    {
+    },
+    {
       "method": "GET",
       "path": "/api/v1/perf-engines/{id}/components",
       "handler": "com.bb_docs.hermitix.orbit.perf.EngineComponentList",
@@ -914,6 +921,13 @@
       "path": "/api/v1/engine-packs/{id}/download",
       "handler": "com.bb_docs.hermitix.orbit.perf.PerfEngineHandler",
       "permission": "engine:view"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/public/engine-packs/{token}",
+      "handler": "com.bb_docs.hermitix.orbit.perf.PerfEngineHandler",
+      "anonymous": true,
+      "description": "anonymous engine pack download"
     }
   ],
   "dashboard": [

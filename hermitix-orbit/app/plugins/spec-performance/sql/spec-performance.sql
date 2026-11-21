@@ -799,6 +799,11 @@ select id, domain_code as "domainCode", engine_code as "engineCode", version, fi
 from engine_pack where (? is null or domain_code = ?)
 order by engine_code, version
 
+-- name: spec-performance.engine.pack.byToken
+-- anonymous download (31-jue #2: pack carries its own token; target curls without login)
+select id, engine_code, version, filename, store_key, download_token from perf_engine_pack
+ where download_token = ? limit 1
+
 -- name: spec-performance.engine.pack.get
 select id, domain_code as "domainCode", engine_code as "engineCode", version, filename, artifact_id as "artifactId",
        store_key as "storeKey", size_bytes as "sizeBytes", sha256, os, arch, download_token as "downloadToken"

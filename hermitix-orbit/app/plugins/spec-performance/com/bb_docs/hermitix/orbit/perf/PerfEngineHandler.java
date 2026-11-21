@@ -80,6 +80,9 @@ public class PerfEngineHandler implements ApiHandler {
     public Object handle(ScriptContext ctx) {
         String method = ctx.request.method == null ? "GET" : ctx.request.method.toUpperCase(Locale.ROOT);
         String path = ctx.request.path == null ? "" : ctx.request.path;
+        if ("GET".equals(method) && path.contains("/public/engine-packs/")) {
+            return downloadByToken(ctx);
+        }
         if ("GET".equals(method) && path.endsWith("/download")) {
             return download(ctx);
         }
@@ -325,6 +328,18 @@ public class PerfEngineHandler implements ApiHandler {
      *
      * <p>返回 {@link RawBytes}——内核按字节原样写回、不套 JSON 信封（套了的话二进制会被 UTF-8 转坏）。</p>
      */
+    /** anonymous download by pack token (target machine curls without login). */
+    private Object downloadByToken(ScriptContext ctx) {
+        String token = ctx.request.pathVars.get("token");
+        Map<String, Object> row = ctx.db.one(ctx.sql("spec-performance.engine.pack.byToken"),
+                List.of(token == null ? "" : token));
+        if (row == null) {
+            return ctx.error(1004, "pack not found (invalid token)");
+        }
+        byte[] bytes = ctx.files.read(String.valueOf(row.get("storeKey")));
+        return new RawBytes(200, contentTypeOf(String.valueOf(row.get("filename"))), bytes);
+    }
+
     private Object download(ScriptContext ctx) {
         Map<String, Object> row = ctx.db.one(ctx.sql("spec-performance.engine.pack.get"), Arrays.asList(ctx.pathId()));
         if (row == null) {
