@@ -51,7 +51,7 @@ abstract class PolicyEngineTestBase {
         // T-17b：policy 键迁插件源，策略规则随插件装载（引擎读插件源；未装载＝放行）
         if (!SqlCatalog.keys().contains("policy.profile.list")) {
             SqlCatalog.loadText("policy", Files.readString(
-                    Path.of("app/plugins/policy/sql/policy.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/backend/src/main/resources/modules/policy/sql/policy.sql"), StandardCharsets.UTF_8));
         }
 
         Path root = TestTemp.dir("policy-engine-test");
@@ -65,7 +65,7 @@ abstract class PolicyEngineTestBase {
         database.runScript(Files.readString(
                 Path.of("app/plugins/defect/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/policy/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/backend/src/main/resources/modules/policy/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

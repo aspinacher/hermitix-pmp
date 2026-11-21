@@ -24,9 +24,7 @@ import (
 var pluginSmokeBatches = map[string][]string{
 	// —— 内核 ——
 	"audit":    {"infra", "platform"},
-	"rbac":     {"infra", "platform"},
 	"auth":     {"auth", "platform"}, // auth 是内核的 SSO 域，对应批次 auth
-	"policy":   {"platform"},
 	"project-board": {"wall", "workspace", "platform"},
 	"notification":  {"infra", "realtime"},
 	"docs":     {"workspace"},

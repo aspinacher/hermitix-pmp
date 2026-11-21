@@ -48,7 +48,7 @@ class ResetPasswordTests {
         }
         if (!SqlCatalog.keys().contains("rbac.user.existsById")) {
             SqlCatalog.loadText("rbac", Files.readString(
-                    Path.of("app/plugins/rbac/sql/rbac.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/backend/src/main/resources/modules/rbac/sql/rbac.sql"), StandardCharsets.UTF_8));
         }
         assertTrue(SqlCatalog.keys().contains("rbac.user.existsById"), "rbac 目录应含 rbac.user.existsById");
         assertTrue(SqlCatalog.keys().contains("rbac.resetPassword.update"), "rbac 目录应含 rbac.resetPassword.update");
@@ -61,7 +61,7 @@ class ResetPasswordTests {
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/rbac/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/backend/src/main/resources/modules/rbac/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

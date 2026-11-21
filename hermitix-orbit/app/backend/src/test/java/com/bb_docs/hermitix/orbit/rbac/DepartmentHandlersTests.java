@@ -44,7 +44,7 @@ class DepartmentHandlersTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("rbac.department.existsByName")) {
             SqlCatalog.loadText("rbac", Files.readString(
-                    Path.of("app/plugins/rbac/sql/rbac.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/backend/src/main/resources/modules/rbac/sql/rbac.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("department-test");
         PlatformConfig config = new PlatformConfig();

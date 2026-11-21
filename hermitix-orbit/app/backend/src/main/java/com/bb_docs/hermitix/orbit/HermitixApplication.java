@@ -127,7 +127,7 @@ public final class HermitixApplication {
         SchedulerRoutes.register(router, scheduler);
 
         PluginRuntime runtime = new PluginRuntime(router, database, loader, registry, config.dialect,
-                pluginRoot);
+                pluginRoot, true);
         // 5) 内核路由：先注册，之后的才归插件热加载管（运行时在内核路由之后取「记号」）。
         //    传插件管理组件只为**描述能力面**——零插件 / 未配置插件目录时它们照样在，能力面恒为「不支持」。
         //    布局方案（S-58）：布局是数据——出厂默认方案先种进库，再注册布局端点（catalog / active / 方案 CRUD）。

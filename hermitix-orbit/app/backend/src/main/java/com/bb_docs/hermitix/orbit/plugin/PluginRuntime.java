@@ -55,8 +55,17 @@ public class PluginRuntime {
     /** 内核路由的记号：热加载时只回滚它之后注册的插件路由 */
     private int kernelMark = -1;
 
+    /** M2-2：是否装载内核自带模块（classpath modules/）；测试默认关以保隔离。 */
+    private boolean embeddedModules = false;
+
     public PluginRuntime(Router router, Database database, PluginLoader loader, PluginRegistry registry,
                          String dialect, File pluginRoot) {
+        this(router, database, loader, registry, dialect, pluginRoot, false);
+    }
+
+    public PluginRuntime(Router router, Database database, PluginLoader loader, PluginRegistry registry,
+                         String dialect, File pluginRoot, boolean embeddedModules) {
+        this.embeddedModules = embeddedModules;
         this.router = router;
         this.database = database;
         this.loader = loader;
@@ -209,7 +218,9 @@ public class PluginRuntime {
                     plugin.manifest.getFrontendRoutes().size());
         }
 
-        loadClasspathModules();
+        if (embeddedModules) {
+            loadClasspathModules();
+        }
     }
 
     /**

@@ -67,7 +67,7 @@ class AuthenticatorTests {
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/rbac/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/backend/src/main/resources/modules/rbac/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         PluginRegistry plugins = new PluginRegistry(new SystemConfigStore(database), new MenuConfigStore(database), true);
         RoleAuthorities authorities = new RoleAuthorities(plugins,
                 new RolePermissionStore(db, new ObjectMapper(), new MemoryCacheStore()));

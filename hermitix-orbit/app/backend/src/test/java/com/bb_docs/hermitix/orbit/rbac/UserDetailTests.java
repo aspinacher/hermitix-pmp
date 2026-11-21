@@ -42,7 +42,7 @@ class UserDetailTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("rbac.userDetail.select")) {
             SqlCatalog.loadText("rbac", Files.readString(
-                    Path.of("app/plugins/rbac/sql/rbac.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/backend/src/main/resources/modules/rbac/sql/rbac.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("user-detail-test");
         PlatformConfig config = new PlatformConfig();
@@ -53,7 +53,7 @@ class UserDetailTests {
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/rbac/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/backend/src/main/resources/modules/rbac/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

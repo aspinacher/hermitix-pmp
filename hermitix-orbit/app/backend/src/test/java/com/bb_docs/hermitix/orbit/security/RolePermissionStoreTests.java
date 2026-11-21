@@ -50,7 +50,7 @@ class RolePermissionStoreTests {
         database = open(newTempPath("role-permission-test"));
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/rbac/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/backend/src/main/resources/modules/rbac/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         cache = new MemoryCacheStore();
     }
 
