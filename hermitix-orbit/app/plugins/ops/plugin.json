@@ -86,30 +86,6 @@
   "frontend": {
     "routes": [
       {
-        "key": "ops.pipelines",
-        "path": "/ops/pipelines",
-        "title": "流水编排",
-        "icon": "DeploymentUnitOutlined",
-        "permission": "ops:view",
-        "platform": true
-      },
-      {
-        "key": "ops.devices",
-        "path": "/ops/devices",
-        "title": "设备管理",
-        "icon": "ClusterOutlined",
-        "permission": "ops:view",
-        "platform": true
-      },
-      {
-        "key": "ops.actions",
-        "path": "/ops/actions",
-        "title": "运维动作",
-        "icon": "ThunderboltOutlined",
-        "permission": "ops:view",
-        "platform": true
-      },
-      {
         "key": "ops.resources",
         "path": "/ops/resources",
         "title": "制品仓库（旧路径，已并入）",
