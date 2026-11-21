@@ -27,6 +27,7 @@ var pluginSmokeBatches = map[string][]string{
 	"auth":     {"auth", "platform"}, // auth 是内核的 SSO 域，对应批次 auth
 	"project-board": {"wall", "workspace", "platform"},
 	"delivery":     {"wall", "business", "workspace"},
+	"lifecycle":     {"platform"},
 	"notification":  {"infra", "realtime"},
 	"docs":     {"workspace"},
 	"knowledge": {"wall"},

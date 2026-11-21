@@ -1,0 +1,100 @@
+{
+  "id": "lifecycle",
+  "name": "项目生命周期",
+  "version": "1.0.0",
+  "description": "管理轮骨架：立项单与合同里程碑起步，覆盖 立项→验收→复盘 的管理对象与流程（LC-01~10）",
+  "requires": [],
+  "permissions": [
+    {
+      "code": "lifecycle:charter",
+      "name": "立项单管理",
+      "type": "MENU",
+      "parent": null,
+      "sort": 50,
+      "description": "立项单与合同里程碑的查看与维护"
+    }
+  ],
+  "api": [
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/charters",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.CharterList",
+      "permission": "lifecycle:charter"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/charters",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.CharterCreate",
+      "permission": "lifecycle:charter"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/charters/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.CharterDetail",
+      "permission": "lifecycle:charter"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/charters/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.CharterUpdate",
+      "permission": "lifecycle:charter"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/charters/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.CharterDelete",
+      "permission": "lifecycle:charter"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/charters/{id}/activate",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.CharterActivate",
+      "permission": "lifecycle:charter"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/charters/{id}/milestones",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.MilestoneSync",
+      "permission": "lifecycle:charter"
+    }
+  ],
+  "menus": [
+    {
+      "key": "lifecycle",
+      "title": "项目生命周期",
+      "icon": "FlagOutlined",
+      "order": 45,
+      "path": "/lifecycle/charters"
+    }
+  ],
+  "frontend": {
+    "routes": [
+      {
+        "key": "charter.list",
+        "path": "/lifecycle/charters",
+        "title": "立项单",
+        "icon": "FlagOutlined",
+        "permission": "lifecycle:charter",
+        "platform": true
+      },
+      {
+        "key": "charter.detail",
+        "path": "/lifecycle/charters/:id",
+        "title": "立项单详情",
+        "permission": "lifecycle:charter",
+        "platform": true
+      }
+    ]
+  },
+  "roleGrants": {
+    "VIEWER": [
+      "lifecycle:charter"
+    ],
+    "CONTRIBUTOR": [
+      "lifecycle:charter"
+    ],
+    "MAINTAINER": [
+      "lifecycle:charter"
+    ]
+  }
+}

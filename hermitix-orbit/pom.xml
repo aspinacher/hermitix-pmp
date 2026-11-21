@@ -21,6 +21,7 @@
         <module>app/modules/audit</module>
         <module>app/modules/chaos</module>
         <module>app/modules/delivery</module>
+        <module>app/modules/lifecycle</module>
         <module>app/modules/diagnosis</module>
         <module>app/modules/executor</module>
         <module>app/modules/mock</module>

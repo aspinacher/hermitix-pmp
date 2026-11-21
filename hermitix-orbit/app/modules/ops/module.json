@@ -84,7 +84,8 @@
     },
     {
       "key": "ops.browser",
-      "path": "/ops/browser"
+      "path": "/ops/browser",
+      "title": "资源浏览器"
     }
   ],
   "frontend": {
