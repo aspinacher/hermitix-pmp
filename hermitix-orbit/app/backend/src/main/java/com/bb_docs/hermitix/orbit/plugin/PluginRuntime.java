@@ -355,6 +355,26 @@ public class PluginRuntime {
                     SqlCatalog.loadText(manifest.id, Files.readString(file.toPath(), StandardCharsets.UTF_8),
                             rank == 1);
                 }
+                // M2-3 聚合模块：sql/<子目录>/<name>.sql → key 前缀 = <子目录名>——
+                // 多域聚合进一个 jar 时保留原插件 id 前缀，ctx.sql("docs.*") 等调用零改动。
+                File[] subdirs = new File(plugin.directory, "sql").listFiles(File::isDirectory);
+                if (subdirs != null) {
+                    for (File sub : subdirs) {
+                        File[] subFiles = sub.listFiles((dir, name) -> name.endsWith(".sql"));
+                        if (subFiles == null) {
+                            continue;
+                        }
+                        java.util.Arrays.sort(subFiles, Comparator.comparing(f -> dialectRank(f.getName())));
+                        for (File file : subFiles) {
+                            int rank = dialectRank(file.getName());
+                            if (rank == -1) {
+                                continue;
+                            }
+                            SqlCatalog.loadText(sub.getName(),
+                                    Files.readString(file.toPath(), StandardCharsets.UTF_8), rank == 1);
+                        }
+                    }
+                }
             } else {
                 try (ZipFile zip = new ZipFile(plugin.directory)) {
                     List<String> names = new ArrayList<>();
