@@ -233,11 +233,11 @@ insert into ops_resource (kind, name, namespace, labels, spec, status, generatio
 values ('Run', ?, 'default', ?, ?, ?, 1, ?, ?, ?, ?)
 
 -- name: run.select
-select id, name, labels, spec, status from ops_resource where kind = 'Run' and id = ?
+select id, name, labels, spec, status, modify_time as "modifyTime" from ops_resource where kind = 'Run' and id = ?
 
 -- name: run.listAll
 -- history 与 agent 轮询都取全量后 Java 侧过滤（spec.pipelineId / status.phase 在 JSON 内，SQL 够不着）
-select id, name, labels, spec, status from ops_resource where kind = 'Run' order by id desc
+select id, name, labels, spec, status, modify_time as "modifyTime" from ops_resource where kind = 'Run' order by id desc
 
 -- name: run.updateStatus
 -- 3 个 ?：status·modify_time·id（results/passed/failed/endTime 都在 status JSON 内整列落回）
