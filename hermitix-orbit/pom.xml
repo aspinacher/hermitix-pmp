@@ -32,10 +32,8 @@
         <module>app/plugins/notification</module>
         <module>app/plugins/ops</module>
         <module>app/plugins/plan</module>
-        <module>app/plugins/precise</module>
         <module>app/plugins/project-board</module>
         <module>app/plugins/rbac</module>
-        <module>app/plugins/replay</module>
         <module>app/plugins/report</module>
         <module>app/plugins/spec-automation</module>
         <module>app/plugins/spec-frontend</module>

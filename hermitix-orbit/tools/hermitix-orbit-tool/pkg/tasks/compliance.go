@@ -133,7 +133,7 @@ func complianceChecks(cfg *config.Config) []report.Result {
 // 新插件没登记 → 改了它之后一个批次都不跑 → 该验的没验，且**没有任何报错**
 // （冒烟会显示「全部通过」）。这类「看起来成功、其实没验」正是最该拦的。
 //
-// **例外**：占位插件（precise / replay）没有对外接口，登记成空集合即可——
+// （S-310b/44 册 M2-1：占位插件 precise / replay 已删除。）
 // 但**仍要在表里**（哪怕是空的），这样「有没有想过它」是显式的。
 func checkSmokeBatchMap() report.Result {
 	missing := unknownPluginInSmokeMap()

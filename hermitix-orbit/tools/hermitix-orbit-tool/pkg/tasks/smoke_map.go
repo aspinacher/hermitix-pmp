@@ -54,9 +54,6 @@ var pluginSmokeBatches = map[string][]string{
 	"dataset":  {"dataset"}, // 测试数据集（S-220 MVP）：登记/导入脱敏/下载
 	"chaos":    {"wall"},
 
-	// —— 占位插件（无对外接口，冒烟不涉及）——
-	"precise": {},
-	"replay": {},
 	"plan":   {"workspace"}, // 计划钩子口在 workspace 批次
 }
 
