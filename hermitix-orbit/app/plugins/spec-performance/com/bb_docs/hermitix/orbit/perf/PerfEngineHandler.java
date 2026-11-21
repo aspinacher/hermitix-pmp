@@ -330,7 +330,7 @@ public class PerfEngineHandler implements ApiHandler {
      */
     /** anonymous download by pack token (target machine curls without login). */
     private Object downloadByToken(ScriptContext ctx) {
-        String token = ctx.request.pathVars.get("token");
+        String token = ctx.request.pathVar("token");
         Map<String, Object> row = ctx.db.one(ctx.sql("spec-performance.engine.pack.byToken"),
                 List.of(token == null ? "" : token));
         if (row == null) {
