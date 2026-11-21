@@ -42,7 +42,7 @@ class AuditLogListTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("audit.auditLogList.list")) {
             SqlCatalog.loadText("audit", Files.readString(
-                    Path.of("app/plugins/audit/sql/audit.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/audit/sql/audit.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("audit-list-test");
         PlatformConfig config = new PlatformConfig();
@@ -51,7 +51,7 @@ class AuditLogListTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/audit/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/audit/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

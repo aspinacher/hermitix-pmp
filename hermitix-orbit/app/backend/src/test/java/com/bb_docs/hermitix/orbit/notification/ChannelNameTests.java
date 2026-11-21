@@ -37,7 +37,7 @@ class ChannelNameTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("notification.channelCreate.countName")) {
             SqlCatalog.loadText("notification", Files.readString(
-                    Path.of("app/plugins/notification/sql/notification.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/notification/sql/notification.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("channel-name-test");
         PlatformConfig config = new PlatformConfig();
@@ -46,7 +46,7 @@ class ChannelNameTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/notification/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/notification/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

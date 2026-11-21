@@ -41,7 +41,7 @@ class DiagnosisRuleTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("diagnosis.ruleList.list")) {
             SqlCatalog.loadText("diagnosis", Files.readString(
-                    Path.of("app/plugins/diagnosis/sql/diagnosis.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/diagnosis/sql/diagnosis.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("diagnosis-rule-test");
         PlatformConfig config = new PlatformConfig();
@@ -50,7 +50,7 @@ class DiagnosisRuleTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/diagnosis/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/diagnosis/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

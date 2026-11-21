@@ -330,7 +330,7 @@ func (coverageDiffTask) Desc() string { return "改动行覆盖率门禁（新�
 // hunkStart 匹配 git diff 的 @@ -a,b +c,d @@，取新文件起始行 c。
 var hunkStart = regexp.MustCompile(`\+(\d+)(?:,(\d+))?`)
 
-// fqFromPath 源码路径 → 类全名（app/backend/src/main/java/... 与 app/plugins/<id>/... 都认）。
+// fqFromPath 源码路径 → 类全名（app/backend/src/main/java/... 与 app/modules/<id>/... 都认）。
 /**
  * 仓库内 `.java` 路径 → JaCoCo 报告里的**类名**（点分，如 `com.bb_docs.hermitix.orbit.web.SystemRoutes`）。
  *

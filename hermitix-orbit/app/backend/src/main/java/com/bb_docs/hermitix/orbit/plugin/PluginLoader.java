@@ -24,7 +24,7 @@ import java.util.zip.ZipFile;
  * {@link ApiHandler} / {@link HookHandler} 的类**，由插件自己的 {@link URLClassLoader}
  * （父 = 应用类加载器）加载——**不重新编译、类型安全**。</p>
  *
- * <p>也支持**目录插件**（开发态把 `app/plugins/<id>` 作源码根编译进来）：其类由应用类加载器加载。</p>
+ * <p>也支持**目录插件**（开发态把 `app/modules/<id>` 作源码根编译进来）：其类由应用类加载器加载。</p>
  *
  * @author aspinacher
  * @since 2026-10-04
@@ -88,7 +88,7 @@ public class PluginLoader {
         }
     }
 
-    /** 装载**目录**插件：处理器类由应用类加载器加载（开发态 `app/plugins` 作源码根编译进来）。 */
+    /** 装载**目录**插件：处理器类由应用类加载器加载（开发态 `app/modules` 作源码根编译进来）。 */
     public LoadedPlugin load(File directory, PluginManifest manifest) {
         LoadedPlugin plugin = new LoadedPlugin();
         plugin.manifest = manifest;

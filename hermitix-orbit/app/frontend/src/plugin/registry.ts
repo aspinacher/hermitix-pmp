@@ -17,11 +17,11 @@ import manifest from 'virtual:hermitix-orbit-plugin-manifest'
  * </ul>
  *
  * <p>路径说明：本文件在 `app/frontend/src/plugin/`，上溯四级即仓库根，故 glob 以
- * `../../../../app/plugins/` 开头（Vite 允许 glob 到 root 之外，开发态由 `server.fs.allow` 放行）。
+ * `../../../../app/modules/` 开头（Vite 允许 glob 到 root 之外，开发态由 `server.fs.allow` 放行）。
  * 该前缀与 vite.config.ts 的 `PLUGIN_GLOB_PREFIX` 是同一件事的两处字面量——改路径必须同步。级数推演与两窗实测矛盾（主检出 7 级产 29 chunk、worktree 6 级 0 chunk）——**归因交任务5 实证**</p>
  */
 const loaders = import.meta.glob<{ default: PluginPages }>(
-  '../../../../app/plugins/*/frontend/src/pages.ts',
+  '../../../../app/modules/*/frontend/src/pages.ts',
 )
 
 /** glob key → 插件 id（**按尾部路径正则提取**，不做整串全等——glob key 的规范化形态与字面 pattern 不同，S-259） */
@@ -45,7 +45,7 @@ for (const [pluginId, entry] of Object.entries(manifest)) {
  * 解析路由 key 对应的页面组件（**异步**——按清单动态加载插件 chunk）。
  *
  * <p>返回 `undefined` 说明**该路由的前端没随本次构建打包**——典型情形是插件在运行期被装上，
- * 但它的前端源码不在本次构建的 `app/plugins/` 里。界面会给一条明确提示，而不是白屏。</p>
+ * 但它的前端源码不在本次构建的 `app/modules/` 里。界面会给一条明确提示，而不是白屏。</p>
  */
 export async function resolvePluginPage(key: string): Promise<PluginPageComponent | undefined> {
   const pluginId = byKey.get(key)

@@ -62,7 +62,7 @@ type pluginManifest struct {
 func checkMenuPathsResolve() report.Result {
 	label := "菜单项的 path 都能落到前端路由上"
 	root := RepoRoot()
-	entries, err := filepath.Glob(filepath.Join(root, "app", "plugins", "*", "module.json"))
+	entries, err := filepath.Glob(filepath.Join(root, "app", "modules", "*", "module.json"))
 	if err != nil || len(entries) == 0 {
 		return report.Check(label, true, "没找到插件清单，跳过")
 	}

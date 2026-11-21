@@ -46,7 +46,7 @@ class OpsSupportTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("node.list")) {
             SqlCatalog.loadText("ops", Files.readString(
-                    Path.of("app/plugins/ops/sql/ops.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/ops/sql/ops.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("ops-support-test");
         PlatformConfig config = new PlatformConfig();
@@ -55,13 +55,13 @@ class OpsSupportTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         // S-309 R5-3：资源模型表（ops_resource/ops_resource_kind）随 V2 落库——resolveTargets/心跳读资源
         // V2 的 Machine 迁移段引用 executor 插件的 executor_node 表——先落 executor 的 V1
         database.runScript(Files.readString(
-                Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

@@ -58,11 +58,11 @@ class SystemRoutesDbCheckTests {
         db = new DataAccess(database);
         // 4 张白名单表的 DDL 分属三个插件——全装（空表也要能查，否则 SQL 报错而不是 found=false）
         database.runScript(Files.readString(
-                Path.of("app/plugins/delivery/db/migration/V204__testcase_init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/delivery/db/migration/V204__testcase_init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/delivery/db/migration/V207__defect_init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/delivery/db/migration/V207__defect_init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

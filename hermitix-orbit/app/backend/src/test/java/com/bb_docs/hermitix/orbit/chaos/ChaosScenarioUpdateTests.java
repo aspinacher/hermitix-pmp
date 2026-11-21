@@ -43,7 +43,7 @@ class ChaosScenarioUpdateTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("chaos.scenario.list")) {
             SqlCatalog.loadText("chaos", Files.readString(
-                    Path.of("app/plugins/chaos/sql/chaos.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/chaos/sql/chaos.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("chaos-scenario-update-test");
         PlatformConfig config = new PlatformConfig();
@@ -52,7 +52,7 @@ class ChaosScenarioUpdateTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/chaos/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/chaos/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

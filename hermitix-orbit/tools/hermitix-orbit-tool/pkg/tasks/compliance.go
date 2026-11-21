@@ -178,7 +178,7 @@ func checkMenuIcons() report.Result {
 			unknown = append(unknown, fmt.Sprintf("%s 声明了未映射的图标「%s」", where, name))
 		}
 	}
-	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "plugins", "*", "module.json"))
+	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "modules", "*", "module.json"))
 	for _, entry := range entries {
 		data, err := os.ReadFile(entry)
 		if err != nil {
@@ -261,7 +261,7 @@ func checkLayoutSeedKeys() report.Result {
 			}
 		}
 	}
-	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "plugins", "*", "module.json"))
+	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "modules", "*", "module.json"))
 	for _, entry := range entries {
 		data, err := os.ReadFile(entry)
 		if err != nil {
@@ -404,7 +404,7 @@ func checkRoutesHaveNavEntry() report.Result {
 	}
 	var problems []string
 	allowedCount := 0
-	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "plugins", "*", "module.json"))
+	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "modules", "*", "module.json"))
 	for _, entry := range entries {
 		data, err := os.ReadFile(entry)
 		if err != nil {
@@ -498,7 +498,7 @@ func checkRoleGrantsKeys() report.Result {
 		return report.Check(label, true, "schema 未种内置角色，跳过")
 	}
 	keys := map[string][]string{}
-	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "plugins", "*", "module.json"))
+	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "modules", "*", "module.json"))
 	for _, entry := range entries {
 		data, err := os.ReadFile(entry)
 		if err != nil {
@@ -540,7 +540,7 @@ func checkRoleGrantsKeys() report.Result {
 // 与 checkRoleGrantsKeys 互补：那条查「授出的键是不是真角色」，这条查「该授的是否都授了」。
 func checkProjectPermsGranted() report.Result {
 	label := "项目作用域权限码均已被某项目角色授予"
-	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "plugins", "*", "module.json"))
+	entries, _ := filepath.Glob(filepath.Join(RepoRoot(), "app", "modules", "*", "module.json"))
 	var problems []string
 	checked := 0
 	for _, entry := range entries {
@@ -1134,7 +1134,7 @@ func checkChineseComments() report.Result {
 	var missing []string
 	for _, root := range []string{
 		filepath.Join(RepoRoot(), "app", "backend", "src", "main", "java"),
-		filepath.Join(RepoRoot(), "app", "plugins"),
+		filepath.Join(RepoRoot(), "app", "modules"),
 	} {
 		if !isDir(root) {
 			continue
@@ -1223,7 +1223,7 @@ func checkNoSQLInSource() report.Result {
 	label := "源码不含 SQL 字面量（已外置到 sql/*.sql）"
 	roots := []string{
 		filepath.Join(RepoRoot(), "app", "backend", "src", "main", "java"),
-		filepath.Join(RepoRoot(), "app", "plugins"),
+		filepath.Join(RepoRoot(), "app", "modules"),
 		filepath.Join(RepoRoot(), "services", "agent", "src", "main", "java"),
 	}
 	var offenders []string
@@ -1266,7 +1266,7 @@ var bareAPICallRE = regexp.MustCompile("http\\.(?:get|post|put|patch|del|delete|
 func checkFrontendAPIPaths() report.Result {
 	label := "前端接口路径均带 /api/ 前缀（无裸路径）"
 	roots := []string{
-		filepath.Join(RepoRoot(), "app", "plugins"),
+		filepath.Join(RepoRoot(), "app", "modules"),
 		filepath.Join(RepoRoot(), "app", "frontend", "src"),
 	}
 	var offenders []string

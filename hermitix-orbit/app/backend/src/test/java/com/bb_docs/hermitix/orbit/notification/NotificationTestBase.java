@@ -37,7 +37,7 @@ abstract class NotificationTestBase {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("notification.channelCreate.insert")) {
             SqlCatalog.loadText("notification", Files.readString(
-                    Path.of("app/plugins/notification/sql/notification.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/notification/sql/notification.sql"), StandardCharsets.UTF_8));
         }
         // 站内出口（S-206）经 NotifyKit 落 me_message，需要内核 SQL 目录
         if (!SqlCatalog.keys().contains("kernel.config.all")) {
@@ -56,7 +56,7 @@ abstract class NotificationTestBase {
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/notification/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/notification/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

@@ -40,7 +40,7 @@ class PluginMySqlProbeTests {
         }
         config.databasePassword = System.getenv().getOrDefault("ORBIT_MYSQL_PROBE_PASSWORD", "");
         config.jwtSecret = "test-secret-test-secret-test-secret-32";
-        config.pluginDir = "app/plugins";
+        config.pluginDir = "app/modules";
 
         Database database = new Database(config);
         try {

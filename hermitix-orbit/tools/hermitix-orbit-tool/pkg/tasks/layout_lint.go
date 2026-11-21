@@ -34,8 +34,8 @@ var layoutSkipDirs = map[string]bool{
 // 允许出现该写法的**文件**（相对仓库根）→ 理由
 var layoutAllow = map[string]string{
 	"app/frontend/src/main.tsx": "全局 Modal 视口 CSS（.ant-modal），弹窗 portal 到 body，相对视口定位本就该用 vh",
-	"app/plugins/spec-performance/frontend/src/PerfScenarioEditor.tsx": "全屏 Modal（top:0，铺满视口）的 body 高 = 视口减标题栏；同属弹窗 portal 场景",
-	"app/plugins/spec-performance/frontend/src/ScriptEditorModal.tsx": "全屏 Modal（width:100vw + top:0）的 body 高 = 视口减标题栏；同属弹窗 portal 场景",
+	"app/modules/spec-performance/frontend/src/PerfScenarioEditor.tsx": "全屏 Modal（top:0，铺满视口）的 body 高 = 视口减标题栏；同属弹窗 portal 场景",
+	"app/modules/spec-performance/frontend/src/ScriptEditorModal.tsx": "全屏 Modal（width:100vw + top:0）的 body 高 = 视口减标题栏；同属弹窗 portal 场景",
 }
 
 // stripLineComments 逐行剥掉 // 与 /* */ 注释（保留行数，便于报行号）。注释里提及旧写法不算命中。

@@ -48,7 +48,7 @@ class ArtifactPublicDownloadTests {
         // 制品表的 SQL 目录在**制品库插件**里（2026-11-06 退出内核）
         if (!SqlCatalog.keys().contains("artifact.byToken")) {
             SqlCatalog.loadText("artifact", Files.readString(
-                    Path.of("app/plugins/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("artifact-public-test");
         PlatformConfig config = new PlatformConfig();
@@ -60,7 +60,7 @@ class ArtifactPublicDownloadTests {
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/artifact/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/artifact/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         storeRoot = root.resolve("store");
         files = new LocalFileStore(storeRoot.toString());
     }
@@ -158,7 +158,7 @@ class ArtifactPublicDownloadTests {
             // 把制品库的 SQL 目录装回去（模拟「插件重新启用」）
             if (!SqlCatalog.keys().contains("artifact.byToken")) {
                 SqlCatalog.loadText("artifact", Files.readString(
-                        Path.of("app/plugins/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
+                        Path.of("app/modules/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
             }
         }
     }

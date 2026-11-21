@@ -16,7 +16,7 @@ hermitix-orbit 插件机制（**当前形态 = Java jar**；早期「Groovy 脚�
 - **⚠️ 插件 `lib/` 是死路**：`PluginLoader.loadJavaArchive` 只用**插件 jar 这一个 URL** 建 URLClassLoader，
   宿主侧**没有任何代码读插件的 `lib/`**（`PluginInstaller` 只落盘、`PluginRuntime` 只读条目；清单也无 `lib` 字段）。
   **第三方 jar 只有两种放法**：shade 进插件 jar，或进宿主 classpath（`pom.xml` 声明依赖）——2026-11-02 实测确认。
-- **构建**：`app/plugins/<id>/` 由 pom 的 build-helper 作**额外源码根**，随 `mvn compile` 一起编译进应用；
+- **构建**：`app/modules/<id>/` 由 pom 的 build-helper 作**额外源码根**，随 `mvn compile` 一起编译进应用；
   Go 工具的 `build_plugin` 只把 **`target/classes` 里已编译的类** + 清单 + SQL 打进 `plugins/<id>.jar`，
   宿主 fat jar 用 shade 排除这些包。**改了插件 Java 源码必须先 `mvn compile`/`package` 再 `api_smoke`**，
   否则 jar 里是旧类（`build_plugin` 不编译、打包失败还会静默跳过）。

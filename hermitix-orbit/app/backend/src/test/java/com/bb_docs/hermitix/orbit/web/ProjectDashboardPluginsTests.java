@@ -69,15 +69,15 @@ class ProjectDashboardPluginsTests {
         }
         if (!SqlCatalog.keys().contains("defect.projectDashboard.byStatus")) {
             SqlCatalog.loadText("defect", Files.readString(
-                    Path.of("app/plugins/delivery/sql/defect/defect.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/delivery/sql/defect/defect.sql"), StandardCharsets.UTF_8));
         }
         for (String plugin : PLUGINS) {
             if (!SqlCatalog.keys().contains(PROBE_KEYS.get(plugin))) {
                 // M2-3 聚合：delivery 的域 SQL 在 sql/<域>/ 子目录，key 前缀保留原插件 id
                 String sqlPrefix = plugin.equals("delivery") ? "testcase" : plugin;
                 String sqlPath = plugin.equals("delivery")
-                        ? "app/plugins/delivery/sql/testcase/testcase.sql"
-                        : "app/plugins/" + plugin + "/sql/" + plugin + ".sql";
+                        ? "app/modules/delivery/sql/testcase/testcase.sql"
+                        : "app/modules/" + plugin + "/sql/" + plugin + ".sql";
                 SqlCatalog.loadText(sqlPrefix, Files.readString(Path.of(sqlPath), StandardCharsets.UTF_8));
             }
         }
@@ -93,17 +93,17 @@ class ProjectDashboardPluginsTests {
         for (String plugin : PLUGINS) {
             database.runScript(Files.readString(
                     Path.of(plugin.equals("delivery")
-                            ? "app/plugins/delivery/db/migration/V204__testcase_init.sql"
-                            : "app/plugins/" + plugin + "/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                            ? "app/modules/delivery/db/migration/V204__testcase_init.sql"
+                            : "app/modules/" + plugin + "/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         }
         database.runScript(Files.readString(
-                Path.of("app/plugins/delivery/db/migration/V207__defect_init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/delivery/db/migration/V207__defect_init.sql"), StandardCharsets.UTF_8));
 
         plugins = new PluginRegistry(new SystemConfigStore(database), new MenuConfigStore(database), true);
         ObjectMapper json = new ObjectMapper();
         for (String plugin : PLUGINS) {
             PluginManifest manifest = json.readValue(
-                    Path.of("app/plugins/" + plugin + "/module.json").toFile(), PluginManifest.class);
+                    Path.of("app/modules/" + plugin + "/module.json").toFile(), PluginManifest.class);
             PluginLoader.LoadedPlugin loaded = new PluginLoader.LoadedPlugin();
             loaded.manifest = manifest;
             // M2-3 聚合后 delivery requires executor/plan——本用例只验小组件 SQL 解析，依赖图不在范围内

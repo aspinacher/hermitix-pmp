@@ -41,7 +41,7 @@ class ChannelScopeTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("notification.channelCreate.insert")) {
             SqlCatalog.loadText("notification", Files.readString(
-                    Path.of("app/plugins/notification/sql/notification.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/notification/sql/notification.sql"), StandardCharsets.UTF_8));
         }
         if (!SqlCatalog.keys().contains("kernel.config.all")) {
             SqlCatalog.loadText(SqlCatalog.KERNEL_SOURCE, Files.readString(
@@ -57,7 +57,7 @@ class ChannelScopeTests {
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/notification/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/notification/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

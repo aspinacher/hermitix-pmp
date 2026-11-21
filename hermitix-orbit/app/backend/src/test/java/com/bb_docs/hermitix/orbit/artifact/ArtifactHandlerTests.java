@@ -70,7 +70,7 @@ class ArtifactHandlerTests {
         // 插件自己的 SQL 目录（`artifact.*`）
         if (!SqlCatalog.keys().contains("artifact.list")) {
             SqlCatalog.loadText("artifact", Files.readString(
-                    Path.of("app/plugins/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
         }
         // 内核目录：只为了 `sys_config` 那行配置（分类清单）——不是制品本身
         if (!SqlCatalog.keys().contains("kernel.config.get")) {
@@ -87,7 +87,7 @@ class ArtifactHandlerTests {
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/artifact/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/artifact/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         store = new LocalFileStore(root.resolve("blobs").toString());
         config = new SystemConfigStore(database);
 

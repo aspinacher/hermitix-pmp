@@ -48,7 +48,7 @@ class NotifierTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("notification.notifier.configValue")) {
             SqlCatalog.loadText("notification", Files.readString(
-                    Path.of("app/plugins/notification/sql/notification.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/notification/sql/notification.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("notifier-test");
         PlatformConfig config = new PlatformConfig();

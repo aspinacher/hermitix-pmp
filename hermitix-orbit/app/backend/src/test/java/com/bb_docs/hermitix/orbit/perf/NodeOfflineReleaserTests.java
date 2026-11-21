@@ -44,7 +44,7 @@ class NodeOfflineReleaserTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("spec-performance.executionNode.listByNode")) {
             SqlCatalog.loadText("spec-performance", Files.readString(
-                    Path.of("app/plugins/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("node-offline-test");
         PlatformConfig config = new PlatformConfig();
@@ -55,15 +55,15 @@ class NodeOfflineReleaserTests {
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         // S-309 R2：离线回收同步归零 Machine.status.runningTasks（表在 ops 插件 V1+V2 里）
         // V2 迁移引用 executor_node（旧执行机表，alphabetically 先于 ops）——夹具同样先建
         database.runScript(Files.readString(
-                Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

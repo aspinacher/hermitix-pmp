@@ -10,11 +10,11 @@ metadata:
 
 ## 一、后端：源码 ≠ 容器
 
-**Why（S-162）**：排查「SQL 未登记」时我从工作区源码下手，但容器里 `/app/plugins/chaos.jar` 里的
+**Why（S-162）**：排查「SQL 未登记」时我从工作区源码下手，但容器里 `/app/modules/chaos.jar` 里的
 `sql/chaos.sql` 与工作区并非同步（那次是真·构建滞后）。
 
 **How to apply**：现象像「SQL / 列不存在」时，**先证明部署物是什么**再动源码：
-`docker cp hermitix-orbit-app-1:/app/plugins/chaos.jar target/`，再用 `zipfile` 读条目、`re.findall(r'^--\s*name:\s*(\S+)')`
+`docker cp hermitix-orbit-app-1:/app/modules/chaos.jar target/`，再用 `zipfile` 读条目、`re.findall(r'^--\s*name:\s*(\S+)')`
 对照 **jar 内的 key 列表**（一眼看出「少了哪几个 key / 哪条被覆盖」），而不是读工作区文件。
 判定接口是否真通：**`curl` 打容器**，别看代码推断。顺带：插件前端自己打无前缀路径是对的
 （宿主 `projectHttp` 自动加前缀，自己拼反而二次前缀）。

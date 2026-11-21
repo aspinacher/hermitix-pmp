@@ -43,7 +43,7 @@ class PhaseTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("project-board.phase.listByProject")) {
             SqlCatalog.loadText("project-board", Files.readString(
-                    Path.of("app/plugins/project-board/sql/project-board.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/project-board/sql/project-board.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("phase-test");
         com.bb_docs.hermitix.orbit.config.PlatformConfig config =
@@ -53,7 +53,7 @@ class PhaseTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/project-board/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/project-board/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

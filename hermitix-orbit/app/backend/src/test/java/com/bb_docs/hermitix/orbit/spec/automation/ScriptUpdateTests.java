@@ -42,7 +42,7 @@ class ScriptUpdateTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("spec-automation.scriptUpdate.exists")) {
             SqlCatalog.loadText("spec-automation", Files.readString(
-                    Path.of("app/plugins/spec-automation/sql/spec-automation.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/spec-automation/sql/spec-automation.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("script-update-test");
         PlatformConfig config = new PlatformConfig();
@@ -51,7 +51,7 @@ class ScriptUpdateTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/spec-automation/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/spec-automation/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

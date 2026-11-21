@@ -2,8 +2,8 @@
 // 供人快速看清「每个业务场景的 菜单 / 页面 / 接口 / 表 / 术语 / 流程 / 理由」。
 //
 // 定位：辅助**理解方案**，不参与功能链路。数据全部取自仓库真值（不是重写的文档）：
-//   - app/plugins/*/plugin.json   —— 菜单 / 前端页面路由 / api（方法/路径/处理器/权限）
-//   - app/plugins/*/db/schema-*.sql —— 各插件的表与列
+//   - app/modules/*/plugin.json   —— 菜单 / 前端页面路由 / api（方法/路径/处理器/权限）
+//   - app/modules/*/db/schema-*.sql —— 各插件的表与列
 //   - app/backend/src/main/java/**/*Routes.java —— 内核接口（router.add）
 //   - docs/08_设计文档/NN_*.md —— 目录下**全部设计正文**（00_索引 与 90_输入稿 除外；
 //     现为 01–17 共 17 篇，动态读取：新增册无需改本工具）
@@ -130,7 +130,7 @@ func runDesignView(opts []config.Option, args []string) error {
 		outDir = v
 	}
 
-	plugins, err := loadPlugins(filepath.Join(root, "app", "plugins"))
+	plugins, err := loadPlugins(filepath.Join(root, "app", "modules"))
 	if err != nil {
 		return err
 	}
@@ -165,7 +165,7 @@ func runDesignView(opts []config.Option, args []string) error {
 	return nil
 }
 
-// loadPlugins 扫描 app/plugins/*/plugin.json 与其 db/migration/*.sql（Flyway 化后的建表脚本）。
+// loadPlugins 扫描 app/modules/*/plugin.json 与其 db/migration/*.sql（Flyway 化后的建表脚本）。
 func loadPlugins(dir string) (map[string]dvPlugin, error) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {

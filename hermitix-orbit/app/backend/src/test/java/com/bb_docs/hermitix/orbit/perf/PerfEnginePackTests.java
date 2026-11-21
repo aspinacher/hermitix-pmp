@@ -67,12 +67,12 @@ class PerfEnginePackTests {
         // perf 上传现在把字节投进**制品库插件**（2026-11-06 退出内核）：artifact SQL 目录与 artifact 表都要就位
         if (!SqlCatalog.keys().contains("artifact.insert")) {
             SqlCatalog.loadText("artifact", Files.readString(
-                    Path.of("app/plugins/artifact/sql/artifact.sql"),
+                    Path.of("app/modules/artifact/sql/artifact.sql"),
                     StandardCharsets.UTF_8));
         }
         if (!SqlCatalog.keys().contains("spec-performance.engine.pack.insert")) {
             SqlCatalog.loadText("spec-performance", Files.readString(
-                    Path.of("app/plugins/spec-performance/sql/spec-performance.sql"),
+                    Path.of("app/modules/spec-performance/sql/spec-performance.sql"),
                     StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("perf-engine-pack-test");
@@ -86,10 +86,10 @@ class PerfEnginePackTests {
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"),
                 StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/artifact/db/migration/V1__init.sql"),
+                Path.of("app/modules/artifact/db/migration/V1__init.sql"),
                 StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/spec-performance/db/migration/V1__init.sql"),
+                Path.of("app/modules/spec-performance/db/migration/V1__init.sql"),
                 StandardCharsets.UTF_8));
         // 真 LocalFileStore（临时目录）：上传走它落字节，匿名下载再从它读回来
         files = new com.bb_docs.hermitix.orbit.data.LocalFileStore(root.resolve("files").toString());
@@ -404,7 +404,7 @@ class PerfEnginePackTests {
         } finally {
             if (!SqlCatalog.keys().contains("artifact.insert")) {
                 SqlCatalog.loadText("artifact", Files.readString(
-                        Path.of("app/plugins/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
+                        Path.of("app/modules/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
             }
         }
     }

@@ -40,7 +40,7 @@ export interface MenuItem {
 
 /** 插件路由（`GET /api/v1/plugins/frontends` 里每项的一页） */
 export interface PluginRoute {
-  /** 路由 key：宿主据此在**构建期注册表**里找到页面组件（`app/plugins/<id>/frontend/src/pages.ts`） */
+  /** 路由 key：宿主据此在**构建期注册表**里找到页面组件（`app/modules/<id>/frontend/src/pages.ts`） */
   key: string
   path: string
   title?: string

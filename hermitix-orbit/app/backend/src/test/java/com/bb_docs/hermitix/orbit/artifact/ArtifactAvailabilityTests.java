@@ -51,7 +51,7 @@ class ArtifactAvailabilityTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("artifact.byId")) {
             SqlCatalog.loadText("artifact", Files.readString(
-                    Path.of("app/plugins/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("artifact-availability-test");
         PlatformConfig config = new PlatformConfig();
@@ -62,7 +62,7 @@ class ArtifactAvailabilityTests {
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/artifact/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/artifact/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         files = new LocalFileStore(root.resolve("store").toString());
     }
 
@@ -125,7 +125,7 @@ class ArtifactAvailabilityTests {
     private static void reloadArtifactSql() throws Exception {
         if (!SqlCatalog.keys().contains("artifact.byId")) {
             SqlCatalog.loadText("artifact", Files.readString(
-                    Path.of("app/plugins/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
         }
     }
 

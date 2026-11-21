@@ -42,7 +42,7 @@ class FeCaseUpdateTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("spec-frontend.feCaseUpdate.exists")) {
             SqlCatalog.loadText("spec-frontend", Files.readString(
-                    Path.of("app/plugins/spec-frontend/sql/spec-frontend.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/spec-frontend/sql/spec-frontend.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("fe-case-update-test");
         PlatformConfig config = new PlatformConfig();
@@ -51,7 +51,7 @@ class FeCaseUpdateTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/spec-frontend/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/spec-frontend/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

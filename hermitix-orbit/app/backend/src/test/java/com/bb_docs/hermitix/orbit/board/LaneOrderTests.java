@@ -42,7 +42,7 @@ class LaneOrderTests {
     private static final long PROJECT_B = 2L;
     private static final String FUNCTIONAL = "functional";
     private static final String PERFORMANCE = "performance";
-    private static final Path MANIFEST = Path.of("app/plugins/project-board/module.json");
+    private static final Path MANIFEST = Path.of("app/modules/project-board/module.json");
 
     private static Database database;
     private static DataAccess db;
@@ -54,7 +54,7 @@ class LaneOrderTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("project-board.lane.list")) {
             SqlCatalog.loadText("project-board", Files.readString(
-                    Path.of("app/plugins/project-board/sql/project-board.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/project-board/sql/project-board.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("lane-order-test");
         PlatformConfig config = new PlatformConfig();
@@ -63,7 +63,7 @@ class LaneOrderTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/project-board/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/project-board/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

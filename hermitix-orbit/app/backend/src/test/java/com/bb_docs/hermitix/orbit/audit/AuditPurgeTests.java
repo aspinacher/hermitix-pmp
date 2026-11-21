@@ -43,7 +43,7 @@ class AuditPurgeTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("audit.auditPurge.delete")) {
             SqlCatalog.loadText("audit", Files.readString(
-                    Path.of("app/plugins/audit/sql/audit.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/audit/sql/audit.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("audit-purge-test");
         PlatformConfig config = new PlatformConfig();
@@ -54,7 +54,7 @@ class AuditPurgeTests {
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/audit/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/audit/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

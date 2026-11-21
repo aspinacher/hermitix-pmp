@@ -56,7 +56,7 @@ class ChaosScenarioCrudTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("chaos.scenario.insert")) {
             SqlCatalog.loadText("chaos", Files.readString(
-                    Path.of("app/plugins/chaos/sql/chaos.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/chaos/sql/chaos.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("chaos-crud-test");
         PlatformConfig config = new PlatformConfig();
@@ -65,7 +65,7 @@ class ChaosScenarioCrudTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/chaos/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/chaos/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

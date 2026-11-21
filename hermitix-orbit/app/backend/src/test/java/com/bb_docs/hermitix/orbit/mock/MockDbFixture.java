@@ -36,12 +36,12 @@ abstract class MockDbFixture {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("mock.instance.list")) {
             SqlCatalog.loadText("mock", Files.readString(
-                    Path.of("app/plugins/mock/sql/mock.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/mock/sql/mock.sql"), StandardCharsets.UTF_8));
         }
         // P5/S-215 池合并：成员校验读 ops_pool_node → ops 的 schema 与 SQL 目录也要装
         if (!SqlCatalog.keys().contains("pool.list")) {
             SqlCatalog.loadText("ops", Files.readString(
-                    Path.of("app/plugins/ops/sql/ops.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/ops/sql/ops.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("mock-instance-test");
         PlatformConfig config = new PlatformConfig();
@@ -50,9 +50,9 @@ abstract class MockDbFixture {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/mock/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/mock/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

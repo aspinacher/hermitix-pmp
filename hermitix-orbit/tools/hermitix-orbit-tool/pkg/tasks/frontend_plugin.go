@@ -52,17 +52,17 @@ var frontendLineBaselines = map[string]int{
 	"app/frontend/src/layout/AppLayout.tsx":              508,
 	"app/frontend/src/pages/LayoutDesigner.tsx":         1171,
 	"app/frontend/src/pages/Projects.tsx":                1002,
-	"app/plugins/defect/frontend/src/DefectDetail.tsx":                650,
-	"app/plugins/defect/frontend/src/DefectList.tsx":                  823,
-	"app/plugins/mock/frontend/src/MockScriptIde.tsx":                  1233,
-	"app/plugins/ops/frontend/src/OpsDevices.tsx":                     600,
-	"app/plugins/ops/frontend/src/OpsPipelines.tsx":                   558,
-	"app/plugins/project-board/frontend/src/BoardView.tsx":             908,
-	"app/plugins/project-board/frontend/src/NoteCanvas.tsx":            657,
-	"app/plugins/project-board/frontend/src/NoteWall.tsx":              792,
-	"app/plugins/spec-performance/frontend/src/PerfRecordDetail.tsx":   599,
-	"app/plugins/spec-performance/frontend/src/PerfRecords.tsx":        673,
-	"app/plugins/spec-performance/frontend/src/PerfSceneEditor.tsx":    634,
+	"app/modules/defect/frontend/src/DefectDetail.tsx":                650,
+	"app/modules/defect/frontend/src/DefectList.tsx":                  823,
+	"app/modules/mock/frontend/src/MockScriptIde.tsx":                  1233,
+	"app/modules/ops/frontend/src/OpsDevices.tsx":                     600,
+	"app/modules/ops/frontend/src/OpsPipelines.tsx":                   558,
+	"app/modules/project-board/frontend/src/BoardView.tsx":             908,
+	"app/modules/project-board/frontend/src/NoteCanvas.tsx":            657,
+	"app/modules/project-board/frontend/src/NoteWall.tsx":              792,
+	"app/modules/spec-performance/frontend/src/PerfRecordDetail.tsx":   599,
+	"app/modules/spec-performance/frontend/src/PerfRecords.tsx":        673,
+	"app/modules/spec-performance/frontend/src/PerfSceneEditor.tsx":    634,
 }
 
 // routeKeyRE 抽 `pages.ts` 里登记的 route key。
@@ -82,7 +82,7 @@ var routeKeyRE = regexp.MustCompile(`['"]([A-Za-z0-9_.\-]+)['"]\s*:`)
 func checkFrontendRouteKeys() report.Result {
 	label := "前端路由 key 三方对齐（清单 ↔ pages.ts）"
 	root := RepoRoot()
-	entries, err := filepath.Glob(filepath.Join(root, "app", "plugins", "*", "module.json"))
+	entries, err := filepath.Glob(filepath.Join(root, "app", "modules", "*", "module.json"))
 	if err != nil || len(entries) == 0 {
 		return report.Check(label, true, "没找到插件清单，跳过")
 	}
@@ -178,7 +178,7 @@ func checkFrontendFileSize() report.Result {
 	roots := []string{
 		filepath.Join(root, "app", "frontend", "src"),
 		filepath.Join(root, "app", "frontend", "shared", "src"),
-		filepath.Join(root, "app", "plugins"),
+		filepath.Join(root, "app", "modules"),
 	}
 
 	var problems []string

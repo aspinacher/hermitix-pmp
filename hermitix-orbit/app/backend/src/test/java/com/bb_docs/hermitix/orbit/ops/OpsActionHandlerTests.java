@@ -49,7 +49,7 @@ class OpsActionHandlerTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("action.list")) {
             SqlCatalog.loadText("ops", Files.readString(
-                    Path.of("app/plugins/ops/sql/ops.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/ops/sql/ops.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("ops-action-test");
         PlatformConfig config = new PlatformConfig();
@@ -58,14 +58,14 @@ class OpsActionHandlerTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         // S-309 R3-2：V2 引用 executor_node（Machine 迁移源），V4 引用 ops_action（全字段重同步）
         database.runScript(Files.readString(
-                Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V4__action_template_full.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V4__action_template_full.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

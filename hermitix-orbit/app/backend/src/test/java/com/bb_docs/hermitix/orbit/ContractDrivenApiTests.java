@@ -56,7 +56,7 @@ class ContractDrivenApiTests {
         config.dialect = "mysql";
         Path root = TestTemp.dir("hermitix-orbit-contract");
         config.databaseUrl = "jdbc:h2:" + root.resolve("c.db").toString().replace('\\', '/') + ";MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;USER=sa;PASSWORD=sa";
-        config.pluginDir = Path.of("app/plugins").toAbsolutePath().toString();
+        config.pluginDir = Path.of("app/modules").toAbsolutePath().toString();
         config.jwtSecret = "test-secret-test-secret-test-secret-32";
         server = HermitixApplication.start(config);
         base = "http://localhost:" + HermitixApplication.realPort(server);

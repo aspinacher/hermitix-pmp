@@ -43,12 +43,12 @@ class PerfSceneTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("spec-performance.scene.detail")) {
             SqlCatalog.loadText("spec-performance", Files.readString(
-                    Path.of("app/plugins/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
         }
         // P5/S-215 池合并：池校验（pool.idExists）读 ops_pool → ops 的 schema 与 SQL 目录也要装
         if (!SqlCatalog.keys().contains("pool.list")) {
             SqlCatalog.loadText("ops", Files.readString(
-                    Path.of("app/plugins/ops/sql/ops.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/ops/sql/ops.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("scene-test");
         PlatformConfig config = new PlatformConfig();
@@ -57,9 +57,9 @@ class PerfSceneTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

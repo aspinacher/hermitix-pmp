@@ -50,11 +50,11 @@ class OpsNodeUsageTests {
         // 2026-11-12 全量实测的顺序依赖错，同款教训直接照抄）。
         if (!SqlCatalog.keys().contains("node.list")) {
             SqlCatalog.loadText("ops", Files.readString(
-                    Path.of("app/plugins/ops/sql/ops.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/ops/sql/ops.sql"), StandardCharsets.UTF_8));
         }
         if (!SqlCatalog.keys().contains("mock.instance.list")) {
             SqlCatalog.loadText("mock", Files.readString(
-                    Path.of("app/plugins/mock/sql/mock.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/mock/sql/mock.sql"), StandardCharsets.UTF_8));
         }
         // 两个代表 key 必须真装上（守卫 key 因 SQL 改名漂移而失效时这里立刻红，不拖到调用才炸）
         assertTrue(SqlCatalog.keys().contains("node.usage.byPool"),
@@ -68,9 +68,9 @@ class OpsNodeUsageTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/mock/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/mock/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

@@ -28,7 +28,7 @@ metadata:
 - **一般化教训**：**用户说「集成某工具」时先问清要它的哪种能力**——「集成 opencode」可能是要
   「像 IDE 那样的工作台」而不是「AI 写代码」。把外部 AI 代理接进平台是重决定（口令、出网、
   会话状态），下手前先确认意图；一次做错要整体回滚，成本远高于先问一句。
-- 实现落点：`app/plugins/mock/frontend/src/MockScriptIde.tsx`（页）+ `mockOps.ts`（编排共用）+
+- 实现落点：`app/modules/mock/frontend/src/MockScriptIde.tsx`（页）+ `mockOps.ts`（编排共用）+
   `app/frontend/shared/src/CodeEditor.tsx`（**Monaco** 封装——用户 2026-10-26
   「可以使用 Monaco」批准由 CodeMirror 换掉；worker 本地打包零外链、经 `dependencyAlias` 一份依赖）。
 - 相关：[[hermitix-orbit-no-hardcode]]（实例命令模板等落数据行，代码只填默认）、[[hermitix-orbit-build-env]]。

@@ -27,8 +27,8 @@ const (
 )
 
 // pluginSrcRoot 插件源码根目录。
-// pluginSrcRoot 插件**源码**根（与产物根 target/plugins 相对）——按交付物分树后为 app/plugins。
-func pluginSrcRoot() string { return filepath.Join(RepoRoot(), "app", "plugins") }
+// pluginSrcRoot 插件**源码**根（与产物根 target/plugins 相对）——按交付物分树后为 app/modules。
+func pluginSrcRoot() string { return filepath.Join(RepoRoot(), "app", "modules") }
 
 // pluginsOutDir 插件产物目录。
 // pluginsOutDir 插件 jar 的输出目录：跟 Maven 产物一起放 target/ 下（本地产物，不入库）。
@@ -110,7 +110,7 @@ func buildPluginOne(pluginDir, outDir, compiledClasses string) (string, error) {
 // adoptMavenJar 采纳 Maven 模块产物（T-11：插件 jar 改由 Maven 产出）。
 //
 // deploy 流程＝「mvn package（reactor：宿主 + 各插件模块）→ build_plugin 收编」——模块 jar 在
-// app/plugins/<id>/target/<id>-<version>.jar，拷到 target/plugins/<id>.jar（发布契约路径）。
+// app/modules/<id>/target/<id>-<version>.jar，拷到 target/plugins/<id>.jar（发布契约路径）。
 // 缺失 ⇒ 明确报错指路（单独跑 build_plugin 前先 mvn package）。
 func adoptMavenJar(pluginDir, outDir string) (string, error) {
 	id := filepath.Base(pluginDir)
@@ -303,7 +303,7 @@ func (buildPluginTask) RunWith(opts []config.Option, args []string) error {
 }
 
 func (buildPluginTask) Desc() string {
-	return "生成插件产物（app/plugins 下全部插件；--changed 只打改动到的）"
+	return "生成插件产物（app/modules 下全部插件；--changed 只打改动到的）"
 }
 
 func init() { Register("build_plugin", buildPluginTask{}) }

@@ -18,7 +18,7 @@ func pluginJarDigest(path string) (string, error) {
 // containerPluginDigest 取容器里某个插件包的 sha256。
 func containerPluginDigest(id string) (string, error) {
 	cName, cBase := composeCommand()
-	cArgs := append(cBase, "exec", "-T", "app", "sha256sum", "/app/plugins/"+id+".jar")
+	cArgs := append(cBase, "exec", "-T", "app", "sha256sum", "/app/modules/"+id+".jar")
 	out, err := shell.Output(RepoRoot(), cName, cArgs...)
 	if err != nil {
 		return "", err
@@ -50,7 +50,7 @@ func verifyPluginDigests(ids []string) error {
 	return nil
 }
 
-// verifyAllPluginDigests 全量核对：宿主 target/plugins/*.jar ↔ 容器 /app/plugins/*.jar
+// verifyAllPluginDigests 全量核对：宿主 target/plugins/*.jar ↔ 容器 /app/modules/*.jar
 // 逐个 sha256 一致（S-274，S-260 收口顺手项）——「app.jar 对了但插件包过期」正是
 // S-260 工件过期的形态，全量 deploy 后加这道哨兵。宿主没有插件产物（异常路径）时
 // 跳过并说明，不阻塞部署。

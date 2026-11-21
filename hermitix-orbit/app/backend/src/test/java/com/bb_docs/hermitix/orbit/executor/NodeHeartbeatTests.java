@@ -51,7 +51,7 @@ class NodeHeartbeatTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("executor.node.byId")) {
             SqlCatalog.loadText("executor", Files.readString(
-                    Path.of("app/plugins/executor/sql/executor.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/executor/sql/executor.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("node-heartbeat-test");
         PlatformConfig config = new PlatformConfig();
@@ -60,15 +60,15 @@ class NodeHeartbeatTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         // holdings 联查性能域的表，故一并建出来
         database.runScript(Files.readString(
-                Path.of("app/plugins/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         // S-309：节点=Machine 资源（ops_resource）——真 DDL 来自 ops V1+V2
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

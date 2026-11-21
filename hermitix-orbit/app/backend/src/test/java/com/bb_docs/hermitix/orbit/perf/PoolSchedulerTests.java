@@ -50,7 +50,7 @@ class PoolSchedulerTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("spec-performance.poolRef.poolOf")) {
             SqlCatalog.loadText("spec-performance", Files.readString(
-                    Path.of("app/plugins/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("pool-scheduler-test");
         PlatformConfig config = new PlatformConfig();
@@ -59,14 +59,14 @@ class PoolSchedulerTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         // S-309：资源模型真 DDL（ops V2）——池成员 join 的就是它；库是全新的，迁移里的旧数据搬运全是空转
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

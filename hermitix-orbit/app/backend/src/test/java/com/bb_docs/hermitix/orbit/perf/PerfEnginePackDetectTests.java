@@ -50,11 +50,11 @@ class PerfEnginePackDetectTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("artifact.insert")) {
             SqlCatalog.loadText("artifact", Files.readString(
-                    Path.of("app/plugins/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
         }
         if (!SqlCatalog.keys().contains("spec-performance.engine.pack.insert")) {
             SqlCatalog.loadText("spec-performance", Files.readString(
-                    Path.of("app/plugins/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("perf-engine-pack-detect-test");
         PlatformConfig config = new PlatformConfig();
@@ -65,9 +65,9 @@ class PerfEnginePackDetectTests {
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/artifact/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/artifact/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         files = new com.bb_docs.hermitix.orbit.data.LocalFileStore(root.resolve("files").toString());
     }
 

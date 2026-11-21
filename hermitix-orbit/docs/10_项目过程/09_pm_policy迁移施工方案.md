@@ -14,7 +14,7 @@
 ## 二、目标态（T-17b 裁决落地）
 
 - 三表 DDL **只留 policy 插件** `db/migration/V1__init.sql`（重建政策：kernel V1 直接删，无 ALTER）；
-- 25 键全部迁 **policy 插件源** `app/plugins/policy/sql/policy.sql`，键名规范化：
+- 25 键全部迁 **policy 插件源** `app/modules/policy/sql/policy.sql`，键名规范化：
   `kernel.policyProfile.*`→`policy.profile.*`、`kernel.policyRule.*`→`policy.rule.*`、`kernel.policyViolation.*`→`policy.violation.*`；
 - 引擎（PolicyEngine/PolicyEnforcer）**留内核**，读径改经插件源：
   插件未装载＝键未登记＝**查无规则＝放行**（PolicyEngine.effectiveRules 加 IllegalStateException 容错→空规则）；

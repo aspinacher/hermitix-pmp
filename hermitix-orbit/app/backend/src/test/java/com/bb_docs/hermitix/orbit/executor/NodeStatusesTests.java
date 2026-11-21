@@ -44,7 +44,7 @@ class NodeStatusesTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("executor.node.update")) {
             SqlCatalog.loadText("executor", Files.readString(
-                    Path.of("app/plugins/executor/sql/executor.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/executor/sql/executor.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("node-statuses-test");
         PlatformConfig config = new PlatformConfig();
@@ -53,11 +53,11 @@ class NodeStatusesTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

@@ -1,387 +1,1161 @@
-# 全栈交付编排：**应用与它用到的全部中间件/关联服务一起起**（规范见
-# docs/05_开发指南/05_代码规范.md 第 10 条）——数据库(MySQL)、缓存(Redis)、对象存储(rustfs)。
-# 用法：
-#   docker compose up -d --build --force-recreate            # 重建全栈（保留数据卷）
-#   docker compose down -v                                     # 连数据一起清掉（干净重来）
-#   tools/bin/hermitix-orbit-tool.exe deploy                   # 上述动作 + 等 /health 就绪
-#   tools/bin/hermitix-orbit-tool.exe deploy --fresh           # 干净重来（删数据卷）
-#
-# 压测执行机（agent）**不进默认栈**：它按机器一台一个，且需先在平台预建节点 + 服务账号，
-# 故留在 `agent` profile 手动起。**注意**：`--scale agent=N` 的多副本拿的是**同一个** AGENT_NODE_NAME
-# （compose 无法按副本号区分环境变量）→ 只注册得上一台；要 N 台不同节点的模拟执行机，用
-# `tools/bin/hermitix-orbit-tool.exe agent_up --count N`（逐个 docker run，节点名各自独立）。
-#
-# Kafka 数据总线 + 消费器（streaming）：后端监听器选 Kafka 数据源时把样本投到 perf.samples、
-# 场景日志采集投 perf.logs；消费器按配置并行落 MySQL / Doris / InfluxDB / ES（见 services/consumer/）。
-# 起：`docker compose --profile streaming up -d`（kafka + consumer 一起）。
-#
-# 可观测（observability）：Prometheus 抓平台指标 + Grafana 画图 + **InfluxDB 收压测样本**——
-# 平台的「测试记录图表」与「首页数据看板」都嵌 Grafana 面板（需求 10/12）；
-# 场景「高级配置 › 结果输出」选 InfluxDB 时写这里（endpoint=http://influxdb:8086，库默认 jmeter）。
-# `tools/bin/hermitix-orbit-tool.exe deploy` **默认带这套**一起重建（--no-observability 可去掉）。
-# 注意：Grafana 的业务面板用 **MySQL 数据源直读**，所以这套只在 **MySQL 部署**下有完整数据；
-# SQLite 部署下（默认开发态）只有 Prometheus 那几张平台指标面板可用。
-#
-# 基础镜像与 Dockerfile、测试保持一致：oraclelinux:9-slim（应用）/ mysql:8.4（数据库）。
-
-name: hermitix-orbit
-
-services:
-  # 数据库：生产方言 MySQL（应用按 DB_URL 前缀自动判定方言并执行 db/schema-mysql.sql）
-  db:
-    image: mysql:8.4
-    restart: unless-stopped
-    environment:
-      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-hermitixorbit_root}
-      MYSQL_DATABASE: ${DB_NAME:-hermitixorbit}
-      MYSQL_USER: ${DB_USERNAME:-hermitixorbit}
-      MYSQL_PASSWORD: ${DB_PASSWORD:-hermitixorbit}
-    ports:
-      # 只用于从宿主机连库调试；默认 3307 以免与本机已有的 MySQL（3306）冲突。应用走内部网络 db:3306
-      - "${DB_PORT:-3307}:3306"
-    volumes:
-      - hermitix-orbit-db:/var/lib/mysql
-    healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
-      interval: 10s
-      timeout: 5s
-      # **窗口要够「重建数据卷 + 全量初始化」用**（2026-11-10 实测）：
-      # `deploy --fresh` 删卷重建时，MySQL 从容器创建到 ready 要 **约 75 秒**
-      # （InnoDB 初始化本身约 12 秒，其余是初始化流程）。
-      # 原先 `start_period 30s + retries 10 × interval 10s` = **130 秒窗口**，
-      # 在慢盘/内存吃紧时不够 ⇒ compose 判 unhealthy、**整个部署失败**，
-      # 而容器其实随后自己就 healthy 了 —— **失败现象与真实原因对不上**，最费时间。
-      # 放宽到 90 + 20×10 = **290 秒**：够初始化完，且失败时是真的起不来。
-      retries: 20
-      start_period: 90s
-
-  # 缓存：权限等**热读小结果**的共享缓存。未配 REDIS_URL 时应用退化为进程内缓存，
-  # 故 Redis 不是硬依赖；这里默认起一份，让交付验证真正走 Redis 路径。
-  redis:
-    image: redis:7-alpine
-    restart: unless-stopped
-    # 纯缓存：不落盘（RDB/AOF 都关），实例重启丢缓存无所谓（下次读回源）
-    command: ["redis-server", "--save", "", "--appendonly", "no"]
-    ports:
-      # 只用于从宿主机连缓存调试；默认 6380 以免与本机已有的 Redis（6379）冲突。应用走内部网络 redis:6379
-      - "${REDIS_PORT:-6380}:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 3s
-      retries: 10
-
-  # 对象存储（S3 兼容）：多实例共享上传文件（压测脚本/参数化数据/扩展包）。应用启动时自动建桶。
-  rustfs:
-    image: rustfs/rustfs:latest
-    restart: unless-stopped
-    command: ["/data"]
-    environment:
-      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-rustfsadmin}
-      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-rustfsadmin}
-    volumes:
-      - hermitix-orbit-files:/data
-    ports:
-      - "${RUSTFS_PORT:-9000}:9000"          # S3 API
-      - "${RUSTFS_CONSOLE_PORT:-9001}:9001"  # 控制台
-    healthcheck:
-      # 只要 S3 API 端口有 HTTP 响应就算就绪（哪怕 403）——curl 无 -f 时拿到响应即退出 0
-      test: ["CMD-SHELL", "curl -s -o /dev/null --max-time 2 http://localhost:9000/ || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 15s
-
-  # 应用：镜像内带后端与插件目录；前端产物经卷挂载托管（S-232 P1 分离部署）。依赖三个中间件就绪后启动。
-  app:
-    build:
-      context: .
-    image: hermitix-orbit:local
-    restart: unless-stopped
-    depends_on:
-      db:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-      rustfs:
-        condition: service_healthy
-    environment:
-      SERVER_PORT: "8080"
-      DB_URL: "jdbc:mysql://db:3306/${DB_NAME:-hermitixorbit}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai"
-      DB_USERNAME: ${DB_USERNAME:-hermitixorbit}
-      DB_PASSWORD: ${DB_PASSWORD:-hermitixorbit}
-      # 生产务必用环境变量覆盖；生产不改则用占位默认（仅够本地验证）
-      JWT_SECRET: ${JWT_SECRET:-hermitix-orbit-development-only-secret-change-me}
-      # 首个注册用户即管理员；其后自助注册默认关闭
-      REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-false}
-      PLUGIN_DIR: /app/plugins
-      # 缓存后端：Redis（多实例共享，失效率跨实例同步）；留空则用进程内缓存。
-      # 连不上会在启动时降级为进程内缓存——缓存是优化不是依赖。
-      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
-      # 文件存储后端：默认 s3（走上面的 rustfs，多实例共享）；local 则落容器磁盘（单实例）
-      FILE_STORE: ${FILE_STORE:-s3}
-      S3_ENDPOINT: ${S3_ENDPOINT:-http://rustfs:9000}
-      S3_BUCKET: ${S3_BUCKET:-hermitix-orbit-files}
-      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-rustfsadmin}
-      S3_SECRET_KEY: ${S3_SECRET_KEY:-rustfsadmin}
-      S3_PATH_STYLE: ${S3_PATH_STYLE:-true}
-      # 构建信息（部署时由 hermitix-orbit-tool 注入；「关于」页展示：版本 / 构建时间 / git 提交）
-      APP_VERSION: ${APP_VERSION:-1.0.0}
-      APP_BUILD_TIME: ${APP_BUILD_TIME:-}
-      APP_GIT_COMMIT: ${APP_GIT_COMMIT:-}
-      # **跨源允许来源**（S-232 P1，前后端分离部署）：逗号分隔；留空 = 不放行任何跨源（默认最严）。
-      # 前端独立发布后（nginx / CDN）页面在另一个源，须在此放行它的地址。
-      CORS_ORIGINS: ${CORS_ORIGINS:-}
-      # **前端产物目录**：非空且存在时优先于 jar 内置的 classpath:/static/（前后端分离部署用）。
-      WEB_DIR: ${WEB_DIR:-/app/web}
-    volumes:
-      # **前端产物**（S-232 P1 分离部署）：deploy 每次先构建到 target/frontend-dist 再挂进来；
-      # 目录缺失/为空时后端回退 classpath:/static/（产物出库后 jar 内通常已无页面，以挂载为准）。
-      - ./target/frontend-dist:/app/web:ro
-    ports:
-      - "${APP_PORT:-8080}:8080"
-
-  # 方案视图（可选，design profile）：只读静态服务，把 target/design-view 的 HTML 供在浏览器看。
-  # 起法：`hermitix-orbit-tool design_view --deploy`（交叉编译 linux 版 + 起本服务）；改方案后重新
-  # `design_view` 即刷新——HTML 走 bind mount，容器读的就是宿主刚渲染的那份，无需重启。
-  # 独立容器之因：应用镜像的静态根只有一个（classpath static 或外部目录），加第二个路径要动内核代码。
-  design:
-    image: oraclelinux:9-slim
-    profiles: ["design"]
-    restart: unless-stopped
-    volumes:
-      - ./target/design-view:/www:ro
-      - ./target/design-view/hermitix-orbit-tool-linux:/usr/local/bin/hermitix-orbit-tool:ro
-    entrypoint: ["/usr/local/bin/hermitix-orbit-tool", "design_view", "--serve", "--addr", ":8090", "--dir", "/www"]
-    ports:
-      - "${DESIGN_PORT:-8090}:8090"
-
-  # 压测执行机（agent，**可选**）：内嵌 JMeter 的执行机，PULL 模型领取压测任务。
-  # 只在 agent profile 下启动：docker compose --profile agent up -d [--scale agent=N]。
-  # 镜像**容器内不构建**：先 `hermitix-orbit-tool build_agent`（宿主产出 target/hermitix-orbit-agent.jar），
-  # 再 `up --build` 由镜像把它摆进 JRE（见 services/agent/Dockerfile.agent）。
-  # 部署前：管理员在平台预建同名节点（agent-1/agent-2/…）并建服务账号（executor:manage）。
-  agent:
-    build:
-      context: .
-      dockerfile: services/agent/Dockerfile.agent
-    restart: unless-stopped
-    depends_on:
-      app:
-        condition: service_started
-    profiles: ["agent"]
-    environment:
-      PLATFORM_URL: http://app:8080
-      AGENT_USERNAME: ${AGENT_USERNAME:-perf-agent}
-      # 默认留空：agent 不进默认栈，但 compose 会在解析阶段插值**所有**服务——若用 `${AGENT_PASSWORD:?...}`
-      # 会连默认 `up`（不含 agent）都因缺值而报错。故给空默认；真正起 agent 时必须显式给口令。
-      AGENT_PASSWORD: ${AGENT_PASSWORD:-}
-      # N 台**不同**节点：`--scale` 无法按副本号区分环境变量，请用
-      # `tools/bin/hermitix-orbit-tool.exe agent_up --count N`（自动建账号/节点 + 逐个 docker run）
-      AGENT_NODE_NAME: ${AGENT_NODE_NAME:-agent-1}
-      AGENT_POLL_SECONDS: ${AGENT_POLL_SECONDS:-5}
-      # 执行引擎：默认 embedded（JMeter 打包在 agent 内）。要用**外部引擎**换 JMeter / JDK 版本：
-      # 设 AGENT_JMETER_ENGINE=external，把多份 JDK / JMeter 安装挂进容器（如 /opt/hermitix-orbit/env），
-      # 配 AGENT_JMETER_BASE_DIR / AGENT_JDK_BASE_DIR（+ 默认版本 AGENT_JMETER_VERSION / AGENT_JDK_VERSION）。
-      # 详见 `docs/03_用户手册/05_性能测试.md` 与 `docs/04_部署运维/03_环境变量.md`。
-      AGENT_JMETER_ENGINE: ${AGENT_JMETER_ENGINE:-embedded}
-      # volumes:                                   # 外部引擎需要：把 JDK / JMeter 安装目录挂进来
-      #   - /opt/hermitix-orbit/env:/opt/hermitix-orbit/env     # 其下放 apache-jmeter-5.6.3 / jdk8u492-b08 …
-
-  # InfluxDB（observability profile）：压测样本的时序落库目标。场景「高级配置 › 结果输出」
-  # 选 InfluxDB 时，endpoint 填 http://influxdb:8086、库（target）默认 jmeter。
-  # 用 **1.x** 镜像：执行机的 InfluxSampleWriter 走 1.x 的 `POST /write?db=...`（line protocol）。
-  # Grafana 要画它的图时，用 Grafana 的 InfluxDB 数据源直读（见 provisioning/datasources）。
-  influxdb:
-    image: influxdb:1.8-alpine
-    restart: unless-stopped
-    profiles: ["observability"]
-    environment:
-      INFLUXDB_DB: ${INFLUX_DB:-jmeter}
-      INFLUXDB_HTTP_AUTH_ENABLED: "false"
-    volumes:
-      - hermitix-orbit-influx:/var/lib/influxdb
-    ports:
-      # 只用于从宿主机查看 / 调试；应用与执行机走内部网络 influxdb:8086
-      - "${INFLUX_PORT:-8086}:8086"
-    healthcheck:
-      test: ["CMD-SHELL", "influx -execute 'show databases' >/dev/null 2>&1 || curl -fs http://localhost:8086/ping || exit 1"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 15s
-
-  # Kafka（streaming profile）：压测样本与场景日志的**实时数据总线**。
-  # 后端监听器选 Kafka 数据源时把样本写进 `perf.samples`；场景日志采集写 `perf.logs`；
-  # 消费器（consumer）按配置把两路数据落 MySQL / InfluxDB / Doris / ES。
-  # 单节点 **KRaft**（免 ZooKeeper）；内部监听 kafka:9092，宿主机调试 9094。
-  kafka:
-    image: docker.m.daocloud.io/apache/kafka:latest
-    restart: unless-stopped
-    profiles: ["streaming"]
-    environment:
-      KAFKA_NODE_ID: 1
-      KAFKA_PROCESS_ROLES: broker,controller
-      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
-      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,PLAINTEXT_HOST://:9094
-      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:9094
-      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
-      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
-      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
-      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
-      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
-      CLUSTER_ID: hermitix-orbit-kafka-cluster-01
-    volumes:
-      - hermitix-orbit-kafka:/var/lib/kafka/data
-    ports:
-      - "${KAFKA_PORT:-9094}:9094"
-    healthcheck:
-      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
-      interval: 15s
-      timeout: 10s
-      retries: 10
-      start_period: 40s
-
-  # Kafka 消费器（streaming profile）：消费 perf.samples / perf.logs，按配置把数据并行落到
-  # MySQL / Doris（MySQL 协议）/ InfluxDB / ES。目标全走环境变量，没配的目标自动跳过；
-  # 写成功才提交消费位点 + 目标幂等 → 重放安全。看消费日志：docker compose logs -f consumer
-  consumer:
-    build:
-      context: .
-      dockerfile: services/consumer/Dockerfile
-    image: hermitix-orbit-consumer:local
-    restart: unless-stopped
-    profiles: ["streaming"]
-    depends_on:
-      kafka:
-        condition: service_healthy
-    environment:
-      KAFKA_BOOTSTRAP: kafka:9092
-      KAFKA_TOPICS: ${KAFKA_TOPICS:-perf.samples,perf.logs}
-      KAFKA_GROUP: ${KAFKA_GROUP:-hermitix-orbit-consumer}
-      SINK_MYSQL: ${SINK_MYSQL:-jdbc:mysql://db:3306/hermitixorbit,hermitixorbit,hermitixorbit}
-      SINK_INFLUX: ${SINK_INFLUX:-http://influxdb:8086,jmeter}
-      # Doris / ES 默认不开：接了 Doris / ES 后在这给 jdbc:mysql://doris:9030/... 与 http://es:9200,perf-samples
-      SINK_DORIS: ${SINK_DORIS:-}
-      SINK_ES: ${SINK_ES:-}
-
-  # 指标抓取（observability profile）：只抓平台自己的 /api/v1/system/metrics（Prometheus 文本格式）
-  prometheus:
-    image: prom/prometheus:v2.53.0
-    restart: unless-stopped
-    profiles: ["observability"]
-    depends_on:
-      app:
-        condition: service_started
-    volumes:
-      - ./deploy/observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-      - hermitix-orbit-prometheus:/prometheus
-    ports:
-      - "${PROMETHEUS_PORT:-9090}:9090"
-
-  # 图表服务（observability profile）：随容器装配数据源与看板（见 deploy/observability/grafana/）。
-  # **匿名只读 + 允许嵌入**：平台页面用 iframe 嵌 `d-solo` 面板，不带 Grafana 账号体系
-  # （平台自己是鉴权口——能打开页面的用户已经有平台权限）。
-  # 镜像用**最新版**（13.x）：InfluxDB 数据源插件自 11.x 起从 OSS 镜像拆出、旧版镜像会报
-  # 「plugin not registered」；13.x 已内置签名版，Provisioning 即开即用。
-  grafana:
-    image: grafana/grafana:latest
-    restart: unless-stopped
-    profiles: ["observability"]
-    depends_on:
-      db:
-        condition: service_healthy
-      prometheus:
-        condition: service_started
-    environment:
-      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-hermitixorbit}
-      GF_AUTH_ANONYMOUS_ENABLED: "true"
-      GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
-      GF_SECURITY_ALLOW_EMBEDDING: "true"
-      # 数据源（MySQL 直读）的连接参数：由 provisioning 里的 ${...} 引用，口令不进版本库
-      DB_NAME: ${DB_NAME:-hermitixorbit}
-      DB_USERNAME: ${DB_USERNAME:-hermitixorbit}
-      DB_PASSWORD: ${DB_PASSWORD:-hermitixorbit}
-      # InfluxDB（压测样本实时流）数据源的库名：provisioning 里 ${INFLUX_DB} 由 **Grafana 进程**插值——
-      # 没传这个变量会插成空串，数据源健康检查报「database name required」
-      INFLUX_DB: ${INFLUX_DB:-jmeter}
-      # 平台把 Grafana **只当绘图引擎**嵌进来（d-solo + kiosk + hideLogo）：
-      #   关 Explore（导航里的「探索」入口）、关新闻 / 用量上报 / 更新检查——
-      #   既去 Grafana 露出，也少几个启动期的外部请求（加载更快、离线环境不卡等超时）
-      GF_EXPLORE_ENABLED: "false"
-      GF_NEWS_NEWS_FEED_ENABLED: "false"
-      GF_ANALYTICS_REPORTING_ENABLED: "false"
-      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
-      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
-    volumes:
-      # 数据源与看板分两个挂载点（不同子目录，互不遮蔽）。注意父挂载**不能带 :ro**：
-      # 子挂载点要建在父目录下，父层只读时容器起不来（mkdirat read-only fs）。
-      - ./deploy/observability/grafana/provisioning:/etc/grafana/provisioning
-      - ./deploy/observability/grafana/dashboards:/etc/grafana/provisioning/dashboards
-      - hermitix-orbit-grafana:/var/lib/grafana
-    ports:
-      - "${GRAFANA_PORT:-3000}:3000"
-
-  # ── 登录联调容器（可选，profile `sso`）：openldap（LDAP 登录）+ keycloak（OIDC 登录）──
-  # 起法：docker compose --profile sso up -d openldap keycloak
-  # 平台侧：设置 › 登录方式 里新建 LDAP / OIDC 方式，指向下面的地址、用预置的 test 账号验证。
-  #   已有导入的 realm / 目录：keycloak realm `hermitix-orbit`（client hermitix-orbit / hermitix-orbit-secret，
-  #   用户 testuser / testpassword）；openldap 基 dn dc=example,dc=org，用户 testuser / testpassword。
-  #   这些账号仅供本地联调，**切勿带到生产**。
-  openldap:
-    image: osixia/openldap:latest
-    profiles: ["sso"]
-    restart: unless-stopped
-    environment:
-      LDAP_ORGANISATION: "Example"
-      LDAP_DOMAIN: "example.org"
-      LDAP_ADMIN_PASSWORD: "adminpassword"
-      # 联调用明文即可，不折腾 TLS
-      LDAP_TLS: "false"
-      LDAP_TLS_ENFORCE: "false"
-    ports:
-      - "${LDAP_PORT:-1389}:389"
-
-  # 一次性初始化：等 openldap 起来后灌入测试账号（ou=users + testuser）。
-  # 为什么不在 openldap 上直接挂 ldif——实测：挂 `assets/config` 下的任何路径都会让 osixia 的
-  # 启动拷贝失败（`sed: can't read .../replication-disable.ldif`），故改用**启动后再灌**。
-  ldap-init:
-    image: osixia/openldap:latest
-    profiles: ["sso"]
-    depends_on:
-      - openldap
-    restart: "no"
-    entrypoint:
-      - sh
-      - -c
-      - |
-        until ldapsearch -x -H ldap://openldap -b dc=example,dc=org -D "cn=admin,dc=example,dc=org" -w adminpassword >/dev/null 2>&1; do sleep 2; done
-        ldapadd -x -H ldap://openldap -D "cn=admin,dc=example,dc=org" -w adminpassword -f /seed.ldif || true
-    volumes:
-      - ./deploy/sso/ldap/50-hermitix-orbit.ldif:/seed.ldif:ro
-
-  keycloak:
-    image: quay.io/keycloak/keycloak:latest
-    profiles: ["sso"]
-    restart: unless-stopped
-    # start-dev + 导入 realm；开发态即可，不需要数据库
-    command: ["start-dev", "--import-realm"]
-    environment:
-      KC_BOOTSTRAP_ADMIN_USERNAME: "admin"
-      KC_BOOTSTRAP_ADMIN_PASSWORD: "admin"
-      KC_HTTP_PORT: "8080"
-    volumes:
-      - ./deploy/sso/keycloak-realm.json:/opt/keycloak/data/import/hermitix-orbit-realm.json:ro
-    ports:
-      # 宿主 8081 以免与应用（8080）冲突；平台侧 OIDC 端点填 http://localhost:8081/realms/hermitix-orbit/...
-      - "${KEYCLOAK_PORT:-8081}:8080"
-
-volumes:
-  hermitix-orbit-db:
-  hermitix-orbit-files:
-  hermitix-orbit-prometheus:
-  hermitix-orbit-grafana:
-  hermitix-orbit-influx:
-  hermitix-orbit-kafka:
+# 全栈交付编排：**应用与它用到的全部中间件/关联服务一起起**（规范见
+
+
+# docs/05_开发指南/05_代码规范.md 第 10 条）——数据库(MySQL)、缓存(Redis)、对象存储(rustfs)。
+
+
+# 用法：
+
+
+#   docker compose up -d --build --force-recreate            # 重建全栈（保留数据卷）
+
+
+#   docker compose down -v                                     # 连数据一起清掉（干净重来）
+
+
+#   tools/bin/hermitix-orbit-tool.exe deploy                   # 上述动作 + 等 /health 就绪
+
+
+#   tools/bin/hermitix-orbit-tool.exe deploy --fresh           # 干净重来（删数据卷）
+
+
+#
+
+
+# 压测执行机（agent）**不进默认栈**：它按机器一台一个，且需先在平台预建节点 + 服务账号，
+
+
+# 故留在 `agent` profile 手动起。**注意**：`--scale agent=N` 的多副本拿的是**同一个** AGENT_NODE_NAME
+
+
+# （compose 无法按副本号区分环境变量）→ 只注册得上一台；要 N 台不同节点的模拟执行机，用
+
+
+# `tools/bin/hermitix-orbit-tool.exe agent_up --count N`（逐个 docker run，节点名各自独立）。
+
+
+#
+
+
+# Kafka 数据总线 + 消费器（streaming）：后端监听器选 Kafka 数据源时把样本投到 perf.samples、
+
+
+# 场景日志采集投 perf.logs；消费器按配置并行落 MySQL / Doris / InfluxDB / ES（见 services/consumer/）。
+
+
+# 起：`docker compose --profile streaming up -d`（kafka + consumer 一起）。
+
+
+#
+
+
+# 可观测（observability）：Prometheus 抓平台指标 + Grafana 画图 + **InfluxDB 收压测样本**——
+
+
+# 平台的「测试记录图表」与「首页数据看板」都嵌 Grafana 面板（需求 10/12）；
+
+
+# 场景「高级配置 › 结果输出」选 InfluxDB 时写这里（endpoint=http://influxdb:8086，库默认 jmeter）。
+
+
+# `tools/bin/hermitix-orbit-tool.exe deploy` **默认带这套**一起重建（--no-observability 可去掉）。
+
+
+# 注意：Grafana 的业务面板用 **MySQL 数据源直读**，所以这套只在 **MySQL 部署**下有完整数据；
+
+
+# SQLite 部署下（默认开发态）只有 Prometheus 那几张平台指标面板可用。
+
+
+#
+
+
+# 基础镜像与 Dockerfile、测试保持一致：oraclelinux:9-slim（应用）/ mysql:8.4（数据库）。
+
+
+
+
+
+name: hermitix-orbit
+
+
+
+
+
+services:
+
+
+  # 数据库：生产方言 MySQL（应用按 DB_URL 前缀自动判定方言并执行 db/schema-mysql.sql）
+
+
+  db:
+
+
+    image: mysql:8.4
+
+
+    restart: unless-stopped
+
+
+    environment:
+
+
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-hermitixorbit_root}
+
+
+      MYSQL_DATABASE: ${DB_NAME:-hermitixorbit}
+
+
+      MYSQL_USER: ${DB_USERNAME:-hermitixorbit}
+
+
+      MYSQL_PASSWORD: ${DB_PASSWORD:-hermitixorbit}
+
+
+    ports:
+
+
+      # 只用于从宿主机连库调试；默认 3307 以免与本机已有的 MySQL（3306）冲突。应用走内部网络 db:3306
+
+
+      - "${DB_PORT:-3307}:3306"
+
+
+    volumes:
+
+
+      - hermitix-orbit-db:/var/lib/mysql
+
+
+    healthcheck:
+
+
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+
+
+      interval: 10s
+
+
+      timeout: 5s
+
+
+      # **窗口要够「重建数据卷 + 全量初始化」用**（2026-11-10 实测）：
+
+
+      # `deploy --fresh` 删卷重建时，MySQL 从容器创建到 ready 要 **约 75 秒**
+
+
+      # （InnoDB 初始化本身约 12 秒，其余是初始化流程）。
+
+
+      # 原先 `start_period 30s + retries 10 × interval 10s` = **130 秒窗口**，
+
+
+      # 在慢盘/内存吃紧时不够 ⇒ compose 判 unhealthy、**整个部署失败**，
+
+
+      # 而容器其实随后自己就 healthy 了 —— **失败现象与真实原因对不上**，最费时间。
+
+
+      # 放宽到 90 + 20×10 = **290 秒**：够初始化完，且失败时是真的起不来。
+
+
+      retries: 20
+
+
+      start_period: 90s
+
+
+
+
+
+  # 缓存：权限等**热读小结果**的共享缓存。未配 REDIS_URL 时应用退化为进程内缓存，
+
+
+  # 故 Redis 不是硬依赖；这里默认起一份，让交付验证真正走 Redis 路径。
+
+
+  redis:
+
+
+    image: redis:7-alpine
+
+
+    restart: unless-stopped
+
+
+    # 纯缓存：不落盘（RDB/AOF 都关），实例重启丢缓存无所谓（下次读回源）
+
+
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+
+
+    ports:
+
+
+      # 只用于从宿主机连缓存调试；默认 6380 以免与本机已有的 Redis（6379）冲突。应用走内部网络 redis:6379
+
+
+      - "${REDIS_PORT:-6380}:6379"
+
+
+    healthcheck:
+
+
+      test: ["CMD", "redis-cli", "ping"]
+
+
+      interval: 10s
+
+
+      timeout: 3s
+
+
+      retries: 10
+
+
+
+
+
+  # 对象存储（S3 兼容）：多实例共享上传文件（压测脚本/参数化数据/扩展包）。应用启动时自动建桶。
+
+
+  rustfs:
+
+
+    image: rustfs/rustfs:latest
+
+
+    restart: unless-stopped
+
+
+    command: ["/data"]
+
+
+    environment:
+
+
+      RUSTFS_ACCESS_KEY: ${S3_ACCESS_KEY:-rustfsadmin}
+
+
+      RUSTFS_SECRET_KEY: ${S3_SECRET_KEY:-rustfsadmin}
+
+
+    volumes:
+
+
+      - hermitix-orbit-files:/data
+
+
+    ports:
+
+
+      - "${RUSTFS_PORT:-9000}:9000"          # S3 API
+
+
+      - "${RUSTFS_CONSOLE_PORT:-9001}:9001"  # 控制台
+
+
+    healthcheck:
+
+
+      # 只要 S3 API 端口有 HTTP 响应就算就绪（哪怕 403）——curl 无 -f 时拿到响应即退出 0
+
+
+      test: ["CMD-SHELL", "curl -s -o /dev/null --max-time 2 http://localhost:9000/ || exit 1"]
+
+
+      interval: 10s
+
+
+      timeout: 5s
+
+
+      retries: 10
+
+
+      start_period: 15s
+
+
+
+
+
+  # 应用：镜像内带后端与插件目录；前端产物经卷挂载托管（S-232 P1 分离部署）。依赖三个中间件就绪后启动。
+
+
+  app:
+
+
+    build:
+
+
+      context: .
+
+
+    image: hermitix-orbit:local
+
+
+    restart: unless-stopped
+
+
+    depends_on:
+
+
+      db:
+
+
+        condition: service_healthy
+
+
+      redis:
+
+
+        condition: service_healthy
+
+
+      rustfs:
+
+
+        condition: service_healthy
+
+
+    environment:
+
+
+      SERVER_PORT: "8080"
+
+
+      DB_URL: "jdbc:mysql://db:3306/${DB_NAME:-hermitixorbit}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai"
+
+
+      DB_USERNAME: ${DB_USERNAME:-hermitixorbit}
+
+
+      DB_PASSWORD: ${DB_PASSWORD:-hermitixorbit}
+
+
+      # 生产务必用环境变量覆盖；生产不改则用占位默认（仅够本地验证）
+
+
+      JWT_SECRET: ${JWT_SECRET:-hermitix-orbit-development-only-secret-change-me}
+
+
+      # 首个注册用户即管理员；其后自助注册默认关闭
+
+
+      REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-false}
+
+
+      PLUGIN_DIR: /app/modules
+
+
+      # 缓存后端：Redis（多实例共享，失效率跨实例同步）；留空则用进程内缓存。
+
+
+      # 连不上会在启动时降级为进程内缓存——缓存是优化不是依赖。
+
+
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+
+
+      # 文件存储后端：默认 s3（走上面的 rustfs，多实例共享）；local 则落容器磁盘（单实例）
+
+
+      FILE_STORE: ${FILE_STORE:-s3}
+
+
+      S3_ENDPOINT: ${S3_ENDPOINT:-http://rustfs:9000}
+
+
+      S3_BUCKET: ${S3_BUCKET:-hermitix-orbit-files}
+
+
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-rustfsadmin}
+
+
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-rustfsadmin}
+
+
+      S3_PATH_STYLE: ${S3_PATH_STYLE:-true}
+
+
+      # 构建信息（部署时由 hermitix-orbit-tool 注入；「关于」页展示：版本 / 构建时间 / git 提交）
+
+
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+
+
+      APP_BUILD_TIME: ${APP_BUILD_TIME:-}
+
+
+      APP_GIT_COMMIT: ${APP_GIT_COMMIT:-}
+
+
+      # **跨源允许来源**（S-232 P1，前后端分离部署）：逗号分隔；留空 = 不放行任何跨源（默认最严）。
+
+
+      # 前端独立发布后（nginx / CDN）页面在另一个源，须在此放行它的地址。
+
+
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
+
+
+      # **前端产物目录**：非空且存在时优先于 jar 内置的 classpath:/static/（前后端分离部署用）。
+
+
+      WEB_DIR: ${WEB_DIR:-/app/web}
+
+
+    volumes:
+
+
+      # **前端产物**（S-232 P1 分离部署）：deploy 每次先构建到 target/frontend-dist 再挂进来；
+
+
+      # 目录缺失/为空时后端回退 classpath:/static/（产物出库后 jar 内通常已无页面，以挂载为准）。
+
+
+      - ./target/frontend-dist:/app/web:ro
+
+
+    ports:
+
+
+      - "${APP_PORT:-8080}:8080"
+
+
+
+
+
+  # 方案视图（可选，design profile）：只读静态服务，把 target/design-view 的 HTML 供在浏览器看。
+
+
+  # 起法：`hermitix-orbit-tool design_view --deploy`（交叉编译 linux 版 + 起本服务）；改方案后重新
+
+
+  # `design_view` 即刷新——HTML 走 bind mount，容器读的就是宿主刚渲染的那份，无需重启。
+
+
+  # 独立容器之因：应用镜像的静态根只有一个（classpath static 或外部目录），加第二个路径要动内核代码。
+
+
+  design:
+
+
+    image: oraclelinux:9-slim
+
+
+    profiles: ["design"]
+
+
+    restart: unless-stopped
+
+
+    volumes:
+
+
+      - ./target/design-view:/www:ro
+
+
+      - ./target/design-view/hermitix-orbit-tool-linux:/usr/local/bin/hermitix-orbit-tool:ro
+
+
+    entrypoint: ["/usr/local/bin/hermitix-orbit-tool", "design_view", "--serve", "--addr", ":8090", "--dir", "/www"]
+
+
+    ports:
+
+
+      - "${DESIGN_PORT:-8090}:8090"
+
+
+
+
+
+  # 压测执行机（agent，**可选**）：内嵌 JMeter 的执行机，PULL 模型领取压测任务。
+
+
+  # 只在 agent profile 下启动：docker compose --profile agent up -d [--scale agent=N]。
+
+
+  # 镜像**容器内不构建**：先 `hermitix-orbit-tool build_agent`（宿主产出 target/hermitix-orbit-agent.jar），
+
+
+  # 再 `up --build` 由镜像把它摆进 JRE（见 services/agent/Dockerfile.agent）。
+
+
+  # 部署前：管理员在平台预建同名节点（agent-1/agent-2/…）并建服务账号（executor:manage）。
+
+
+  agent:
+
+
+    build:
+
+
+      context: .
+
+
+      dockerfile: services/agent/Dockerfile.agent
+
+
+    restart: unless-stopped
+
+
+    depends_on:
+
+
+      app:
+
+
+        condition: service_started
+
+
+    profiles: ["agent"]
+
+
+    environment:
+
+
+      PLATFORM_URL: http://app:8080
+
+
+      AGENT_USERNAME: ${AGENT_USERNAME:-perf-agent}
+
+
+      # 默认留空：agent 不进默认栈，但 compose 会在解析阶段插值**所有**服务——若用 `${AGENT_PASSWORD:?...}`
+
+
+      # 会连默认 `up`（不含 agent）都因缺值而报错。故给空默认；真正起 agent 时必须显式给口令。
+
+
+      AGENT_PASSWORD: ${AGENT_PASSWORD:-}
+
+
+      # N 台**不同**节点：`--scale` 无法按副本号区分环境变量，请用
+
+
+      # `tools/bin/hermitix-orbit-tool.exe agent_up --count N`（自动建账号/节点 + 逐个 docker run）
+
+
+      AGENT_NODE_NAME: ${AGENT_NODE_NAME:-agent-1}
+
+
+      AGENT_POLL_SECONDS: ${AGENT_POLL_SECONDS:-5}
+
+
+      # 执行引擎：默认 embedded（JMeter 打包在 agent 内）。要用**外部引擎**换 JMeter / JDK 版本：
+
+
+      # 设 AGENT_JMETER_ENGINE=external，把多份 JDK / JMeter 安装挂进容器（如 /opt/hermitix-orbit/env），
+
+
+      # 配 AGENT_JMETER_BASE_DIR / AGENT_JDK_BASE_DIR（+ 默认版本 AGENT_JMETER_VERSION / AGENT_JDK_VERSION）。
+
+
+      # 详见 `docs/03_用户手册/05_性能测试.md` 与 `docs/04_部署运维/03_环境变量.md`。
+
+
+      AGENT_JMETER_ENGINE: ${AGENT_JMETER_ENGINE:-embedded}
+
+
+      # volumes:                                   # 外部引擎需要：把 JDK / JMeter 安装目录挂进来
+
+
+      #   - /opt/hermitix-orbit/env:/opt/hermitix-orbit/env     # 其下放 apache-jmeter-5.6.3 / jdk8u492-b08 …
+
+
+
+
+
+  # InfluxDB（observability profile）：压测样本的时序落库目标。场景「高级配置 › 结果输出」
+
+
+  # 选 InfluxDB 时，endpoint 填 http://influxdb:8086、库（target）默认 jmeter。
+
+
+  # 用 **1.x** 镜像：执行机的 InfluxSampleWriter 走 1.x 的 `POST /write?db=...`（line protocol）。
+
+
+  # Grafana 要画它的图时，用 Grafana 的 InfluxDB 数据源直读（见 provisioning/datasources）。
+
+
+  influxdb:
+
+
+    image: influxdb:1.8-alpine
+
+
+    restart: unless-stopped
+
+
+    profiles: ["observability"]
+
+
+    environment:
+
+
+      INFLUXDB_DB: ${INFLUX_DB:-jmeter}
+
+
+      INFLUXDB_HTTP_AUTH_ENABLED: "false"
+
+
+    volumes:
+
+
+      - hermitix-orbit-influx:/var/lib/influxdb
+
+
+    ports:
+
+
+      # 只用于从宿主机查看 / 调试；应用与执行机走内部网络 influxdb:8086
+
+
+      - "${INFLUX_PORT:-8086}:8086"
+
+
+    healthcheck:
+
+
+      test: ["CMD-SHELL", "influx -execute 'show databases' >/dev/null 2>&1 || curl -fs http://localhost:8086/ping || exit 1"]
+
+
+      interval: 10s
+
+
+      timeout: 5s
+
+
+      retries: 10
+
+
+      start_period: 15s
+
+
+
+
+
+  # Kafka（streaming profile）：压测样本与场景日志的**实时数据总线**。
+
+
+  # 后端监听器选 Kafka 数据源时把样本写进 `perf.samples`；场景日志采集写 `perf.logs`；
+
+
+  # 消费器（consumer）按配置把两路数据落 MySQL / InfluxDB / Doris / ES。
+
+
+  # 单节点 **KRaft**（免 ZooKeeper）；内部监听 kafka:9092，宿主机调试 9094。
+
+
+  kafka:
+
+
+    image: docker.m.daocloud.io/apache/kafka:latest
+
+
+    restart: unless-stopped
+
+
+    profiles: ["streaming"]
+
+
+    environment:
+
+
+      KAFKA_NODE_ID: 1
+
+
+      KAFKA_PROCESS_ROLES: broker,controller
+
+
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+
+
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,PLAINTEXT_HOST://:9094
+
+
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,PLAINTEXT_HOST://localhost:9094
+
+
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+
+
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+
+
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+
+
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+
+
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+
+
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+
+
+      CLUSTER_ID: hermitix-orbit-kafka-cluster-01
+
+
+    volumes:
+
+
+      - hermitix-orbit-kafka:/var/lib/kafka/data
+
+
+    ports:
+
+
+      - "${KAFKA_PORT:-9094}:9094"
+
+
+    healthcheck:
+
+
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+
+
+      interval: 15s
+
+
+      timeout: 10s
+
+
+      retries: 10
+
+
+      start_period: 40s
+
+
+
+
+
+  # Kafka 消费器（streaming profile）：消费 perf.samples / perf.logs，按配置把数据并行落到
+
+
+  # MySQL / Doris（MySQL 协议）/ InfluxDB / ES。目标全走环境变量，没配的目标自动跳过；
+
+
+  # 写成功才提交消费位点 + 目标幂等 → 重放安全。看消费日志：docker compose logs -f consumer
+
+
+  consumer:
+
+
+    build:
+
+
+      context: .
+
+
+      dockerfile: services/consumer/Dockerfile
+
+
+    image: hermitix-orbit-consumer:local
+
+
+    restart: unless-stopped
+
+
+    profiles: ["streaming"]
+
+
+    depends_on:
+
+
+      kafka:
+
+
+        condition: service_healthy
+
+
+    environment:
+
+
+      KAFKA_BOOTSTRAP: kafka:9092
+
+
+      KAFKA_TOPICS: ${KAFKA_TOPICS:-perf.samples,perf.logs}
+
+
+      KAFKA_GROUP: ${KAFKA_GROUP:-hermitix-orbit-consumer}
+
+
+      SINK_MYSQL: ${SINK_MYSQL:-jdbc:mysql://db:3306/hermitixorbit,hermitixorbit,hermitixorbit}
+
+
+      SINK_INFLUX: ${SINK_INFLUX:-http://influxdb:8086,jmeter}
+
+
+      # Doris / ES 默认不开：接了 Doris / ES 后在这给 jdbc:mysql://doris:9030/... 与 http://es:9200,perf-samples
+
+
+      SINK_DORIS: ${SINK_DORIS:-}
+
+
+      SINK_ES: ${SINK_ES:-}
+
+
+
+
+
+  # 指标抓取（observability profile）：只抓平台自己的 /api/v1/system/metrics（Prometheus 文本格式）
+
+
+  prometheus:
+
+
+    image: prom/prometheus:v2.53.0
+
+
+    restart: unless-stopped
+
+
+    profiles: ["observability"]
+
+
+    depends_on:
+
+
+      app:
+
+
+        condition: service_started
+
+
+    volumes:
+
+
+      - ./deploy/observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+
+
+      - hermitix-orbit-prometheus:/prometheus
+
+
+    ports:
+
+
+      - "${PROMETHEUS_PORT:-9090}:9090"
+
+
+
+
+
+  # 图表服务（observability profile）：随容器装配数据源与看板（见 deploy/observability/grafana/）。
+
+
+  # **匿名只读 + 允许嵌入**：平台页面用 iframe 嵌 `d-solo` 面板，不带 Grafana 账号体系
+
+
+  # （平台自己是鉴权口——能打开页面的用户已经有平台权限）。
+
+
+  # 镜像用**最新版**（13.x）：InfluxDB 数据源插件自 11.x 起从 OSS 镜像拆出、旧版镜像会报
+
+
+  # 「plugin not registered」；13.x 已内置签名版，Provisioning 即开即用。
+
+
+  grafana:
+
+
+    image: grafana/grafana:latest
+
+
+    restart: unless-stopped
+
+
+    profiles: ["observability"]
+
+
+    depends_on:
+
+
+      db:
+
+
+        condition: service_healthy
+
+
+      prometheus:
+
+
+        condition: service_started
+
+
+    environment:
+
+
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-hermitixorbit}
+
+
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+
+
+      GF_AUTH_ANONYMOUS_ORG_ROLE: "Viewer"
+
+
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+
+
+      # 数据源（MySQL 直读）的连接参数：由 provisioning 里的 ${...} 引用，口令不进版本库
+
+
+      DB_NAME: ${DB_NAME:-hermitixorbit}
+
+
+      DB_USERNAME: ${DB_USERNAME:-hermitixorbit}
+
+
+      DB_PASSWORD: ${DB_PASSWORD:-hermitixorbit}
+
+
+      # InfluxDB（压测样本实时流）数据源的库名：provisioning 里 ${INFLUX_DB} 由 **Grafana 进程**插值——
+
+
+      # 没传这个变量会插成空串，数据源健康检查报「database name required」
+
+
+      INFLUX_DB: ${INFLUX_DB:-jmeter}
+
+
+      # 平台把 Grafana **只当绘图引擎**嵌进来（d-solo + kiosk + hideLogo）：
+
+
+      #   关 Explore（导航里的「探索」入口）、关新闻 / 用量上报 / 更新检查——
+
+
+      #   既去 Grafana 露出，也少几个启动期的外部请求（加载更快、离线环境不卡等超时）
+
+
+      GF_EXPLORE_ENABLED: "false"
+
+
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+
+
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+
+
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+
+
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+
+
+    volumes:
+
+
+      # 数据源与看板分两个挂载点（不同子目录，互不遮蔽）。注意父挂载**不能带 :ro**：
+
+
+      # 子挂载点要建在父目录下，父层只读时容器起不来（mkdirat read-only fs）。
+
+
+      - ./deploy/observability/grafana/provisioning:/etc/grafana/provisioning
+
+
+      - ./deploy/observability/grafana/dashboards:/etc/grafana/provisioning/dashboards
+
+
+      - hermitix-orbit-grafana:/var/lib/grafana
+
+
+    ports:
+
+
+      - "${GRAFANA_PORT:-3000}:3000"
+
+
+
+
+
+  # ── 登录联调容器（可选，profile `sso`）：openldap（LDAP 登录）+ keycloak（OIDC 登录）──
+
+
+  # 起法：docker compose --profile sso up -d openldap keycloak
+
+
+  # 平台侧：设置 › 登录方式 里新建 LDAP / OIDC 方式，指向下面的地址、用预置的 test 账号验证。
+
+
+  #   已有导入的 realm / 目录：keycloak realm `hermitix-orbit`（client hermitix-orbit / hermitix-orbit-secret，
+
+
+  #   用户 testuser / testpassword）；openldap 基 dn dc=example,dc=org，用户 testuser / testpassword。
+
+
+  #   这些账号仅供本地联调，**切勿带到生产**。
+
+
+  openldap:
+
+
+    image: osixia/openldap:latest
+
+
+    profiles: ["sso"]
+
+
+    restart: unless-stopped
+
+
+    environment:
+
+
+      LDAP_ORGANISATION: "Example"
+
+
+      LDAP_DOMAIN: "example.org"
+
+
+      LDAP_ADMIN_PASSWORD: "adminpassword"
+
+
+      # 联调用明文即可，不折腾 TLS
+
+
+      LDAP_TLS: "false"
+
+
+      LDAP_TLS_ENFORCE: "false"
+
+
+    ports:
+
+
+      - "${LDAP_PORT:-1389}:389"
+
+
+
+
+
+  # 一次性初始化：等 openldap 起来后灌入测试账号（ou=users + testuser）。
+
+
+  # 为什么不在 openldap 上直接挂 ldif——实测：挂 `assets/config` 下的任何路径都会让 osixia 的
+
+
+  # 启动拷贝失败（`sed: can't read .../replication-disable.ldif`），故改用**启动后再灌**。
+
+
+  ldap-init:
+
+
+    image: osixia/openldap:latest
+
+
+    profiles: ["sso"]
+
+
+    depends_on:
+
+
+      - openldap
+
+
+    restart: "no"
+
+
+    entrypoint:
+
+
+      - sh
+
+
+      - -c
+
+
+      - |
+
+
+        until ldapsearch -x -H ldap://openldap -b dc=example,dc=org -D "cn=admin,dc=example,dc=org" -w adminpassword >/dev/null 2>&1; do sleep 2; done
+
+
+        ldapadd -x -H ldap://openldap -D "cn=admin,dc=example,dc=org" -w adminpassword -f /seed.ldif || true
+
+
+    volumes:
+
+
+      - ./deploy/sso/ldap/50-hermitix-orbit.ldif:/seed.ldif:ro
+
+
+
+
+
+  keycloak:
+
+
+    image: quay.io/keycloak/keycloak:latest
+
+
+    profiles: ["sso"]
+
+
+    restart: unless-stopped
+
+
+    # start-dev + 导入 realm；开发态即可，不需要数据库
+
+
+    command: ["start-dev", "--import-realm"]
+
+
+    environment:
+
+
+      KC_BOOTSTRAP_ADMIN_USERNAME: "admin"
+
+
+      KC_BOOTSTRAP_ADMIN_PASSWORD: "admin"
+
+
+      KC_HTTP_PORT: "8080"
+
+
+    volumes:
+
+
+      - ./deploy/sso/keycloak-realm.json:/opt/keycloak/data/import/hermitix-orbit-realm.json:ro
+
+
+    ports:
+
+
+      # 宿主 8081 以免与应用（8080）冲突；平台侧 OIDC 端点填 http://localhost:8081/realms/hermitix-orbit/...
+
+
+      - "${KEYCLOAK_PORT:-8081}:8080"
+
+
+
+
+
+volumes:
+
+
+  hermitix-orbit-db:
+
+
+  hermitix-orbit-files:
+
+
+  hermitix-orbit-prometheus:
+
+
+  hermitix-orbit-grafana:
+
+
+  hermitix-orbit-influx:
+
+
+  hermitix-orbit-kafka:
+
+

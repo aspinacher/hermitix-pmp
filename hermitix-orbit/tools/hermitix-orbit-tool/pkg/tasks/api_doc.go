@@ -103,7 +103,7 @@ func runAPIDoc(opts []config.Option, args []string) error {
 }
 
 // ensurePluginArtifactsFresh 确认**每个插件的产物不比它的清单旧**（`target/plugins/<id>.jar` vs
-// `app/plugins/<id>/plugin.json`）。
+// `app/modules/<id>/plugin.json`）。
 //
 // 为什么需要：api_doc 的路由表来自**运行时**——跑的是 `target/hermitix-orbit.jar` + `target/plugins/*.jar`。
 // 改了 `plugin.json` 却没 `build_plugin` 时，导出的是**旧路由表**：已删的路由被写回文档、新加的漏掉，

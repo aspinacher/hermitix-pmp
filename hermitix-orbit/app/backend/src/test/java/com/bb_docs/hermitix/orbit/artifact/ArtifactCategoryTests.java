@@ -42,7 +42,7 @@ class ArtifactCategoryTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("artifact.category.list")) {
             SqlCatalog.loadText("artifact", Files.readString(
-                    Path.of("app/plugins/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("artifact-category-test");
         PlatformConfig config = new PlatformConfig();
@@ -54,7 +54,7 @@ class ArtifactCategoryTests {
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/artifact/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/artifact/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

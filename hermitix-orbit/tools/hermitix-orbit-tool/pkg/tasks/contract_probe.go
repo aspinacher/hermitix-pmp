@@ -39,7 +39,7 @@ var probeBranches = map[string]struct {
 	"main": {
 		Ref:      "origin/main",
 		OpenAPI:  []string{"docs/06_接口参考/openapi.json", "docs/openapi.json"},
-		SQLRoots: []string{"app/plugins/*/sql/*.sql"},
+		SQLRoots: []string{"app/modules/*/sql/*.sql"},
 	},
 	"go": {
 		Ref:      "origin/feature/go-refactor",
@@ -50,7 +50,7 @@ var probeBranches = map[string]struct {
 		Ref:      "origin/feature/rust-refactor",
 		// openapi.json 是同步过的那份；openapi-rust.json 是同分支旧导出，只作兜底，别放前面。
 		OpenAPI:  []string{"docs/openapi.json", "docs/openapi-rust.json"},
-		SQLRoots: []string{"app/plugins/*/sql/*.sql"},
+		SQLRoots: []string{"app/modules/*/sql/*.sql"},
 	},
 }
 
@@ -81,7 +81,7 @@ func probeGitFiles(ref string) []string {
 	return strings.Split(strings.TrimRight(string(out), "\n"), "\n")
 }
 
-// probeGlob 把 python 风格 glob（app/plugins/*/sql/*.sql）编译成正则（与原版同口径：段间 .*?）。
+// probeGlob 把 python 风格 glob（app/modules/*/sql/*.sql）编译成正则（与原版同口径：段间 .*?）。
 func probeGlob(pattern string) *regexp.Regexp {
 	parts := strings.Split(pattern, "*")
 	for i, p := range parts {
@@ -133,7 +133,7 @@ func probeSQLKeys(ref string, files []string, roots []string) map[string]bool {
 
 func probeTables(ref string, files []string) map[string]bool {
 	tables := map[string]bool{}
-	for _, pattern := range []string{"app/plugins/*/db/schema-*.sql", "go/plugins/*/db/schema-*.sql"} {
+	for _, pattern := range []string{"app/modules/*/db/schema-*.sql", "go/plugins/*/db/schema-*.sql"} {
 		re := probeGlob(pattern)
 		for _, path := range files {
 			if !re.MatchString(path) {

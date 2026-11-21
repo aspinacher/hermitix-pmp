@@ -5,7 +5,7 @@
 ## 这是什么
 
 平台以「内核最小化 + 插件承载业务」为边界：内核只保留身份/工作空间/消息/看板/策略引擎等
-平台壳能力，业务能力（缺陷、看板、性能、文档、知识库…）全部住在 `app/plugins/` 下的 24 个插件里，
+平台壳能力，业务能力（缺陷、看板、性能、文档、知识库…）全部住在 `app/modules/` 下的 24 个插件里，
 运行期可启用/禁用/热加载。
 
 ## 技术栈
@@ -35,7 +35,7 @@ mvnw.cmd test
 | 目录 | 内容 |
 |---|---|
 | `app/backend/` | 内核（认证/工作空间/消息/看板/策略引擎/数据层） |
-| `app/plugins/` | 24 业务插件（各自 api/pages/permissions/db/migration/sql） |
+| `app/modules/` | 24 业务插件（各自 api/pages/permissions/db/migration/sql） |
 | `app/frontend/` | 前端工程（构建产物出库，deploy 挂载） |
 | `tools/hermitix-orbit-tool/` | Go 工具链（deploy/smoke/compliance/doc_lint/seed_demo） |
 | `docs/` | 设计/决策/规范/过程/参考（`00_索引` 入口） |

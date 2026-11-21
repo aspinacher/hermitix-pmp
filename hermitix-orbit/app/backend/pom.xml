@@ -546,10 +546,10 @@
             <!--
 
 
-              Java 插件（Phase 2 起）：把 `app/plugins/<id>` 作为**额外源码根**编译进来，
+              Java 插件（Phase 2 起）：把 `app/modules/<id>` 作为**额外源码根**编译进来，
 
 
-              使开发/测试态（PLUGIN_DIR=app/plugins）能直接用应用类加载器加载其处理器类
+              使开发/测试态（PLUGIN_DIR=app/modules）能直接用应用类加载器加载其处理器类
 
 
               （清单 `api[].handler`）；产物态再用 build_plugin 任务打成 `<id>.jar`。
@@ -600,82 +600,82 @@
                             <sources>
 
 
-                                <source>${project.basedir}/../../app/plugins/report</source>
+                                <source>${project.basedir}/../../app/modules/report</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/executor</source>
+                                <source>${project.basedir}/../../app/modules/executor</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/spec-automation</source>
+                                <source>${project.basedir}/../../app/modules/spec-automation</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/spec-frontend</source>
+                                <source>${project.basedir}/../../app/modules/spec-frontend</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/spec-security</source>
+                                <source>${project.basedir}/../../app/modules/spec-security</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/testcase</source>
+                                <source>${project.basedir}/../../app/modules/testcase</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/plan</source>
+                                <source>${project.basedir}/../../app/modules/plan</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/notification</source>
+                                <source>${project.basedir}/../../app/modules/notification</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/defect</source>
+                                <source>${project.basedir}/../../app/modules/defect</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/rbac</source>
+                                <source>${project.basedir}/../../app/modules/rbac</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/project-board</source>
+                                <source>${project.basedir}/../../app/modules/project-board</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/audit</source>
+                                <source>${project.basedir}/../../app/modules/audit</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/spec-performance</source>
+                                <source>${project.basedir}/../../app/modules/spec-performance</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/note</source>
+                                <source>${project.basedir}/../../app/modules/note</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/docs</source>
+                                <source>${project.basedir}/../../app/modules/docs</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/mock</source>
+                                <source>${project.basedir}/../../app/modules/mock</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/chaos</source>
+                                <source>${project.basedir}/../../app/modules/chaos</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/replay</source>
+                                <source>${project.basedir}/../../app/modules/replay</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/precise</source>
+                                <source>${project.basedir}/../../app/modules/precise</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/ops</source>
+                                <source>${project.basedir}/../../app/modules/ops</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/daily</source>
+                                <source>${project.basedir}/../../app/modules/daily</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/knowledge</source>
+                                <source>${project.basedir}/../../app/modules/knowledge</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/diagnosis</source>
+                                <source>${project.basedir}/../../app/modules/diagnosis</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/policy</source>
+                                <source>${project.basedir}/../../app/modules/policy</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/artifact</source>
+                                <source>${project.basedir}/../../app/modules/artifact</source>
 
 
-                                <source>${project.basedir}/../../app/plugins/dataset</source>
+                                <source>${project.basedir}/../../app/modules/dataset</source>
 
 
                             </sources>
@@ -733,7 +733,7 @@
                     <!-- M2-3 聚合模块（S-312）：目录插件处理器经应用类加载器装载——聚合后类在 delivery 模块自己的
                          target/classes 里，surefire 类路径补上它（路径引用不构成 Maven 依赖，无 reactor 环）。 -->
                     <additionalClasspathElements>
-                        <additionalClasspathElement>${project.basedir}/../plugins/delivery/target/classes</additionalClasspathElement>
+                        <additionalClasspathElement>${project.basedir}/../modules/delivery/target/classes</additionalClasspathElement>
                     </additionalClasspathElements>
 
 

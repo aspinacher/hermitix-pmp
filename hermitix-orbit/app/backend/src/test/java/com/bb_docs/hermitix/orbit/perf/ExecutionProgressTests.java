@@ -44,7 +44,7 @@ class ExecutionProgressTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("spec-performance.execution.getForProgress")) {
             SqlCatalog.loadText("spec-performance", Files.readString(
-                    Path.of("app/plugins/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("execution-progress-test");
         PlatformConfig config = new PlatformConfig();
@@ -53,7 +53,7 @@ class ExecutionProgressTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

@@ -10,7 +10,7 @@
 #   hermitix-orbit-tool build_plugin   → target/plugins/<id>.jar
 # 然后：docker build -t hermitix-orbit .
 #
-# 产出的镜像里：应用 jar 只带后端（前端经 compose 卷挂 target/frontend-dist，S-232 P1），插件包在 /app/plugins。
+# 产出的镜像里：应用 jar 只带后端（前端经 compose 卷挂 target/frontend-dist，S-232 P1），插件包在 /app/modules。
 
 FROM oraclelinux:9-slim
 
@@ -23,13 +23,13 @@ WORKDIR /app
 # 用 `hermitix-orbit-*.jar` 通配是匹配不到的。
 COPY target/hermitix-orbit.jar /app/app.jar
 # 插件目录随镜像分发；启动时由插件运行时扫描加载
-COPY target/plugins /app/plugins
+COPY target/plugins /app/modules
 # **不随镜像带挡板服务**：挡板是独立项目 disguiser（gitee.com/aspinacher/disguiser），
 # 平台只负责把它的 fat jar 作为**制品**下发（见《用户手册/运维中心》「制品 → 组件模板 →
 # 部署 → 交易配置」）。挡板要跑在自己的容器/进程里，由运维中心按需拉起，不进应用镜像。
 
 ENV JAVA_OPTS="" \
-    PLUGIN_DIR=/app/plugins
+    PLUGIN_DIR=/app/modules
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=5 \

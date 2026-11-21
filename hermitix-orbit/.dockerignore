@@ -27,7 +27,7 @@ tools
 
 ### 源码：镜像不构建，一律不进上下文 ###
 app/backend/src
-app/plugins
+app/modules
 services/agent/src
 services/agent/pom.xml
 

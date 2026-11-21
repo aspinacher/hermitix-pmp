@@ -41,7 +41,7 @@ class OpsPoolP5Tests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("pool.list")) {
             SqlCatalog.loadText("ops", Files.readString(
-                    Path.of("app/plugins/ops/sql/ops.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/ops/sql/ops.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("ops-pool-p5-test");
         PlatformConfig config = new PlatformConfig();
@@ -50,18 +50,18 @@ class OpsPoolP5Tests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         // S-234 P6 池侧：在用反查读 perf（场景绑定）与 mock（实例挂池）→ 两域 schema 与 SQL 也要装。
         // **按源分别守卫**（各自查一个代表 key）：合起来守卫会让「另一个测试类已 load 过 mock、
         // 但 perf 的代表 key 不在」时走进来重 load mock → SqlCatalog 撞「key 重复」（2026-11-12
         // 全量 mvn test 实测的顺序依赖错；单独跑不撞，故一直藏着）。
         if (!SqlCatalog.keys().contains("spec-performance.poolRef.usagesByPool")) {
             SqlCatalog.loadText("spec-performance", Files.readString(
-                    Path.of("app/plugins/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
         }
         if (!SqlCatalog.keys().contains("mock.instance.list")) {
             SqlCatalog.loadText("mock", Files.readString(
-                    Path.of("app/plugins/mock/sql/mock.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/mock/sql/mock.sql"), StandardCharsets.UTF_8));
         }
         // 两源都必须真装上（守卫 key 若因 SQL 改名漂移而失效，这里立刻红，不拖到 SQL 调用才 panic）
         assertTrue(SqlCatalog.keys().contains("mock.instance.list"),
@@ -69,9 +69,9 @@ class OpsPoolP5Tests {
         assertTrue(SqlCatalog.keys().contains("spec-performance.poolRef.usagesByPool"),
                 "spec-performance SQL 目录应已载入（代表 key spec-performance.poolRef.usagesByPool）");
         database.runScript(Files.readString(
-                Path.of("app/plugins/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/mock/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/mock/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

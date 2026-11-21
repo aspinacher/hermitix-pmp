@@ -45,7 +45,7 @@ class MockTxnPackageTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("mock.instance.list")) {
             SqlCatalog.loadText("mock", Files.readString(
-                    Path.of("app/plugins/mock/sql/mock.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/mock/sql/mock.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("mock-package-test");
         PlatformConfig config = new PlatformConfig();
@@ -54,7 +54,7 @@ class MockTxnPackageTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/mock/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/mock/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

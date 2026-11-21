@@ -128,7 +128,7 @@ type routeTemplate struct {
 func checkFrontendAPIScope() report.Result {
 	label := "前端接口作用域与清单声明一致（宿主补前缀后路由得到）"
 	root := RepoRoot()
-	entries, err := filepath.Glob(filepath.Join(root, "app", "plugins", "*", "module.json"))
+	entries, err := filepath.Glob(filepath.Join(root, "app", "modules", "*", "module.json"))
 	if err != nil || len(entries) == 0 {
 		return report.Check(label, true, "没找到插件清单，跳过")
 	}
@@ -170,7 +170,7 @@ func checkFrontendAPIScope() report.Result {
 
 	var problems []string
 	checked := 0
-	frontendRoot := filepath.Join(root, "app", "plugins")
+	frontendRoot := filepath.Join(root, "app", "modules")
 	_ = filepath.Walk(frontendRoot, func(path string, info os.FileInfo, err error) error {
 		if err != nil || info.IsDir() {
 			return nil

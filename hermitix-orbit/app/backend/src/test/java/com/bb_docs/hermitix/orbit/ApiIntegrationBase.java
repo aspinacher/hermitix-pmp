@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * **插件全量**黑盒集成的公共基座：真起端口 + 装载**真实插件目录**（`app/plugins`，宿主一并编译到
+ * **插件全量**黑盒集成的公共基座：真起端口 + 装载**真实插件目录**（`app/modules`，宿主一并编译到
  * `target/classes`，源目录插件的类走应用类加载器），把各插件的**集合级接口**打一遍——这是覆盖率的主杠杆：
  * 一次就把路由 / 认证 / 权限 / 项目解析 / 统一信封 + 各处理器与 SQL 全都跑起来。
  *
@@ -68,9 +68,9 @@ public abstract class ApiIntegrationBase {
             "/scenarios", "/files", "/perf-settings", "/executions", "/perf-plans", "/report-templates",
               "/monitor-topology", "/reports");
 
-    /** 起一次应用（独立临时 SQLite + 真实 `app/plugins`）+ 建管理员 / 系统 / 项目，供整个测试类共用。 */
+    /** 起一次应用（独立临时 SQLite + 真实 `app/modules`）+ 建管理员 / 系统 / 项目，供整个测试类共用。 */
     protected static void boot() throws Exception {
-        boot(Path.of("app/plugins").toAbsolutePath(), null);
+        boot(Path.of("app/modules").toAbsolutePath(), null);
     }
 
     /** 同上，但插件目录可指定（如安装/卸载用例用**临时目录**，避免写进版本库里的 plugins-src）。 */

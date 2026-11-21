@@ -42,7 +42,7 @@ class OpsSupportHelpersTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("node.list")) {
             SqlCatalog.loadText("ops", Files.readString(
-                    Path.of("app/plugins/ops/sql/ops.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/ops/sql/ops.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("ops-helpers-test");
         workRoot = root.resolve("work");
@@ -52,12 +52,12 @@ class OpsSupportHelpersTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         // S-309 R5-3：executor V1（executor_node）→ 资源模型 V2（ops_resource）——resolveTargets 读资源
         database.runScript(Files.readString(
-                Path.of("app/plugins/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/executor/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V2__resource_model.sql"), StandardCharsets.UTF_8));
         // 解释器清单**数据化**（S-227）：执行链按表里的**命令模板**起进程 ⇒ 先把内置解释器种上。
         OpsInterpreterHandler.seedBuiltin(new ScriptContext(db));
     }

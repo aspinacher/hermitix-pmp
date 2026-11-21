@@ -29,7 +29,7 @@ app:
 # 注意：本工具的 YAML 解析器只认两级 `key: value`，列表一律写成**逗号分隔字符串**。
 project:
   # 插件源码目录（相对仓库根，逗号分隔）。换到没有插件机制的项目就留空
-  pluginDirs: "app/plugins"
+  pluginDirs: "app/modules"
 
 smoke:
   defaultPort: 18082

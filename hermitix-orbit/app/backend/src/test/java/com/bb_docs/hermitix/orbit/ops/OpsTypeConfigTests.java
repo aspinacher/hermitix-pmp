@@ -55,7 +55,7 @@ class OpsTypeConfigTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("deviceType.list")) {
             SqlCatalog.loadText("ops", Files.readString(
-                    Path.of("app/plugins/ops/sql/ops.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/ops/sql/ops.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("ops-type-config-test");
         PlatformConfig config = new PlatformConfig();
@@ -64,7 +64,7 @@ class OpsTypeConfigTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/ops/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

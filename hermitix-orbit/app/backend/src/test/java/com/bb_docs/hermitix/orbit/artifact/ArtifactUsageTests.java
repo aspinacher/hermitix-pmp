@@ -60,7 +60,7 @@ class ArtifactUsageTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("artifact.list")) {
             SqlCatalog.loadText("artifact", Files.readString(
-                    Path.of("app/plugins/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/artifact/sql/artifact.sql"), StandardCharsets.UTF_8));
         }
         if (!SqlCatalog.keys().contains("kernel.config.get")) {
             SqlCatalog.loadText("kernel", Files.readString(
@@ -75,7 +75,7 @@ class ArtifactUsageTests {
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/plugins/artifact/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/artifact/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         store = new LocalFileStore(root.resolve("blobs").toString());
         router = new Router();
         new ArtifactHandler().register(router);

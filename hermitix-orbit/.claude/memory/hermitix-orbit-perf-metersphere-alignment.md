@@ -17,6 +17,6 @@ metadata:
    「场景列表」点行 → **同页切到「场景设计」**（不跳路由），独立路由 `/perf/scenario/:id` 仍保留供深链。
 
 **How to apply**：改性能测试页面/字段前先问「MeterSphere 是这么做的吗」；**别往场景实体加压力参数**
-（加到线程组）、别把编辑页塞回抽屉。菜单名保持四字，见 [[autonomy-when-to-decide]]。前端在 `app/plugins/spec-performance/frontend/src/`。
+（加到线程组）、别把编辑页塞回抽屉。菜单名保持四字，见 [[autonomy-when-to-decide]]。前端在 `app/modules/spec-performance/frontend/src/`。
 
 关联：[[autonomy-when-to-decide]]、[[hermitix-orbit-plugin-system]]。

@@ -48,7 +48,7 @@ class PerfSettingsTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("spec-performance.config.update")) {
             SqlCatalog.loadText("spec-performance", Files.readString(
-                    Path.of("app/plugins/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("perf-settings-test");
         PlatformConfig config = new PlatformConfig();

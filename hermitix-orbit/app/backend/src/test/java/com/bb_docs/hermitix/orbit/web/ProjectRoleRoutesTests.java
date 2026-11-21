@@ -83,7 +83,7 @@ class ProjectRoleRoutesTests {
         PluginRegistry registry = new PluginRegistry(new SystemConfigStore(database),
                 new MenuConfigStore(database), true);
         PluginManifest manifest = new ObjectMapper().readValue(
-                Path.of("app/plugins/delivery/module.json").toFile(), PluginManifest.class);
+                Path.of("app/modules/delivery/module.json").toFile(), PluginManifest.class);
         PluginLoader.LoadedPlugin loaded = new PluginLoader.LoadedPlugin();
         loaded.manifest = manifest;
         registry.register(loaded);

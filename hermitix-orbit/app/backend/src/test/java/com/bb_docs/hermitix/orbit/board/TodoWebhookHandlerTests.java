@@ -45,7 +45,7 @@ class TodoWebhookHandlerTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("project-board.webhookRecord.insert")) {
             SqlCatalog.loadText("project-board", Files.readString(
-                    Path.of("app/plugins/project-board/sql/project-board.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/project-board/sql/project-board.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("todo-webhook-handler-test");
         PlatformConfig config = new PlatformConfig();
@@ -54,7 +54,7 @@ class TodoWebhookHandlerTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/project-board/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/project-board/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
 
     @AfterAll

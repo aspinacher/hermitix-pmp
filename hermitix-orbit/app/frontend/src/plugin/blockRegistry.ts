@@ -14,7 +14,7 @@ import type { PluginPageComponent } from '@hermitix-orbit/plugin-ui'
  * 块跟着版面走。分两张表，权限过滤、错误提示都能各说各话。</p>
  */
 const modules = import.meta.glob<{ default: PluginBlocks }>(
-  '../../../../app/plugins/*/frontend/src/blocks.ts',
+  '../../../../app/modules/*/frontend/src/blocks.ts',
   { eager: true },
 )
 
@@ -28,7 +28,7 @@ export const pluginBlocks: PluginBlocks = Object.assign(
  * 取块 key 对应的组件。
  *
  * <p>返回 {@code undefined} 说明**该块的前端没随本次构建打包**——典型情形是插件在运行期被装上，
- * 但它的前端源码不在本次构建的 {@code app/plugins/} 里。界面要给一条明确提示，而不是白屏。</p>
+ * 但它的前端源码不在本次构建的 {@code app/modules/} 里。界面要给一条明确提示，而不是白屏。</p>
  */
 export function resolvePluginBlock(key: string): PluginPageComponent | undefined {
   return pluginBlocks[key]

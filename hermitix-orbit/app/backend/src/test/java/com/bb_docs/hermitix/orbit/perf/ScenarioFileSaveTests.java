@@ -42,7 +42,7 @@ class ScenarioFileSaveTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("spec-performance.scenarioFile.editInfo")) {
             SqlCatalog.loadText("spec-performance", Files.readString(
-                    Path.of("app/plugins/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("file-save-test");
         PlatformConfig config = new PlatformConfig();
@@ -51,7 +51,7 @@ class ScenarioFileSaveTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         files = new LocalFileStore(root.resolve("store").toString());
     }
 

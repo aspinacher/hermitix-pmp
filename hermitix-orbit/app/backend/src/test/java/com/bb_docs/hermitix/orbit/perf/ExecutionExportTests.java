@@ -50,7 +50,7 @@ class ExecutionExportTests {
     static void openDatabase() throws Exception {
         if (!SqlCatalog.keys().contains("spec-performance.execution.getRaw")) {
             SqlCatalog.loadText("spec-performance", Files.readString(
-                    Path.of("app/plugins/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/spec-performance/sql/spec-performance.sql"), StandardCharsets.UTF_8));
         }
         Path root = TestTemp.dir("execution-export-test");
         uploadRoot = root.resolve("uploads");
@@ -60,7 +60,7 @@ class ExecutionExportTests {
         database = new Database(config);
         db = new DataAccess(database);
         database.runScript(Files.readString(
-                Path.of("app/plugins/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
         files = new LocalFileStore(uploadRoot.toString());
     }
 

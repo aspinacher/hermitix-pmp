@@ -28,7 +28,7 @@ class ApiIntegrationStaticTests extends ApiIntegrationBase {
         Files.writeString(webDir.resolve("index.html"), "<!doctype html><title>Hermitix SPA</title>");
         Path assets = Files.createDirectories(webDir.resolve("assets"));
         Files.writeString(assets.resolve("app-abc123.css"), "body{}");
-        boot(Path.of("app/plugins").toAbsolutePath(), webDir.toString());
+        boot(Path.of("app/modules").toAbsolutePath(), webDir.toString());
     }
 
     @AfterAll
