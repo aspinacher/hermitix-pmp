@@ -222,6 +222,36 @@ func runOpsPipelineChecks(c *Checks, localID, actionID int64) {
 		c.get(fmt.Sprintf("/api/v1/ops/pipelines/%d/runs", pipelineID)), 0)
 	c.truthy("编排运行历史可查", len(runs) >= 1, fmt.Sprintf("共 %d 次", len(runs)))
 
+
+	// ── S-309 R3-4：统一资源 API 可见性——旧端点建的编排/动作/运行，在资源模型里看得见 ──
+	// R5 删旧端点前的护栏：编排、动作、运行三类都经 /ops/resources/{plural} 读一遍，
+	// 核对 kind/name/spec 落位（spec 是 JSON 串，字符串包含即可，不必解 JSON）。
+	resPipelines := c.expectList("GET /api/v1/ops/resources/pipelines（资源可见）",
+		c.get("/api/v1/ops/resources/pipelines"), 0)
+	resPipe := findWhere(resPipelines, func(row map[string]any) bool {
+		return stringValue(row["name"]) == c.entity("ops.pipeline")
+	})
+	c.truthy("编排以 Pipeline 资源落位（统一 API 可见）", resPipe != nil,
+		fmt.Sprintf("共 %d 条编排资源", len(resPipelines)))
+	if resPipe != nil {
+		c.truthy("编排资源 spec.steps 含动作引用（JSON 串落位）",
+			strings.Contains(strings.ReplaceAll(stringValue(resPipe["spec"]), "\\\"", "\""), fmt.Sprintf("\"actionId\":%d", actionID)),
+			"")
+	}
+	resRuns := c.expectList("GET /api/v1/ops/resources/runs（运行可见）",
+		c.get("/api/v1/ops/resources/runs"), 0)
+	runSeen := false
+	for _, row := range resRuns {
+		if strings.Contains(stringValue(row["spec"]), fmt.Sprintf("\"pipelineId\":%d", pipelineID)) {
+			runSeen = true
+		}
+	}
+	c.truthy("运行以 Run 资源落位（统一 API 可见）", runSeen,
+		fmt.Sprintf("共 %d 条运行资源", len(resRuns)))
+	resActions := c.expectList("GET /api/v1/ops/resources/actiontemplates（动作可见）",
+		c.get("/api/v1/ops/resources/actiontemplates"), 0)
+	c.truthy("动作以 ActionTemplate 资源落位（统一 API 可见）", len(resActions) >= 1,
+		fmt.Sprintf("共 %d 条动作资源", len(resActions)))
 	// 失败语义：命令非零退出 → 该步 FAILED，且默认 STOP 让后续步骤 SKIPPED
 	bad := c.postExpect("POST /api/v1/ops/actions（必失败）", "/api/v1/ops/actions", map[string]any{
 		"name": c.entity("ops.badActionName"), "kind": "COMMAND",
