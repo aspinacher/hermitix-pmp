@@ -523,6 +523,70 @@
       "icon": "FlagOutlined",
       "order": 45,
       "path": "/lifecycle/charters"
+    },
+    {
+      "key": "lifecycle-requirements",
+      "title": "需求与RTM",
+      "icon": "UnorderedListOutlined",
+      "order": 46,
+      "path": "/lifecycle/requirements",
+      "permission": "lifecycle:req"
+    },
+    {
+      "key": "lifecycle-reviews",
+      "title": "设计评审",
+      "icon": "AuditOutlined",
+      "order": 47,
+      "path": "/lifecycle/reviews",
+      "permission": "lifecycle:review"
+    },
+    {
+      "key": "lifecycle-releases",
+      "title": "发布管理",
+      "icon": "ThunderboltOutlined",
+      "order": 48,
+      "path": "/lifecycle/releases",
+      "permission": "lifecycle:release"
+    },
+    {
+      "key": "lifecycle-acceptances",
+      "title": "验收单",
+      "icon": "SafetyCertificateOutlined",
+      "order": 49,
+      "path": "/lifecycle/acceptances",
+      "permission": "lifecycle:accept"
+    },
+    {
+      "key": "lifecycle-sprints",
+      "title": "迭代与工时",
+      "icon": "ClockCircleOutlined",
+      "order": 50,
+      "path": "/lifecycle/sprints",
+      "permission": "lifecycle:sprint"
+    },
+    {
+      "key": "lifecycle-riskchange",
+      "title": "风险与变更",
+      "icon": "SafetyOutlined",
+      "order": 51,
+      "path": "/lifecycle/riskchange",
+      "permission": "lifecycle:risk"
+    },
+    {
+      "key": "lifecycle-dutyevent",
+      "title": "值班与事件",
+      "icon": "TeamOutlined",
+      "order": 52,
+      "path": "/lifecycle/dutyevent",
+      "permission": "lifecycle:duty"
+    },
+    {
+      "key": "lifecycle-retros",
+      "title": "复盘",
+      "icon": "HistoryOutlined",
+      "order": 53,
+      "path": "/lifecycle/retros",
+      "permission": "lifecycle:retro"
     }
   ],
   "frontend": {
@@ -541,6 +605,68 @@
         "title": "立项单详情",
         "permission": "lifecycle:charter",
         "platform": true
+      },
+      {
+        "key": "requirement.list",
+        "path": "/lifecycle/requirements",
+        "title": "需求与RTM",
+        "icon": "UnorderedListOutlined",
+        "permission": "lifecycle:req"
+      },
+      {
+        "key": "rtm.view",
+        "path": "/lifecycle/rtm",
+        "title": "RTM 矩阵",
+        "permission": "lifecycle:req"
+      },
+      {
+        "key": "review.list",
+        "path": "/lifecycle/reviews",
+        "title": "设计评审与基线",
+        "icon": "AuditOutlined",
+        "permission": "lifecycle:review"
+      },
+      {
+        "key": "release.list",
+        "path": "/lifecycle/releases",
+        "title": "发布与检查单",
+        "icon": "ThunderboltOutlined",
+        "permission": "lifecycle:release"
+      },
+      {
+        "key": "acceptance.list",
+        "path": "/lifecycle/acceptances",
+        "title": "验收单",
+        "icon": "SafetyCertificateOutlined",
+        "permission": "lifecycle:accept"
+      },
+      {
+        "key": "sprint.board",
+        "path": "/lifecycle/sprints",
+        "title": "迭代与工时",
+        "icon": "ClockCircleOutlined",
+        "permission": "lifecycle:sprint"
+      },
+      {
+        "key": "riskchange.board",
+        "path": "/lifecycle/riskchange",
+        "title": "风险与变更",
+        "icon": "SafetyOutlined",
+        "permission": "lifecycle:risk"
+      },
+      {
+        "key": "dutyevent.board",
+        "path": "/lifecycle/dutyevent",
+        "title": "值班与事件",
+        "icon": "TeamOutlined",
+        "permission": "lifecycle:duty"
+      },
+      {
+        "key": "retro.board",
+        "path": "/lifecycle/retros",
+        "title": "复盘",
+        "icon": "HistoryOutlined",
+        "permission": "lifecycle:retro"
       }
     ]
   },
