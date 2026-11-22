@@ -809,7 +809,9 @@ order by engine_code, version
 
 -- name: spec-performance.engine.pack.byToken
 -- anonymous download (31-jue #2: pack carries its own token; target curls without login)
-select id, engine_code, version, filename, store_key, download_token from engine_pack
+-- S-317：store_key 要带 "storeKey" 别名（与 pack.get 同形）——handler 按驼峰键取，
+-- 裸列名回 "store_key"，row.get("storeKey") 恒为 null ⇒ 匿名下载口永远「文件不存在」。
+select id, engine_code, version, filename, store_key as "storeKey", download_token from engine_pack
  where download_token = ? limit 1
 
 -- name: spec-performance.engine.pack.get

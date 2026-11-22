@@ -168,7 +168,10 @@ public class OpsResourceHandler implements ApiHandler {
             json = new String(bytes, java.nio.charset.StandardCharsets.UTF_8);
         }
         try {
-            return JSON.readValue(String.valueOf(json), Map.class);
+            // S-316：JSON 文本 "null"（labels 为 NULL 的行）readValue 回 null——直接返回会让
+            // matchLabels 的 labels.get 抛 NPE；按「没设」回落空表（K8s 语义：无标签不匹配选择器）。
+            Object parsed = JSON.readValue(String.valueOf(json), Map.class);
+            return parsed instanceof Map<?, ?> map ? map : Map.of();
         } catch (Exception e) {
             return Map.of();
         }
