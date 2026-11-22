@@ -52,6 +52,30 @@
       "parent": null,
       "sort": 54,
       "description": "变更申请与批/拒"
+    },
+    {
+      "code": "lifecycle:release",
+      "name": "发布与检查单",
+      "type": "MENU",
+      "parent": null,
+      "sort": 55,
+      "description": "发布计划与上线检查单"
+    },
+    {
+      "code": "lifecycle:duty",
+      "name": "运维值班",
+      "type": "MENU",
+      "parent": null,
+      "sort": 56,
+      "description": "值班排班与联系"
+    },
+    {
+      "code": "lifecycle:event",
+      "name": "运维事件",
+      "type": "MENU",
+      "parent": null,
+      "sort": 57,
+      "description": "事件登记与节点流转"
     }
   ],
   "api": [
@@ -318,6 +342,84 @@
       "path": "/api/v1/projects/{projectSlug}/{workType}/changes/{id}",
       "handler": "com.bb_docs.hermitix.orbit.lifecycle.ChangeHandler",
       "permission": "lifecycle:change"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/releases",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ReleaseHandler",
+      "permission": "lifecycle:release"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/releases",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ReleaseHandler",
+      "permission": "lifecycle:release"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/releases/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ReleaseHandler",
+      "permission": "lifecycle:release"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/releases/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ReleaseHandler",
+      "permission": "lifecycle:release"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/releases/{id}/checks",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ReleaseHandler",
+      "permission": "lifecycle:release"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/releases/checks/{cid}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ReleaseHandler",
+      "permission": "lifecycle:release"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/releases/{id}/finalize",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ReleaseHandler",
+      "permission": "lifecycle:release"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/duties",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.DutyHandler",
+      "permission": "lifecycle:duty"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/duties",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.DutyHandler",
+      "permission": "lifecycle:duty"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/events",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.EventHandler",
+      "permission": "lifecycle:event"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/events",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.EventHandler",
+      "permission": "lifecycle:event"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/events/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.EventHandler",
+      "permission": "lifecycle:event"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/events/{id}/transition",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.EventHandler",
+      "permission": "lifecycle:event"
     }
   ],
   "menus": [
@@ -355,7 +457,10 @@
       "lifecycle:review",
       "lifecycle:sprint",
       "lifecycle:risk",
-      "lifecycle:change"
+      "lifecycle:change",
+      "lifecycle:release",
+      "lifecycle:duty",
+      "lifecycle:event"
     ],
     "CONTRIBUTOR": [
       "lifecycle:charter",
@@ -363,7 +468,10 @@
       "lifecycle:review",
       "lifecycle:sprint",
       "lifecycle:risk",
-      "lifecycle:change"
+      "lifecycle:change",
+      "lifecycle:release",
+      "lifecycle:duty",
+      "lifecycle:event"
     ],
     "MAINTAINER": [
       "lifecycle:charter",
@@ -371,7 +479,10 @@
       "lifecycle:review",
       "lifecycle:sprint",
       "lifecycle:risk",
-      "lifecycle:change"
+      "lifecycle:change",
+      "lifecycle:release",
+      "lifecycle:duty",
+      "lifecycle:event"
     ]
   }
 }
