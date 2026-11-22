@@ -894,7 +894,12 @@ delete from perf_survey_item where survey_id = ?
 -- name: spec-performance.surveyItem.insert
 insert into perf_survey_item (survey_id, field_key, value_text, origin, origin_ref, confirmed, is_deleted, create_time, update_time)
 values (?, ?, ?, ?, ?, ?, 0, ?, ?)
-
+-- name: spec-performance.surveyRule.listEnabled
+-- 载入启用的解析规则（项目 ∪ 平台共享 project_id=0，按 order_index）——SurveyParse 用
+select id, match_kind, match_expr, target_field_key, extract, transform
+from perf_survey_rule
+where is_deleted = 0 and enabled = 1 and (project_id = ? or project_id = ?)
+order by order_index, id
 -- ============================================================
 -- S-273 引擎组件化：组件语句——list（按引擎，含平台引擎）/ upsert（幂等覆盖）/
 -- delete（软删，历史部署方案引用不清）。表 deploy_component（域泛化改名，

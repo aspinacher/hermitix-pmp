@@ -36,7 +36,7 @@ public class SurveyParse implements ApiHandler {
 
         // 载入启用的解析规则（项目 ∪ 平台，按 order_index）
         List<Map<String, Object>> rules = ctx.db.list(
-                ctx.sql("spec-performance.surveyRule.listEnabled"), Arrays.asList(projectId, projectId));
+                ctx.sql("spec-performance.surveyRule.listEnabled"), Arrays.asList(projectId, 0L));
 
         List<Map<String, Object>> previews = new ArrayList<>();
         try (XWPFDocument doc = new XWPFDocument(new ByteArrayInputStream(Base64.getDecoder().decode(b64)))) {
