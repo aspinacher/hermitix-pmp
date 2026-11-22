@@ -47,3 +47,28 @@ delete from lc_milestone where id = ? and charter_id = ?
 
 -- name: milestone.deleteAll
 delete from lc_milestone where charter_id = ?
+
+-- ---------- LC-02 干系人登记 ----------
+
+-- name: stakeholder.list
+select id, charter_id as "charterId", name, role, org, contact, concern,
+       influence, create_time as "createTime"
+from lc_stakeholder where charter_id = ? order by id
+
+-- name: stakeholder.get
+select id, charter_id as "charterId", name, role, org, contact, concern, influence
+from lc_stakeholder where id = ? and charter_id = ?
+
+-- name: stakeholder.insert
+insert into lc_stakeholder (charter_id, name, role, org, contact, concern, influence, create_time)
+values (?, ?, ?, ?, ?, ?, ?, ?)
+
+-- name: stakeholder.update
+update lc_stakeholder set name = ?, role = ?, org = ?, contact = ?, concern = ?, influence = ?
+where id = ? and charter_id = ?
+
+-- name: stakeholder.delete
+delete from lc_stakeholder where id = ? and charter_id = ?
+
+-- name: stakeholder.deleteAll
+delete from lc_stakeholder where charter_id = ?

@@ -56,6 +56,30 @@
       "path": "/api/v1/projects/{projectSlug}/{workType}/charters/{id}/milestones",
       "handler": "com.bb_docs.hermitix.orbit.lifecycle.MilestoneSync",
       "permission": "lifecycle:charter"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/charters/{id}/stakeholders",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.StakeholderHandler",
+      "permission": "lifecycle:charter"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/charters/{id}/stakeholders",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.StakeholderHandler",
+      "permission": "lifecycle:charter"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/charters/{id}/stakeholders/{sid}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.StakeholderHandler",
+      "permission": "lifecycle:charter"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/charters/{id}/stakeholders/{sid}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.StakeholderHandler",
+      "permission": "lifecycle:charter"
     }
   ],
   "menus": [
