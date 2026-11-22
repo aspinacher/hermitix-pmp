@@ -139,3 +139,45 @@ select r.id, r.code, r.title, r.priority, r.status,
        (select count(1) from lc_requirement_link k where k.requirement_id = r.id and k.target_type = 'MILESTONE') as "milestoneCount",
        (select count(1) from lc_requirement_review v where v.requirement_id = r.id) as "reviewCount"
 from lc_requirement r where r.project_id = ? order by r.code
+
+-- ---------- LC-04 设计评审与基线 ----------
+
+-- name: lcReview.list
+select id, project_id as "projectId", target_type as "targetType", target_ref as "targetRef",
+       conclusion, participants, review_date as "reviewDate", creator, create_time as "createTime",
+       (select count(1) from lc_review_opinion o where o.review_id = w.id) as "opinionCount"
+from lc_review w where w.project_id = ? order by w.id desc
+
+-- name: lcReview.get
+select id, project_id as "projectId", target_type as "targetType", target_ref as "targetRef",
+       conclusion, participants, review_date as "reviewDate", creator, create_time as "createTime"
+from lc_review where id = ? and project_id = ?
+
+-- name: lcReview.insert
+insert into lc_review (project_id, target_type, target_ref, conclusion, participants, review_date, creator, create_time)
+values (?, ?, ?, ?, ?, ?, ?, ?)
+
+-- name: lcReview.opinion.insert
+insert into lc_review_opinion (review_id, opinion_text, sort) values (?, ?, ?)
+
+-- name: lcReview.opinion.list
+select id, review_id as "reviewId", opinion_text as "opinionText", sort
+from lc_review_opinion where review_id = ? order by sort, id
+
+-- name: lcReview.opinion.deleteAll
+delete from lc_review_opinion where review_id = ?
+
+-- name: lcReview.delete
+delete from lc_review where id = ? and project_id = ?
+
+-- name: baseline.list
+select id, project_id as "projectId", target_type as "targetType", target_ref as "targetRef",
+       baseline_tag as "baselineTag", snapshot_ref as "snapshotRef", set_by as "setBy", set_at as "setAt"
+from lc_baseline where project_id = ? and target_type = ? and target_ref = ?
+order by set_at desc, id desc
+
+-- name: baseline.exists
+select id from lc_baseline where project_id = ? and target_type = ? and target_ref = ? and baseline_tag = ?
+-- name: baseline.insert
+insert into lc_baseline (project_id, target_type, target_ref, baseline_tag, snapshot_ref, set_by, set_at)
+values (?, ?, ?, ?, ?, ?, ?)

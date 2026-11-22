@@ -20,6 +20,14 @@
       "parent": null,
       "sort": 51,
       "description": "需求登记/评审与 RTM 追溯视图"
+    },
+    {
+      "code": "lifecycle:review",
+      "name": "设计评审与基线",
+      "type": "MENU",
+      "parent": null,
+      "sort": 52,
+      "description": "设计评审记录与基线标记"
     }
   ],
   "api": [
@@ -154,6 +162,48 @@
       "path": "/api/v1/projects/{projectSlug}/{workType}/rtm/export",
       "handler": "com.bb_docs.hermitix.orbit.lifecycle.RtmHandler",
       "permission": "lifecycle:req"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/reviews",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ReviewHandler",
+      "permission": "lifecycle:review"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/reviews",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ReviewHandler",
+      "permission": "lifecycle:review"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/reviews/{id}/opinions",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ReviewHandler",
+      "permission": "lifecycle:review"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/reviews/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ReviewHandler",
+      "permission": "lifecycle:review"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/reviews/{id}/opinions",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ReviewHandler",
+      "permission": "lifecycle:review"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/baselines",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.BaselineHandler",
+      "permission": "lifecycle:review"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/baselines",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.BaselineHandler",
+      "permission": "lifecycle:review"
     }
   ],
   "menus": [
@@ -187,15 +237,18 @@
   "roleGrants": {
     "VIEWER": [
       "lifecycle:charter",
-      "lifecycle:req"
+      "lifecycle:req",
+      "lifecycle:review"
     ],
     "CONTRIBUTOR": [
       "lifecycle:charter",
-      "lifecycle:req"
+      "lifecycle:req",
+      "lifecycle:review"
     ],
     "MAINTAINER": [
       "lifecycle:charter",
-      "lifecycle:req"
+      "lifecycle:req",
+      "lifecycle:review"
     ]
   }
 }
