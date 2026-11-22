@@ -28,6 +28,30 @@
       "parent": null,
       "sort": 52,
       "description": "设计评审记录与基线标记"
+    },
+    {
+      "code": "lifecycle:sprint",
+      "name": "工时与迭代",
+      "type": "MENU",
+      "parent": null,
+      "sort": 53,
+      "description": "迭代定义/工时登记/进度视图"
+    },
+    {
+      "code": "lifecycle:risk",
+      "name": "风险登记",
+      "type": "MENU",
+      "parent": null,
+      "sort": 54,
+      "description": "风险登记与三态流转"
+    },
+    {
+      "code": "lifecycle:change",
+      "name": "变更登记",
+      "type": "MENU",
+      "parent": null,
+      "sort": 54,
+      "description": "变更申请与批/拒"
     }
   ],
   "api": [
@@ -204,6 +228,96 @@
       "path": "/api/v1/projects/{projectSlug}/{workType}/baselines",
       "handler": "com.bb_docs.hermitix.orbit.lifecycle.BaselineHandler",
       "permission": "lifecycle:review"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/sprints",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.SprintHandler",
+      "permission": "lifecycle:sprint"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/sprints",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.SprintHandler",
+      "permission": "lifecycle:sprint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/sprints/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.SprintHandler",
+      "permission": "lifecycle:sprint"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/sprints/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.SprintHandler",
+      "permission": "lifecycle:sprint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/sprints/{id}/timesheets",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.TimesheetHandler",
+      "permission": "lifecycle:sprint"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/sprints/{id}/timesheets",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.TimesheetHandler",
+      "permission": "lifecycle:sprint"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/sprints/{id}/timesheets/{tid}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.TimesheetHandler",
+      "permission": "lifecycle:sprint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/sprints/{id}/progress",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.SprintProgressHandler",
+      "permission": "lifecycle:sprint"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/risks",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RiskHandler",
+      "permission": "lifecycle:risk"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/risks",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RiskHandler",
+      "permission": "lifecycle:risk"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/risks/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RiskHandler",
+      "permission": "lifecycle:risk"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/changes",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ChangeHandler",
+      "permission": "lifecycle:change"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/changes",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ChangeHandler",
+      "permission": "lifecycle:change"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/changes/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ChangeHandler",
+      "permission": "lifecycle:change"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/changes/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.ChangeHandler",
+      "permission": "lifecycle:change"
     }
   ],
   "menus": [
@@ -238,17 +352,26 @@
     "VIEWER": [
       "lifecycle:charter",
       "lifecycle:req",
-      "lifecycle:review"
+      "lifecycle:review",
+      "lifecycle:sprint",
+      "lifecycle:risk",
+      "lifecycle:change"
     ],
     "CONTRIBUTOR": [
       "lifecycle:charter",
       "lifecycle:req",
-      "lifecycle:review"
+      "lifecycle:review",
+      "lifecycle:sprint",
+      "lifecycle:risk",
+      "lifecycle:change"
     ],
     "MAINTAINER": [
       "lifecycle:charter",
       "lifecycle:req",
-      "lifecycle:review"
+      "lifecycle:review",
+      "lifecycle:sprint",
+      "lifecycle:risk",
+      "lifecycle:change"
     ]
   }
 }
