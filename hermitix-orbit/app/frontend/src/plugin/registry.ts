@@ -24,10 +24,16 @@ const loaders = import.meta.glob<{ default: PluginPages }>(
   '../../../../app/modules/*/frontend/src/pages.ts',
 )
 
-/** glob key → 插件 id（**按尾部路径正则提取**，不做整串全等——glob key 的规范化形态与字面 pattern 不同，S-259） */
+/**
+ * glob key → 插件 id：**按尾部路径正则提取**（不做整串全等——glob key 的规范化形态与字面
+ * pattern 不同，S-259）。规范化形态随打包器而异：rolldown-vite 把 key 规范成
+ * `../../../modules/<id>/frontend/src/pages.ts`（旧 vite 是含 `plugins` 段的形态）——
+ * 两种形态的**尾部都是 `<id>/frontend/src/pages.ts`**，故只锚尾部提取插件 id。
+ * （实测教训：此前正则要求路径含 `plugins/` 段，rolldown 升级后 key 变形 ⇒
+ * loaderByPlugin 全空 ⇒ 全部插件页面渲染「未随本次构建打包」占位。） */
 const loaderByPlugin = new Map<string, () => Promise<{ default: PluginPages }>>()
 for (const [globPath, loader] of Object.entries(loaders)) {
-  const m = globPath.match(/plugins\/([^/]+)\/frontend\/src\/pages\.ts$/)
+  const m = globPath.match(/([A-Za-z0-9_.\-]+)\/frontend\/src\/pages\.ts$/)
   if (m) {
     loaderByPlugin.set(m[1], loader)
   }
