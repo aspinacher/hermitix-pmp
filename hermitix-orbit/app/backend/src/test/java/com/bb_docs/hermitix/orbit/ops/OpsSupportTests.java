@@ -73,7 +73,7 @@ class OpsSupportTests {
 
     @BeforeEach
     void freshNodes() {
-        db.execute("delete from ops_node");
+        // ops_node 已退役（S-309 R5-3 / FP-11），清理只走资源表
         db.execute("delete from ops_resource where kind = 'Machine'");
     }
 
@@ -322,34 +322,8 @@ class OpsSupportTests {
                 "缺 name 键时回的是字符串 \"null\"（String.valueOf(null) 的语义），不是 null");
     }
 
-    /**
-     * {@code node.list} 联表必须把**设备类型的 access** 带出来。
-     *
-     * <p>这是废除 `kind` 后最容易退化的一处：以前 isLocal 读 `kind`（`ops_node` 自带列，不会丢），
-     * 现在读 `access`（来自 `left join ops_device_type`）——**SQL 少了 join 就静默全判远程**，
-     * 表现为「部署步骤全都等到超时也没有 agent 来领」。故单独钉一条。</p>
-     */
-    @Test
-    void nodeListBringsDeviceTypeAccessAlong() {
-        db.execute("insert into ops_device_type (name, domain, access, local_exec, param_schema, builtin, "
-                + "description, create_time, update_time) values (?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                List.of("本地型", "PERF", "LOCAL", 1, "{}", 1, "测试用", "1", "1"));
-        db.execute("insert into ops_node (name, device_type, tags, status, create_time) values (?, ?, ?, ?, ?)",
-                List.of("self", "本地型", "", "ONLINE", "1"));
-        db.execute("insert into ops_node (name, device_type, tags, status, create_time) values (?, ?, ?, ?, ?)",
-                List.of("far", "执行机", "", "ONLINE", "1"));
-
-        // 联表查询：`id` 两表都有，必须加表别名，否则 SQLite 报 ambiguous column name
-        List<Map<String, Object>> all = db.list("select n.id, n.name, n.device_type as \"deviceType\", "
-                + "n.device_params as \"deviceParams\", t.access, t.local_exec as \"localExec\" from ops_node n "
-                + "left join ops_device_type t on t.name = n.device_type order by n.id");
-        for (Map<String, Object> row : all) {
-            boolean local = OpsSupport.isLocal(row);
-            assertEquals("self".equals(row.get("name")), local,
-                    "只有本地型设备该判本机；access=" + row.get("access"));
-        }
-        assertEquals(2, all.size(), "两台设备都要查出来（一条联表的 left join，不是过滤）");
-    }
+    // node.list 联表测试已随 ops_node 退役删除（S-309 R5-3 / FP-11）——
+    // Machine 资源路径的 isLocal 断言见 resolveTargets 相关用例。
 
     @Test
     void operatorReadsUsernameFromUser() {

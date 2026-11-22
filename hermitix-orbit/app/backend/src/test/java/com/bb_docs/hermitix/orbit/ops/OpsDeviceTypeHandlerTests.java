@@ -64,7 +64,7 @@ class OpsDeviceTypeHandlerTests {
 
     @BeforeEach
     void clean() {
-        db.execute("delete from ops_node");
+        // ops_node 已退役（S-309 R5-3 / FP-11），清理只走设备类型表
         db.execute("delete from ops_device_type");
     }
 
@@ -189,11 +189,6 @@ class OpsDeviceTypeHandlerTests {
     /** 取整个列表（顺带触发补种）。 */
     private static Object listAll() {
         return call("GET", BASE, null, null, null);
-    }
-
-    private static void addNode(String name, String deviceType) {
-        db.insert("insert into ops_node (name, device_type, status) values (?, ?, 'ONLINE')",
-                List.of(name, deviceType));
     }
 
     /** 先种一轮内置，取出某个内置的 id。 */

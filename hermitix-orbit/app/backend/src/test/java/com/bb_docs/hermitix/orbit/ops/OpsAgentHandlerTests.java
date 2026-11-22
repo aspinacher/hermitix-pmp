@@ -71,7 +71,7 @@ class OpsAgentHandlerTests {
     @BeforeEach
     void clean() {
         db.execute("delete from ops_run");
-        db.execute("delete from ops_node");
+        // ops_node 已退役（S-309 R5-3 / FP-11）
     }
 
     // ── 身份 / 认领 ─────────────────────────────────────────────────────

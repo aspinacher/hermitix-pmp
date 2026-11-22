@@ -65,9 +65,7 @@ public class EngineInstallHandlerTests {
     @BeforeEach
     void clean() {
         db.execute("delete from ops_resource where kind in ('EngineInstall', 'Pipeline', 'ActionTemplate')");
-        db.execute("delete from ops_node");
-        db.execute("delete from ops_pipeline");
-        db.execute("delete from ops_action");
+        // ops_node/ops_pipeline/ops_action 已退役（S-309 R5-3 / FP-11），清理只走资源表
     }
 
     @Test
