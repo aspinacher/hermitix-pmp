@@ -72,3 +72,70 @@ delete from lc_stakeholder where id = ? and charter_id = ?
 
 -- name: stakeholder.deleteAll
 delete from lc_stakeholder where charter_id = ?
+
+-- ---------- LC-03 需求登记/评审/RTM ----------
+
+-- name: requirement.list
+select id, code, title, priority, status, charter_milestone_id as "charterMilestoneId",
+       creator, create_time as "createTime", modify_time as "modifyTime",
+       (select count(1) from lc_requirement_link k where k.requirement_id = r.id and k.target_type = 'CASE') as "caseCount",
+       (select count(1) from lc_requirement_link k where k.requirement_id = r.id and k.target_type = 'DEFECT') as "defectCount",
+       (select count(1) from lc_requirement_review v where v.requirement_id = r.id) as "reviewCount"
+from lc_requirement r where r.project_id = ? order by r.id desc
+
+-- name: requirement.get
+select id, project_id as "projectId", code, title, description, priority, status,
+       charter_milestone_id as "charterMilestoneId", creator,
+       create_time as "createTime", modify_time as "modifyTime"
+from lc_requirement where id = ? and project_id = ?
+
+-- name: requirement.insert
+insert into lc_requirement (project_id, code, title, description, priority, status,
+                            charter_milestone_id, creator, create_time, modify_time)
+values (?, ?, ?, ?, ?, 'DRAFT', ?, ?, ?, ?)
+
+-- name: requirement.update
+update lc_requirement set title = ?, description = ?, priority = ?, status = ?,
+                          charter_milestone_id = ?, modify_time = ?
+where id = ? and project_id = ?
+
+-- name: requirement.delete
+delete from lc_requirement where id = ? and project_id = ?
+
+-- name: requirement.nextCode
+select count(1) + 1 as "next" from lc_requirement where project_id = ?
+
+-- name: requirement.link.deleteAll
+delete from lc_requirement_link where requirement_id = ?
+
+-- name: review.list
+select id, requirement_id as "requirementId", conclusion, participants, review_date as "reviewDate",
+       note, create_time as "createTime"
+from lc_requirement_review where requirement_id = ? order by id
+
+-- name: review.insert
+insert into lc_requirement_review (requirement_id, conclusion, participants, review_date, note, create_time)
+values (?, ?, ?, ?, ?, ?)
+
+-- name: review.markReviewed
+update lc_requirement set status = 'REVIEWED', modify_time = ?
+where id = ? and status = 'DRAFT'
+
+-- name: link.list
+select id, requirement_id as "requirementId", target_type as "targetType", target_id as "targetId"
+from lc_requirement_link where requirement_id = ? order by target_type, target_id
+
+-- name: link.insert
+insert into lc_requirement_link (requirement_id, target_type, target_id, create_time)
+values (?, ?, ?, ?)
+
+-- name: link.delete
+delete from lc_requirement_link where id = ? and requirement_id = ?
+
+-- name: rtm.matrix
+select r.id, r.code, r.title, r.priority, r.status,
+       (select count(1) from lc_requirement_link k where k.requirement_id = r.id and k.target_type = 'CASE') as "caseCount",
+       (select count(1) from lc_requirement_link k where k.requirement_id = r.id and k.target_type = 'DEFECT') as "defectCount",
+       (select count(1) from lc_requirement_link k where k.requirement_id = r.id and k.target_type = 'MILESTONE') as "milestoneCount",
+       (select count(1) from lc_requirement_review v where v.requirement_id = r.id) as "reviewCount"
+from lc_requirement r where r.project_id = ? order by r.code

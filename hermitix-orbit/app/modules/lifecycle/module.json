@@ -12,6 +12,14 @@
       "parent": null,
       "sort": 50,
       "description": "立项单与合同里程碑的查看与维护"
+    },
+    {
+      "code": "lifecycle:req",
+      "name": "需求与RTM",
+      "type": "MENU",
+      "parent": null,
+      "sort": 51,
+      "description": "需求登记/评审与 RTM 追溯视图"
     }
   ],
   "api": [
@@ -80,6 +88,72 @@
       "path": "/api/v1/projects/{projectSlug}/{workType}/charters/{id}/stakeholders/{sid}",
       "handler": "com.bb_docs.hermitix.orbit.lifecycle.StakeholderHandler",
       "permission": "lifecycle:charter"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/requirements",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RequirementHandler",
+      "permission": "lifecycle:req"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/requirements",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RequirementHandler",
+      "permission": "lifecycle:req"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/requirements/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RequirementHandler",
+      "permission": "lifecycle:req"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/requirements/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RequirementHandler",
+      "permission": "lifecycle:req"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/requirements/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RequirementHandler",
+      "permission": "lifecycle:req"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/requirements/{id}/reviews",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RequirementHandler",
+      "permission": "lifecycle:req"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/requirements/{id}/links",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RequirementLinkHandler",
+      "permission": "lifecycle:req"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/requirements/{id}/links",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RequirementLinkHandler",
+      "permission": "lifecycle:req"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/requirements/{id}/links/{linkId}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RequirementLinkHandler",
+      "permission": "lifecycle:req"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/rtm",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RtmHandler",
+      "permission": "lifecycle:req"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/rtm/export",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RtmHandler",
+      "permission": "lifecycle:req"
     }
   ],
   "menus": [
@@ -112,13 +186,16 @@
   },
   "roleGrants": {
     "VIEWER": [
-      "lifecycle:charter"
+      "lifecycle:charter",
+      "lifecycle:req"
     ],
     "CONTRIBUTOR": [
-      "lifecycle:charter"
+      "lifecycle:charter",
+      "lifecycle:req"
     ],
     "MAINTAINER": [
-      "lifecycle:charter"
+      "lifecycle:charter",
+      "lifecycle:req"
     ]
   }
 }
