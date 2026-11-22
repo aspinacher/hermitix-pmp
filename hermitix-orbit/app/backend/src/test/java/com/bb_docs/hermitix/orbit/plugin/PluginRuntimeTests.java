@@ -46,7 +46,7 @@ class PluginRuntimeTests {
 
     private static Database database;
     /** 目录插件的处理器类名（测试类路径上真实存在的 ApiHandler）。 */
-    private static final String HANDLER = "com.bb_docs.hermitix.orbit.ops.OpsNodeHandler";
+    private static final String HANDLER = "com.bb_docs.hermitix.orbit.ops.OpsDeviceTypeHandler";
 
     @BeforeAll
     static void openDatabase() throws Exception {

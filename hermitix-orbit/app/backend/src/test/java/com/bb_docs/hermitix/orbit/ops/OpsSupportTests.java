@@ -44,7 +44,7 @@ class OpsSupportTests {
 
     @BeforeAll
     static void openDatabase() throws Exception {
-        if (!SqlCatalog.keys().contains("node.list")) {
+        if (!SqlCatalog.keys().contains("pool.list")) {
             SqlCatalog.loadText("ops", Files.readString(
                     Path.of("app/modules/ops/sql/ops.sql"), StandardCharsets.UTF_8));
         }

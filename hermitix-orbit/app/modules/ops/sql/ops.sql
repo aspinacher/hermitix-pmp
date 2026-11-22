@@ -12,55 +12,6 @@
 
 -- ============ ops_node ============
 
--- name: node.list
--- S-189：`kind` 已废除，改 `device_type`（指 ops_device_type.name）+ `device_params`（接入参数 JSON）。
--- 联表带出 access 与 **local_exec**：执行链据此判「同步执行还是走 PULL 通道」
--- （见 OpsSupport.isLocal）——**不再靠代码里写死的 LOCAL 白名单**（S-227）。
-select n.id, n.name, n.device_type as "deviceType", n.device_params as "deviceParams",
-       n.address, n.tags, n.description, n.status, n.last_seen as "lastSeen",
-       n.create_time as "createTime",
-       t.access as access, t.domain as domain, t.local_exec as "localExec"
-  from ops_node n left join ops_device_type t on t.name = n.device_type
- order by n.id desc
-
--- name: node.insert
-insert into ops_node (name, device_type, device_params, address, tags, description, status,
-                      create_time, update_time)
-values (?, ?, ?, ?, ?, ?, ?, ?, ?)
-
--- name: node.update
-update ops_node set name = ?, device_type = ?, device_params = ?, address = ?, tags = ?,
-                     description = ?, update_time = ? where id = ?
-
--- name: node.delete
-delete from ops_node where id = ?
-
--- name: node.exists
-select id from ops_node where id = ?
-
--- name: node.existsName
-select count(1) as c from ops_node where name = ?
-
--- name: node.existsNameExcl
--- 改名查重：撞**别的**机器才算冲突（排除自己）——与 node.existsName 合用构成「新建/改名同口径」
-select count(1) as c from ops_node where name = ? and id <> ?
-
--- name: node.usage.byPool
--- 【S-234 P6 设备侧】「谁在用这台设备」之一：池成员关系（ops_pool_node 指向它）。
--- 软删池不算在用：池都没了，成员关系只是孤儿行，不该拦住删设备。
-select p.name as name from ops_pool_node pn join ops_pool p on p.id = pn.pool_id
- where pn.node_id = ? and p.is_deleted = 0
-
--- name: node.byName
--- agent 按名认领（S-95 身份桥）：access 也要带出来（判同步 / 远程执行）
-select n.id, n.name, n.device_type as "deviceType", n.device_params as "deviceParams",
-       n.status, t.access as access
-  from ops_node n left join ops_device_type t on t.name = n.device_type
- where n.name = ?
-
--- name: node.beat
-update ops_node set status = 'ONLINE', last_seen = ?, update_time = ? where id = ?
-
 -- name: device.typeExists
 select count(1) as c from ops_device_type where name = ?
 
@@ -79,9 +30,6 @@ select id, name, domain, access, local_exec as "localExec", param_schema as "par
 -- name: deviceType.existsName
 select count(1) as c from ops_device_type where name = ?
 
--- name: deviceType.usedByNodes
--- 删除保护：还有设备挂在该类型下就不许删
-select count(1) as c from ops_node where device_type = ?
 
 -- name: deviceType.insertBuiltin
 -- 内置类型种子：**8 列 / 8 个 ?**（name·domain·access·local_exec·param_schema·builtin·desc·time×2）

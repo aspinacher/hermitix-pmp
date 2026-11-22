@@ -34,7 +34,7 @@ class PluginHandlerKeyTests {
     private final PluginLoader loader = new PluginLoader(json);
 
     /** ops 节点 handler 的真实类名（目录插件的类走应用类加载器，测试类路径上有）。 */
-    private static final String OPS_NODE = "com.bb_docs.hermitix.orbit.ops.OpsNodeHandler";
+    private static final String OPS_NODE = "com.bb_docs.hermitix.orbit.ops.OpsDeviceTypeHandler";
     /** audit 钩子的真实类名。 */
     private static final String AUDIT_HOOK = "com.bb_docs.hermitix.orbit.audit.AfterRequestHook";
 

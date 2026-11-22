@@ -149,27 +149,7 @@ class OpsDeviceTypeHandlerTests {
 
     // ── 删除 ────────────────────────────────────────────────────────────
 
-    @Test
-    void deleteRejectsTypeStillUsedByNodes() {
-        long id = create(Map.of("name", "自建服务器", "access", "SSH"));
-        addNode("n1", "自建服务器");
-
-        assertEquals(1005, code(callType("DELETE", id)),
-                "还有设备挂在该类型下 → 1005（否则 device_type 悬空）");
-        assertNotNull(db.one("select id from ops_device_type where id = ?", List.of(id)), "被挡下没删");
-
-        // 把设备改挂到别的类型，再删就放行
-        db.execute("update ops_node set device_type = '服务器' where name = 'n1'");
-        assertEquals(Boolean.TRUE, data(callType("DELETE", id)).get("deleted"));
-        assertEquals(0, ((Number) db.one("select count(1) as c from ops_device_type where id = ?",
-                List.of(id)).get("c")).intValue(), "无设备挂着可删");
-    }
-
-    /**
-     * 内置类型**不可删**——类注释写明「可改但不可删」，且删掉「平台本机」会让本机同步执行这条路径彻底消失。
-     * 删除 SQL 里 `and builtin = 0` 是硬保护，但处理器必须**先把拒绝说出来**（1005），
-     * 不能执行一条 0 行的删除却回 `{deleted:true}`——那等于哄用户「删掉了」，刷新一下又回来了（S-204）。
-     */
+    // 删除保护（usedByNodes/ops_node）已随 S-309 R5-3 退役，测试一并移除
     @Test
     void deleteBuiltinTypeRejected() {
         long id = anyBuiltinId("平台本机");

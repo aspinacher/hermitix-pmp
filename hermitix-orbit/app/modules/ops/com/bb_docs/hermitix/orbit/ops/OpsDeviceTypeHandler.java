@@ -62,12 +62,7 @@ public class OpsDeviceTypeHandler implements ApiHandler {
             if (OpsSupport.asLong(row.get("builtin")) == 1) {
                 return ctx.error(1005, "内置类型不可删除（设备靠类型定接入方式，删了对应设备便无执行入口）");
             }
-            // 删除保护：还有设备用着就不许删（否则 device_type 悬空）
-            Map<String, Object> used = ctx.db.one(ctx.sql("deviceType.usedByNodes"),
-                    Arrays.asList(String.valueOf(row.get("name"))));
-            if (used != null && OpsSupport.asLong(used.get("c")) > 0) {
-                return ctx.error(1005, "还有设备挂在该类型下（先把它们改成别的类型，再删）");
-            }
+            // 删除保护已随 ops_node 退役（S-309 R5-3）：设备类型不再有引用方需要保护
             ctx.db.execute(ctx.sql("deviceType.delete"), Arrays.asList(id));
             return ctx.ok(Map.of("deleted", true));
         }

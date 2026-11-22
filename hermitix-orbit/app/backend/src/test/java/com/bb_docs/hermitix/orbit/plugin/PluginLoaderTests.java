@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PluginLoaderTests {
 
     /** ops 节点 handler 的真实类名（实现 {@code ApiHandler}，不是 Hook/Event/Scheduled）。 */
-    private static final String OPS_NODE = "com.bb_docs.hermitix.orbit.ops.OpsNodeHandler";
+    private static final String OPS_NODE = "com.bb_docs.hermitix.orbit.ops.OpsDeviceTypeHandler";
 
     private final ObjectMapper json = new ObjectMapper();
     private final PluginLoader loader = new PluginLoader(json);
@@ -149,7 +149,7 @@ class PluginLoaderTests {
     void hookEventAndTaskHandlersRejectWrongType() throws Exception {
         PluginLoader.LoadedPlugin plugin = dirPlugin("wrong-types");
 
-        // OpsNodeHandler 是 ApiHandler，不是钩子 / 事件 / 定时任务处理器
+        // OpsDeviceTypeHandler 是 ApiHandler，不是钩子 / 事件 / 定时任务处理器
         assertTrue(assertThrows(IllegalStateException.class,
                 () -> loader.hookHandlerFor(plugin, Map.of("handler", OPS_NODE)))
                 .getMessage().contains("钩子处理器未实现 HookHandler"));
