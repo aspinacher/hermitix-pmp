@@ -76,6 +76,22 @@
       "parent": null,
       "sort": 57,
       "description": "事件登记与节点流转"
+    },
+    {
+      "code": "lifecycle:accept",
+      "name": "验收单",
+      "type": "MENU",
+      "parent": null,
+      "sort": 58,
+      "description": "验收单流程与项结论"
+    },
+    {
+      "code": "lifecycle:retro",
+      "name": "复盘报告",
+      "type": "MENU",
+      "parent": null,
+      "sort": 59,
+      "description": "复盘报告与行动项"
     }
   ],
   "api": [
@@ -420,6 +436,84 @@
       "path": "/api/v1/projects/{projectSlug}/{workType}/events/{id}/transition",
       "handler": "com.bb_docs.hermitix.orbit.lifecycle.EventHandler",
       "permission": "lifecycle:event"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/acceptances",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.AcceptanceHandler",
+      "permission": "lifecycle:accept"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/acceptances",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.AcceptanceHandler",
+      "permission": "lifecycle:accept"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/acceptances/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.AcceptanceHandler",
+      "permission": "lifecycle:accept"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/acceptances/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.AcceptanceHandler",
+      "permission": "lifecycle:accept"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/acceptances/items/{iid}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.AcceptanceHandler",
+      "permission": "lifecycle:accept"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/acceptances/{id}/items",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.AcceptanceHandler",
+      "permission": "lifecycle:accept"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/acceptances/{id}/items",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.AcceptanceHandler",
+      "permission": "lifecycle:accept"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/retros",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RetroHandler",
+      "permission": "lifecycle:retro"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/retros",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RetroHandler",
+      "permission": "lifecycle:retro"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/retros/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RetroHandler",
+      "permission": "lifecycle:retro"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/retros/{id}",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RetroHandler",
+      "permission": "lifecycle:retro"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/retros/{id}/items",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RetroHandler",
+      "permission": "lifecycle:retro"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/projects/{projectSlug}/{workType}/retros/{id}/refs",
+      "handler": "com.bb_docs.hermitix.orbit.lifecycle.RetroHandler",
+      "permission": "lifecycle:retro"
     }
   ],
   "menus": [
@@ -460,7 +554,9 @@
       "lifecycle:change",
       "lifecycle:release",
       "lifecycle:duty",
-      "lifecycle:event"
+      "lifecycle:event",
+      "lifecycle:accept",
+      "lifecycle:retro"
     ],
     "CONTRIBUTOR": [
       "lifecycle:charter",
@@ -471,7 +567,9 @@
       "lifecycle:change",
       "lifecycle:release",
       "lifecycle:duty",
-      "lifecycle:event"
+      "lifecycle:event",
+      "lifecycle:accept",
+      "lifecycle:retro"
     ],
     "MAINTAINER": [
       "lifecycle:charter",
@@ -482,7 +580,9 @@
       "lifecycle:change",
       "lifecycle:release",
       "lifecycle:duty",
-      "lifecycle:event"
+      "lifecycle:event",
+      "lifecycle:accept",
+      "lifecycle:retro"
     ]
   }
 }
