@@ -18,6 +18,10 @@ func runPlatformChecks(c *Checks) {
 	runRbacChecks(c)
 	runAuditChecks(c)
 	runLocaleChecks(c)
+	// lifecycle 域（LC-01~10）：smoke_map 声明 lifecycle→platform 批次，项目域路由
+	// （/api/v1/projects/{slug}/{workType}/...）在本批次追加执行——本批次本就带项目域
+	// 调用（见 runRbacChecks），与映射表一致、零注册成本。
+	runLifecycleChecks(c)
 }
 
 // ---------- RBAC 与部门字典 ----------

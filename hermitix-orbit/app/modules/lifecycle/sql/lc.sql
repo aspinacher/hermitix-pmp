@@ -37,7 +37,7 @@ from lc_milestone where charter_id = ? order by sort, id
 
 -- name: milestone.insert
 insert into lc_milestone (charter_id, name, due_date, status, sort, note)
-values (?, ?, ?, 'PENDING', ?, ?)
+values (?, ?, ?, ?, ?, ?)
 
 -- name: milestone.update
 update lc_milestone set name = ?, due_date = ?, status = ?, sort = ?, note = ? where id = ? and charter_id = ?
