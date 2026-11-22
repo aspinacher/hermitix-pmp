@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Form, Input, InputNumber, Select, Switch, Space } from 'antd'
 import { MarkdownEditor } from '@hermitix-orbit/plugin-ui'
 import type { PluginPageProps } from '@hermitix-orbit/plugin-ui'
+import { parseSpec } from './mockOps'
 import { mockRuntimes } from './mockRuntimes'
 import type { MockRuntime } from './mockRuntimes'
 
