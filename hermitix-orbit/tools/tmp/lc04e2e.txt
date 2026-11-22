@@ -1,5 +1,0 @@
-review.register code=0 opinions=2
-reject.noopinion code=1001 驳回必须附至少一条意见
-baseline.set1 code=0 rows=3
-baseline.set2.idempotent code=0 rows=3
-baseline.query code=0 rows=3 tags=B1,B2,B9

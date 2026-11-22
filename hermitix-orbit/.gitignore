@@ -115,6 +115,9 @@ e2e-shots/
 
 ### P1 统一技术改造（2026-11-18）：批次构建日志与 JVM 崩溃残留不入库 ###
 .tmp/
-hs_err_pid*.log
+.tmp/
+### 工具链临时脚本/输出（tools/tmp，可随手清）###
+tools/tmp/*
+!tools/tmp/.gitkeep
 replay_pid*.log
 tools/hermitix-orbit-tool/*.exe
