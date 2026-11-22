@@ -154,6 +154,9 @@ public class ExecutionReportSave implements ApiHandler {
         // 释放执行机的并发位：领取时 +1，终结（成功/失败/停止）必须 -1——否则节点永远「并发已满」，
         // 池子里少一台可用的执行机（真机冒烟抓到过）。
         releaseNodeSlot(ctx, executionId);
+        // planRun 收敛（S-309 W4）：本次执行属于某次编排 run 时，检查该 run 是否全部终结——
+        // 无 PENDING 剩余则把 run 置为最终态（有 FAILED 即 FAILED，否则 SUCCESS）。
+        convergePlanRun(ctx, executionId);
 
         ctx.publish(PerfSupport.EVENT_EXECUTION_CHANGED, PerfSupport.payload(
                 "executionId", executionId, "scenarioId", scenarioId, "scenarioName", scenarioName,
@@ -193,6 +196,35 @@ public class ExecutionReportSave implements ApiHandler {
         ctx.db.execute(ctx.sql("spec-performance.executionNode.delete"), List.of(executionId));
     }
 
+    /**
+     * planRun 收敛（S-309 W4）：本次执行属于某次编排 run（plan_run_id 非空）时，
+     * 检查该 run 下是否还有 PENDING 执行——没有即全部终结，把 run 置为最终态：
+     * 任一执行 FAILED ⇒ run FAILED，否则 SUCCESS。幂等（只从 PENDING 收敛，已收敛不动）。
+     */
+    static void convergePlanRun(ScriptContext ctx, long executionId) {
+        Map<String, Object> row = ctx.db.one(
+                ctx.sql("spec-performance.execution.planRunId"), List.of(executionId));
+        if (row == null || row.get("planRunId") == null) {
+            return; // 直接执行的执行（非编排发起）没有 run，跳过
+        }
+        long runId = ((Number) row.get("planRunId")).longValue();
+        Map<String, Object> pending = ctx.db.one(
+                ctx.sql("spec-performance.planRun.pendingCount"), List.of(runId));
+        long pendingCount = pending == null || pending.get("c") == null
+                ? 0L : ((Number) pending.get("c")).longValue();
+        if (pendingCount > 0) {
+            return; // 还有未终结的执行，run 维持 PENDING
+        }
+        Map<String, Object> failed = ctx.db.one(
+                ctx.sql("spec-performance.planRun.failureCount"), List.of(runId));
+        long failedCount = failed == null || failed.get("c") == null
+                ? 0L : ((Number) failed.get("c")).longValue();
+        String finalStatus = failedCount > 0 ? "FAILED" : "SUCCESS";
+        ctx.db.execute(ctx.sql("spec-performance.planRun.converge"),
+                List.of(finalStatus, runId));
+    }
+
+    /** 请求体里的数组字段 → 对象列表（非数组/缺失即空）。 */
     /** 请求体里的数组字段 → 对象列表（非数组/缺失即空）。 */
     @SuppressWarnings("unchecked")
     private static List<Map<String, Object>> rows(Object value) {

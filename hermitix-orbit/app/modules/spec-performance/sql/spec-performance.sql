@@ -559,7 +559,15 @@ select r.id, r.trigger_type as "triggerType", r.status, r.operator, r.start_time
 insert into perf_plan_run (plan_id, trigger_type, status, operator, start_time, create_time) values (?, ?, 'PENDING', ?, ?, ?)
 -- name: spec-performance.planRun.delete
 delete from perf_plan_run where plan_id = ?
-
+-- planRun 收敛（S-309 W4：执行回传后检查同 run 是否全部终结，终结则把 run 置为最终态）
+-- name: spec-performance.planRun.pendingCount
+select count(*) as "c" from perf_execution where plan_run_id = ? and status = 'PENDING'
+-- name: spec-performance.planRun.failureCount
+select count(*) as "c" from perf_execution where plan_run_id = ? and status = 'FAILED'
+-- name: spec-performance.planRun.converge
+update perf_plan_run set status = ? where id = ? and status = 'PENDING'
+-- name: spec-performance.execution.planRunId
+select plan_run_id as "planRunId" from perf_execution where id = ?
 -- ===== 监控拓扑（S-198：多级树，取代扁平 perf_monitor / monitor_group）=====
 -- name: spec-performance.monitorTopology.list
 select id, parent_id as "parentId", kind, name, description, order_index as "orderIndex", ip, port, method, metric_url as "metricUrl", log_path as "logPath", last_probe as "lastProbe" from perf_monitor_topology where project_id = ? and work_type = ? order by parent_id, order_index, id
