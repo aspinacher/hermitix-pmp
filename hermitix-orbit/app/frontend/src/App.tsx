@@ -22,6 +22,7 @@ import { PluginErrorBoundary } from './plugin/PluginErrorBoundary'
 import { PluginPage } from './plugin/PluginPage'
 import { PluginShellProvider, usePluginShell } from './plugin/PluginShellContext'
 import { ProjectProvider } from './project/ProjectContext'
+import { LocaleProvider } from './locale/LocaleContext'
 import { ThemeProvider } from './theme/ThemeProvider'
 
 /**
@@ -37,19 +38,22 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        {/* 主题（S-232 P2）：**必须在 AuthProvider 之内**——它要读当前用户（用户级覆盖按用户 id 隔离）。
-            它的 `ConfigProvider` 仍包住整棵子树，故明暗与主色对全站生效。
-            `AntdApp`（message / modal 的上下文）**在 ThemeProvider 之内**——
-            否则静态调用拿不到主题（antd 会告警）。 */}
-        <ThemeProvider>
-          <AntdApp>
+        {/* 语言（S-87 P1）：**在 ThemeProvider 之外**——antd locale 由 ThemeProvider 的
+            ConfigProvider 消费（useLocale），故 LocaleProvider 必须在其上层。
+            也在 AuthProvider 之内：用户级覆盖按用户 id 隔离。 */}
+        <LocaleProvider>
+          {/* 主题（S-232 P2）：必须在 AuthProvider 之内——它要读当前用户。
+              ConfigProvider 包住整棵子树，明暗与主色对全站生效。 */}
+          <ThemeProvider>
+            <AntdApp>
             <ProjectProvider>
               <PluginShellProvider>
                 <ShellRoutes />
               </PluginShellProvider>
             </ProjectProvider>
           </AntdApp>
-        </ThemeProvider>
+          </ThemeProvider>
+        </LocaleProvider>
       </AuthProvider>
     </BrowserRouter>
   )

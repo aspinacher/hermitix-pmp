@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ConfigProvider } from 'antd'
-import zhCN from 'antd/locale/zh_CN'
+import { useLocale } from '../locale/LocaleContext'
 import { http } from '../api/http'
 import { useAuth } from '../auth/AuthContext'
 import {
@@ -33,6 +33,7 @@ interface ThemeContextValue {
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
+  const { antdLocale } = useLocale()
   const { user } = useAuth()
   const userId = user?.userId
   /** 平台默认（来自 sys_config）。 */
@@ -98,8 +99,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
 
   return (
     <ThemeContext.Provider value={value}>
-      {/* antd 的 `ConfigProvider`：明暗与主色都靠它——**组件区自动跟随** */}
-      <ConfigProvider locale={zhCN} button={{ autoInsertSpace: false }} theme={buildAntdTheme(settings)}>
+      {/* antd 的 ConfigProvider：明暗、主色与 **locale（S-87 P1）** 都靠它——组件区自动跟随 */}
+      <ConfigProvider locale={antdLocale} button={{ autoInsertSpace: false }} theme={buildAntdTheme(settings)}>
         {children}
       </ConfigProvider>
     </ThemeContext.Provider>
