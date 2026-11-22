@@ -587,6 +587,14 @@
       "order": 53,
       "path": "/lifecycle/retros",
       "permission": "lifecycle:retro"
+    },
+    {
+      "key": "lifecycle-rtm",
+      "title": "RTM 矩阵",
+      "icon": "ApartmentOutlined",
+      "order": 46.5,
+      "path": "/lifecycle/rtm",
+      "permission": "lifecycle:req"
     }
   ],
   "frontend": {
