@@ -18,9 +18,9 @@ import (
 // README 索引覆盖、文档内相对链接落地（断链）、module.json requires/imports 引用存在性。例外（机器读写的产物）在 docAllow 逐个登记。
 type docLintTask struct{}
 
-func (docLintTask) Run(opts []config.Option) error { return runDocLint(nil) }
+func (docLintTask) Run(opts []config.Option) error                    { return runDocLint(nil) }
 func (docLintTask) RunWith(opts []config.Option, args []string) error { return runDocLint(args) }
-func (docLintTask) Desc() string { return "docs/ 命名与索引自检（--list 只打印现状）" }
+func (docLintTask) Desc() string                                      { return "docs/ 命名与索引自检（--list 只打印现状）" }
 
 func init() { Register("doc_lint", docLintTask{}) }
 
@@ -35,14 +35,15 @@ const docDecisionDir = "docs/09_决策记录"
 
 // docAllow 不适用命名规则的产物/特例：路径（相对仓库根，斜杠分隔）→ 理由。登记即说明理由。
 var docAllow = map[string]string{
-	"docs/README.md": "docs 根索引；根级索引不加序号，避免与 00_索引 混淆",
-	"docs/06_接口参考/openapi.json": "由 `hermitix-orbit-tool api_doc` 生成、被 `hermitix-orbit-tool contract_probe` 读取，名字与位置固定",
-	"docs/05_开发指南/提示词/v1.0_summarize_report.txt": "提示词模板，被 `hermitix-orbit-tool llm_template` 读取，保持 .txt",
-	"docs/07_协作规范/评审模板/command-task.schema.json": "结构化任务卡 schema（09_交付审查机制 §七采纳自 hermitix-htpc/研发流程），JSON 模板保持 .json",
+	"docs/README.md":                              "docs 根索引；根级索引不加序号，避免与 00_索引 混淆",
+	"docs/06_接口参考/openapi.json":                   "由 `hermitix-orbit-tool api_doc` 生成、被 `hermitix-orbit-tool contract_probe` 读取，名字与位置固定",
+	"docs/05_开发指南/提示词/v1.0_summarize_report.txt":  "提示词模板，被 `hermitix-orbit-tool llm_template` 读取，保持 .txt",
+	"docs/07_协作规范/评审模板/command-task.schema.json":  "结构化任务卡 schema（09_交付审查机制 §七采纳自 hermitix-htpc/研发流程），JSON 模板保持 .json",
 	"docs/07_协作规范/评审模板/command-task.example.json": "结构化任务卡示例（同上），JSON 模板保持 .json",
-	"docs/07_协作规范/评审模板/阶段门评审.md": "阶段门评审记录模板（09_交付审查机制 §七采纳自 hermitix-htpc/研发流程），模板不加序号",
-	"docs/07_协作规范/评审模板/实验记录.md": "单变量实验记录模板（同上），模板不加序号",
+	"docs/07_协作规范/评审模板/阶段门评审.md":                  "阶段门评审记录模板（09_交付审查机制 §七采纳自 hermitix-htpc/研发流程），模板不加序号",
+	"docs/07_协作规范/评审模板/实验记录.md":                   "单变量实验记录模板（同上），模板不加序号",
 }
+
 func runDocLint(args []string) error {
 	listOnly := false
 	for _, a := range args {
@@ -167,14 +168,30 @@ func runDocLint(args []string) error {
 	problems = append(problems, checkDesignFreshness(docs)...)
 	// D5 遗留 5（拍板点 4 配套）：requires/imports 引用存在性对账
 	problems = append(problems, checkModuleRequires(root)...)
+	// 09 号 §三.8（gate 8，FAIL）：FP 状态七枚举（总览 + 各域 01_功能点清单）
+	problems = append(problems, checkFpStatusEnum(docs)...)
+	// 09 号 §三.9（gate 9，WARN 不阻断）：设计册「最后核对」变更须当日登记 17 号
+	warns := checkChangeRecord(root)
 	if len(problems) > 0 {
 		fmt.Printf("文档规范自检**不通过**：%d 处\n\n", len(problems))
 		for _, p := range problems {
 			fmt.Printf("  - %s\n", p)
 		}
+		if len(warns) > 0 {
+			fmt.Printf("\n另 %d 条警告（[warn] 不计入失败数）：\n", len(warns))
+			for _, w := range warns {
+				fmt.Printf("  [warn] %s\n", w)
+			}
+		}
 		fmt.Println("\n约定见 CLAUDE.md「铁律二」。")
 		return fmt.Errorf("文档规范自检不通过：%d 处", len(problems))
 	}
 	fmt.Println("文档规范自检通过：命名、入口页、索引覆盖均合规。")
+	for _, w := range warns {
+		fmt.Printf("[warn] %s\n", w)
+	}
+	if len(warns) > 0 {
+		fmt.Printf("（%d 条警告不计入失败数，机制见 09_交付审查机制 §三.9）\n", len(warns))
+	}
 	return nil
 }
