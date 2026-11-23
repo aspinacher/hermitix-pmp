@@ -598,86 +598,26 @@
 
 
                             <sources>
-
-
-                                <source>${project.basedir}/../../app/modules/report</source>
-
-
+                                <!-- 模块源码并入后端编译（单类加载，M1-L2）：
+                                     清单=app/modules 下**存在 Java 源码**的模块；已删除的模块目录
+                                     （report/testcase/plan/defect/note/docs/replay/precise/daily/knowledge/dataset）
+                                     已随 44 册移除。**新模块必须在此登记**，否则其 handler 类不在后端测试
+                                     classpath 上——ContractDrivenApiTests 的测试服务器实例化处理器失败、
+                                     路由 404（lifecycle 漏登记曾被契约测试揭出，2026-11-23）。 -->
                                 <source>${project.basedir}/../../app/modules/executor</source>
-
-
                                 <source>${project.basedir}/../../app/modules/spec-automation</source>
-
-
                                 <source>${project.basedir}/../../app/modules/spec-frontend</source>
-
-
                                 <source>${project.basedir}/../../app/modules/spec-security</source>
-
-
-                                <source>${project.basedir}/../../app/modules/testcase</source>
-
-
-                                <source>${project.basedir}/../../app/modules/plan</source>
-
-
                                 <source>${project.basedir}/../../app/modules/notification</source>
-
-
-                                <source>${project.basedir}/../../app/modules/defect</source>
-
-
-                                <source>${project.basedir}/../../app/modules/rbac</source>
-
-
                                 <source>${project.basedir}/../../app/modules/project-board</source>
-
-
                                 <source>${project.basedir}/../../app/modules/audit</source>
-
-
                                 <source>${project.basedir}/../../app/modules/spec-performance</source>
-
-
-                                <source>${project.basedir}/../../app/modules/note</source>
-
-
-                                <source>${project.basedir}/../../app/modules/docs</source>
-
-
                                 <source>${project.basedir}/../../app/modules/mock</source>
-
-
                                 <source>${project.basedir}/../../app/modules/chaos</source>
-
-
-                                <source>${project.basedir}/../../app/modules/replay</source>
-
-
-                                <source>${project.basedir}/../../app/modules/precise</source>
-
-
                                 <source>${project.basedir}/../../app/modules/ops</source>
-
-
-                                <source>${project.basedir}/../../app/modules/daily</source>
-
-
-                                <source>${project.basedir}/../../app/modules/knowledge</source>
-
-
                                 <source>${project.basedir}/../../app/modules/diagnosis</source>
-
-
-                                <source>${project.basedir}/../../app/modules/policy</source>
-
-
                                 <source>${project.basedir}/../../app/modules/artifact</source>
-
-
-                                <source>${project.basedir}/../../app/modules/dataset</source>
-
-
+                                <source>${project.basedir}/../../app/modules/lifecycle</source>
                             </sources>
 
 

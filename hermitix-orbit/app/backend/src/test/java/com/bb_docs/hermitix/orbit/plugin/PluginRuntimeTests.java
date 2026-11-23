@@ -208,28 +208,11 @@ class PluginRuntimeTests {
         assertEquals("select 'mysql';", SqlCatalog.sql("demo.k"), "当前方言的文件后载、覆盖共通文件");
     }
 
-    // ── zip 包 ─────────────────────────────────────────────────────────
-
-    @Test
-    void zipPackageIsExtractedAndLoaded(@TempDir Path root) throws Exception {
-        writeZip(root.resolve("zipped.zip"), Map.of(
-                "module.json", "{\"id\": \"zipped\", \"schema\": {\"mysql\": \"db/schema-mysql.sql\"}}",
-                "db/schema-mysql.sql", "create table zipped_thing(id bigint not null auto_increment primary key);\n",
-                "sql/zipped.sql", "-- name: zipped.k\nselect 'z';\n"));
-
-        PluginRegistry registry = registry();
-        newRuntime(new Router(), root.toFile(), registry).start();
-
-        assertEquals("zipped", registry.all().get(0).manifest.id, "zip 包已解压并按内层清单装载");
-        assertTrue(tableExists("zipped_thing"), "包内建表脚本已执行");
-        assertEquals("select 'z';", SqlCatalog.sql("zipped.k"), "包内 SQL 目录已载入");
-    }
-
 
     // ── jar 包（Java 插件）─────────────────────────────────────────────
     //
-    // jar 包与 zip 包走**两条不同的路**：jar 走「独立 URLClassLoader + 从包内读条目」，
-    // zip 走「解压成目录后当目录插件」。两条路的建表脚本与 SQL 目录来源不同，故分开钉。
+    // jar 包走「独立 URLClassLoader + 从包内读条目」；建表脚本与 SQL 目录都从包内读。
+    // （zip 包装载路径已随 D5 遗留清理退役，相关用例一并移除。）
 
     /** jar 包按 id 装载：清单从包内读、类从独立类加载器加载。 */
     @Test
@@ -356,20 +339,10 @@ class PluginRuntimeTests {
         Files.writeString(file, content, StandardCharsets.UTF_8);
     }
 
-    private static void writeZip(Path target, Map<String, String> entries) throws IOException {
-        try (OutputStream out = Files.newOutputStream(target);
-             ZipOutputStream zip = new ZipOutputStream(out, StandardCharsets.UTF_8)) {
-            for (Map.Entry<String, String> e : entries.entrySet()) {
-                zip.putNextEntry(new ZipEntry(e.getKey()));
-                zip.write(e.getValue().getBytes(StandardCharsets.UTF_8));
-                zip.closeEntry();
-            }
-        }
-    }
 
     /**
      * 写一个 **jar**（就是 zip，扩展名是 {@code .jar}）——Java 插件包走
-     * 「独立 URLClassLoader + 从包内读条目」这条路，与 zip 包的「解压成目录」不同。
+     * 「独立 URLClassLoader + 从包内读条目」这条路。
      */
     private static void writeJar(Path target, Map<String, String> entries) throws IOException {
         try (OutputStream out = Files.newOutputStream(target);

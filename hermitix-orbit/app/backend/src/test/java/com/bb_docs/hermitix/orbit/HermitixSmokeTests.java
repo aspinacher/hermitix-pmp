@@ -280,23 +280,6 @@ class HermitixSmokeTests {
     }
 
     @Test
-    void pluginFromZipPackageIsLoadedAndContributesMenu() {
-        String token = login();
-
-        Map<String, Object> zipped = null;
-        for (Object item : dataList(get("/api/v1/plugins", token))) {
-            if ("zipped".equals(asMap(item).get("id"))) {
-                zipped = asMap(item);
-            }
-        }
-        assertNotNull(zipped, "应装载插件包（zip）形态的插件：解压到 .work 后与目录插件一样装载");
-        assertTrue((Boolean) zipped.get("loaded"));
-
-        assertTrue(anyMatch(dataList(get("/api/v1/plugins/menus", token)),
-                menu -> "打包插件".equals(asMap(menu).get("title"))));
-    }
-
-    @Test
     void pluginApiRequiresAuthentication() {
         // `api` 里声明的权限点由后端统一校验，插件里不写权限判断
         assertEquals(401, get("/api/v1/demo/hello").statusCode());

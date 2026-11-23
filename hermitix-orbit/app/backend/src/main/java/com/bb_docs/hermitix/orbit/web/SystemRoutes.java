@@ -191,6 +191,15 @@ public class SystemRoutes {
             }
             return ctx.ok(configStore.all());
         }));
+
+        // ── S-129「提示文本可配置」（22 册）：界面提示文案的逐键覆盖——键留代码、覆盖值进数据 ──
+        // bundle / export 两条字面路由必须先于 {key} 注册（路由表顺序匹配，先命中先赢）。
+        // bundle **登录即可**（前端启动 / 路由切换拉覆盖包）；其余 requireAdmin（口径对齐本类 PUT /system/config）。
+        router.add("GET", "/api/v1/system/hint-texts/bundle", HintTextRoutes::bundle);
+        router.add("GET", "/api/v1/system/hint-texts/export", HintTextRoutes::exportRows);
+        router.add("GET", "/api/v1/system/hint-texts", HintTextRoutes::list);
+        router.add("PUT", "/api/v1/system/hint-texts/{key}", HintTextRoutes::upsert);
+        router.add("DELETE", "/api/v1/system/hint-texts/{key}", HintTextRoutes::deleteByKey);
     }
 
     /**

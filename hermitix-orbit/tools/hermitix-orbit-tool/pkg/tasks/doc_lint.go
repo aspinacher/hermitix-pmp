@@ -14,8 +14,8 @@ import (
 
 // doc_lint：docs/ 命名与索引自检（由 Python 版等价迁移，T-20 切片 3）。
 //
-// 校验五件事：一级目录名（两位序号+四汉字）、文件名、入口页（只认一级目录的 00_索引.md）、
-// README 索引覆盖、文档内相对链接落地（断链）。例外（机器读写的产物）在 docAllow 逐个登记。
+// 校验六件事：一级目录名（两位序号+四汉字）、文件名、入口页（只认一级目录的 00_索引.md）、
+// README 索引覆盖、文档内相对链接落地（断链）、module.json requires/imports 引用存在性。例外（机器读写的产物）在 docAllow 逐个登记。
 type docLintTask struct{}
 
 func (docLintTask) Run(opts []config.Option) error { return runDocLint(nil) }
@@ -162,7 +162,8 @@ func runDocLint(args []string) error {
 	// S-312 P4: 功能设计一致性四查（先行两查）
 	problems = append(problems, checkFpReconcile(docs)...)
 	problems = append(problems, checkDesignFreshness(docs)...)
-
+	// D5 遗留 5（拍板点 4 配套）：requires/imports 引用存在性对账
+	problems = append(problems, checkModuleRequires(root)...)
 	if len(problems) > 0 {
 		fmt.Printf("文档规范自检**不通过**：%d 处\n\n", len(problems))
 		for _, p := range problems {

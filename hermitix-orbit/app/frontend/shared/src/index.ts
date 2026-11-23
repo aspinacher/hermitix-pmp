@@ -108,6 +108,13 @@ export { tableStorageKey } from './table-storage'
 export { GrafanaBoardCard, GrafanaPanel, soloUrl, useGrafanaConfig } from './grafana'
 export type { GrafanaConfig } from './grafana'
 export { ConceptHint, PageTitle, conceptText, CONCEPTS } from './ConceptHint'
+// ─── 提示文本覆盖层（S-129，22 册）：resolveText 纯函数 + 模块级覆盖 store ───
+export {
+  resolveText, applyTextBundle, setTextLocale, setTextOverride, removeTextOverride,
+  resetTextOverrides, useTextOverrideState, currentTextLocale, currentTextOverrides,
+  BUILTIN_BASE_LOCALE, ALL_LOCALES,
+} from './TextOverride'
+export type { TextOverrideBundle, TextOverrideState, TextBuiltins } from './TextOverride'
 
 // ─── 重型共享组件：**一律经 lazyBoundary 出 barrel，绝不静态 re-export**（S-167）───
 //

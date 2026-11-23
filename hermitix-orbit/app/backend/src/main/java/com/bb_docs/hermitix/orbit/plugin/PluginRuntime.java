@@ -28,9 +28,8 @@ import java.util.zip.ZipFile;
  * <p>URL 全在 `plugin.json` 的 `api` 里；命中的路由调用**处理器**（Java 插件是实现 {@code ApiHandler}
  * 的类，脚本插件是 `handle(ctx)` 脚本）。路由的 `permission` 一并带进 Router，由请求处理器统一校验。</p>
  *
- * <p>插件目录下可同时存在：**直接子目录**（开发期源码 / 解压后的包）、**`*.zip`**（脚本插件包）、
- * **`*.jar`**（Java 插件包）。扫描分**三趟</p>
- *
+ * <p>插件目录下可同时存在：**直接子目录**（开发期源码）与 **`*.jar`**（Java 模块包）。
+ * zip 插件包装载路径已退役（D5 遗留清理：无脚本模块、工具链只产出 jar）。扫描分三趟</p>
  * <p>① 登记全部插件（读清单 + 准备处理器）——依赖判定才能看到彼此；
  * ② **jar 插件按类路径依赖拓扑排序后装载**（S-233：jar 态各插件的类互相看不见，
  * 要让 A 能 {@code import} B（公共组件）的类，B 的类加载器必须作 A 的父加载器，
@@ -119,15 +118,9 @@ public class PluginRuntime {
                 continue;
             }
             String lower = entry.getName().toLowerCase(Locale.ROOT);
-            if (lower.endsWith(".zip")) {
-                String id = entry.getName().substring(0, entry.getName().length() - ".zip".length());
-                try {
-                    directories.add(PluginArchives.extract(entry, new File(pluginRoot, ".work/" + id)));
-                } catch (Exception ex) {
-                    // 一个坏包不该拖垮整个平台：记下来、跳过它
-                    log.warn("插件包不可用，跳过：{} -> {}", entry.getName(), ex.getMessage());
-                }
-            } else if (lower.endsWith(".jar")) {
+            // D5 遗留清理：zip 包（脚本插件）装载路径已退役——zip 产物已无生产者（无脚本模块、
+            // 工具链只产出 jar），启动装载单链路 = 目录 + jar + 内嵌 classpath。见 43/44 册与 D5 拍板点 2。
+            if (lower.endsWith(".jar")) {
                 try {
                     javaArchives.add(entry);
                 } catch (Exception ex) {

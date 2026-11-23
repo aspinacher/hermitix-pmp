@@ -284,6 +284,10 @@
             {
               "key": "/settings/scheduler",
               "order": 14
+            },
+            {
+              "key": "/settings/text-overrides",
+              "order": 15
             }
           ]
         }

@@ -218,3 +218,23 @@ select code, name, icon, category, entry_path as "entryPath", order_index as "or
 select code from sys_work_type where code = ? and enabled = 1
 -- name: sys.workType.insert
 insert into sys_work_type (code, name, icon, category, entry_path, order_index, enabled) values (?, ?, ?, ?, ?, ?, ?)
+
+-- ===== sys_text_override（S-129 提示文本可配置：管理员逐键覆盖，键×语言一行）=====
+-- name: kernel.textOverride.list
+select text_key as "key", locale, text_value as "value", updated_by as "updatedBy", updated_at as "updatedAt"
+from sys_text_override order by text_key, locale
+-- name: kernel.textOverride.get
+select text_key as "key", locale, text_value as "value", updated_by as "updatedBy", updated_at as "updatedAt"
+from sys_text_override where text_key = ? and locale = ?
+-- name: kernel.textOverride.upsert
+insert into sys_text_override (text_key, locale, text_value, updated_by, updated_at)
+values (?, ?, ?, ?, ?)
+on duplicate key update text_value = values(text_value), updated_by = values(updated_by), updated_at = values(updated_at)
+-- name: kernel.textOverride.deleteByKey
+delete from sys_text_override where text_key = ?
+-- name: kernel.textOverride.deleteByKeyAndLocale
+delete from sys_text_override where text_key = ? and locale = ?
+-- name: kernel.textOverride.bundle
+select text_key, locale, text_value from sys_text_override
+-- name: kernel.textOverride.version
+select count(*) as "count", max(updated_at) as "maxUpdatedAt" from sys_text_override

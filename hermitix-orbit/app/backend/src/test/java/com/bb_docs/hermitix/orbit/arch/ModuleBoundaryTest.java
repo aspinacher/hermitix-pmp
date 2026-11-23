@@ -21,7 +21,7 @@ class ModuleBoundaryTest {
     @Test
     void kernelDoesNotDependOnRemovedPluginLifecycleMechanisms() {
         ArchRule rule = noClasses().that().resideInAPackage("com.bb_docs.hermitix.orbit..")
-                .should().dependOnClassesThat().haveNameMatching(".*Plugin(Installer|Market|SignatureVerifier|PackageSigner).*")
+                .should().dependOnClassesThat().haveNameMatching(".*Plugin(Installer|Market|SignatureVerifier|PackageSigner|Archives).*")
                 .allowEmptyShould(true);
         rule.check(importer.importPackages("com.bb_docs.hermitix.orbit"));
     }
@@ -40,7 +40,7 @@ class ModuleBoundaryTest {
         ArchRule rule = noClasses().that().resideOutsideOfPackage("com.bb_docs.hermitix.orbit.plugin..")
                 .and().resideInAPackage("com.bb_docs.hermitix.orbit..")
                 .should().dependOnClassesThat().haveNameMatching(
-                        ".*orbit\\.plugin\\.(?!(PluginRuntime|PluginRegistry|PluginLoader|PluginMenus|PluginPermissions|PluginManifest|PluginSupport|PluginRoutes|PluginArchives|PluginDependencyOrder|EventInvoker|HookInvoker|TaskScheduler)).*")
+                        ".*orbit\\.plugin\\.(?!(PluginRuntime|PluginRegistry|PluginLoader|PluginMenus|PluginPermissions|PluginManifest|PluginSupport|PluginRoutes|PluginDependencyOrder|EventInvoker|HookInvoker|TaskScheduler)).*")
                 .allowEmptyShould(true);
         rule.check(importer.importPackages("com.bb_docs.hermitix.orbit"));
     }

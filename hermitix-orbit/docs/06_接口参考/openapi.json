@@ -420,6 +420,149 @@
         }
       }
     },
+    "/api/v1/system/hint-texts/bundle": {
+      "get": {
+        "tags": [
+          "kernel"
+        ],
+        "operationId": "get_api_v1_system_hint_texts_bundle",
+        "description": "登录即可",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/system/hint-texts/export": {
+      "get": {
+        "tags": [
+          "kernel"
+        ],
+        "operationId": "get_api_v1_system_hint_texts_export",
+        "description": "登录即可",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/system/hint-texts": {
+      "get": {
+        "tags": [
+          "kernel"
+        ],
+        "operationId": "get_api_v1_system_hint_texts",
+        "description": "登录即可",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/system/hint-texts/{key}": {
+      "put": {
+        "tags": [
+          "kernel"
+        ],
+        "operationId": "put_api_v1_system_hint_texts_key",
+        "description": "登录即可",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "kernel"
+        ],
+        "operationId": "delete_api_v1_system_hint_texts_key",
+        "description": "登录即可",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
     "/api/v1/me/uploads": {
       "post": {
         "tags": [
@@ -3501,7 +3644,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/worklogs": {
       "get": {
         "tags": [
-          "daily"
+          "delivery"
         ],
         "operationId": "get_api_v1_projects_projectSlug_workType_worklogs",
         "description": "需要权限：daily:view",
@@ -3542,7 +3685,7 @@
       },
       "post": {
         "tags": [
-          "daily"
+          "delivery"
         ],
         "operationId": "post_api_v1_projects_projectSlug_workType_worklogs",
         "description": "需要权限：daily:create",
@@ -3585,7 +3728,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/worklogs/{id}": {
       "put": {
         "tags": [
-          "daily"
+          "delivery"
         ],
         "operationId": "put_api_v1_projects_projectSlug_workType_worklogs_id",
         "description": "需要权限：daily:edit",
@@ -3634,7 +3777,7 @@
       },
       "delete": {
         "tags": [
-          "daily"
+          "delivery"
         ],
         "operationId": "delete_api_v1_projects_projectSlug_workType_worklogs_id",
         "description": "需要权限：daily:delete",
@@ -3682,10 +3825,822 @@
         }
       }
     },
+    "/api/v1/me/notes": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_me_notes",
+        "description": "需要权限：note:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "post_api_v1_me_notes",
+        "description": "需要权限：note:create",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "delete_api_v1_me_notes",
+        "description": "需要权限：note:delete",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/me/notes/batch-delete": {
+      "post": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "post_api_v1_me_notes_batch_delete",
+        "description": "需要权限：note:delete",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/me/notes/{id}": {
+      "put": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "put_api_v1_me_notes_id",
+        "description": "需要权限：note:edit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "delete_api_v1_me_notes_id",
+        "description": "需要权限：note:delete",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/me/notes/{id}/box": {
+      "put": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "put_api_v1_me_notes_id_box",
+        "description": "需要权限：note:edit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/me/notes/{id}/tag": {
+      "put": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "put_api_v1_me_notes_id_tag",
+        "description": "需要权限：note:edit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/me/notes/{id}/restore": {
+      "post": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "post_api_v1_me_notes_id_restore",
+        "description": "登录即可",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/me/note-canvases": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_me_note_canvases",
+        "description": "登录即可",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "post_api_v1_me_note_canvases",
+        "description": "登录即可",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/me/note-canvases/{id}": {
+      "put": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "put_api_v1_me_note_canvases_id",
+        "description": "登录即可",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "delete_api_v1_me_note_canvases_id",
+        "description": "登录即可",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/reports": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_reports",
+        "description": "需要权限：report:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/reports/{id}": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_reports_id",
+        "description": "需要权限：report:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "delete_api_v1_projects_projectSlug_workType_reports_id",
+        "description": "需要权限：report:delete",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/reports/{id}/archive": {
+      "post": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_reports_id_archive",
+        "description": "需要权限：report:manage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/cases": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_cases",
+        "description": "需要权限：case:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_cases",
+        "description": "需要权限：case:create",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/cases/{id}": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_cases_id",
+        "description": "需要权限：case:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_cases_id",
+        "description": "需要权限：case:edit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "delete_api_v1_projects_projectSlug_workType_cases_id",
+        "description": "需要权限：case:delete",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
     "/api/v1/projects/{projectSlug}/{workType}/datasets": {
       "get": {
         "tags": [
-          "dataset"
+          "delivery"
         ],
         "operationId": "get_api_v1_projects_projectSlug_workType_datasets",
         "description": "需要权限：dataset:view",
@@ -3726,7 +4681,7 @@
       },
       "post": {
         "tags": [
-          "dataset"
+          "delivery"
         ],
         "operationId": "post_api_v1_projects_projectSlug_workType_datasets",
         "description": "需要权限：dataset:manage",
@@ -3769,7 +4724,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}": {
       "get": {
         "tags": [
-          "dataset"
+          "delivery"
         ],
         "operationId": "get_api_v1_projects_projectSlug_workType_datasets_id",
         "description": "需要权限：dataset:view",
@@ -3818,7 +4773,7 @@
       },
       "put": {
         "tags": [
-          "dataset"
+          "delivery"
         ],
         "operationId": "put_api_v1_projects_projectSlug_workType_datasets_id",
         "description": "需要权限：dataset:manage",
@@ -3867,7 +4822,7 @@
       },
       "delete": {
         "tags": [
-          "dataset"
+          "delivery"
         ],
         "operationId": "delete_api_v1_projects_projectSlug_workType_datasets_id",
         "description": "需要权限：dataset:manage",
@@ -3918,7 +4873,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}/import": {
       "post": {
         "tags": [
-          "dataset"
+          "delivery"
         ],
         "operationId": "post_api_v1_projects_projectSlug_workType_datasets_id_import",
         "description": "需要权限：dataset:manage",
@@ -3969,7 +4924,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}/claim": {
       "post": {
         "tags": [
-          "dataset"
+          "delivery"
         ],
         "operationId": "post_api_v1_projects_projectSlug_workType_datasets_id_claim",
         "description": "需要权限：dataset:manage",
@@ -4020,7 +4975,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}/release": {
       "post": {
         "tags": [
-          "dataset"
+          "delivery"
         ],
         "operationId": "post_api_v1_projects_projectSlug_workType_datasets_id_release",
         "description": "需要权限：dataset:manage",
@@ -4071,7 +5026,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/datasets/{id}/content": {
       "get": {
         "tags": [
-          "dataset"
+          "delivery"
         ],
         "operationId": "get_api_v1_projects_projectSlug_workType_datasets_id_content",
         "description": "需要权限：dataset:view",
@@ -4119,10 +5074,740 @@
         }
       }
     },
+    "/api/v1/projects/{projectSlug}/{workType}/docs": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_docs",
+        "description": "需要权限：doc:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_docs",
+        "description": "需要权限：doc:create",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/docs/tree": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_docs_tree",
+        "description": "需要权限：doc:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/docs/{id}": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_docs_id",
+        "description": "需要权限：doc:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_docs_id",
+        "description": "需要权限：doc:edit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "delete_api_v1_projects_projectSlug_workType_docs_id",
+        "description": "需要权限：doc:delete",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/project-docs/tree": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_project_docs_tree",
+        "description": "需要权限：doc:view:project",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/me/docs/tree": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_me_docs_tree",
+        "description": "需要权限：doc:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/me/docs": {
+      "post": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "post_api_v1_me_docs",
+        "description": "需要权限：doc:create",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/me/docs/{id}": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_me_docs_id",
+        "description": "需要权限：doc:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "put_api_v1_me_docs_id",
+        "description": "需要权限：doc:edit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "delete_api_v1_me_docs_id",
+        "description": "需要权限：doc:delete",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/docs/{id}/share": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_docs_id_share",
+        "description": "需要权限：doc:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_docs_id_share",
+        "description": "需要权限：doc:manage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "delete_api_v1_projects_projectSlug_workType_docs_id_share",
+        "description": "需要权限：doc:manage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/public/docs/{token}": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_public_docs_token",
+        "description": "匿名放行",
+        "security": [],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/docs/{id}/move": {
+      "put": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_docs_id_move",
+        "description": "需要权限：doc:manage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/me/docs/{id}/move": {
+      "put": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "put_api_v1_me_docs_id_move",
+        "description": "登录即可",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
     "/api/v1/projects/{projectSlug}/{workType}/defects": {
       "get": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "get_api_v1_projects_projectSlug_workType_defects",
         "description": "需要权限：defect:view",
@@ -4163,7 +5848,7 @@
       },
       "post": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "post_api_v1_projects_projectSlug_workType_defects",
         "description": "需要权限：defect:create",
@@ -4206,7 +5891,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/defects/iteration": {
       "post": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "post_api_v1_projects_projectSlug_workType_defects_iteration",
         "description": "需要权限：defect:manage",
@@ -4292,7 +5977,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/defects/statistics": {
       "get": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "get_api_v1_projects_projectSlug_workType_defects_statistics",
         "description": "需要权限：defect:view",
@@ -4335,7 +6020,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/defects/{id}": {
       "get": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "get_api_v1_projects_projectSlug_workType_defects_id",
         "description": "需要权限：defect:view",
@@ -4384,7 +6069,7 @@
       },
       "put": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "put_api_v1_projects_projectSlug_workType_defects_id",
         "description": "需要权限：defect:edit",
@@ -4433,7 +6118,7 @@
       },
       "delete": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "delete_api_v1_projects_projectSlug_workType_defects_id",
         "description": "需要权限：defect:delete",
@@ -4484,7 +6169,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/transitions": {
       "get": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "get_api_v1_projects_projectSlug_workType_defects_id_transitions",
         "description": "需要权限：defect:view",
@@ -4535,7 +6220,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/transition": {
       "post": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "post_api_v1_projects_projectSlug_workType_defects_id_transition",
         "description": "需要权限：defect:manage",
@@ -4586,7 +6271,7 @@
     "/api/v1/me/defects": {
       "get": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "get_api_v1_me_defects",
         "description": "需要权限：defect:view",
@@ -4611,7 +6296,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/links": {
       "post": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "post_api_v1_projects_projectSlug_workType_defects_id_links",
         "description": "需要权限：defect:manage",
@@ -4662,7 +6347,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/links/{linkId}": {
       "delete": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "delete_api_v1_projects_projectSlug_workType_defects_id_links_linkId",
         "description": "需要权限：defect:manage",
@@ -4721,7 +6406,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/attachments": {
       "get": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "get_api_v1_projects_projectSlug_workType_defects_id_attachments",
         "description": "需要权限：defect:view",
@@ -4770,7 +6455,7 @@
       },
       "post": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "post_api_v1_projects_projectSlug_workType_defects_id_attachments",
         "description": "需要权限：defect:manage",
@@ -4821,7 +6506,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/attachments/{attachmentId}": {
       "delete": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "delete_api_v1_projects_projectSlug_workType_defects_id_attachments_attachmentId",
         "description": "需要权限：defect:manage",
@@ -4880,7 +6565,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/project-defects": {
       "get": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "get_api_v1_projects_projectSlug_workType_project_defects",
         "description": "需要权限：defect:view:project",
@@ -4923,7 +6608,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/project-defects/{id}": {
       "get": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "get_api_v1_projects_projectSlug_workType_project_defects_id",
         "description": "需要权限：defect:view:project",
@@ -4974,7 +6659,7 @@
     "/api/v1/defect-categories": {
       "get": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "get_api_v1_defect_categories",
         "description": "需要权限：defect:view",
@@ -4997,7 +6682,7 @@
       },
       "post": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "post_api_v1_defect_categories",
         "description": "需要权限：defect:manage",
@@ -5022,7 +6707,7 @@
     "/api/v1/defect-categories/{id}": {
       "put": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "put_api_v1_defect_categories_id",
         "description": "需要权限：defect:manage",
@@ -5055,7 +6740,7 @@
       },
       "delete": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "delete_api_v1_defect_categories_id",
         "description": "需要权限：defect:manage",
@@ -5090,7 +6775,7 @@
     "/api/v1/defect-external-config": {
       "get": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "get_api_v1_defect_external_config",
         "description": "需要权限：defect:manage",
@@ -5113,7 +6798,7 @@
       },
       "put": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "put_api_v1_defect_external_config",
         "description": "需要权限：defect:manage",
@@ -5138,7 +6823,7 @@
     "/api/v1/projects/{projectSlug}/{workType}/defects/{id}/external": {
       "get": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "get_api_v1_projects_projectSlug_workType_defects_id_external",
         "description": "需要权限：defect:view",
@@ -5187,10 +6872,822 @@
       },
       "post": {
         "tags": [
-          "defect"
+          "delivery"
         ],
         "operationId": "post_api_v1_projects_projectSlug_workType_defects_id_external",
         "description": "需要权限：defect:manage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/plans": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_plans",
+        "description": "需要权限：plan:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_plans",
+        "description": "需要权限：plan:create",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/plans/iteration": {
+      "post": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_plans_iteration",
+        "description": "需要权限：plan:manage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/plans/{id}": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_plans_id",
+        "description": "需要权限：plan:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_plans_id",
+        "description": "需要权限：plan:edit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "delete_api_v1_projects_projectSlug_workType_plans_id",
+        "description": "需要权限：plan:delete",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/plans/{id}/execute": {
+      "post": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_plans_id_execute",
+        "description": "需要权限：plan:manage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/me/executions": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_me_executions",
+        "description": "需要权限：plan:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/plans/{id}/schedule": {
+      "put": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_plans_id_schedule",
+        "description": "需要权限：plan:manage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/plans/{id}/hook": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_plans_id_hook",
+        "description": "需要权限：plan:manage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_plans_id_hook",
+        "description": "需要权限：plan:manage",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/hooks/plans/{token}": {
+      "post": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "post_api_v1_hooks_plans_token",
+        "description": "匿名放行",
+        "security": [],
+        "parameters": [
+          {
+            "name": "token",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/knowledge": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_knowledge",
+        "description": "需要权限：knowledge:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_knowledge",
+        "description": "需要权限：knowledge:create",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/knowledge/{id}": {
+      "get": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_knowledge_id",
+        "description": "需要权限：knowledge:view",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_knowledge_id",
+        "description": "需要权限：knowledge:edit",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "delete_api_v1_projects_projectSlug_workType_knowledge_id",
+        "description": "需要权限：knowledge:delete",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/knowledge/{id}/like": {
+      "post": {
+        "tags": [
+          "delivery"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_knowledge_id_like",
+        "description": "需要权限：knowledge:view",
         "security": [
           {
             "bearerAuth": []
@@ -5794,1497 +8291,6 @@
         }
       }
     },
-    "/api/v1/projects/{projectSlug}/{workType}/docs": {
-      "get": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_docs",
-        "description": "需要权限：doc:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "post_api_v1_projects_projectSlug_workType_docs",
-        "description": "需要权限：doc:create",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/docs/tree": {
-      "get": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_docs_tree",
-        "description": "需要权限：doc:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/docs/{id}": {
-      "get": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_docs_id",
-        "description": "需要权限：doc:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "put_api_v1_projects_projectSlug_workType_docs_id",
-        "description": "需要权限：doc:edit",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "delete_api_v1_projects_projectSlug_workType_docs_id",
-        "description": "需要权限：doc:delete",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/project-docs/tree": {
-      "get": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_project_docs_tree",
-        "description": "需要权限：doc:view:project",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/me/docs/tree": {
-      "get": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "get_api_v1_me_docs_tree",
-        "description": "需要权限：doc:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/me/docs": {
-      "post": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "post_api_v1_me_docs",
-        "description": "需要权限：doc:create",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/me/docs/{id}": {
-      "get": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "get_api_v1_me_docs_id",
-        "description": "需要权限：doc:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "put_api_v1_me_docs_id",
-        "description": "需要权限：doc:edit",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "delete_api_v1_me_docs_id",
-        "description": "需要权限：doc:delete",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/docs/{id}/share": {
-      "get": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_docs_id_share",
-        "description": "需要权限：doc:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "post_api_v1_projects_projectSlug_workType_docs_id_share",
-        "description": "需要权限：doc:manage",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "delete_api_v1_projects_projectSlug_workType_docs_id_share",
-        "description": "需要权限：doc:manage",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/public/docs/{token}": {
-      "get": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "get_api_v1_public_docs_token",
-        "description": "匿名放行",
-        "security": [],
-        "parameters": [
-          {
-            "name": "token",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/docs/{id}/move": {
-      "put": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "put_api_v1_projects_projectSlug_workType_docs_id_move",
-        "description": "需要权限：doc:manage",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/me/docs/{id}/move": {
-      "put": {
-        "tags": [
-          "docs"
-        ],
-        "operationId": "put_api_v1_me_docs_id_move",
-        "description": "登录即可",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/cases": {
-      "get": {
-        "tags": [
-          "testcase"
-        ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_cases",
-        "description": "需要权限：case:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "testcase"
-        ],
-        "operationId": "post_api_v1_projects_projectSlug_workType_cases",
-        "description": "需要权限：case:create",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/cases/{id}": {
-      "get": {
-        "tags": [
-          "testcase"
-        ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_cases_id",
-        "description": "需要权限：case:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "testcase"
-        ],
-        "operationId": "put_api_v1_projects_projectSlug_workType_cases_id",
-        "description": "需要权限：case:edit",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "testcase"
-        ],
-        "operationId": "delete_api_v1_projects_projectSlug_workType_cases_id",
-        "description": "需要权限：case:delete",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/plans": {
-      "get": {
-        "tags": [
-          "plan"
-        ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_plans",
-        "description": "需要权限：plan:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "plan"
-        ],
-        "operationId": "post_api_v1_projects_projectSlug_workType_plans",
-        "description": "需要权限：plan:create",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/plans/iteration": {
-      "post": {
-        "tags": [
-          "plan"
-        ],
-        "operationId": "post_api_v1_projects_projectSlug_workType_plans_iteration",
-        "description": "需要权限：plan:manage",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/plans/{id}": {
-      "get": {
-        "tags": [
-          "plan"
-        ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_plans_id",
-        "description": "需要权限：plan:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "plan"
-        ],
-        "operationId": "put_api_v1_projects_projectSlug_workType_plans_id",
-        "description": "需要权限：plan:edit",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "plan"
-        ],
-        "operationId": "delete_api_v1_projects_projectSlug_workType_plans_id",
-        "description": "需要权限：plan:delete",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/plans/{id}/execute": {
-      "post": {
-        "tags": [
-          "plan"
-        ],
-        "operationId": "post_api_v1_projects_projectSlug_workType_plans_id_execute",
-        "description": "需要权限：plan:manage",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/me/executions": {
-      "get": {
-        "tags": [
-          "plan"
-        ],
-        "operationId": "get_api_v1_me_executions",
-        "description": "需要权限：plan:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/plans/{id}/schedule": {
-      "put": {
-        "tags": [
-          "plan"
-        ],
-        "operationId": "put_api_v1_projects_projectSlug_workType_plans_id_schedule",
-        "description": "需要权限：plan:manage",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/plans/{id}/hook": {
-      "get": {
-        "tags": [
-          "plan"
-        ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_plans_id_hook",
-        "description": "需要权限：plan:manage",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "plan"
-        ],
-        "operationId": "put_api_v1_projects_projectSlug_workType_plans_id_hook",
-        "description": "需要权限：plan:manage",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/hooks/plans/{token}": {
-      "post": {
-        "tags": [
-          "plan"
-        ],
-        "operationId": "post_api_v1_hooks_plans_token",
-        "description": "匿名放行",
-        "security": [],
-        "parameters": [
-          {
-            "name": "token",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          }
-        }
-      }
-    },
     "/api/v1/nodes": {
       "get": {
         "tags": [
@@ -7498,13 +8504,13 @@
         }
       }
     },
-    "/api/v1/projects/{projectSlug}/{workType}/knowledge": {
+    "/api/v1/projects/{projectSlug}/{workType}/charters": {
       "get": {
         "tags": [
-          "knowledge"
+          "lifecycle"
         ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_knowledge",
-        "description": "需要权限：knowledge:view",
+        "operationId": "get_api_v1_projects_projectSlug_workType_charters",
+        "description": "需要权限：lifecycle:charter",
         "security": [
           {
             "bearerAuth": []
@@ -7542,10 +8548,10 @@
       },
       "post": {
         "tags": [
-          "knowledge"
+          "lifecycle"
         ],
-        "operationId": "post_api_v1_projects_projectSlug_workType_knowledge",
-        "description": "需要权限：knowledge:create",
+        "operationId": "post_api_v1_projects_projectSlug_workType_charters",
+        "description": "需要权限：lifecycle:charter",
         "security": [
           {
             "bearerAuth": []
@@ -7582,13 +8588,13 @@
         }
       }
     },
-    "/api/v1/projects/{projectSlug}/{workType}/knowledge/{id}": {
+    "/api/v1/projects/{projectSlug}/{workType}/charters/{id}": {
       "get": {
         "tags": [
-          "knowledge"
+          "lifecycle"
         ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_knowledge_id",
-        "description": "需要权限：knowledge:view",
+        "operationId": "get_api_v1_projects_projectSlug_workType_charters_id",
+        "description": "需要权限：lifecycle:charter",
         "security": [
           {
             "bearerAuth": []
@@ -7634,10 +8640,10 @@
       },
       "put": {
         "tags": [
-          "knowledge"
+          "lifecycle"
         ],
-        "operationId": "put_api_v1_projects_projectSlug_workType_knowledge_id",
-        "description": "需要权限：knowledge:edit",
+        "operationId": "put_api_v1_projects_projectSlug_workType_charters_id",
+        "description": "需要权限：lifecycle:charter",
         "security": [
           {
             "bearerAuth": []
@@ -7683,10 +8689,10 @@
       },
       "delete": {
         "tags": [
-          "knowledge"
+          "lifecycle"
         ],
-        "operationId": "delete_api_v1_projects_projectSlug_workType_knowledge_id",
-        "description": "需要权限：knowledge:delete",
+        "operationId": "delete_api_v1_projects_projectSlug_workType_charters_id",
+        "description": "需要权限：lifecycle:charter",
         "security": [
           {
             "bearerAuth": []
@@ -7731,13 +8737,3069 @@
         }
       }
     },
-    "/api/v1/projects/{projectSlug}/{workType}/knowledge/{id}/like": {
+    "/api/v1/projects/{projectSlug}/{workType}/charters/{id}/activate": {
       "post": {
         "tags": [
-          "knowledge"
+          "lifecycle"
         ],
-        "operationId": "post_api_v1_projects_projectSlug_workType_knowledge_id_like",
-        "description": "需要权限：knowledge:view",
+        "operationId": "post_api_v1_projects_projectSlug_workType_charters_id_activate",
+        "description": "需要权限：lifecycle:charter",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/charters/{id}/milestones": {
+      "put": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_charters_id_milestones",
+        "description": "需要权限：lifecycle:charter",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/charters/{id}/stakeholders": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_charters_id_stakeholders",
+        "description": "需要权限：lifecycle:charter",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_charters_id_stakeholders",
+        "description": "需要权限：lifecycle:charter",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/charters/{id}/stakeholders/{sid}": {
+      "put": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_charters_id_stakeholders_sid",
+        "description": "需要权限：lifecycle:charter",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "delete_api_v1_projects_projectSlug_workType_charters_id_stakeholders_sid",
+        "description": "需要权限：lifecycle:charter",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/requirements": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_requirements",
+        "description": "需要权限：lifecycle:req",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_requirements",
+        "description": "需要权限：lifecycle:req",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/requirements/{id}": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_requirements_id",
+        "description": "需要权限：lifecycle:req",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_requirements_id",
+        "description": "需要权限：lifecycle:req",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "delete_api_v1_projects_projectSlug_workType_requirements_id",
+        "description": "需要权限：lifecycle:req",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/requirements/{id}/reviews": {
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_requirements_id_reviews",
+        "description": "需要权限：lifecycle:req",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/requirements/{id}/links": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_requirements_id_links",
+        "description": "需要权限：lifecycle:req",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_requirements_id_links",
+        "description": "需要权限：lifecycle:req",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/requirements/{id}/links/{linkId}": {
+      "delete": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "delete_api_v1_projects_projectSlug_workType_requirements_id_links_linkId",
+        "description": "需要权限：lifecycle:req",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "linkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/rtm": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_rtm",
+        "description": "需要权限：lifecycle:req",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/rtm/export": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_rtm_export",
+        "description": "需要权限：lifecycle:req",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/reviews": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_reviews",
+        "description": "需要权限：lifecycle:review",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_reviews",
+        "description": "需要权限：lifecycle:review",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/reviews/{id}/opinions": {
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_reviews_id_opinions",
+        "description": "需要权限：lifecycle:review",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_reviews_id_opinions",
+        "description": "需要权限：lifecycle:review",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/reviews/{id}": {
+      "delete": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "delete_api_v1_projects_projectSlug_workType_reviews_id",
+        "description": "需要权限：lifecycle:review",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/baselines": {
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_baselines",
+        "description": "需要权限：lifecycle:review",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_baselines",
+        "description": "需要权限：lifecycle:review",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/sprints": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_sprints",
+        "description": "需要权限：lifecycle:sprint",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_sprints",
+        "description": "需要权限：lifecycle:sprint",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/sprints/{id}": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_sprints_id",
+        "description": "需要权限：lifecycle:sprint",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_sprints_id",
+        "description": "需要权限：lifecycle:sprint",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/sprints/{id}/timesheets": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_sprints_id_timesheets",
+        "description": "需要权限：lifecycle:sprint",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_sprints_id_timesheets",
+        "description": "需要权限：lifecycle:sprint",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/sprints/{id}/timesheets/{tid}": {
+      "delete": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "delete_api_v1_projects_projectSlug_workType_sprints_id_timesheets_tid",
+        "description": "需要权限：lifecycle:sprint",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/sprints/{id}/progress": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_sprints_id_progress",
+        "description": "需要权限：lifecycle:sprint",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/risks": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_risks",
+        "description": "需要权限：lifecycle:risk",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_risks",
+        "description": "需要权限：lifecycle:risk",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/risks/{id}": {
+      "put": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_risks_id",
+        "description": "需要权限：lifecycle:risk",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/changes": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_changes",
+        "description": "需要权限：lifecycle:change",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_changes",
+        "description": "需要权限：lifecycle:change",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/changes/{id}": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_changes_id",
+        "description": "需要权限：lifecycle:change",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_changes_id",
+        "description": "需要权限：lifecycle:change",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/releases": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_releases",
+        "description": "需要权限：lifecycle:release",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_releases",
+        "description": "需要权限：lifecycle:release",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/releases/{id}": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_releases_id",
+        "description": "需要权限：lifecycle:release",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_releases_id",
+        "description": "需要权限：lifecycle:release",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/releases/{id}/checks": {
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_releases_id_checks",
+        "description": "需要权限：lifecycle:release",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/releases/checks/{cid}": {
+      "put": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_releases_checks_cid",
+        "description": "需要权限：lifecycle:release",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/releases/{id}/finalize": {
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_releases_id_finalize",
+        "description": "需要权限：lifecycle:release",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/duties": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_duties",
+        "description": "需要权限：lifecycle:duty",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_duties",
+        "description": "需要权限：lifecycle:duty",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/events": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_events",
+        "description": "需要权限：lifecycle:event",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_events",
+        "description": "需要权限：lifecycle:event",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/events/{id}": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_events_id",
+        "description": "需要权限：lifecycle:event",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/events/{id}/transition": {
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_events_id_transition",
+        "description": "需要权限：lifecycle:event",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/acceptances": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_acceptances",
+        "description": "需要权限：lifecycle:accept",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_acceptances",
+        "description": "需要权限：lifecycle:accept",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/acceptances/{id}": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_acceptances_id",
+        "description": "需要权限：lifecycle:accept",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_acceptances_id",
+        "description": "需要权限：lifecycle:accept",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/acceptances/items/{iid}": {
+      "put": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_acceptances_items_iid",
+        "description": "需要权限：lifecycle:accept",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "iid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/acceptances/{id}/items": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_acceptances_id_items",
+        "description": "需要权限：lifecycle:accept",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_acceptances_id_items",
+        "description": "需要权限：lifecycle:accept",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/retros": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_retros",
+        "description": "需要权限：lifecycle:retro",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_retros",
+        "description": "需要权限：lifecycle:retro",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/retros/{id}": {
+      "get": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "get_api_v1_projects_projectSlug_workType_retros_id",
+        "description": "需要权限：lifecycle:retro",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "put_api_v1_projects_projectSlug_workType_retros_id",
+        "description": "需要权限：lifecycle:retro",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/retros/{id}/items": {
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_retros_id_items",
+        "description": "需要权限：lifecycle:retro",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "projectSlug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "workType",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "统一信封 {code,message,data}"
+          },
+          "401": {
+            "description": "未认证"
+          },
+          "403": {
+            "description": "缺少权限点"
+          }
+        }
+      }
+    },
+    "/api/v1/projects/{projectSlug}/{workType}/retros/{id}/refs": {
+      "post": {
+        "tags": [
+          "lifecycle"
+        ],
+        "operationId": "post_api_v1_projects_projectSlug_workType_retros_id_refs",
+        "description": "需要权限：lifecycle:retro",
         "security": [
           {
             "bearerAuth": []
@@ -8259,585 +12321,6 @@
           }
         ],
         "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/me/notes": {
-      "get": {
-        "tags": [
-          "note"
-        ],
-        "operationId": "get_api_v1_me_notes",
-        "description": "需要权限：note:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "note"
-        ],
-        "operationId": "post_api_v1_me_notes",
-        "description": "需要权限：note:create",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "note"
-        ],
-        "operationId": "delete_api_v1_me_notes",
-        "description": "需要权限：note:delete",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/me/notes/batch-delete": {
-      "post": {
-        "tags": [
-          "note"
-        ],
-        "operationId": "post_api_v1_me_notes_batch_delete",
-        "description": "需要权限：note:delete",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/me/notes/{id}": {
-      "put": {
-        "tags": [
-          "note"
-        ],
-        "operationId": "put_api_v1_me_notes_id",
-        "description": "需要权限：note:edit",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "note"
-        ],
-        "operationId": "delete_api_v1_me_notes_id",
-        "description": "需要权限：note:delete",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/me/notes/{id}/box": {
-      "put": {
-        "tags": [
-          "note"
-        ],
-        "operationId": "put_api_v1_me_notes_id_box",
-        "description": "需要权限：note:edit",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/me/notes/{id}/tag": {
-      "put": {
-        "tags": [
-          "note"
-        ],
-        "operationId": "put_api_v1_me_notes_id_tag",
-        "description": "需要权限：note:edit",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/me/notes/{id}/restore": {
-      "post": {
-        "tags": [
-          "note"
-        ],
-        "operationId": "post_api_v1_me_notes_id_restore",
-        "description": "登录即可",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/me/note-canvases": {
-      "get": {
-        "tags": [
-          "note"
-        ],
-        "operationId": "get_api_v1_me_note_canvases",
-        "description": "登录即可",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "note"
-        ],
-        "operationId": "post_api_v1_me_note_canvases",
-        "description": "登录即可",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/me/note-canvases/{id}": {
-      "put": {
-        "tags": [
-          "note"
-        ],
-        "operationId": "put_api_v1_me_note_canvases_id",
-        "description": "登录即可",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "note"
-        ],
-        "operationId": "delete_api_v1_me_note_canvases_id",
-        "description": "登录即可",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/reports": {
-      "get": {
-        "tags": [
-          "report"
-        ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_reports",
-        "description": "需要权限：report:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/reports/{id}": {
-      "get": {
-        "tags": [
-          "report"
-        ],
-        "operationId": "get_api_v1_projects_projectSlug_workType_reports_id",
-        "description": "需要权限：report:view",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "report"
-        ],
-        "operationId": "delete_api_v1_projects_projectSlug_workType_reports_id",
-        "description": "需要权限：report:delete",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "统一信封 {code,message,data}"
-          },
-          "401": {
-            "description": "未认证"
-          },
-          "403": {
-            "description": "缺少权限点"
-          }
-        }
-      }
-    },
-    "/api/v1/projects/{projectSlug}/{workType}/reports/{id}/archive": {
-      "post": {
-        "tags": [
-          "report"
-        ],
-        "operationId": "post_api_v1_projects_projectSlug_workType_reports_id_archive",
-        "description": "需要权限：report:manage",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "parameters": [
-          {
-            "name": "projectSlug",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "workType",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
           {
             "name": "id",
             "in": "path",
@@ -20840,40 +24323,19 @@
       "name": "chaos"
     },
     {
-      "name": "daily"
-    },
-    {
-      "name": "dataset"
-    },
-    {
-      "name": "defect"
+      "name": "delivery"
     },
     {
       "name": "diagnosis"
     },
     {
-      "name": "docs"
-    },
-    {
-      "name": "testcase"
-    },
-    {
-      "name": "plan"
-    },
-    {
       "name": "executor"
     },
     {
-      "name": "knowledge"
+      "name": "lifecycle"
     },
     {
       "name": "mock"
-    },
-    {
-      "name": "note"
-    },
-    {
-      "name": "report"
     },
     {
       "name": "notification"
@@ -20885,16 +24347,10 @@
       "name": "policy"
     },
     {
-      "name": "precise"
-    },
-    {
       "name": "project-board"
     },
     {
       "name": "rbac"
-    },
-    {
-      "name": "replay"
     },
     {
       "name": "spec-automation"

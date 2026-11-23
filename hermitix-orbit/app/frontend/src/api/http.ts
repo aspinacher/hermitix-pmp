@@ -257,8 +257,19 @@ function stream(
   return () => controller.abort()
 }
 
+/**
+ * 带**自定义请求头**的 GET：给条件请求（`If-None-Match`）这类场景用。
+ *
+ * <p>与 {@link send} 的分工：这里**不解包信封、不抛业务错误**，原样交回 `Response`——
+ * 304（未变更）这类「非 200 但正常」的状态由调用方自理。后端地址与令牌仍统一从这里拼
+ * （不回退到「各处手写 fetch」的老路，见本模块头注）。</p>
+ */
+async function getRaw(url: string, extraHeaders?: Record<string, string>): Promise<Response> {
+  return fetch(apiUrl(url), { method: 'GET', headers: { ...headers(false), ...extraHeaders } })
+}
 /** 供宿主与插件页面共用的后端访问器 */
 export const http = {
+  getRaw,
   get: <T>(url: string, params?: Record<string, unknown>) => send<T>('GET', url, undefined, params),
   post: <T>(url: string, body?: unknown) => send<T>('POST', url, body),
   put: <T>(url: string, body?: unknown) => send<T>('PUT', url, body),

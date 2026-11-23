@@ -10,7 +10,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
- * 冒烟测试用的**合成插件**构造：一个 Java 插件 jar（清单 + 处理器类 + 自带建表脚本），一个 zip 插件包。
+ * 冒烟测试用的**合成插件**构造：一个 Java 插件 jar（清单 + 处理器类 + 自带建表脚本）。
  *
  * <p>从 {@link HermitixSmokeTests} 拆出，一是控制单文件长度，二是让「插件长什么样」集中在一处。</p>
  *
@@ -66,18 +66,6 @@ final class TestPlugins {
         }
     }
 
-    /** 插件包形态：根目录只有一份清单（验证 zip 解压 + 菜单贡献）。 */
-    static void writeZippedPlugin(Path pluginRoot) throws Exception {
-        String manifest = "{\n"
-                + "  \"id\": \"zipped\",\n"
-                + "  \"name\": \"打包插件\",\n"
-                + "  \"version\": \"1.0.0\",\n"
-                + "  \"menus\": [ { \"key\": \"zipped\", \"title\": \"打包插件\", \"order\": 20, \"path\": \"/zipped\" } ]\n"
-                + "}\n";
-        try (ZipOutputStream out = new ZipOutputStream(Files.newOutputStream(pluginRoot.resolve("zipped.zip")))) {
-            addEntry(out, "module.json", manifest.getBytes(StandardCharsets.UTF_8));
-        }
-    }
 
     private static void addEntry(ZipOutputStream out, String name, byte[] content) throws Exception {
         out.putNextEntry(new ZipEntry(name));

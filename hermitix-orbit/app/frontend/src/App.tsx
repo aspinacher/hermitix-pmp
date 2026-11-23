@@ -15,6 +15,7 @@ import Projects from './pages/Projects'
 import SsoCallback from './pages/SsoCallback'
 import SystemConfig from './pages/SystemConfig'
 import MenuConfigSettings from './pages/MenuConfigSettings'
+import HintTextsSettings from './pages/HintTextsSettings'
 import SystemStatus from './pages/SystemStatus'
 import SystemScheduler from './pages/SystemScheduler'
 import Topology from './pages/Topology'
@@ -23,6 +24,7 @@ import { PluginPage } from './plugin/PluginPage'
 import { PluginShellProvider, usePluginShell } from './plugin/PluginShellContext'
 import { ProjectProvider } from './project/ProjectContext'
 import { LocaleProvider } from './locale/LocaleContext'
+import { TextOverrideProvider } from './locale/TextOverrideProvider'
 import { ThemeProvider } from './theme/ThemeProvider'
 
 /**
@@ -42,6 +44,9 @@ export default function App() {
             ConfigProvider 消费（useLocale），故 LocaleProvider 必须在其上层。
             也在 AuthProvider 之内：用户级覆盖按用户 id 隔离。 */}
         <LocaleProvider>
+          {/* 提示文本覆盖层（S-129，22 册 §三）：登录拉覆盖包 + 路由切换 revalidate + 注入当前语言。
+              在 LocaleProvider 之内（读语言）；主题/插件壳不感知它。 */}
+          <TextOverrideProvider>
           {/* 主题（S-232 P2）：必须在 AuthProvider 之内——它要读当前用户。
               ConfigProvider 包住整棵子树，明暗与主色对全站生效。 */}
           <ThemeProvider>
@@ -53,6 +58,7 @@ export default function App() {
             </ProjectProvider>
           </AntdApp>
           </ThemeProvider>
+          </TextOverrideProvider>
         </LocaleProvider>
       </AuthProvider>
     </BrowserRouter>
@@ -108,6 +114,8 @@ function ShellRoutes() {
         <Route path="settings/config" element={<AdminOnly><SystemConfig /></AdminOnly>} />
         <Route path="settings/login" element={<AdminOnly><LoginProviders /></AdminOnly>} />
         <Route path="settings/menu-config" element={<AdminOnly><MenuConfigSettings /></AdminOnly>} />
+        {/* S-129：提示文本可配置（22 册 §三）——管理员逐键覆盖界面提示语 */}
+        <Route path="settings/text-overrides" element={<AdminOnly><HintTextsSettings /></AdminOnly>} />
         <Route path="settings/plugins" element={<AdminOnly><PluginManage /></AdminOnly>} />
         {/* 布局设计器（S-58）：布局＝可配置数据——自己设计布局并存成方案 */}
         <Route path="settings/layout" element={<AdminOnly><LayoutDesigner /></AdminOnly>} />

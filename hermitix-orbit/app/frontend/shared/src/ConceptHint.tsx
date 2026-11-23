@@ -1,6 +1,7 @@
 import { Popover } from 'antd'
 import { QuestionCircleOutlined } from '@ant-design/icons'
 import type { ReactNode } from 'react'
+import { currentTextLocale, currentTextOverrides, resolveText, useTextOverrideState } from './TextOverride'
 
 /**
  * 页面的**概念说明**：页头标题旁一个淡色 `?` 图标，悬停 / 点击弹出该页 1–3 句核心概念。
@@ -131,9 +132,14 @@ export const CONCEPTS: Record<string, string> = {
     + '可按状态筛选、进详情、软删或归档。',
 }
 
-/** 取某路由 key 的概念文案（无则 undefined） */
+/**
+ * 取某路由 key 的概念文案（无则 undefined）。
+ *
+ * <p>S-129 起**经覆盖层合成**（resolveText，22 册 §六）：管理员覆盖优先于本目录内置值，
+ * 覆盖值随「提示文本」配置页保存即时生效（本会话内存直更）；取不到不渲染——不渲染空壳口径不变。</p>
+ */
 export function conceptText(topic?: string): string | undefined {
-  return topic ? CONCEPTS[topic] : undefined
+  return topic ? resolveText(topic, currentTextLocale(), CONCEPTS, currentTextOverrides()) : undefined
 }
 
 /**
@@ -142,7 +148,8 @@ export function conceptText(topic?: string): string | undefined {
  * <p>`text` 优先于 `topic`；两者都取不到（或空串）时**不渲染**——不占位、不留空壳。</p>
  */
 export function ConceptHint({ topic, text }: { topic?: string; text?: ReactNode }) {
-  const content = text ?? conceptText(topic)
+  const state = useTextOverrideState()
+  const content = text ?? (topic ? resolveText(topic, state.locale, CONCEPTS, state.overrides) : undefined)
   if (content === undefined || content === null || content === '') {
     return null
   }

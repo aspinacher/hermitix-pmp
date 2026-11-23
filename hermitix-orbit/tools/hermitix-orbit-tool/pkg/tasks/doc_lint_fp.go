@@ -1,6 +1,8 @@
 package tasks
 
 import (
+	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -57,6 +59,66 @@ func checkDesignFreshness(docs string) []string {
 		if err == nil && d.Before(cutoff) {
 			rel := strings.TrimPrefix(filepath.ToSlash(f), filepath.ToSlash(docs)+"/")
 			problems = append(problems, "设计册新鲜度："+rel+"（最后核对 "+m[1]+" 超 30 天）")
+		}
+	}
+	return problems
+}
+
+// checkModuleRequires：module.json 的 requires / imports 声明的模块 id 必须存在——
+// app/modules/<id>/（模块目录）或内核内嵌 app/backend/src/main/resources/modules/<id>/ 二者有其一，
+// 缺失即报（D5 拍板点 4 配套：requires 保留为纯声明，但对账必须机械可验、不许烂掉）。
+func checkModuleRequires(root string) []string {
+	var problems []string
+	known := map[string]bool{}
+	type moduleDecl struct {
+		rel      string
+		requires []string
+		imports  []string
+	}
+	var declared []moduleDecl
+	roots := []string{
+		filepath.Join(root, "app", "modules"),
+		filepath.Join(root, "app", "backend", "src", "main", "resources", "modules"),
+	}
+	for _, base := range roots {
+		entries, err := os.ReadDir(base)
+		if err != nil {
+			continue
+		}
+		for _, e := range entries {
+			if !e.IsDir() {
+				continue
+			}
+			data, err := os.ReadFile(filepath.Join(base, e.Name(), manifestName))
+			if err != nil {
+				continue
+			}
+			var head struct {
+				ID       string   `json:"id"`
+				Requires []string `json:"requires"`
+				Imports  []string `json:"imports"`
+			}
+			if json.Unmarshal(data, &head) != nil || head.ID == "" {
+				continue
+			}
+			known[head.ID] = true
+			rel, _ := filepath.Rel(root, filepath.Join(base, e.Name(), manifestName))
+			declared = append(declared, moduleDecl{rel: filepath.ToSlash(rel), requires: head.Requires, imports: head.Imports})
+		}
+	}
+	if len(declared) == 0 {
+		return []string{"requires 对账：app/modules 与内核内嵌均未发现 " + manifestName + "——模块目录口径或结构变了，请核对该查"}
+	}
+	for _, d := range declared {
+		for _, ref := range d.requires {
+			if ref != "" && !known[ref] {
+				problems = append(problems, fmt.Sprintf("requires 对账：%s 的 requires=[%s] 指向的模块 id 不存在（app/modules 与内核内嵌均无）", d.rel, ref))
+			}
+		}
+		for _, ref := range d.imports {
+			if ref != "" && !known[ref] {
+				problems = append(problems, fmt.Sprintf("requires 对账：%s 的 imports=[%s] 指向的模块 id 不存在（app/modules 与内核内嵌均无）", d.rel, ref))
+			}
 		}
 	}
 	return problems

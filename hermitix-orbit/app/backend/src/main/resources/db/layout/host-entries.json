@@ -14,6 +14,7 @@
     { "key": "/settings/topology", "label": "知识拓扑", "path": "/settings/topology", "icon": "ApartmentOutlined", "adminOnly": true },
     { "key": "/settings/apis", "label": "接口清单", "path": "/settings/apis", "icon": "ApiOutlined", "adminOnly": true },
     { "key": "/settings/scheduler", "label": "定时任务", "path": "/settings/scheduler", "icon": "ClockCircleOutlined", "adminOnly": true },
+    { "key": "/settings/text-overrides", "label": "提示文本", "path": "/settings/text-overrides", "icon": "FontSizeOutlined", "adminOnly": true },
 
     { "key": "type:functional", "label": "功能测试", "path": "/cases", "type": "functional", "icon": "ExperimentOutlined" },
     { "key": "type:performance", "label": "性能测试", "path": "/perf", "type": "performance", "icon": "ThunderboltOutlined" },

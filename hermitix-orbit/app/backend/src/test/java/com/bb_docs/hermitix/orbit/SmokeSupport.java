@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  *
  * <p><b>与 {@link ApiIntegrationBase} 的分工</b>（别把两者合并）：那个脚手架给 `ApiIntegration*`
  * 系列用——`boot()` 参数化、默认再建一套 `it-sys` / `pay`、帮助函数走 `send(method,path,body)` 且 `throws Exception`。
- * 本类专供冒烟——它要的夹具不同（**临时插件目录里放一个 demo 插件 jar + 一个插件包 zip**，验证两条装载路径），
+ * 本类专供冒烟——它要的夹具不同（**临时插件目录里放一个 demo 插件 jar**，验证 jar 装载路径），
  * 且断言风格是「信封取 code」。两者夹具不同、契约不同，硬合会互相将就，故各留一份。</p>
  *
  * @author aspinacher
@@ -43,14 +43,12 @@ final class SmokeSupport {
     private SmokeSupport() {
     }
 
-    /** 起服务（临时 h2 库 + 临时插件目录，内含 demo jar 与插件包 zip），并注册首个用户（管理员）。 */
+    /** 起服务（临时 h2 库 + 临时插件目录，内含 demo jar），并注册首个用户（管理员）。 */
     static void start() throws Exception {
         Path root = TestTemp.dir("hermitix-orbit-test");
         Path plugins = root.resolve("plugins");
         Files.createDirectories(plugins);
         TestPlugins.writeDemoPluginJar(plugins.resolve("demo.jar"));
-        TestPlugins.writeZippedPlugin(plugins);
-
         PlatformConfig config = new PlatformConfig();
         config.port = 0;                 // 由系统分配空闲端口
         config.dialect = "mysql";
