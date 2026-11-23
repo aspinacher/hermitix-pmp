@@ -217,6 +217,12 @@ select node_id as "nodeId", role from ops_pool_node where pool_id = ? order by n
 insert into ops_pool_node (pool_id, node_id, role) values (?, ?, ?)
 -- name: pool.memberClear
 delete from ops_pool_node where pool_id = ?
+
+-- name: node.usage.byPool
+-- 【S-234 P6 设备侧】「谁在用这台设备」之一：设备在哪些池里——OpsNodeUsage 在用反查读这条
+-- （与 mock.instance.usagesByNode 配对；只数未删的池）。S-319：本 key 此前从未登记，
+-- 设备侧引用保护一调即抛「SQL 未登记」，由 OpsNodeUsageTests 修前必红钉住。
+select p.name from ops_pool p join ops_pool_node m on m.pool_id = p.id where m.node_id = ? and p.is_deleted = 0
 -- name: pool.schedGet
 select mode, strategy, max_concurrency as "maxConcurrency" from ops_pool_sched where pool_id = ?
 -- name: pool.schedUpdate
