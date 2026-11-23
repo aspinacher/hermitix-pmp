@@ -137,5 +137,5 @@
     全限定名的世界唯一性靠它，且**不随产品改名变**（S-300 重命名 hermitix→hermitix-orbit 时
     Java 包/目录明确豁免，见 37 册）。compliance 第 31 项机械校验（`checkJavaPackagePrefix`，P1 起校验 `com.bb_docs.hermitix.orbit` 前缀）。
 > 细则：`docs/07_协作规范/`（提交时机 / 分层测试 / 必要覆盖 / 跨分支 / 大模型协作）、
-> `docs/05_开发指南/09_目录布局.md`（目录全貌与理由）。
+> `docs/05_开发指南/08_目录布局.md`（目录全貌与理由）。
 

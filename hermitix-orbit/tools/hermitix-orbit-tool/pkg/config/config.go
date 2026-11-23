@@ -202,7 +202,7 @@ func defaults() *Config {
 			RoadmapGlob:       "docs/*规划*.md,docs/*/*规划*.md",
 			PythonEntry:       true,
 			CollabDoc:         "docs/07_协作规范/04_跨分支协作.md",
-			UpstreamIssueList: "docs/10_项目过程/02_重构分支.md",
+			UpstreamIssueList: "docs/13_历史归档/24_施工执行方案与实录/02_重构分支.md",
 		},
 		// 行覆盖率门禁基线（%）。**一处定义在 `tools/config/defaults.yaml`**（入库、团队可见、
 		// 可被 local.yaml / 环境变量 / 命令行逐级覆盖）；这里的值只在**那份 YAML 不存在**时兜底
@@ -679,7 +679,7 @@ func SchemaJSON() string {
         "roadmapGlob":        { "type": "string", "default": "docs/*规划*.md,docs/*/*规划*.md", "description": "规划文档的 glob（相对仓库根，**逗号分隔多个**——filepath.Glob 不支持 **）" },
         "pythonEntry":        { "type": "boolean", "default": true, "description": "是否要求 Python 工具入口存在；移除 Python 后置 false" },
         "collabDoc":          { "type": "string", "default": "docs/07_协作规范/04_跨分支协作.md", "description": "跨分支协作机制文档；单分支项目置空跳过" },
-        "upstreamIssueList":  { "type": "string", "default": "docs/10_项目过程/02_重构分支.md", "description": "上游资产问题清单；换项目置空跳过" },
+        "upstreamIssueList":  { "type": "string", "default": "docs/13_历史归档/24_施工执行方案与实录/02_重构分支.md", "description": "上游资产问题清单；换项目置空跳过" },
       }
     },
     "llm": {
