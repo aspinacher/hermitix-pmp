@@ -116,6 +116,9 @@ public class ArtifactHandler implements ApiHandler {
         router.add("DELETE", "/api/v1/artifacts/{id}", this);
         router.add("GET", "/api/v1/artifacts/categories", this);
         router.add("GET", "/api/v1/artifacts/{id}/download", this);
+        // S-318：清单 api[] 里还有这条（S-234 P6「谁在用」），此前漏列——register() 自称
+        // 「路径与 api[] 逐条一致、不一致时测试会红」，却因无测试触达 usages 而一直不一致。
+        router.add("GET", "/api/v1/artifacts/{id}/usages", this);
         router.addPublic("GET", "/api/v1/public/library/{token}", this);
     }
 
