@@ -1,5 +1,7 @@
 # 项目记忆索引
 
+> **2026-11-23 清理**：完全重构方案启动，7 条旧设计绑定条目（插件机制/挡板方向/性能对齐/节点身份桥/前端组装/测试阶段/分支积压）移出至 [13_历史归档/23_重构前项目记忆存档](../../docs/13_历史归档/23_重构前项目记忆存档.md)；普适工程教训保留。新增 4 条本会话教训（见「工作规矩」与「验证」）。
+
 > 一行一条，按「查什么」分四类。**新增记忆先看有没有同族条目，有就并进去，别另开一篇**；
 > 每条必须带 Why 与 How to apply（CLAUDE.md 第 22b 条）。
 
@@ -7,7 +9,6 @@
 
 - [构建/运行环境](hermitix-orbit-build-env.md) — JDK·Maven·Go 未配 PATH；单 Vite 工程；测试跑 SQLite（无 Testcontainers）、权威验证打容器；无 Spring Boot / 全 Java / Jackson 3 / Jetty
 - [数据/存储](hermitix-orbit-data-stack.md) — SQLite·MySQL 双方言；重构期改 DDL 需重建库；FileStore local·rustfs；CacheStore 进程内·Redis
-- [插件机制](hermitix-orbit-plugin-system.md) — 插件＝Java jar（SPI ApiHandler + 每插件 URLClassLoader）；清单/构建/建表/启停热加载/权限/解耦
 - [两层角色与权限作用域](hermitix-orbit-two-layer-roles.md) — 系统角色管平台 / 项目角色管项目，有效权限＝并集；权限点 scope PLATFORM/PROJECT
 - [配置三套分发机制](hermitix-orbit-config-three-mechanisms.md) — storage/cache 冷加载 · smtp/perf.sink 按需直读；敏感键写错**不启动失败、只首次使用时炸**（S-170 根因）；已有 env: 指针范式
 - [禁止容器内构建/构建提速](no-container-build-fast-build.md) — 构建一律宿主（S-190）；package/deploy 带 -DskipTests；等待轮询、禁长 sleep
@@ -39,12 +40,12 @@
 
 ## 阶段与方向（现在处于什么阶段、产品边界）
 
-- [积压阶段：单元测试优先](backlog-phase-unit-test-first.md) — 以单测为主快速推进；**2026-11-11 容器修复后批次收口恢复整栈验证**
 - [补测集中改集中跑](batch-tests-then-one-run.md) — 批 4–6 类 → test-compile 挡编译错 → 才跑一次 mvn test
-- [挡板方向](hermitix-orbit-mock-disguiser.md) — disguiser 是运行时，hermitix-orbit 只做管理台+配置台；对外部成熟件一律只管不重造
-- [性能对齐 MeterSphere](hermitix-orbit-perf-metersphere-alignment.md) — 场景只是容器（压力参数归线程组）、编辑独立整页、/perf＝三子页签
-- [节点身份桥](hermitix-orbit-node-identity-bridge.md) — executor_node vs ops_node 两套 id 空间靠节点名搭桥；REMOTE 部署没动静先看这条
-- [分支上游问题清单](hermitix-orbit-branch-upstream-backlog.md) — 重构分支写给 main 的 backlog；合并去向 10_项目过程/02_重构分支.md
-- [前端按配置组装](hermitix-orbit-frontend-decomposition.md) — 三层模型（外壳/版面/块）；分离部署支点＝StaticFiles 外部目录+CORS+运行时配置注入
 - [文档布局](hermitix-orbit-docs-layout.md) — docs/ 一级目录＝序号+四汉字、各有 00_索引.md；待办登记簿在 10；改完跑 doc_lint
 - [plugin-sql-comment-prefix](plugin-sql-comment-prefix.md)——插件 SQL 注释行必须带 -- 前缀（裸等号行 MySQL 炸 schema 初始化；S-109 实测）
+
+## 2026-11-23 新增（本会话教训）
+
+- [useSyncExternalStore 快照必须缓存](s320-snapshot-cache.md) — getSnapshot 每次新对象 ⇒ React #185 无限重绘（凡渲染订阅组件的页面整页进错误边界）；快照只在 emit 时重建
+- [模块新增必须登记 backend pom add-source](module-pom-add-source.md) — 漏登记 ⇒ 模块类不在后端测试 classpath，ContractDrivenApiTests 处理器实例化失败、路由 404（lifecycle 实测）
+- [SQL 键必须登记目录](sql-key-catalog-registration.md) — handler 引用的 key 目录缺席 ⇒ 一调即 500 且启动期不报（S-315/S-319 同型两犯）；新设计须加启动期对账 gate
