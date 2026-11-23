@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "taskId": "CMD-20261123-001",
+  "riskLevel": "workspace_write",
+  "target": {
+    "os": "windows",
+    "shell": "powershell",
+    "shellVersion": "5.1",
+    "executablePath": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+  },
+  "script": {
+    "path": "D:\\project\\scripts\\task.ps1",
+    "encoding": "utf8bom",
+    "sha256": null
+  },
+  "workingDirectory": "D:\\project",
+  "requiredCommands": ["git"],
+  "arguments": ["-Name", "value with spaces"],
+  "timeoutSeconds": 120,
+  "expectedExitCode": 0,
+  "gates": {
+    "syntax": "pending",
+    "lint": "pending",
+    "environment": "pending",
+    "sandbox": "pending",
+    "hashLocked": false
+  },
+  "approval": {
+    "required": false,
+    "status": "not_required",
+    "approver": null,
+    "approvedAt": null
+  },
+  "evidence": {
+    "preflightReport": null,
+    "logPath": null,
+    "actualExitCode": null,
+    "acceptance": "pending",
+    "executor": null,
+    "startedAt": null,
+    "endedAt": null
+  }
+}

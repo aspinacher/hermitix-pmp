@@ -38,8 +38,11 @@ var docAllow = map[string]string{
 	"docs/README.md": "docs 根索引；根级索引不加序号，避免与 00_索引 混淆",
 	"docs/06_接口参考/openapi.json": "由 `hermitix-orbit-tool api_doc` 生成、被 `hermitix-orbit-tool contract_probe` 读取，名字与位置固定",
 	"docs/05_开发指南/提示词/v1.0_summarize_report.txt": "提示词模板，被 `hermitix-orbit-tool llm_template` 读取，保持 .txt",
+	"docs/07_协作规范/评审模板/command-task.schema.json": "结构化任务卡 schema（09_交付审查机制 §七采纳自 hermitix-htpc/研发流程），JSON 模板保持 .json",
+	"docs/07_协作规范/评审模板/command-task.example.json": "结构化任务卡示例（同上），JSON 模板保持 .json",
+	"docs/07_协作规范/评审模板/阶段门评审.md": "阶段门评审记录模板（09_交付审查机制 §七采纳自 hermitix-htpc/研发流程），模板不加序号",
+	"docs/07_协作规范/评审模板/实验记录.md": "单变量实验记录模板（同上），模板不加序号",
 }
-
 func runDocLint(args []string) error {
 	listOnly := false
 	for _, a := range args {

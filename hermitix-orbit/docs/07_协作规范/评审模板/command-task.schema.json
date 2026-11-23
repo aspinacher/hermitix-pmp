@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hermitix command task contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "taskId",
+    "riskLevel",
+    "target",
+    "script",
+    "workingDirectory",
+    "requiredCommands",
+    "arguments",
+    "timeoutSeconds",
+    "expectedExitCode",
+    "gates",
+    "approval",
+    "evidence"
+  ],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "taskId": { "type": "string", "pattern": "^CMD-[0-9]{8}-[0-9]{3,}$" },
+    "riskLevel": {
+      "enum": ["read_only", "workspace_write", "external_effect", "destructive", "publish"]
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "shell", "shellVersion", "executablePath"],
+      "properties": {
+        "os": { "enum": ["windows", "linux", "macos"] },
+        "shell": { "enum": ["powershell", "pwsh", "bash", "sh"] },
+        "shellVersion": { "type": "string", "minLength": 1 },
+        "executablePath": { "type": "string", "minLength": 1 }
+      }
+    },
+    "script": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "encoding", "sha256"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "encoding": { "enum": ["ascii", "utf8", "utf8bom"] },
+        "sha256": {
+          "anyOf": [
+            { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "workingDirectory": { "type": "string", "minLength": 1 },
+    "requiredCommands": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Za-z0-9._-]+$" },
+      "uniqueItems": true
+    },
+    "arguments": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 86400 },
+    "expectedExitCode": { "type": "integer", "minimum": 0, "maximum": 255 },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["syntax", "lint", "environment", "sandbox", "hashLocked"],
+      "properties": {
+        "syntax": { "$ref": "#/$defs/gateStatus" },
+        "lint": { "$ref": "#/$defs/gateStatus" },
+        "environment": { "$ref": "#/$defs/gateStatus" },
+        "sandbox": { "$ref": "#/$defs/gateStatus" },
+        "hashLocked": { "type": "boolean" }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["required", "status", "approver", "approvedAt"],
+      "properties": {
+        "required": { "type": "boolean" },
+        "status": { "enum": ["pending", "approved", "rejected", "not_required"] },
+        "approver": { "type": ["string", "null"] },
+        "approvedAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["preflightReport", "logPath", "actualExitCode", "acceptance", "executor", "startedAt", "endedAt"],
+      "properties": {
+        "preflightReport": { "type": ["string", "null"] },
+        "logPath": { "type": ["string", "null"] },
+        "actualExitCode": { "type": ["integer", "null"], "minimum": 0, "maximum": 255 },
+        "acceptance": { "enum": ["pending", "passed", "failed"] },
+        "executor": { "type": ["string", "null"] },
+        "startedAt": { "type": ["string", "null"], "format": "date-time" },
+        "endedAt": { "type": ["string", "null"], "format": "date-time" }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "riskLevel": { "enum": ["external_effect", "destructive", "publish"] }
+        }
+      },
+      "then": {
+        "properties": {
+          "approval": {
+            "properties": {
+              "required": { "const": true },
+              "status": { "enum": ["pending", "approved", "rejected"] }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "gateStatus": { "enum": ["pending", "passed", "failed"] }
+  }
+}
