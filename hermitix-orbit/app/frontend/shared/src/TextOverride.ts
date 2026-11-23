@@ -37,7 +37,17 @@ let version = ''
 let locale = BUILTIN_BASE_LOCALE
 const listeners = new Set<() => void>()
 
+/**
+ * 快照缓存（S-320 修复）：`useSyncExternalStore` 用 `Object.is` 比对 getSnapshot 的返回——
+ * 每次调用都造新对象会触发 React #185「Maximum update depth exceeded」无限重绘
+ * （凡渲染 ConceptHint 的页面整页进错误边界，e2e 首跑揭出）。故只在 emit 时作废重建。
+ */
+let cachedSnapshot: TextOverrideState | null = null
+
 function emit(): void {
+  cachedSnapshot = null
+  listeners.forEach((listener) => listener())
+}
   listeners.forEach((listener) => listener())
 }
 
@@ -107,6 +117,11 @@ export interface TextOverrideState {
 }
 
 function snapshot(): TextOverrideState {
+  if (cachedSnapshot === null) {
+    cachedSnapshot = { locale, overrides, version }
+  }
+  return cachedSnapshot
+}
   return { locale, overrides, version }
 }
 
