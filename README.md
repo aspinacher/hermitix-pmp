@@ -11,7 +11,7 @@
 | `hermitix-mock/` | **挡板平台**：六协议可配置挡板，交易组 zip 热加载 | Java 25 · 离线可运行 |
 | `hermitix-seed/` | **测试数据生成**：Groovy 脚本 DSL，行号关联，CLI/桌面/Web 三端 | Java 25（GraalVM）· Groovy · Rust + GTK4（桌面） |
 | `hermitix-kit/` | **公共工具箱**：`hx` CLI（构建/体检/造数/验证式替换），统一五项目辅助工具 | Go · cobra |
-| `docs/` | **跨项目文档**：重建中（随 monorepo 文档体系重构恢复；旧文档归档只读于 `_doc-archive-2026-11-25/`） | Markdown |
+| `docs/` | **方案文档**：五组件项目各有分册文件夹（`hermitix-orbit/load/mock/seed/kit/`），总入口 `docs/README.md` | Markdown |
 
 ## 快速开始（平台本体）
 
@@ -41,6 +41,7 @@ mvnw.cmd test
 
 ## 文档
 
-- 平台设计文档：`hermitix-orbit/docs/`（`00_索引导读/README.md` 入口）
-- 跨项目文档：重构重建中（暂空；旧文档已归档只读）
+- 方案文档（总入口）：`docs/README.md`——每组件项目一文件夹：`docs/hermitix-orbit/`（平台本体，含五项目共享规制单一真源）、`docs/hermitix-load/`、`docs/hermitix-mock/`、`docs/hermitix-seed/`、`docs/hermitix-kit/`
+- 平台设计文档分册：`docs/hermitix-orbit/`（`00_索引导读/README.md` 入口）
+- 旧文档体系：已归档只读于 `_doc-archive-2026-11-25/`，不作规格依据
 - 各项目详情：见各目录内 README.md

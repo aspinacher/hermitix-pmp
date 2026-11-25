@@ -38,7 +38,7 @@ mvnw.cmd test
 | `app/modules/` | 17 个目录＝15 业务插件＋rbac/policy 两内嵌（各自 api/pages/permissions/db/migration/sql） |
 | `app/frontend/` | 前端工程（构建产物出库，deploy 挂载） |
 | `tools/hermitix-orbit-tool/` | Go 工具链（deploy/smoke/compliance/doc_lint/seed_demo） |
-| `docs/` | 设计/决策/规范/过程/参考（`00_索引导读/README.md` 入口） |
+| `../docs/hermitix-orbit/` | 本项目的方案分册（方案树已上移至工作区根 `docs/`，入口 `../docs/README.md`） |
 | `tools/config/local.yaml` | 本机 JDK/Maven 配置（不入库） |
 
 ## 数据库口径
@@ -55,5 +55,5 @@ mvnw.cmd test        # 全量 1765 项（含真库探针，env-gated）
 
 ## 文档
 
-- 设计/决策/规范入口：`docs/00_索引导读/README.md`
+- 设计/决策/规范入口：`../docs/hermitix-orbit/00_索引导读/README.md`
 - 项目规则：`CLAUDE.md`
