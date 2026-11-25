@@ -1,11 +1,11 @@
 # hermitix-orbit
 
-> **测试与工程效能平台本体**——内核 + 24 业务插件 + 前端 + Go 工具链的一体化实现。
+> **测试与工程效能平台本体**——内核 + 15 业务插件（app/modules 下 17 个目录，rbac/policy 为无 module.json 的内嵌目录；2026-11-25 R1 实测口径，详见 hermitix-orbit/docs/01_产品定位/现状基线与目标假设-v1.md）+ 前端 + Go 工具链的一体化实现。
 
 ## 这是什么
 
 平台以「内核最小化 + 插件承载业务」为边界：内核只保留身份/工作空间/消息/看板/策略引擎等
-平台壳能力，业务能力（缺陷、看板、性能、文档、知识库…）全部住在 `app/modules/` 下的 24 个插件里，
+平台壳能力，业务能力（缺陷、看板、性能、文档、知识库…）全部住在 `app/modules/` 下的 15 个业务插件里，
 运行期可启用/禁用/热加载。
 
 ## 技术栈
@@ -35,10 +35,10 @@ mvnw.cmd test
 | 目录 | 内容 |
 |---|---|
 | `app/backend/` | 内核（认证/工作空间/消息/看板/策略引擎/数据层） |
-| `app/modules/` | 24 业务插件（各自 api/pages/permissions/db/migration/sql） |
+| `app/modules/` | 17 个目录＝15 业务插件＋rbac/policy 两内嵌（各自 api/pages/permissions/db/migration/sql） |
 | `app/frontend/` | 前端工程（构建产物出库，deploy 挂载） |
 | `tools/hermitix-orbit-tool/` | Go 工具链（deploy/smoke/compliance/doc_lint/seed_demo） |
-| `docs/` | 设计/决策/规范/过程/参考（`00_索引` 入口） |
+| `docs/` | 设计/决策/规范/过程/参考（`00_索引导读/README.md` 入口） |
 | `tools/config/local.yaml` | 本机 JDK/Maven 配置（不入库） |
 
 ## 数据库口径
@@ -55,5 +55,5 @@ mvnw.cmd test        # 全量 1765 项（含真库探针，env-gated）
 
 ## 文档
 
-- 设计/决策/规范入口：`docs/00_索引.md`
+- 设计/决策/规范入口：`docs/00_索引导读/README.md`
 - 项目规则：`CLAUDE.md`
