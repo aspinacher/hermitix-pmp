@@ -1,6 +1,8 @@
 # hermitix-pmp = monorepo（2026-11-20 用户定：五项目按当前目录结构入库；各项目 .gitignore 继续生效排除其构建产物）
 # DSH 会话记忆（机器本地，不入库）
 .dsh-memory/
+# 专家团任务记忆（机器本地，不入库）
+.task-memory/
 *.bak
 
 .tmp/
