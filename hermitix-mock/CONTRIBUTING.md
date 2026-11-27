@@ -2,45 +2,39 @@
 
 > 本文件写**怎么参与本项目**：环境、命令、提交约定、验证纪律。
 > 项目专属的规则/目录约定见 [CLAUDE.md](CLAUDE.md)；术语见 [CONTEXT.md](CONTEXT.md)。
+> **文档治理口径（2026-11-27）**：规格 authority ＝ 工作区根 `../docs/` 六册树；本项目原位 `docs/`（原三通道手册）已归档只读于 `../_doc-archive-2026-11-25/hermitix-mock-docs/`，禁引为规格。
 
 ## 一、环境要求
 
 | 项 | 要求 |
 |---|---|
-| JDK | 运行时 **21**（工具自动选「Netty 支持上限内的最高版本」）；源码级 release=21（见 adr/D5） |
+| JDK | 运行时/工具链 **25**（LTS，本机 Temurin 25.0.5+8；hutil 的 jdk 包自动选「不超过 MaxSupportedMajor 的最高版本」，现为 25）；源码级 `maven.compiler.release=25`（ADR D5/D6 见第一档归档；现行规范见根树 `../docs/02_架构规制/30_卫星工程规范/挡板-项目级工程规范-v1.md`） |
 | Maven | 用仓库自带 `mvnw`，**不要求全局安装** |
-| Go / Rust | 仅改 `impl/go` / `impl/rust`（**在 `preview/multi-lang` 分支**）时需要（`go` / `cargo`） |
+| Go | 仅改 `tools/hutil`（统一 CLI，Go 单二进制）时需要 |
 | Docker | 仅跑容器化压测（`tools.dev.container_perf`）时需要 |
 | 网络 | **无公网也可构建**（离线可运行是硬约束） |
 
-## 二、日常命令（统一走 Python，不用 bash）
+## 二、日常命令（统一走 hutil，不直连 bash/PowerShell/cmd）
 
 > Windows 下 shell 不兼容（换行符/编码差异会造成假失败），**禁用 bash/PowerShell/cmd 直连命令**。
+> 原 `tools/*.py`（`python -m tools.*`）已于 M13 删除——旧笔记里见到一律换算成 `hutil <子命令>`。
 
 ```bash
-python -m tools.build compile          # 编译
-python -m tools.build test             # 跑测试（可加 --test-class X）
-python -m tools.build coverage         # 测试 + 覆盖率报告（target/site/jacoco/）
-python -m tools.cov                    # 汇总各模块覆盖率
-python -m tools.build clean            # 清 target/
-python -m tools.build package          # 打 fat jar（**两个子命令分开调**——`tools.build` 一次只收一个 action，连写 `clean package` 会 argparse 报错退出 2）
-python -m tools.run httpServer         # 起挡板服务
-
-# 通用测试原语（Go 小工具，tools/ 内部用；一般不必手敲）
-testkit wait-port -port 19999 -timeout 25   # 等端口可连接：通=0 / 不通=1 / 参数错=2
-testkit utf8 < file.txt                    # 严格 UTF-8 校验并透传；非法序列=3 且不写 stdout
-# 首次由 Python 侧 tools/utils/testkit.py 自动构建到 .tmp/testkit.exe（与 loadclient 同规矩）
+hutil build compile          # 编译
+hutil build test [-t 类名]   # 跑测试
+hutil build coverage         # 测试 + 覆盖率报告（target/site/jacoco/）
+hutil build package          # 打 fat jar（-P micronaut/-P quarkus 叠加宿主，可重复）
+hutil run httpServer         # 起挡板服务（九模式互斥，必显式 --mode）
 
 # 守卫类（改完对应东西就跑）
-python -m tools.dev.check_packaging    # 改 pom/换依赖后
-python -m tools.dev.check_docs         # 改 docs 后（查必备文档/死链/导航）
-python -m tools.dev.check_lang         # 改共享契约后（防三端并行实现腐烂）
-python -m tools.dev.check_lang --anchor  # 改了 /__api 形状
-python -m tools.dev.e2e_smoke          # 大改动后（真起进程，先 clean package）
-python -m tools.dev.check_all          # 全量自证：上面几项一次跑齐（最慢，发布前用）
+hutil packaging              # 改 pom/换依赖后（MR-JAR 属性 / 无残留资源 / 双宿主可构建）
+hutil docs                   # 改文档后（必备文档在不在 / 全仓死链 / 新文档挂没挂导航）
+hutil check-lang             # 改共享契约后（防三端并行实现腐烂）
+hutil e2e-smoke              # 大改动后（真起进程，先 clean package）
+hutil check-all              # 全量自证：上面几项一次跑齐（最慢，发布前用）
 ```
 
-改完对应东西，跑上面与之相关的那几条；**发布前或准备推送前**跑 `check_all`
+改完对应东西，跑上面与之相关的那几条；**发布前或准备推送前**跑 `check-all`
 一次跑齐全部（仓库没有 CI，漏跑一条不会有东西响）。
 
 完整清单见 [CLAUDE.md](CLAUDE.md) 的「常用命令」。
@@ -48,11 +42,11 @@ python -m tools.dev.check_all          # 全量自证：上面几项一次跑齐
 ## 三、提交约定
 
 - **每完成一个阶段就 commit**（结合 git 做增量审查与回退）。
-- **中文提交信息必须写文件**再 `git_helper commit -F`：git-bash 的 GBK 代码页会
+- **中文提交信息必须写文件**再 `hutil git commit -F`：git-bash 的 GBK 代码页会
   静默毁掉全角标点、把 `\n` 转成真实换行，**且不报错、句子照样读得通**。
   ```bash
-  python -m tools.dev.git_helper add <路径...>    # 按路径暂存，不要 -A
-  python -m tools.dev.git_helper commit -F .tmp/msg.txt
+  hutil git add <路径...>    # 按路径暂存，不要 -A
+  hutil git commit -F .tmp/msg.txt
   ```
 - 写完自检：`bytes.decode('utf-8')` 严格解 + 数 `chr(0xFF0C)` 是否为 0（为 0 即被吞）。
 - **别凭记忆断言"某条提交坏了"**。要判断就 `git log --format=%B -n 1 <sha>` 看原文：
@@ -84,7 +78,7 @@ git log --format=%H%x00%s%x00%b | head -40   # 看每条的主题+正文
 9. **跨端契约改动要三端同步，并用 e2e 守**（`e2e_lang_stub` 31 项）。
    只改一端 = 制造分叉，而且不会有人立刻发现。
 
-详细纪律见 [docs/大模型使用规范-项目适配.md](docs/大模型使用规范-项目适配.md) 附录 C。
+详细纪律见第一档归档 `../_doc-archive-2026-11-25/hermitix-mock-docs/大模型使用规范-项目适配.md` 附录 C（历史沿用）。
 
 ## 五、三端一致性（改共享契约时）
 
@@ -92,8 +86,8 @@ git log --format=%H%x00%s%x00%b | head -40   # 看每条的主题+正文
 **任何一端的能力改动都要三端同步**，并以这两道守卫证明：
 
 ```bash
-python -m tools.dev.check_lang        # 构建守卫
-python -m tools.dev.e2e_lang_stub     # 五模式 31 项，Go↔Rust 同入参响应解码后一致
+hutil check-lang             # 构建守卫
+hutil e2e-lang-stub          # 五模式 31 项，Go↔Rust 同入参响应解码后一致
 ```
 
 **反复出现的形态**：各册限制登记表里标「已解决」的项，常**只在一个端落实**。
@@ -101,15 +95,14 @@ python -m tools.dev.e2e_lang_stub     # 五模式 31 项，Go↔Rust 同入参�
 
 ## 六、写文档
 
-- 设计正文放 `docs/开发手册/设计方案/`（平台公共 = 地基、挡板运行时 = 六协议、多语言重构 = 演进方向）；
+- 设计正文的 authority ＝ 工作区根 `../docs/` 六册树（挡板承载：
+  `../docs/03_领域设计/30_F3_质量工程/M16_挡板联调/挡板-域册-挡板联调-v1.md` 等四件，见 [CLAUDE.md](CLAUDE.md)「设计文档」条）；项目内不另立规格文档；
 - **改行为请同步改文档**；
 - 文档里给数字必须**标口径**（同机/容器、客户端/服务端），否则会驱动错误决策
   （本会话「声明式 ≈1.4×」的错误结论就是这么流传开的）。
 
 ### 相对路径别手数（本会话在此错了 3 次）
 
-`docs/<通道>/*.md` 引用**同通道内**的子目录，不要加 `../`（如 `docs/开发手册/testing.md` 引
-`设计方案/...` 同级）；跨通道才加（如 `docs/运维手册/04` 引 `../开发手册/设计方案/...`）。
 写完直接跑守卫（它就是这条经验的固化版）：
 
 ```bash

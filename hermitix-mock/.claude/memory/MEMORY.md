@@ -28,7 +28,7 @@
 - [代码走查方法清单](code-review-checklist-hermitix.md) — 探针验证 / 注释对照行为验真 / 编号引用反查 / 配置三方核对 / 指标单位惯例；**+ 改公共函数先 grep 调用方**（wait_port 那次给 MQ 发 HTTP 的回归）/ **双保险结构下单层注入证不了有牙**
 - [验证适度原则](verification-lean.md) — 小改动只做针对性验证；全量 e2e 仅大改动或用户要求时跑（用户 2026-09-20 反馈）
 - [删除被权限拦住时先请求授权](deletion-permission-ask.md) — 删文件被权限拦截就停下问用户，别反复重试同一删除（用户 2026-10-01 反馈）
-- [文档交付偏好：要设计方案分册](docs-design-scheme-preference.md) — 按一级菜单分册 + 补齐架构/数据模型/接口/权限/非功能维度
+- [文档交付偏好：要设计方案分册](docs-design-scheme-preference.md) — 按一级菜单分册 + 补齐架构/数据模型/接口/权限/非功能维度；分册形态已演进为根 ../docs/ 六册树（2026-11-27 勘误）
 - [重构不兼容旧代码](refactor-no-backcompat.md) — 用户 2026-09-27 定：旧名/旧表结构直接换掉，不写迁移与兼容读分支
 - [管台已彻底移除且不再规划](no-manager-console-forever.md) — 2026-10-11 用户明确本项目不需要管理台；管台残留全清
 - [压测基线与 e2e 竞态](perf-baseline-and-e2e-race.md) — **容器化 4C8G 基线表 + 何时必须重测 + 测量纪律**（改请求路径/换机器/跨天都要重测；`--repeats >=3`、报收益须复现第二次、疑点先看指标是否配套、判端口看 LISTENING）；三协议拐点（Python 口径）+ Go 客户端 184k；e2e 等「热加载已启动」；EmbeddedChannel ChannelId 坑

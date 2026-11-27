@@ -12,14 +12,14 @@
 - 每完成一个阶段就 `git commit`（结合 git 做增量审查与回退）；每次改完做**适度**验证
   （小改动针对性验证；全量 e2e 仅大改动或用户明确要求时跑）。
 - **昂贵命令只跑一次**：构建 / 打包 / 全量测试输出落盘到 `.tmp/`，之后读文件分析，不反复重跑。
-- 项目根目录不随意新增文件；大任务先出方案、结果落到 `docs/`。
+- 项目根目录不随意新增文件；大任务先出方案、结果落到工作区根 `../docs/` 六册树（规格）或 `.scratch/`（过程草稿）。
 
 ## 技术栈
 
 - **Java：运行时/工具链 JDK 25**（LTS，本机 Temurin 25.0.5+8，位于 `C:\Users\<你>\.jdks\jdk-25.0.5+8`；
   hutil 的 jdk 包自动选「不超过 MaxSupportedMajor 的最高版本」，现为 25），
   源码级 `maven.compiler.release=25`（2026-11-18 统一技术风格规范 §1#1；
-  见 `docs/开发手册/adr/D5-jdk21-toolchain.md` 与 `adr/D6-jdk25-unified-refactor.md`）+ Maven（`mvnw`）
+  ADR D5/D6 见第一档归档 `../_doc-archive-2026-11-25/hermitix-mock-docs/`，现行 authority＝根 `../docs/02_架构规制/30_卫星工程规范/挡板-项目级工程规范-v1.md`）+ Maven（`mvnw`）
 - Netty 4.2（各协议服务自建 pipeline；2026-11-18 由 4.1.115 升 4.2.21，解除 4.1 在 JDK 22+
   「连接 Established 但无 IO 事件」造成的运行时上限）——**默认构建不引入任何宿主框架**（宿主方向经 `-P<宿主>` profile 叠加）
 - **双脚本语言（M13）**：Groovy 4（`scriptType` 缺省）+ Lua 5.2（luaj-jse，`scriptType: lua`）——交易脚本按 `transaction.yaml` 的 `scriptType` 分派，存量 groovy 交易零改动
@@ -30,7 +30,7 @@
 ## 目录布局（Java 工程在仓库根）
 
 **Java 工程在仓库根**（2026-11-18 统一规范 §2：单模块 pom.xml 在根；此前 Java 在 `impl/java/`，
-已整体 `git mv` 迁根并保留 git 历史）。命名规范见 `docs/跨分支对照/分支命名规范.md`。
+已整体 `git mv` 迁根并保留 git 历史）。分支命名规范见第一档归档 `../_doc-archive-2026-11-25/hermitix-mock-docs/跨分支对照/`。
 
 ```
 pom.xml  mvnw  mvnw.cmd  .mvn/
@@ -93,14 +93,14 @@ src/main/java/com/bb_docs/hermitix/
     └── http|tcp|mq|job|war|proxy|kafka|mqtt|file/   # 各协议挡板运行时（Netty pipeline / codec / route）
 ```
 
-- **设计文档**：`docs/开发手册/设计方案/平台公共/`（地基：方案概述与总体架构 / 配置加载 / 运行时骨架与脚本引擎）
-  与 `docs/开发手册/设计方案/挡板运行时/`（九种协议：HTTP/TCP/MQ/JOB/WAR/PROXY/Kafka/MQTT/fileServer）。改行为请同步改文档。
-  docs/ 按三通道组织（四字中文目录）：`用户手册/`（用挡板）· `开发手册/`（改平台）· `运维手册/`（运维值班），导航见 `docs/README.md`。
-- **用大模型的规范**：`docs/大模型使用规范.md`（通用版：项目流程检查清单 + 大模型使用规则）；
-  **本项目取值**（命令 / 端口 / 分支 / 产物 / 目录）见 `docs/大模型使用规范-项目适配.md`。
-- **做代码走查 / 缺陷诊断前先读** `docs/大模型使用规范-项目适配.md` 的**附录 C**：
-  内含本仓库实测过的高频误报模式（报缺陷前须能给出反向证据）、"修完自己的修复再审一轮"
-  与"测试验证有牙"两项纪律、验证维度清单与当前基线。本会话曾以 4/5 的误报率换来这些规则。
+- **设计文档**：深度架构 authority ＝ 工作区根 `../docs/` 六册树——本项目域册
+  `../docs/03_领域设计/30_F3_质量工程/M16_挡板联调/挡板-域册-挡板联调-v1.md`、工程规范
+  `../docs/02_架构规制/30_卫星工程规范/挡板-项目级工程规范-v1.md`、批次门禁
+  `../docs/04_过程协作/20_卫星批次门禁/挡板-批次与门禁-v1.md`、部署运行
+  `../docs/05_运行运维/20_卫星部署运行/挡板-部署与运行-v1.md`。原位 `docs/`（原三通道手册）已归档只读于
+  `../_doc-archive-2026-11-25/hermitix-mock-docs/`，**禁引为规格**。改行为请同步改根树域册。
+- **术语表**：`CONTEXT.md`（本目录）；**用大模型的规范与高频误报模式**见归档件
+  `../_doc-archive-2026-11-25/hermitix-mock-docs/大模型使用规范*.md`（历史沿用，新会话以根树＋本文件为准）。
 - **工具链**：`tools/hutil`（Go 单二进制，统一入口，勿在根目录新增散脚本）——原 `tools/*.py`
   已于 M13 提交整体删除，手册里若见 `python -m tools.*` 一律换算成 `hutil <子命令>`。
 
@@ -188,13 +188,13 @@ hutil git run <git 参数...>   # 逃生舱
 
 ### Issue tracker
 
-Issue 以本地 markdown 跟踪：文件名落在 `.scratch/<feature>/issues/`（远程为 gitee）。详见 `docs/agents/issue-tracker.md`。
+Issue 以本地 markdown 跟踪：文件名落在 `.scratch/<feature>/issues/`（远程为 gitee）。细则见第一档归档 `../_doc-archive-2026-11-25/hermitix-mock-docs/agents/issue-tracker.md`。
 
 ### Triage labels
 
-沿用默认五个标签（`needs-triage` / `needs-info` / `ready-for-agent` / `ready-for-human` / `wontfix`）。详见 `docs/agents/triage-labels.md`。
+沿用默认五个标签（`needs-triage` / `needs-info` / `ready-for-agent` / `ready-for-human` / `wontfix`）。细则见第一档归档 `../_doc-archive-2026-11-25/hermitix-mock-docs/agents/triage-labels.md`。
 
 ### Domain docs
 
-单上下文：根目录 `CONTEXT.md` 术语表 + `docs/开发手册/设计方案/` 设计正文。详见 `docs/agents/domain.md`。
+单上下文：根目录 `CONTEXT.md` 术语表 + 工作区根 `../docs/` 六册树设计正文（ authority 见上「设计文档」条）。
 门面与参与：根 `README.md`（项目是什么/怎么跑）+ `CONTRIBUTING.md`（环境/命令/提交约定/验证纪律）——对外介绍用 README，别用本文件（本文件是**项目专属约定**，假定读者已是协作者）。

@@ -1,9 +1,11 @@
 # CONTEXT — Hermitix 挡板平台 · 领域术语表
 
 > 本文件是**术语表（glossary）**，只对齐词汇，不展开架构。
-> 深度设计正文见 `docs/开发手册/设计方案/`（索引：`docs/开发手册/设计方案/README.md`）；
 > **项目专属规则 / 命令 / 目录约定**见根目录 `CLAUDE.md`（两者互补：这解释"是什么"，
 > 那规定"怎么做"，术语本身不重复定义）。
+> 深度架构与设计正文的 authority ＝ 工作区根 `../docs/` 六册树（挡板承载：
+> `../docs/03_领域设计/30_F3_质量工程/M16_挡板联调/挡板-域册-挡板联调-v1.md`）；
+> 本项目原位 `docs/`（原《开发手册》三通道）已归档只读于 `../_doc-archive-2026-11-25/`，**禁引为规格**。
 > 本项目为**纯挡板运行时，无管理台**。
 
 ## 平台与挡板
@@ -30,7 +32,7 @@
   系统属性 -Dhermitix.* → 运行目录同名覆盖文件 → ${VAR:default} 占位符`——**箭头向后优先级递增**，
   运行目录覆盖文件高于打包内配置（运维不必改 jar），占位符在最后解析。
 
-## 六种协议
+## 九种协议
 
 - **HTTP 挡板**：REST mock；三种 path 写法；`pathParams`。
 - **TCP 挡板**：多端口动态模型；六种编解码器（ISO8583 域级机制 / ISO20022 / Delimiter / LengthPrefixed…）；
@@ -45,14 +47,17 @@
   **观测**（转发后）可读上游响应、改写客户端响应；脚本抛错不影响转发。
   **事件线程只路由**，拦截/转发/观测/记录/回写全在业务线程（在事件线程 await 上游 Promise 会抛
   `BlockingOperationException`）。
+- **Kafka 挡板**（`kafkaServer`）：生产端协议模拟，消息入内存存储。
+- **MQTT 挡板**（`mqttServer`）：3.1.1 broker 最小集（连接/发布/订阅）。
+- **fileServer**：文件服务（含 SFTP 支持）。
 
 ## 词汇使用约定
 
 - 输出中命名领域概念（issue 标题、重构提案、假设、测试名）时，使用本表术语，勿漂移到同义词。
 - **目录布局（按实现分桶 `impl/`）**：`仓库根/` 是 Maven 工程（`src/` 基线 + `framework/<宿主>/`
   宿主增量，经 `-P<宿主>` profile 叠加，默认构建零宿主依赖）；`impl/{go,rust,openresty}/` 是三条语言实现（**已迁至 `preview/multi-lang`**）；
-  `impl/testdata/` 是语言侧共享夹具（**同在 `preview/multi-lang`**）；**`main` 上只保留 `仓库根`**——本册其余处若提这三条实现，均指 preview 分支。`tools/`、`scripts/`、`docs/`、`wars/` 仍在仓库根。见 `docs/跨分支对照/`。
+  `impl/testdata/` 是语言侧共享夹具（**同在 `preview/multi-lang`**）；**`main` 上只保留 `仓库根`**——本册其余处若提这三条实现，均指 preview 分支。
+  `tools/`、`scripts/`、`docs/`（已归档，见篇头）、`wars/` 仍在仓库根。
 - **语言实现路线（`impl/{go,rust,openresty}`）**：**Go / Rust** 两条**自有内核**的完整挡板（交易逻辑用 **Lua**，与 Java 基线的
   Groovy 不同；五模式，war 需 JVM 不适用）；**OpenResty** 是**入口治理层**（nginx 反代到 Java 服务化层，
   **不跑交易脚本**，见其 README）。2026-11 起代码在 `impl/<语言>/`（唯一开发位，**位于 `preview/multi-lang` 分支**）。
-  见 `docs/开发手册/设计方案/多语言重构/`。
