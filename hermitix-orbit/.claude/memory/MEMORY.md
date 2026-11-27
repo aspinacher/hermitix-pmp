@@ -41,7 +41,7 @@
 ## 阶段与方向（现在处于什么阶段、产品边界）
 
 - [补测集中改集中跑](batch-tests-then-one-run.md) — 批 4–6 类 → test-compile 挡编译错 → 才跑一次 mvn test
-- [文档布局](hermitix-orbit-docs-layout.md) — docs/ 一级目录＝序号+四汉字、各有 00_索引.md；待办登记簿在 10；改完跑 doc_lint
+- [文档布局](hermitix-orbit-docs-layout.md) — 唯一 authority＝工作区根 docs/ 六册树；原位 docs/ 已清空、旧体系归档只读（2026-11-27 治理）
 - [plugin-sql-comment-prefix](plugin-sql-comment-prefix.md)——插件 SQL 注释行必须带 -- 前缀（裸等号行 MySQL 炸 schema 初始化；S-109 实测）
 
 ## 2026-11-23 新增（本会话教训）
