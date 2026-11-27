@@ -37,3 +37,4 @@
 - [不可能的百分比=公式错](impossible-percentage-means-wrong-formula.md) — 200% 错误率是分子数了错误条目而非失败迭代；它污染 SLA 与三个 sink，且只在全失败场景显形
 - [平台腐烂有两种形态](platform-tag-gap-hides-in-two-ways.md) — 缺 tag 让另一平台编不过（cross 只编生产代码所以抓不到）；合约零执行覆盖，且要如实说"编译过≠跑过"
 - [project-refactor-2026-11.md](project-refactor-2026-11.md) — 架构换代:Java 引擎+Rust 代理/桌面,分期 A-F 全落地
+- [**文档权威（2026-11-27 治理）**] — 唯一 authority＝仓库根 `../docs/` 六册树（`压测-` 前缀件）；原位 `docs/`（01-架构总览～24-项目重命名指南）已归档只读于 `../_doc-archive-2026-11-25/hermitix-load-docs/`，禁引为规格。本目录历史件中 `docs/NN` 指针均指归档件，仅作溯源

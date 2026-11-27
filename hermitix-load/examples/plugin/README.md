@@ -121,7 +121,8 @@ Linux 上 `LoadPlugins` 会给明确错误而不是崩 |
 再重试一次。但这依赖你的 `open` 能重入——如果 open 失败第二次
 会留下空句柄，后续调用都报 transport_error |
 | 插件调用引擎能力（连接池等） | 不支持。C ABI 传不了 Go 对象。
-HTTP-based 的驱动请继续用内置静态注册（见 docs/19 §3.5） |
+HTTP-based 的驱动请继续用内置静态注册（原 `docs/19` §3.5，已归档；
+现行 canonical＝jar 插件，见第一档归档 `../../../_doc-archive-2026-11-25/hermitix-load-docs/协议插件/`） |
 
 ## 用 Go 写插件
 

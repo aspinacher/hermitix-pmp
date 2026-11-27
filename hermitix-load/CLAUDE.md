@@ -3,7 +3,15 @@
 > 压测引擎（Load Testing Engine）。**脚本编写方式与部分架构参考 LoadRunner**，
 > 执行模型（三段流水线 + 线程池 + 流控）与数据回流为自有设计。
 
-设计文档见 `docs/`，架构换代决策与当前状态见 `docs/23-重构方案.md`。
+## 文档权威（2026-11-27 文档治理后）
+
+- **唯一设计 authority ＝ 根 `../docs/` 六册树**（00_索引导读～05_运行运维）；本项目对应件为
+  `压测-` 前缀系列（01 册项目定位与能力清单、02 册压测-项目级工程规范、03 册压测域册、
+  04/05 册压测批次门禁与部署运行，均在根树下）。
+- 原位 `docs/`（原「01-架构总览」～「24-项目重命名指南」等）已整体归档只读于
+  `../_doc-archive-2026-11-25/hermitix-load-docs/`，**禁引为规格**。
+- 本文件中形如 `docs/NN …` 的指针均指上述归档件，仅作工程教训／决策溯源；凡与现行代码
+  不符，以代码与根树为准。
 
 ## 项目定位
 
@@ -29,7 +37,7 @@
 
 ## 技术栈
 
-> 2026-11-14 重构后（决策记录见 `docs/23-重构方案.md`）：
+> 2026-11-14 重构后（决策记录见第一档归档 `../_doc-archive-2026-11-25/hermitix-load-docs/23-重构方案.md`）：
 
 | 组件 | 语言/技术 |
 |---|---|
@@ -37,7 +45,7 @@
 | 引擎统一风格（2026-11-18 P2） | **Netty 4.2.21**（serve/controller 服务端）· **Jackson 3**（tools.jackson，JSON 唯一）· **SLF4J2+Logback**（traceId 占位，日志走 stderr）· **MySQL8+MyBatis+HikariCP+Flyway**（`store/`，schema hermitix_load，环境变量 `HERMITIX_LOAD_DB_*` 装配，未配置即停用） |
 | 代理服务（执行节点管理） | **Rust** |
 | 桌面端 | **Rust + GTK4**（gvsbuild 运行时） |
-| 协议插件 | **jar 插件**（2026-11-17 拍板全协议 jar 化，方案见 docs/协议插件/；存量 C ABI DLL 桥接过渡） |
+| 协议插件 | **jar 插件**（2026-11-17 拍板全协议 jar 化，方案见第一档归档 `../_doc-archive-2026-11-25/hermitix-load-docs/协议插件/`；存量 C ABI DLL 桥接过渡） |
 | 辅助工具（build/verify/compare/mock） | **Go** |
 | 脚本形态 | **zip 包**：jar+配置 / groovy+配置 / lua+配置 |
 
@@ -91,7 +99,7 @@ hermitix-load/
 ├── protocols/      C ABI 协议插件源码（bin/plugins/ 的 DLL 两版共用）
 ├── tools/          辅助工具（Go：build/ · mock/ · lib/；引擎侧 verify 随旧版入备份分支）
 ├── examples/       脚本与场景示例（java/ 下按方言分）
-├── docs/           设计文档
+├── docs/           （已清空）设计 authority 已迁根 ../docs/，旧稿归档只读
 ├── bin/            运行时产物（不入库）
 └── out/            报告产物（不入库）
 ```
@@ -101,20 +109,20 @@ hermitix-load/
 | 跨项目通用规则 | `~/.claude/CLAUDE.md` |
 | 项目规则 / 架构（本文件） | `<repo>/CLAUDE.md` |
 | 项目记忆 | `<repo>/.claude/memory/` |
-| 方案 / 设计文档 | `<repo>/docs/` |
+| 方案 / 设计文档 | 根 `../docs/` 六册树（`压测-` 前缀件；原位 `<repo>/docs/` 已归档只读，禁引为规格） |
 | 构建 / 测试脚本 | `<repo>/tools/build/` |
 | 真机验证脚本 | `<repo>/tools/verify/`（部分依赖旧版引擎，已随备份分支退役） |
 | 被测替身（假服务端） | `<repo>/tools/mock/` |
 | 杂项工具（比对、停机） | `<repo>/tools/lib/` |
 | Java 引擎（含 serve/controller） | `java/src/main/java/com/bb_docs/hermitix/load/` |
-| 引擎与桌面的契约 | `docs/23-重构方案.md`（engine.json 报文/发现文件） |
+| 引擎与桌面的契约 | 第一档归档 `../_doc-archive-2026-11-25/hermitix-load-docs/23-重构方案.md`（engine.json 报文/发现文件；现行 authority＝根树压测域册＋代码） |
 | 脚本与场景示例 | `examples/java/`（groovy/lua/jar） |
 
 **e2e 验收在各组件**：Java 单测（`java.cmd test`）+ 组件级真机验收
-（serve/Controller/桌面各自起进程联调，验收记录在 git log 与 docs/23）。
+（serve/Controller/桌面各自起进程联调，验收记录在 git log 与第一档归档 docs/23）。
 
 **Go 旧版引擎已整体退到备份分支**（`backup/go-engine`），工作区不维护；
-契约与指标口径的权威仍在 `docs/`。
+契约与指标口径的 authority 已迁根 `../docs/` 六册树（归档 docs/ 仅作溯源）。
 
 ## 运行时必须遵守的规则
 
@@ -126,7 +134,7 @@ hermitix-load/
 5. 每次改完代码做**适度**验证：小改动只做针对性验证；全量 e2e 仅在大改动或用户明确要求时跑。
 6. 项目根目录不随意新增文件，新增前先规划目录归属。
 7. 修改代码不要破坏 IntelliJ IDEA 的项目结构。
-8. 大任务先做规划并记录过程，产出物落到 `docs/` 下。
+8. 大任务先做规划并记录过程，产出物落 `.task-memory/`（工作件）或根 `../docs/`（对外规格，按册落位）。
 
 ## 当前进度
 
@@ -159,7 +167,7 @@ hermitix-load/
       设计页双 tab（场景原文/脚本编辑）；运行页 SSE 实时曲线
       （DrawingArea 手绘，无图表依赖）+ 停止 + 运行结束自动刷结果页；
       zip 包在列表中可见可跑
-- [x] **C/S 远程引擎**（用户拍板，docs/23 §7）：serve --token（Bearer
+- [x] **C/S 远程引擎**（用户拍板，原 `docs/23` §7，已归档）：serve --token（Bearer
       鉴权，ping 豁免，token 带外分发）；桌面菜单"连接引擎…"（地址+令牌，
       运行时替换客户端）；脚本工作台四端点（compile/versions+restore/
       package——**全在服务端**，C/S 正确分层）

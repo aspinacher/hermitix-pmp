@@ -1,9 +1,15 @@
 # protocols/ —— 协议插件源码
 
+> **形态状态（2026-11-27 治理标注）**：本目录是 **C ABI DLL 存量过渡形态**。现行 canonical 已拍板
+> 为 **jar 插件**（2026-11-17 全协议 jar 化），jar 插件方案与协议清单见第一档归档
+> `../../_doc-archive-2026-11-25/hermitix-load-docs/协议插件/`（根树暂无专项件，挂账在案）。
+> 设计 authority ＝ 根 `../../docs/` 六册树（`压测-` 前缀件）；本目录旧指针所指
+> `docs/19`、`docs/22` 均已归档，路径见下。
+
 每个子目录一个协议，编成 `bin/plugins/<name>.dll`，
 丢进 `hermitix.exe` 同级的 `plugins/` 即生效（引擎不重编、不改一行）。
-契约与调试见 [docs/19](../docs/19-VuGen插件开发设计.md)；
-协议覆盖矩阵见 [docs/22](../docs/22-协议矩阵.md)。
+契约与调试见 [docs/19（已归档）](../../_doc-archive-2026-11-25/hermitix-load-docs/19-VuGen插件开发设计.md)；
+协议覆盖矩阵见 [docs/22（已归档）](../../_doc-archive-2026-11-25/hermitix-load-docs/22-协议矩阵.md)。
 
 ## 已有
 
