@@ -4,7 +4,7 @@
 
 - [交付物必须落盘到本地文件](deliverables-to-local-files.md) — 方案/设计/产出物先写文件，别只在对话里说
 - [机械重构的隐藏引用](mechanical-refactor-hidden-references.md) — 改名/搬包后必查反射与资源清单里的硬编码类名
-- [hermitix-seed 项目](hermitix-seed-project.md) — 定位、关键决策、2026-11-09 品牌/结构重构要点与踩坑记录
+- [hermitix-seed 项目](hermitix-seed-project.md) — 定位、关键决策、2026-11-09 品牌/结构重构要点与踩坑记录；文档权威已改为根六册树（2026-11-27）
 - [用户画像](user-profile.md) — 中文沟通、先设计后编码、兼顾业务人员微调
 - [演练 rc=0 不算证据](walkthrough-exit-code-is-not-proof.md) — 退出码/manifest 正常≠产物对，必须逐环节对账；修缺陷别顺手多加
 - [不友好的行为可能在守边界](unfriendly-behavior-may-guard-a-boundary.md) — 改既有行为前先读注释；边界别用被校验数据推导

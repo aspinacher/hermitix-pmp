@@ -1,7 +1,8 @@
 # hermitix-seed 使用速查
 
 一句话：写个 Groovy 脚本描述造数逻辑，`run` 出测试数据（CSV / 定长 / Excel / 入库 / 图片 / PDF），
-同种子重跑逐字节一致。详细设计见 [docs/README.md](docs/README.md)。
+同种子重跑逐字节一致。详细设计见根树 [../docs/README.md](../docs/README.md)（seed 对应件：
+03 册 M12 造数域册；原位 `docs/` 已归档只读，禁引为规格）。
 
 ## 1. 构建一次（需 JDK 25，工具自动处理）
 
@@ -36,7 +37,7 @@ dataset("客户") {
 
 - 字段类型 17 种：`seq / const / enum / int / decimal / date / str / dict / ref /
   idcard / phone / email / bankcard / name / address / uscc / custom`（逃生舱，
-  参数见 docs/01 §4 与 §4.1 横切参数 nullRate/edgeRate/widthMode）。
+  参数见根树造数域册 DSL 契约节（原 docs/01 §4 与 §4.1 横切参数 nullRate/edgeRate/widthMode 已归档））。
 - 输出端 15 种：把 `sink: "csv"` 换成 `fixed-file`（定长，多段 ownWidth）/ `xml` /
   `json` / `excel` / `excel-template`（模板填充）/ `jdbc` / `image`（二维码）/
   `image-canvas`（影像合成）/ `barcode`（条码）/ `pdf` / `statement-pdf`（回单）/

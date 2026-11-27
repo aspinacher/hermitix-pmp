@@ -1,9 +1,10 @@
 # desktop · hermitix-seed 桌面端（Rust + GTK4）
 
-> docs/26 §40（2026-11-15 用户拍板）：桌面端从 JavaFX 迁到 Rust + GTK4，
+> 2026-11-15 用户拍板（原 `docs/26` §40，已归档）：桌面端从 JavaFX 迁到 Rust + GTK4，
 > 并改为 **C/S**——本目录是**客户端**，造数引擎（Java，`hermitix-seed serve`）是**服务端**。
 > 桌面端职责收窄为**配置管理**：脚本/实体/字段/参数的查看与编辑、预览、触发运行、看产物。
-> 造数逻辑一行都不在这里——引擎 REST 接口（docs/18 §6）是唯一通道。
+> 造数逻辑一行都不在这里——引擎 REST 接口（原 `docs/18` §6，已归档；现以代码 `/api/*` 契约为准）是唯一通道。
+> 设计 authority ＝ 根 `../../docs/` 六册树（seed 对应件：03 册 M12 造数域册）。
 
 ## 运行
 
@@ -25,7 +26,7 @@ cargo run -- http://127.0.0.1:18080
 | GTK4 | 4.24.1 | winget gvsbuild（pkg-config 自动定位） |
 | libadwaita | 1.10.0 | 同上 |
 
-Windows 分发：把 gvsbuild 的运行时 DLL 随包带走即可（docs/26 §40 DKT-03）。
+Windows 分发：把 gvsbuild 的运行时 DLL 随包带走即可（原 `docs/26` §40 DKT-03，已归档）。
 
 ## Windows 上「只有一个窗口」的两条硬规矩
 
@@ -65,7 +66,7 @@ JavaFX 版的三个溢出源，这一版从控件选型上规避，**改 UI 时�
 
 `/api/health`、`/api/scripts`、`/api/scripts?name=`、`/api/generators`、
 `/api/params`（读/写）、`/api/preview`、`/api/runs`。
-缺的（如 `/api/check`、批次列表）登记在 docs/26 §40 DKT-01，先复用再补。
+缺的（如 `/api/check`、批次列表）登记在原 `docs/26` §40 DKT-01（已归档），先复用再补。
 
 ## 与 Java 引擎的关系
 
