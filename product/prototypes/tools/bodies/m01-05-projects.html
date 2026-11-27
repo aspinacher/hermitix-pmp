@@ -1,0 +1,48 @@
+<div class="actions-bar">
+  <button class="btn btn-primary btn-sm" data-drawer-open="new-proj">＋ 新建项目</button>
+  <button class="btn btn-sm" data-drawer-open="new-proj">从模板创建</button>
+</div>
+<div class="filters">
+  <label class="fl">组织<em>org</em>
+    <select><option>全部组织</option><option selected>科技集团 · 研发中心</option><option>科技集团 · 产研项目部</option><option>智慧园区项目群</option></select>
+  </label>
+  <label class="fl">状态<em>status</em>
+    <select><option selected>全部</option><option>筹备中</option><option>进行中</option><option>已暂停</option><option>已归档</option></select>
+  </label>
+  <label class="fl">负责人<em>owner</em>
+    <select><option>全部</option><option selected>张启明</option><option>李慕白</option><option>王雪</option></select>
+  </label>
+  <span class="dim">共 9 个项目（演示数据虚构）</span>
+</div>
+<table class="tbl">
+  <thead>
+    <tr><th>项目<em>name</em></th><th>编号<em>code</em></th><th>组织<em>org</em></th><th>负责人<em>owner</em></th><th class="ta-c">成员数<em>members</em></th><th>状态<em>status</em></th><th>创建时间<em>created_at</em></th><th class="ops">操作</th></tr>
+  </thead>
+  <tbody>
+    <tr class="dom-row"><td colspan="8"><b>科技集团 · 研发中心</b><span>组织维度分组 · 非成员不显示本组条目</span></td></tr>
+    <tr><td><a href="m01-06-space-shell.html">智慧园区一期</a></td><td>PRJ-2026-014</td><td>研发中心</td><td>张启明</td><td class="ta-c">12</td><td><span class="badge badge-success">进行中</span></td><td>2026-01-12</td><td class="ops"><button class="btn btn-ghost btn-sm" data-drawer-open="new-proj">编辑</button></td></tr>
+    <tr><td><a href="m01-06-space-shell.html">订单中心重构</a></td><td>PRJ-2026-021</td><td>研发中心</td><td>李慕白</td><td class="ta-c">8</td><td><span class="badge badge-processing">筹备中</span></td><td>2026-02-03</td><td class="ops"><button class="btn btn-ghost btn-sm" data-drawer-open="new-proj">编辑</button></td></tr>
+    <tr class="dom-row"><td colspan="8"><b>科技集团 · 产研项目部</b><span>跨域项目</span></td></tr>
+    <tr><td><a href="m01-06-space-shell.html">结算对账自动化</a></td><td>PRJ-2026-033</td><td>产研项目部</td><td>王雪</td><td class="ta-c">6</td><td><span class="badge badge-warning">已暂停</span></td><td>2026-03-18</td><td class="ops"><button class="btn btn-ghost btn-sm" data-drawer-open="new-proj">编辑</button></td></tr>
+    <tr><td><a href="m01-06-space-shell.html">消息中心改版</a></td><td>PRJ-2025-098</td><td>产研项目部</td><td>赵晗</td><td class="ta-c">5</td><td><span class="badge badge-info">已归档</span></td><td>2025-11-06</td><td class="ops"><button class="btn btn-ghost btn-sm" data-drawer-open="new-proj">编辑</button></td></tr>
+  </tbody>
+</table>
+<div class="pager"><span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg-dot">…</span><span class="pg-note">共 9 条</span></div>
+<p class="dim" style="margin-top:12px">非成员视角：条目裁剪——我未参与的项目不出现在列表（存在性不泄露，详情见状态演示器 403 演示说明归空间壳 m01-06）。</p>
+<div class="page-links">相关页：<a class="lk" href="m01-06-space-shell.html">项目空间壳</a><a class="lk" href="m01-19-dashboard.html">工作台仪表盘</a></div>
+
+<div class="drawer" id="new-proj" hidden>
+  <header><b>新建项目</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <div class="form-panel" style="box-shadow:none;border:0;padding:0">
+      <div class="form-item"><label><span class="req">*</span>项目名称<em>name</em></label><input class="input" placeholder="如：智慧园区一期"></div>
+      <div class="form-item"><label><span class="req">*</span>项目编号<em>code</em></label><input class="input" value="PRJ-2026-0" placeholder="PRJ-2026-0xx"></div>
+      <div class="form-item"><label><span class="req">*</span>所属组织<em>org</em></label><input class="input" value="科技集团 · 研发中心"></div>
+      <div class="form-item"><label>负责人<em>owner</em></label><input class="input" value="张启明"></div>
+      <div class="form-item"><label>开始日期<em>start_at</em></label><input class="input" value="2026-04-01"></div>
+      <div class="form-item"><label>结束日期<em>end_at</em></label><input class="input" value="2026-09-30"></div>
+      <div class="form-item"><label>可见范围<em>visibility</em></label><input class="input" value="组织内全员可见"></div>
+    </div>
+  </div>
+  <footer><button class="btn btn-primary btn-sm">创建</button><button class="btn btn-sm" data-close>取消</button></footer>
+</div>

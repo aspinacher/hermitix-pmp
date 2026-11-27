@@ -1,0 +1,79 @@
+<p class="page-sub">插件启停与运行时检视（api/菜单/权限/前端包，只读）（演示态，数据虚构）。当前空间：PRJ-2026-014 智慧园区一期。</p>
+<div class="actions-bar">
+  <button class="btn btn-primary btn-sm">刷新</button>
+  <button class="btn btn-sm" data-drawer-open="pl-batch">批量启停</button>
+</div>
+<div class="stats">
+  <div class="stat"><b>17</b><span>运行中插件<em>enabled</em></span></div>
+  <div class="stat"><b>2</b><span>已停用<em>disabled</em></span></div>
+  <div class="stat"><b>46</b><span>接口总数<em>apis</em></span></div>
+</div>
+<table class="tbl" style="margin-top:12px">
+  <thead><tr><th>插件<em>plugin</em></th><th>版本<em>version</em></th><th>状态<em>status</em></th><th>接口数<em>apis</em></th><th>菜单数<em>menus</em></th><th>权限点数<em>permissions</em></th><th class="ops">操作</th></tr></thead>
+  <tbody>
+    <tr><td>需求管理</td><td>v2.3.1</td><td><span class="badge badge-success">运行中</span></td><td class="ta-r">8</td><td class="ta-r">3</td><td class="ta-r">12</td><td class="ops"><button class="btn btn-sm" data-drawer-open="pl-detail">详情</button><button class="btn btn-sm">停用</button></td></tr>
+    <tr><td>用例库</td><td>v1.9.0</td><td><span class="badge badge-success">运行中</span></td><td class="ta-r">6</td><td class="ta-r">2</td><td class="ta-r">9</td><td class="ops"><button class="btn btn-sm" data-drawer-open="pl-detail">详情</button><button class="btn btn-sm">停用</button></td></tr>
+    <tr><td>缺陷跟踪</td><td>v2.1.4</td><td><span class="badge badge-success">运行中</span></td><td class="ta-r">7</td><td class="ta-r">2</td><td class="ta-r">11</td><td class="ops"><button class="btn btn-sm" data-drawer-open="pl-detail">详情</button><button class="btn btn-sm">停用</button></td></tr>
+    <tr><td>数据与知识</td><td>v0.8.2</td><td><span class="badge badge-success">运行中</span></td><td class="ta-r">4</td><td class="ta-r">1</td><td class="ta-r">5</td><td class="ops"><button class="btn btn-sm" data-drawer-open="pl-detail">详情</button><button class="btn btn-sm">停用</button></td></tr>
+    <tr><td>性能压测</td><td>v1.4.0</td><td><span class="badge badge-warning">部分停用</span></td><td class="ta-r">3</td><td class="ta-r">1</td><td class="ta-r">4</td><td class="ops"><button class="btn btn-sm" data-drawer-open="pl-detail">详情</button><button class="btn btn-sm">启用</button></td></tr>
+    <tr><td>挡板服务</td><td>v1.2.0</td><td><span class="badge badge-success">运行中</span></td><td class="ta-r">5</td><td class="ta-r">1</td><td class="ta-r">6</td><td class="ops"><button class="btn btn-sm" data-drawer-open="pl-detail">详情</button><button class="btn btn-sm">停用</button></td></tr>
+    <tr><td>值班管理</td><td>v0.6.1</td><td><span class="badge badge-success">运行中</span></td><td class="ta-r">2</td><td class="ta-r">1</td><td class="ta-r">3</td><td class="ops"><button class="btn btn-sm" data-drawer-open="pl-detail">详情</button><button class="btn btn-sm">停用</button></td></tr>
+    <tr><td>通知中心</td><td>v1.1.0</td><td><span class="badge badge-success">运行中</span></td><td class="ta-r">3</td><td class="ta-r">1</td><td class="ta-r">2</td><td class="ops"><button class="btn btn-sm" data-drawer-open="pl-detail">详情</button><button class="btn btn-sm">停用</button></td></tr>
+    <tr><td>开放集成</td><td>v0.9.3</td><td><span class="badge badge-success">运行中</span></td><td class="ta-r">4</td><td class="ta-r">1</td><td class="ta-r">4</td><td class="ops"><button class="btn btn-sm" data-drawer-open="pl-detail">详情</button><button class="btn btn-sm">停用</button></td></tr>
+    <tr><td>检索追溯</td><td>v0.3.0</td><td><span class="badge badge-danger">已停用</span></td><td class="ta-r">1</td><td class="ta-r">1</td><td class="ta-r">2</td><td class="ops"><button class="btn btn-sm" data-drawer-open="pl-detail">详情</button><button class="btn btn-sm">启用</button></td></tr>
+  </tbody>
+</table>
+<p class="dim" style="margin-top:12px">15 业务插件＋rbac/policy 两内嵌目录（R1 实测口径 17 目录）；菜单调优见 <a href="m01-17-menu-config.html">m01-17-menu-config.html</a>，权限点目录见 <a href="m02-02-permissions.html">m02-02-permissions.html</a>。</p>
+<div class="drawer" id="pl-detail" hidden>
+  <header><b>插件详情 · 需求管理 v2.3.1</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <div class="tabs"><button class="tab active" data-tab="0">api 清单</button><button class="tab" data-tab="1">菜单</button><button class="tab" data-tab="2">权限点</button><button class="tab" data-tab="3">前端包</button></div>
+    <div class="tab-pane" data-pane="0">
+      <table class="tbl"><thead><tr><th>接口<em>endpoint</em></th><th>方法<em>method</em></th><th>状态<em>state</em></th></tr></thead>
+      <tbody>
+        <tr><td style="font-family:monospace;font-size:12px">/api/m06/requirements</td><td>GET</td><td><span class="badge badge-success">注册</span></td></tr>
+        <tr><td style="font-family:monospace;font-size:12px">/api/m06/requirements</td><td>POST</td><td><span class="badge badge-success">注册</span></td></tr>
+        <tr><td style="font-family:monospace;font-size:12px">/api/m06/requirements/{id}/review</td><td>POST</td><td><span class="badge badge-success">注册</span></td></tr>
+        <tr><td style="font-family:monospace;font-size:12px">/api/m06/requirements/export</td><td>GET</td><td><span class="badge badge-warning">限流</span></td></tr>
+      </tbody></table>
+    </div>
+    <div class="tab-pane" data-pane="1" hidden>
+      <table class="tbl"><thead><tr><th>菜单<em>menu</em></th><th>路径<em>route</em></th></tr></thead>
+      <tbody>
+        <tr><td>需求列表</td><td style="font-family:monospace;font-size:12px">/m06/requirements</td></tr>
+        <tr><td>需求评审</td><td style="font-family:monospace;font-size:12px">/m06/reviews</td></tr>
+        <tr><td>评审模板</td><td style="font-family:monospace;font-size:12px">/m06/templates</td></tr>
+      </tbody></table>
+    </div>
+    <div class="tab-pane" data-pane="2" hidden>
+      <table class="tbl"><thead><tr><th>权限点<em>permission</em></th><th>动作<em>action</em></th><th>范围<em>scope</em></th></tr></thead>
+      <tbody>
+        <tr><td style="font-family:monospace;font-size:12px">m06_requirement_read</td><td>查看</td><td>项目内</td></tr>
+        <tr><td style="font-family:monospace;font-size:12px">m06_requirement_update</td><td>编辑</td><td>项目内</td></tr>
+        <tr><td style="font-family:monospace;font-size:12px">m06_requirement_review</td><td>评审</td><td>项目内</td></tr>
+        <tr><td style="font-family:monospace;font-size:12px">m06_requirement_archive</td><td>归档</td><td>空间级</td></tr>
+      </tbody></table>
+    </div>
+    <div class="tab-pane" data-pane="3" hidden>
+      <table class="tbl"><thead><tr><th>前端包<em>asset</em></th><th>大小<em>size</em></th><th>版本<em>build</em></th></tr></thead>
+      <tbody>
+        <tr><td style="font-family:monospace;font-size:12px">plugin-m06.js</td><td class="ta-r">186KB</td><td>20261121-3</td></tr>
+        <tr><td style="font-family:monospace;font-size:12px">plugin-m06.css</td><td class="ta-r">14KB</td><td>20261121-3</td></tr>
+        <tr><td style="font-family:monospace;font-size:12px">m06-locale-zh.json</td><td class="ta-r">22KB</td><td>20261121-3</td></tr>
+      </tbody></table>
+      <p class="dim" style="text-align:center">只读检视：真实安装包以后台产物为准。</p>
+    </div>
+  </div>
+  <footer><button class="btn btn-primary btn-sm">停用插件</button><button class="btn btn-sm" data-close>关闭</button></footer>
+</div>
+<div class="drawer" id="pl-batch" hidden>
+  <header><b>批量启停</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <div class="form-panel" style="box-shadow:none;border:0;padding:0">
+      <div class="form-item"><label>目标插件<em>plugins</em></label><input class="input" value="检索追溯、数据与知识"></div>
+      <div class="form-item"><label>动作<em>action</em></label><select class="select"><option>启用</option><option>停用</option></select></div>
+    </div>
+    <p class="dim">停用即下线菜单与接口；rbac/policy 内嵌目录不可停用。</p>
+  </div>
+  <footer><button class="btn btn-primary btn-sm">确认执行</button><button class="btn btn-sm" data-close>取消</button></footer>
+</div>

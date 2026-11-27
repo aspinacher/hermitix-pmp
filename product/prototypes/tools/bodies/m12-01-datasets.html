@@ -1,0 +1,111 @@
+<p class="page-sub">CSV/Excel 数据集登记与取值池管理：claim/release 领取释放，lease 租约过期倒计时。演示环境，数据虚构。</p>
+<div class="actions-bar" style="margin-bottom:12px">
+  <button class="btn btn-primary btn-sm">登记数据集</button>
+  <button class="btn btn-sm">导入 CSV/Excel</button>
+  <a class="btn btn-sm" href="m12-02-dataset-claims.html">取值记录</a>
+  <a class="btn btn-sm" href="m12-07-reports.html">报告中心</a>
+</div>
+<div class="stats">
+  <div class="stat"><b>24</b><span>数据集总数</span></div>
+  <div class="stat"><b>3</b><span>当前租约</span></div>
+  <div class="stat"><b>11</b><span>今日领取</span></div>
+</div>
+<table class="tbl">
+  <thead><tr>
+    <th>数据集编号<em>datasetId</em></th><th>名称<em>name</em></th><th>行数<em>rows</em></th>
+    <th>登记格式<em>format</em></th><th>取值池状态<em>pool</em></th><th class="ops">操作<em>ops</em></th>
+  </tr></thead>
+  <tbody>
+    <tr>
+      <td>DAT-0142</td><td>园区门禁账号样本</td><td class="ta-r">5,000</td><td>CSV</td>
+      <td><span class="badge badge-success">可领取 · 余 412</span></td>
+      <td class="ops"><button class="btn btn-sm" data-drawer-open="ds-claim">领取</button><button class="btn btn-sm" data-drawer-open="ds-detail">详情</button></td>
+    </tr>
+    <tr>
+      <td>DAT-0155</td><td>订单支付流水样本</td><td class="ta-r">20,000</td><td>Excel</td>
+      <td><span class="badge badge-processing">租约中 · 余 96</span> <span class="lease-timer" data-sec="38"><span class="lease-ring"></span><span class="lease-num">38s</span></span> <span class="badge badge-info">李慕白</span></td>
+      <td class="ops"><button class="btn btn-sm" disabled>领取</button><button class="btn btn-sm" data-drawer-open="ds-detail">详情</button></td>
+    </tr>
+    <tr>
+      <td>DAT-0163</td><td>设备点位坐标集</td><td class="ta-r">1,200</td><td>CSV</td>
+      <td><span class="badge badge-success">可领取 · 余 88</span></td>
+      <td class="ops"><button class="btn btn-sm" data-drawer-open="ds-claim">领取</button><button class="btn btn-sm" data-drawer-open="ds-detail">详情</button></td>
+    </tr>
+    <tr>
+      <td>DAT-0171</td><td>消息模板压测语料</td><td class="ta-r">50,000</td><td>CSV</td>
+      <td><span class="badge badge-processing">租约中 · 余 310</span> <span class="lease-timer" data-sec="45"><span class="lease-ring"></span><span class="lease-num">45s</span></span> <span class="badge badge-info">王雪</span></td>
+      <td class="ops"><button class="btn btn-sm" disabled>领取</button><button class="btn btn-sm" data-drawer-open="ds-detail">详情</button></td>
+    </tr>
+    <tr>
+      <td>DAT-0180</td><td>缺陷工单标注集</td><td class="ta-r">8,600</td><td>Excel</td>
+      <td><span class="badge badge-danger">已耗尽 · 余 0</span></td>
+      <td class="ops"><button class="btn btn-sm" data-modal-open="ds-409">领取</button><button class="btn btn-sm" data-drawer-open="ds-detail">详情</button></td>
+    </tr>
+    <tr>
+      <td>DAT-0188</td><td>巡检路线轨迹集</td><td class="ta-r">3,400</td><td>CSV</td>
+      <td><span class="badge badge-success">可领取 · 余 207</span></td>
+      <td class="ops"><button class="btn btn-sm" data-drawer-open="ds-claim">领取</button><button class="btn btn-sm" data-drawer-open="ds-detail">详情</button></td>
+    </tr>
+  </tbody>
+</table>
+<p class="dim" style="margin-top:8px">领取后行内展示 lease 倒计时与租约人徽标；租约到期自动释放，再次领取可能触发 409 M11_POOL_EXHAUSTED。</p>
+
+<div class="drawer" id="ds-claim" hidden>
+  <header><b>领取确认 · DAT-0142 园区门禁账号样本</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <div class="form-panel" style="box-shadow:none;border:0;padding:0">
+      <div class="form-item"><label>租约时长<em>lease</em></label><input class="input" value="45 秒（到期自动释放）"></div>
+      <div class="form-item"><label>租约人<em>claimant</em></label><input class="input" value="张启明"></div>
+      <div class="form-item" style="grid-column:1/-1"><label>剩余倒计时<em>leaseLeft</em></label><span class="lease-timer" data-sec="45"><span class="lease-ring"></span><span class="lease-num">45s</span></span></div>
+    </div>
+  </div>
+  <footer><button class="btn btn-primary btn-sm">确认领取</button><button class="btn btn-sm" data-close>取消</button></footer>
+</div>
+
+<div class="drawer" id="ds-detail" hidden>
+  <header><b>数据集详情 · DAT-0142 园区门禁账号样本</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <div class="detail-shell">
+      <div class="tabs">
+        <button class="tab active" data-tab="0">取值池租约台账</button>
+        <button class="tab" data-tab="1">预览取样</button>
+        <button class="tab" data-tab="2">schema 字段</button>
+      </div>
+      <div class="tab-pane" data-pane="0">
+        <table class="tbl">
+          <thead><tr><th>租约编号<em>leaseId</em></th><th>领取人<em>claimant</em></th><th>用途<em>purpose</em></th><th>剩余租约<em>leaseLeft</em></th></tr></thead>
+          <tbody>
+            <tr><td>LS-2201</td><td>李慕白</td><td>门禁登录压测</td><td class="ta-r"><span class="lease-timer" data-sec="32"><span class="lease-ring"></span><span class="lease-num">32s</span></span></td></tr>
+            <tr><td>LS-2198</td><td>王雪</td><td>越权用例造数</td><td><span class="badge badge-success">已释放</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="tab-pane" data-pane="1" hidden>
+        <table class="tbl">
+          <thead><tr><th>card_no<em>string</em></th><th>holder<em>string</em></th><th>zone<em>string</em></th></tr></thead>
+          <tbody>
+            <tr><td>YQ-000231</td><td>张启明</td><td>A 区 1 号门</td></tr>
+            <tr><td>YQ-000232</td><td>李慕白</td><td>A 区 2 号门</td></tr>
+            <tr><td>YQ-000233</td><td>王雪</td><td>B 区地下车库</td></tr>
+            <tr><td>YQ-000234</td><td>陈立群</td><td>C 区会议室</td></tr>
+            <tr><td>YQ-000235</td><td>赵晗</td><td>C 区设备间</td></tr>
+          </tbody>
+        </table>
+        <p class="dim" style="margin-top:8px">仅展示前 5 行示意（演示数据，全量 5,000 行）。</p>
+      </div>
+      <div class="tab-pane" data-pane="2" hidden>
+        <p class="dim">card_no：string，非空唯一；holder：string；zone：string；issued_at：date；status：enum（active/frozen）。</p>
+      </div>
+    </div>
+  </div>
+  <footer><button class="btn btn-sm" data-drawer-open="ds-claim">领取</button><button class="btn btn-sm" data-close>关闭</button></footer>
+</div>
+
+<div class="modal" id="ds-409" hidden>
+  <header>取值池耗尽</header>
+  <div class="modal-body">
+    M11_POOL_EXHAUSTED：DAT-0180 缺陷工单标注集取值池余量为 0，请等待租约释放后重试。
+    <p class="dim" style="margin-top:8px">fail 提示：409 为 fail-closed 语义，前端不提供绕过入口。</p>
+  </div>
+  <footer><button class="btn btn-primary btn-sm" data-close>知道了</button></footer>
+</div>

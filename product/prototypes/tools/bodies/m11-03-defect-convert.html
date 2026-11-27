@@ -1,0 +1,54 @@
+<p class="page-sub">一键转缺陷：从用例执行失败或值班事件预填单据，并携带现场证据（截图/日志 file_key）。演示环境，数据虚构。</p>
+<div class="detail-shell">
+  <div class="tabs">
+    <button class="tab active" data-tab="0">用例执行失败</button>
+    <button class="tab" data-tab="1">值班事件</button>
+  </div>
+  <div class="tab-pane" data-pane="0">
+    <p class="dim">来源：CASE-3301《登录支持企业微信扫码》第 3 步失败——期望 SSO 回调 200，实际 502。执行人：李慕白 · 2026-11-26 14:22 · 项目 PRJ-2026-014 智慧园区一期。</p>
+  </div>
+  <div class="tab-pane" data-pane="1" hidden>
+    <p class="dim">来源：值班事件 EVT-4405 节点失联——3 号楼边缘节点离线 18 分钟。值班人：王雪 · 2026-11-26 09:05 · 项目 PRJ-2026-014 智慧园区一期。</p>
+  </div>
+</div>
+<div class="form-panel" style="margin-top:12px">
+  <div class="form-item"><label>标题<em>title</em></label><input class="input" value="SSO 回调偶发 502（CASE-3301 第 3 步失败）"></div>
+  <div class="form-item"><label>缺陷类型<em>type</em></label><input class="input" value="功能缺陷"></div>
+  <div class="form-item"><label>严重度<em>severity</em></label><input class="input" value="严重"></div>
+  <div class="form-item"><label>优先级<em>priority</em></label><input class="input" value="P1"></div>
+  <div class="form-item"><label>负责人<em>owner</em></label><input class="input" value="张启明"></div>
+  <div class="form-item"><label>复现步骤<em>repro</em></label><input class="input" value="2/5 次：扫码→回调 502→重试恢复"></div>
+  <div class="form-item" style="grid-column:1/-1"><label>描述<em>description</em></label><input class="input" value="第 3 步触发企业微信扫码后回调接口偶发 502，疑似回调域名为旧配置；现场截图与运行日志随单归档。"></div>
+  <div class="form-item" style="grid-column:1/-1">
+    <label>现场证据 · 截图<em>screenshot</em></label>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn btn-sm" data-drawer-open="cv-shot" style="width:120px;height:64px;background:#f1f5f9;justify-content:center;color:var(--text-3)">截图缩略位</button>
+      <input class="input" readonly value="file_key: shot_9f21c3 · preview-shot-01.png · 1280×720 · 312 KB">
+    </div>
+  </div>
+  <div class="form-item" style="grid-column:1/-1">
+    <label>现场证据 · 日志附件<em>attachments</em></label>
+    <table class="tbl">
+      <thead><tr><th>附件<em>file</em></th><th>大小<em>size</em></th><th>file_key<em>evidence</em></th></tr></thead>
+      <tbody>
+        <tr><td>sso-callback.log<em>gateway</em></td><td class="ta-r">1.2 MB</td><td>log_5a08e2<em>read-only</em></td></tr>
+        <tr><td>browser-console.txt<em>frontend</em></td><td class="ta-r">86 KB</td><td>log_5a08f7<em>read-only</em></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="form-foot">
+    <button class="btn btn-primary">提交转缺陷</button>
+    <button class="btn">取消</button>
+    <a class="btn" href="m11-01-defects.html">前往缺陷台账</a>
+  </div>
+</div>
+<p class="dim" style="margin-top:12px">跨模块公共件：M10 用例执行失败与 M17 值班事件同款挂载。</p>
+
+<div class="drawer" id="cv-shot" hidden>
+  <header><b>截图原图 · preview-shot-01.png</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <div style="background:#f1f5f9;border:1px dashed var(--border);height:220px;display:flex;align-items:center;justify-content:center;color:var(--text-3)">截图演示位（file_key：shot_9f21c3）</div>
+    <p class="dim" style="margin-top:8px">证据随缺陷单归档只读；转单来源二选一：用例执行失败（CASE-3301）／值班事件（EVT-4405）。</p>
+  </div>
+  <footer><button class="btn btn-sm" data-close>关闭</button></footer>
+</div>

@@ -1,0 +1,42 @@
+<div class="stats">
+  <div class="stat"><b>智慧园区一期</b><span>空间名<em>space_name</em> · PRJ-2026-014</span></div>
+  <div class="stat"><b>PRJ-2026-014</b><span>项目编号<em>space_code</em></span></div>
+  <div class="stat"><b>迭代 7</b><span>当前迭代<em>sprint</em> · 04-01 ～ 04-14</span></div>
+  <div class="stat"><b>12</b><span>成员数<em>members</em></span></div>
+  <div class="stat"><b>项目经理</b><span>我的角色<em>role</em> · 张启明</span></div>
+</div>
+
+<div class="actions-bar" style="margin-bottom:12px">
+  <button class="btn btn-primary btn-sm">空间设置</button>
+  <button class="btn btn-sm" data-modal-open="space-403">非成员访问演示（403）</button>
+</div>
+
+<p style="margin:0 0 8px;font-size:13px;color:var(--text-2)">业务域入口<em class="dim" style="font-style:normal">二级菜单＝各业务域（见左侧空间导航）</em></p>
+<div class="stats">
+  <a class="stat" href="m06-04-requirements.html"><b>需求池</b><span>REQ · 128 条 / 待定级 6</span></a>
+  <a class="stat" href="m08-01-board.html"><b>项目看板</b><span>Board · 4 阶段列</span></a>
+  <a class="stat" href="m10-01-cases.html"><b>用例库</b><span>CASE · 356 条</span></a>
+  <a class="stat" href="m11-01-defects.html"><b>缺陷台账</b><span>DEF · 未关闭 9</span></a>
+  <a class="stat" href="m12-01-datasets.html"><b>测试数据集</b><span>DATASET · 取值池 12</span></a>
+  <a class="stat" href="m17-11-events.html"><b>值班事件</b><span>EVENT · 今日 3</span></a>
+</div>
+
+<p style="margin:8px 0;font-size:13px;color:var(--text-2)">最近动态<em class="dim" style="font-style:normal">跨域聚合 · 倒序</em></p>
+<div class="timeline">
+  <div class="tl-item"><div class="tl-axis"></div><div class="tl-card"><b>REQ-1042 需求定级为 P1</b><time>11-26 14:02 · 需求池</time><p>李慕白完成影响域评估，定级 P1 并排入迭代 7。</p></div></div>
+  <div class="tl-item"><div class="tl-axis"></div><div class="tl-card"><b>卡片「登录支持企业微信扫码」进入待验证</b><time>11-26 11:48 · 项目看板</time><p>王雪提交验证结论，移交 QA 复核（CASE-3301）。</p></div></div>
+  <div class="tl-item"><div class="tl-axis"></div><div class="tl-card"><b>用例评审会通过 3 条新增用例</b><time>11-25 17:20 · 用例库</time><p>覆盖对账周期边界，关联 DEF-2091 回归集。</p></div></div>
+  <div class="tl-item"><div class="tl-axis"></div><div class="tl-card"><b>DEF-2087 已关闭</b><time>11-25 10:05 · 缺陷台账</time><p>SSO 回调偶发 502 修复验证通过，关闭归档。</p></div></div>
+</div>
+
+<p class="dim">进入空间后侧边栏＝空间二级菜单（由页面壳渲染，含空间切换器）；非成员访问该空间返回 403 且不泄露条目（A-A-A 演示器可切四态查看）。</p>
+<div class="page-links">相关页：<a class="lk" href="m01-05-projects.html">项目管理</a><a class="lk" href="m01-19-dashboard.html">工作台仪表盘</a></div>
+
+<div class="modal fail-closed" id="space-403" hidden>
+  <header>403 · 无权访问该空间</header>
+  <div class="modal-body">
+    <p><span class="badge badge-danger">403</span> 当前演示账号不是「PRJ-2026-033 金融风控平台」的成员，无法查看其空间内容。</p>
+    <p class="dim">fail-closed 策略：空间存在性以外的信息一律不返回；不提供关闭遮罩的捷径，仅可通过下方明确操作退出。</p>
+  </div>
+  <footer><button class="btn btn-primary btn-sm" data-close>申请加入该空间</button><button class="btn btn-sm" data-close>返回我的空间</button></footer>
+</div>

@@ -1,0 +1,126 @@
+# -*- coding: utf-8 -*-
+"""spec_f1.py —— EXTRA 规格：F1 平台基础域（M01 平台壳与认证 19＋M02 权限与策略 5＋M03 审计 1）25 物理页。
+页面清单唯一真源＝tools/manifest.py；页面事实 authority＝
+docs/03_领域设计/00_总览与对账/页面交互总览-v1.md §2.1 ＋
+10_F1_平台基础/M01_平台壳与认证、M02_权限与策略、M03_审计 三份域册 §三/§五。
+custom 页（body 由主理人自制）只给 purpose＋可选 links/banner。"""
+
+EXTRA = {
+    # ---- M01 ----
+    "m01-01-login": dict(purpose="口令＋TOTP 双因素登录入口；成功后回跳来源页（403→登录/链带 redirect）",
+                         links=[("工作台", "m01-19-dashboard"), ("原型门户", "__portal__")]),
+    "m01-02-sso-callback": dict(purpose="OIDC/SSO 回调落地；校验通过后进入工作台",
+                                links=[("工作台", "m01-19-dashboard")]),
+    "m01-03-login-providers": dict(
+        purpose="登录来源渠道 CRUD＋连接测试（测试连通后方可启用）",
+        fields=[("渠道名称", "chanName", "t_chan", "required"), ("协议类型", "proto", ["OIDC", "SAML", "LDAP", "CAS"]),
+                ("客户端 ID", "clientId", "id_usr"), ("回调地址", "callback", ["https://orbit.example.com/sso/callback"]),
+                ("连接状态", "status", "status_generic"), ("创建时间", "created", "dt_recent")],
+        actions=["新建渠道", "编辑", "删除", "连接测试"], banner="渠道测试连通后方可启用（B4）"),
+    "m01-04-profile": dict(
+        purpose="个人中心：资料/改密/双因素（TOTP）三项自助生效",
+        fields=[("姓名", "name", "user"), ("账号", "account", "id_usr"), ("邮箱", "email", ["zhangqm@example.com", "limb@example.com"]),
+                ("手机", "phone", ["138****2201", "139****8877"]), ("双因素", "totp", "yesno"), ("最近登录", "lastLogin", "dt_recent")],
+        actions=["保存资料", "修改密码", "绑定 TOTP"]),
+    "m01-05-projects": dict(purpose="项目管理：组织维度列表＋创建；非成员不见条目（条目裁剪）",
+                            links=[("项目空间", "m01-06-space-shell"), ("仪表盘", "m01-19-dashboard")]),
+    "m01-06-space-shell": dict(purpose="项目空间壳：二级菜单＝各业务域；面包屑＋空间切换器；非成员 403 不泄露",
+                               links=[("需求池", "m06-04-requirements"), ("项目看板", "m08-01-board"), ("用例库", "m10-01-cases")]),
+    "m01-07-members": dict(
+        purpose="项目成员增删＋角色分配（经 M02 权限点即时生效）",
+        cols=[("成员", "name", "user", 110), ("账号", "account", "id_usr", 110), ("角色", "role", "role", 120, "center"),
+              ("加入时间", "joined", "dt_recent", 160), ("状态", "status", "status_generic", 100, "center")],
+        actions=["添加成员", "分配角色", "移出"], filters=["角色", "状态"],
+        links=[("角色管理", "m02-01-roles"), ("权限点目录", "m02-02-permissions")]),
+    "m01-08-iterations": dict(
+        purpose="迭代 CRUD（业务归 M08 登录面）；空间内迭代建档",
+        cols=[("迭代", "name", "t_iter", 160), ("开始", "start", "dt_wide", 110), ("结束", "end", "dt_wide", 110),
+              ("状态", "status", "status_generic", 100, "center"), ("进度", "progress", "num_pct", 90, "right"), ("负责人", "owner", "user", 100)],
+        actions=["新建迭代", "编辑", "归档"], filters=["状态"],
+        links=[("迭代进度", "m08-08-iterations-progress"), ("计划与阶段", "m08-09-plan-phases")]),
+    "m01-09-notifications": dict(purpose="消息中心：站内消息＋投递记录合并（me_message＋M03 投递记录）",
+                                 links=[("渠道配置", "m04-01-channels"), ("投递记录", "m04-02-records")]),
+    "m01-10-upload": dict(purpose="上传通用组件：统一附件契约（file_key）；token 失效 404"),
+    "m01-11-system-info": dict(
+        purpose="系统信息：版本/健康/引擎与 DB 状态（壳件只读）",
+        cols=[("检查项", "item", ["服务版本", "JVM 运行时", "数据库连接", "执行引擎", "插件数量", "许可证状态"], 160),
+              ("当前值", "value", ["v2.4.1", "OpenJDK 25.0.1", "MySQL 8.0.40 · 正常", "JMeter 5.6.3 · 就绪", "15", "企业版 · 有效"], 260),
+              ("状态", "status", "status_generic", 100, "center"), ("更新时间", "updated", "dt_recent", 160)],
+        actions=["刷新", "导出诊断信息"]),
+    "m01-12-system-config": dict(
+        purpose="系统配置读写＋schema 检视（越界被 schema 拒绝）",
+        fields=[("配置分组", "group", ["系统", "安全", "通知", "存储"]), ("配置键", "key", ["system.locale", "security.token.ttl", "notify.retry.max"]),
+                ("当前值", "value", ["zh-CN", "3600s", "3"]), ("Schema 类型", "schema", ["string", "integer", "duration"]),
+                ("修改人", "modifier", "user"), ("更新时间", "updated", "dt_recent")],
+        actions=["保存", "重置", "检视 schema"], banner="配置越界被 schema 拒绝（B7）"),
+    "m01-13-scheduler": dict(
+        purpose="定时任务：列表/启停/触发（触发有执行记录）",
+        cols=[("任务", "name", "t_pipe", 180), ("Cron 表达式", "cron", ["0 0 2 * * ?", "0 */5 * * * ?", "0 30 23 * * ?"], 160),
+              ("状态", "status", "status_generic", 100, "center"), ("上次执行", "lastRun", "dt_recent", 150),
+              ("下次执行", "nextRun", "dt_recent", 150), ("耗时", "cost", "dur", 100, "right")],
+        actions=["新建任务", "启停", "立即触发"], filters=["状态"]),
+    "m01-14-text-overrides": dict(
+        purpose="文案键覆盖/导出（前端文案运行时覆盖）",
+        fields=[("文案键", "key", ["common.action.confirm", "defect.status.pending"]), ("语言", "lang", ["简体中文", "English"]),
+                ("覆盖值", "value", ["确认", "Pending"]), ("生效范围", "scope", ["全局", "项目空间"]), ("修改人", "modifier", "user")],
+        actions=["保存", "导出", "重置默认"]),
+    "m01-15-plugins": dict(purpose="插件管理：15 插件启停/详情（api/菜单/权限/前端检视）",
+                           links=[("菜单调优", "m01-17-menu-config"), ("权限点目录", "m02-02-permissions")]),
+    "m01-16-layout": dict(
+        purpose="布局方案：CRUD/activate/duplicate",
+        fields=[("方案名称", "name", ["默认双栏", "测试工作台", "管理控制台"]), ("适用角色", "role", "role"),
+                ("布局类型", "type", ["双栏", "三栏", "看板优先"]), ("状态", "status", "status_generic"),
+                ("创建人", "creator", "user"), ("创建时间", "created", "dt_recent")],
+        actions=["新建方案", "启用", "复制", "删除"]),
+    "m01-17-menu-config": dict(
+        purpose="菜单树 GET·PUT·reset（reset 可回退）",
+        fields=[("菜单节点", "node", ["工作台", "项目空间", "资源中心", "平台管理"]), ("路由", "route", ["/w/dashboard", "/p/:spaceId"]),
+                ("可见角色", "role", "role"), ("关联权限点", "perm", ["m01_menu_read", "m02_permission_read"]),
+                ("排序", "order", ("num", 1, 99, "")), ("状态", "status", "status_generic")],
+        actions=["保存", "reset 回退"], links=[("权限点目录", "m02-02-permissions")], banner="reset 可回退（B6）"),
+    "m01-18-topology": dict(
+        purpose="部署拓扑只读视图（壳件）",
+        cols=[("节点", "node", "t_node", 180), ("角色", "role", ["控制面", "执行面", "数据面", "网关"], 110, "center"),
+              ("环境", "env", "env", 110, "center"), ("地址", "addr", "ip", 150), ("状态", "status", "status_generic", 100, "center")],
+        actions=["刷新", "导出"], banner="只读视图"),
+    "m01-19-dashboard": dict(purpose="工作台仪表盘：待办/项目/告警入口卡（聚合壳件）",
+                             links=[("需求池", "m06-04-requirements"), ("缺陷台账", "m11-01-defects"),
+                                    ("值班事件", "m17-11-events"), ("消息中心", "m01-09-notifications")]),
+
+    # ---- M02 ----
+    "m02-01-roles": dict(
+        purpose="角色 CRUD＋权限点分配（动作×范围；合并原 ProjectRoleRoutes＋rbac）",
+        cols=[("角色", "name", "role", 150), ("权限点数", "permCount", "num_cnt", 100, "right"),
+              ("成员数", "memberCount", "num_cnt", 100, "right"), ("作用范围", "scope", ["全局", "项目", "空间"], 110, "center"),
+              ("状态", "status", "status_generic", 100, "center"), ("更新时间", "updated", "dt_recent", 160)],
+        actions=["新建角色", "分配权限点", "删除"], filters=["作用范围", "状态"],
+        links=[("权限点目录", "m02-02-permissions"), ("我的权限", "m02-03-my-permissions")]),
+    "m02-02-permissions": dict(purpose="权限点目录：全量只读＋检索（按模块命名空间分组；目录真源归一）",
+                               links=[("角色管理", "m02-01-roles"), ("我的权限", "m02-03-my-permissions")]),
+    "m02-03-my-permissions": dict(
+        purpose="我的权限自证视图：当前账号生效权限与目录一致",
+        fields=[("账号", "account", "id_usr"), ("当前角色", "role", "role"), ("生效权限点数", "count", "num_cnt"),
+                ("权限真源", "source", ["M02 权限点目录（单一真源）"]), ("自证时间", "verified", "dt_recent")],
+        actions=["刷新自证", "导出"], banner="数据面＝M01 u_self_permission_read（页归 M02、端点在 M01）"),
+    "m02-04-policy": dict(
+        purpose="策略档/规则 CRUD（pm_policy_*：时间窗口/IP 段/频次限制）",
+        fields=[("策略档名称", "name", ["工作时间窗口", "办公网 IP 段", "登录频次限制"]), ("规则类型", "type", ["时间窗口", "IP 段", "频次限制", "角色排除"]),
+                ("作用范围", "scope", ["全局", "项目", "模块"]), ("效果", "effect", ["允许", "拒绝", "二次认证"]),
+                ("状态", "status", "status_generic"), ("更新时间", "updated", "dt_recent")],
+        actions=["新建策略", "编辑", "启用/停用"]),
+    "m02-05-policy-violations": dict(
+        purpose="违例留痕查询（策略命中记录）",
+        cols=[("记录编号", "no", "id_res", 130), ("策略档", "policy", ["工作时间窗口", "办公网 IP 段", "登录频次限制"], 160),
+              ("主体", "subject", "user", 100), ("动作", "action", "http", 90, "center"),
+              ("命中规则", "rule", ["23:00 后访问拒绝", "非办公网 IP", "5 分钟内 6 次登录"], 260), ("时间", "time", "dt_recent", 160)],
+        actions=["查询", "导出"], filters=["策略", "主体", "时间"]),
+
+    # ---- M03 ----
+    "m03-01-audit": dict(
+        purpose="审计日志：请求级留痕（username/module/action/uri/ip/success/duration）查询＋导出",
+        cols=[("时间", "time", "dt_recent", 160), ("用户", "user", "user", 100), ("模块", "module", "module", 140),
+              ("动作", "action", "http", 80, "center"), ("路径", "uri", ["/api/v1/orders", "/api/v1/requirements", "/api/v1/cases", "/api/v1/defects"], 200),
+              ("来源 IP", "ip", "ip", 140), ("结果", "result", ["成功", "失败"], 90, "center"), ("耗时", "cost", "dur", 100, "right")],
+        actions=["查询", "导出"], filters=["模块", "用户", "结果"],
+        banner="自旧「权限与审计」析出（T2）；M02/M03 共页（本页物理归 M03 建图）"),
+}

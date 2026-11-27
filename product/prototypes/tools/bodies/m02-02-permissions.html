@@ -1,0 +1,59 @@
+<p class="page-sub">全量权限点目录：按模块命名空间分组，只读＋检索（单一真源）（演示态，数据虚构）。当前空间：PRJ-2026-014 智慧园区一期。</p>
+<div class="filters">
+  <label class="fl">检索<input class="input" style="width:280px" placeholder="检索权限点/动作/范围"></label>
+  <label class="fl">命名空间<select><option>全部模块</option><option>M01 平台壳</option><option>M02 权限</option><option>M06 需求</option></select></label>
+  <button class="btn btn-sm">清空</button>
+</div>
+<div class="banner">本目录为单一真源：角色分配（<a href="m02-01-roles.html">m02-01-roles.html</a>）与我的权限（<a href="m02-03-my-permissions.html">m02-03-my-permissions.html</a>）均从此读取，禁另行维护。</div>
+<div class="stats">
+  <div class="stat"><b>123</b><span>权限点总数<em>target_total</em></span></div>
+  <div class="stat"><b>12</b><span>命名空间分组<em>namespaces</em></span></div>
+  <div class="stat"><b>18</b><span>空间级权限<em>space_scope</em></span></div>
+</div>
+<h3 style="font-size:var(--fs-14);margin:16px 0 8px">平台壳 M01<span class="dim" style="font-weight:400">namespace: m01</span></h3>
+<table class="tbl"><thead><tr><th>权限点<em>permission</em></th><th>动作<em>action</em></th><th>适用范围<em>scope</em></th><th>说明<em>desc</em></th><th class="ops">操作</th></tr></thead>
+<tbody>
+  <tr><td style="font-family:monospace;font-size:12px">m01_menu_read</td><td>查看</td><td>全租户</td><td>读取导航菜单目录</td><td class="ops"><button class="btn btn-sm" data-drawer-open="pm-detail">详情</button></td></tr>
+  <tr><td style="font-family:monospace;font-size:12px">m01_menu_write</td><td>编辑</td><td>全租户</td><td>调整菜单显隐与排序</td><td class="ops"><button class="btn btn-sm" data-drawer-open="pm-detail">详情</button></td></tr>
+  <tr><td style="font-family:monospace;font-size:12px">m01_space_manage</td><td>管理</td><td>全租户</td><td>空间创建与成员管理</td><td class="ops"><button class="btn btn-sm" data-drawer-open="pm-detail">详情</button></td></tr>
+</tbody></table>
+<h3 style="font-size:var(--fs-14);margin:16px 0 8px">权限 M02<span class="dim" style="font-weight:400">namespace: m02</span></h3>
+<table class="tbl"><thead><tr><th>权限点<em>permission</em></th><th>动作<em>action</em></th><th>适用范围<em>scope</em></th><th>说明<em>desc</em></th></tr></thead>
+<tbody>
+  <tr><td style="font-family:monospace;font-size:12px">m02_role_read</td><td>查看</td><td>全租户</td><td>查看角色列表</td></tr>
+  <tr><td style="font-family:monospace;font-size:12px">m02_role_assign</td><td>分配</td><td>全租户</td><td>为成员分配角色</td></tr>
+  <tr><td style="font-family:monospace;font-size:12px">m02_permission_read</td><td>查看</td><td>全租户</td><td>读取权限点目录</td></tr>
+</tbody></table>
+<h3 style="font-size:var(--fs-14);margin:16px 0 8px">需求 M06 / 用例 M10 / 缺陷 M11</h3>
+<table class="tbl"><thead><tr><th>权限点<em>permission</em></th><th>动作<em>action</em></th><th>适用范围<em>scope</em></th><th>说明<em>desc</em></th></tr></thead>
+<tbody>
+  <tr><td style="font-family:monospace;font-size:12px">m06_requirement_read</td><td>查看</td><td>项目内</td><td>查看需求与基线</td></tr>
+  <tr><td style="font-family:monospace;font-size:12px">m06_requirement_update</td><td>编辑</td><td>项目内</td><td>编辑需求条目</td></tr>
+  <tr><td style="font-family:monospace;font-size:12px">m10_case_execute</td><td>执行</td><td>项目内</td><td>执行测试用例</td></tr>
+  <tr><td style="font-family:monospace;font-size:12px">m11_defect_close</td><td>关闭</td><td>项目内</td><td>关闭缺陷单</td></tr>
+</tbody></table>
+<h3 style="font-size:var(--fs-14);margin:16px 0 8px">数据 M12 / 压测 M13 / 执行 M14-M15 / 挡板 M16 / 运维 M17 / 通知 M04 / 集成 M05</h3>
+<table class="tbl"><thead><tr><th>权限点<em>permission</em></th><th>动作<em>action</em></th><th>适用范围<em>scope</em></th><th>说明<em>desc</em></th></tr></thead>
+<tbody>
+  <tr><td style="font-family:monospace;font-size:12px">m12_kb_publish</td><td>发布</td><td>空间级</td><td>发布知识库条目</td></tr>
+  <tr><td style="font-family:monospace;font-size:12px">m13_stress_run</td><td>执行</td><td>空间级</td><td>发起压测任务</td></tr>
+  <tr><td style="font-family:monospace;font-size:12px">m14_plan_manage</td><td>管理</td><td>项目内</td><td>维护执行计划</td></tr>
+  <tr><td style="font-family:monospace;font-size:12px">m16_stub_manage</td><td>管理</td><td>空间级</td><td>挡板服务上下线</td></tr>
+  <tr><td style="font-family:monospace;font-size:12px">m17_oncall_override</td><td>接管</td><td>空间级</td><td>值班告警接管</td></tr>
+  <tr><td style="font-family:monospace;font-size:12px">m04_channel_write</td><td>编辑</td><td>全租户</td><td>配置通知渠道</td></tr>
+  <tr><td style="font-family:monospace;font-size:12px">m05_webhook_read</td><td>查看</td><td>空间级</td><td>查看集成回调</td></tr>
+</tbody></table>
+<p class="dim" style="margin-top:12px">口径说明：总数 123 为目标口径，当前演示仅列示代表性权限点；详见 <a href="m02-01-roles.html">m02-01-roles.html</a> 与 <a href="m02-03-my-permissions.html">m02-03-my-permissions.html</a>。</p>
+<div class="drawer" id="pm-detail" hidden>
+  <header><b>权限点详情 · m01_menu_read</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <div class="form-panel" style="box-shadow:none;border:0;padding:0">
+      <div class="form-item"><label>命名空间<em>namespace</em></label><input class="input" readonly value="m01"></div>
+      <div class="form-item"><label>动作<em>action</em></label><input class="input" readonly value="查看"></div>
+      <div class="form-item"><label>适用范围<em>scope</em></label><input class="input" readonly value="全租户"></div>
+      <div class="form-item"><label>持有角色<em>roles</em></label><input class="input" readonly value="平台管理员、需求经理、测试工程师"></div>
+    </div>
+    <p class="dim">只读：本目录为单一真源，修改须经权限策略评审后由目录发布流程生效。</p>
+  </div>
+  <footer><button class="btn btn-sm" data-close>关闭</button></footer>
+</div>

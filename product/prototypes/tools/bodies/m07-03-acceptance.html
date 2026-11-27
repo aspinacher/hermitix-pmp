@@ -1,0 +1,51 @@
+<p class="page-sub">验收单 ACC-1215 · PRJ-2026-014 智慧园区一期：N:M 挂需求＋逐项签收；客户方角色专用视图（登录只见本页）。</p>
+<div class="stats">
+  <div class="stat"><b>ACC-1215</b><span>验收单号</span></div>
+  <div class="stat"><b>PRJ-2026-014</b><span>关联项目</span></div>
+  <div class="stat"><b>王建国</b><span>客户方（甲方项目经理）</span></div>
+  <div class="stat"><b>2026-12-15</b><span>验收截止</span></div>
+</div>
+<div class="actions-bar">
+  <button class="btn btn-primary btn-sm" data-drawer-open="acc-mount">挂载需求</button>
+  <button class="btn btn-sm">导出验收报告</button>
+  <a class="btn btn-sm" href="m06-04-requirements.html">验收相关需求</a>
+</div>
+<table class="tbl">
+  <thead><tr>
+    <th>需求编号<em>req_no</em></th><th>需求标题<em>title</em></th><th>定级<em>level</em></th>
+    <th>关联用例数<em>cases</em></th><th>签收结论<em>conclusion</em></th><th>签收时间<em>time</em></th><th class="ops">操作<em>ops</em></th>
+  </tr></thead>
+  <tbody>
+    <tr><td>REQ-1042</td><td>登录支持企业微信扫码</td><td>P1 · 核心</td><td class="ta-c">12</td><td><span class="badge badge-success">已签收</span></td><td>11-26 14:02</td><td class="ops"><button class="btn btn-sm">查看</button></td></tr>
+    <tr><td>REQ-1047</td><td>报表导出字段可配置</td><td>P1 · 重要</td><td class="ta-c">8</td><td><span class="badge badge-info">待签收</span></td><td class="dim">—</td><td class="ops"><button class="btn btn-sm btn-primary">签收</button><button class="btn btn-sm" data-modal-open="acc-reject">退回</button></td></tr>
+    <tr><td>REQ-1053</td><td>结算周期对账自动化</td><td>P2 · 一般</td><td class="ta-c">6</td><td><span class="badge badge-info">待签收</span></td><td class="dim">—</td><td class="ops"><button class="btn btn-sm btn-primary">签收</button><button class="btn btn-sm" data-modal-open="acc-reject">退回</button></td></tr>
+    <tr><td>REQ-1061</td><td>风险名单实时刷新</td><td>P2 · 一般</td><td class="ta-c">5</td><td><span class="badge badge-danger">已退回</span></td><td>11-25 10:31</td><td class="ops"><button class="btn btn-sm">重新签收</button></td></tr>
+    <tr><td>REQ-1068</td><td>消息中心已读未读拆分</td><td>P3 · 优化</td><td class="ta-c">4</td><td><span class="badge badge-info">待签收</span></td><td class="dim">—</td><td class="ops"><button class="btn btn-sm btn-primary">签收</button><button class="btn btn-sm" data-modal-open="acc-reject">退回</button></td></tr>
+  </tbody>
+</table>
+<p class="dim">验收结论回写需求定级链，N:M 多对多：一条需求可挂多个验收单；客户方视图仅见本单，权限裁剪由 M02 权限点兜底。</p>
+
+<div class="drawer" id="acc-mount" hidden>
+  <header><b>挂载需求 · 可挂清单（多选）</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <p class="dim">勾选后确认即写入挂载关系；已挂需求在需求池标记「待验收」。</p>
+    <table class="tbl">
+      <thead><tr><th>选择<em>pick</em></th><th>需求编号<em>req_no</em></th><th>需求标题<em>title</em></th><th>状态<em>status</em></th></tr></thead>
+      <tbody>
+        <tr><td class="ta-c"><input type="checkbox" checked aria-label="挂载 REQ-1072"></td><td>REQ-1072</td><td>存档数据冷热分层</td><td><span class="badge badge-info">已定级</span></td></tr>
+        <tr><td class="ta-c"><input type="checkbox" aria-label="挂载 REQ-1075"></td><td>REQ-1075</td><td>大促限流预案落地</td><td><span class="badge badge-info">已规划</span></td></tr>
+        <tr><td class="ta-c"><input type="checkbox" aria-label="挂载 REQ-1079"></td><td>REQ-1079</td><td>对账差异自动兜底</td><td><span class="badge badge-warning">已受理</span></td></tr>
+        <tr><td class="ta-c"><input type="checkbox" aria-label="挂载 REQ-1082"></td><td>REQ-1082</td><td>短信通道降级开关</td><td><span class="badge badge-info">已转开发</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <footer><button class="btn btn-primary btn-sm">确认挂载</button><button class="btn btn-sm" data-close>取消</button></footer>
+</div>
+
+<div class="modal" id="acc-reject" hidden>
+  <header>退回必填意见<button class="btn btn-ghost btn-sm modal-x" data-close>✕</button></header>
+  <div class="modal-body">
+    <div class="form-item"><label><span class="req">*</span>退回意见<em>reject_reason</em></label><textarea class="textarea" rows="3" placeholder="必填：请说明退回原因（如验收标准未覆盖导出字段配置）"></textarea></div>
+  </div>
+  <footer><button class="btn btn-primary btn-sm">确认退回</button><button class="btn btn-sm" data-close>取消</button></footer>
+</div>

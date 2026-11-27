@@ -1,0 +1,43 @@
+<p class="page-sub">发布检查单 REL-5506 · v2.5.0-rc1（测试环境）：逐项确认＋放行动作；未全勾禁放行（门禁件）。当前空间：PRJ-2026-014 智慧园区一期。</p>
+<div class="flow">
+  <span class="flow-step active">检查中</span><span class="flow-arrow">→</span>
+  <span class="flow-step todo">已放行</span><span class="flow-arrow">→</span>
+  <span class="flow-step todo">待验收</span><span class="flow-arrow">→</span>
+  <span class="flow-step todo">已驳回</span>
+</div>
+<div class="stats">
+  <div class="stat"><b>5 / 9</b><span>已确认项</span></div>
+  <div class="stat"><b>4</b><span>未确认项</span></div>
+  <div class="stat"><b>REL-5506</b><span>发布单号</span></div>
+  <div class="stat"><b>2026-11-26</b><span>检查发起日</span></div>
+</div>
+<div class="actions-bar">
+  <button class="btn btn-primary btn-sm" disabled>放 行（未全勾，已禁用）</button>
+  <button class="btn btn-sm" data-modal-open="gate-fail">演示：禁用态点击放行</button>
+  <a class="btn btn-sm" href="m07-02-release-orders.html">前往发布单</a>
+  <button class="btn btn-sm">导出检查报告</button>
+</div>
+<table class="tbl">
+  <thead><tr>
+    <th>#<em>seq</em></th><th>检查项<em>item</em></th><th>检查要点<em>keypoint</em></th>
+    <th>结论<em>confirmed</em></th><th>确认人<em>operator</em></th><th>时间<em>time</em></th>
+  </tr></thead>
+  <tbody>
+    <tr><td>1</td><td>冒烟通过率</td><td>冒烟集 120 条通过率 100%</td><td><input type="checkbox" checked aria-label="确认冒烟通过率"> <span class="badge badge-success">已确认</span></td><td>张启明</td><td>11-26 09:12</td></tr>
+    <tr><td>2</td><td>P0/P1 缺陷清零</td><td>P0/P1 缺陷全部关闭并留验证记录</td><td><input type="checkbox" checked aria-label="确认 P0/P1 缺陷清零"> <span class="badge badge-success">已确认</span></td><td>李慕白</td><td>11-26 10:05</td></tr>
+    <tr><td>3</td><td>遗留缺陷挂入发布单</td><td>DEF-2091 等 2 项 P2 已挂 REL-5506 遗留清单</td><td><input type="checkbox" aria-label="确认遗留缺陷挂入发布单"> <span class="badge badge-warning">未验</span></td><td class="dim">—</td><td class="dim">—</td></tr>
+    <tr><td>4</td><td>性能基线达标</td><td>核心接口 RT 与 TPS 满足容量基线</td><td><input type="checkbox" checked aria-label="确认性能基线达标"> <span class="badge badge-success">已确认</span></td><td>王雪</td><td>11-26 13:40</td></tr>
+    <tr><td>5</td><td>回滚方案就绪</td><td>回滚步骤可执行，窗口与审批人已明确</td><td><input type="checkbox" checked aria-label="确认回滚方案就绪"> <span class="badge badge-success">已确认</span></td><td>陈立群</td><td>11-26 14:18</td></tr>
+    <tr><td>6</td><td>数据核对一致</td><td>对账差异清单无未闭环项</td><td><input type="checkbox" aria-label="确认数据核对一致"> <span class="badge badge-warning">未验</span></td><td class="dim">—</td><td class="dim">—</td></tr>
+    <tr><td>7</td><td>证书与密钥轮换</td><td>网关证书与接口密钥完成轮换并双活验证</td><td><input type="checkbox" aria-label="确认证书与密钥轮换"> <span class="badge badge-warning">未验</span></td><td class="dim">—</td><td class="dim">—</td></tr>
+    <tr><td>8</td><td>监控告警兜底</td><td>核心链路告警规则与值班人已配置</td><td><input type="checkbox" checked aria-label="确认监控告警兜底"> <span class="badge badge-success">已确认</span></td><td>孙婷</td><td>11-26 15:26</td></tr>
+    <tr><td>9</td><td>发布窗口审批</td><td>变更窗口经值班经理审批通过</td><td><input type="checkbox" aria-label="确认发布窗口审批"> <span class="badge badge-warning">未验</span></td><td class="dim">—</td><td class="dim">—</td></tr>
+  </tbody>
+</table>
+<p class="dim">全部勾选后「放行」按钮点亮（演示态）；放行即进入「已放行」态并写审计（M03），验收后归档。</p>
+
+<div class="modal fail-closed" id="gate-fail" hidden>
+  <header>放行被拦截（门禁）<button class="btn btn-ghost btn-sm modal-x" data-close>✕</button></header>
+  <div class="modal-body">存在 <b>4</b> 项未确认检查项，禁止放行。<br>本对话框无关闭开关（fail-closed）：请逐项确认检查单后再放行。</div>
+  <footer><button class="btn btn-primary btn-sm" data-close>逐项确认</button></footer>
+</div>

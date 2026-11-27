@@ -1,0 +1,81 @@
+<p class="page-sub">需求×用例×缺陷双向链路追溯矩阵：缺口高亮，可双向跳转用例/缺陷页。演示环境，数据虚构。</p>
+<div class="filters">
+  <label class="fl">项目<em>project</em>
+    <select><option>PRJ-2026-014 智慧园区一期</option><option>PRJ-2026-021 门店零售二期</option></select>
+  </label>
+  <label class="fl">模块<em>module</em>
+    <select><option>全部模块</option><option>登录认证</option><option>订单支付</option><option>设备巡检</option></select>
+  </label>
+  <label class="fl">覆盖状态<em>coverage</em>
+    <select><option>全部</option><option>已覆盖</option><option>覆盖缺口</option></select>
+  </label>
+</div>
+<table class="tbl">
+  <thead><tr>
+    <th>需求编号<em>reqId</em></th><th>需求标题<em>title</em></th><th>定级<em>level</em></th>
+    <th>关联用例<em>cases</em></th><th>关联缺陷<em>defects</em></th><th>覆盖状态<em>coverage</em></th>
+  </tr></thead>
+  <tbody>
+    <tr>
+      <td>REQ-1042</td><td>登录支持企业微信扫码</td><td>P1</td>
+      <td><a href="m10-01-cases.html">CASE-3301</a> · <a href="m10-01-cases.html">CASE-3305</a></td>
+      <td><a href="m11-01-defects.html">DEF-2087</a></td>
+      <td><span class="badge badge-success">已覆盖</span></td>
+    </tr>
+    <tr>
+      <td>REQ-1048</td><td>订单分页参数边界统一</td><td>P2</td>
+      <td><a href="m10-01-cases.html">CASE-3312</a></td>
+      <td><span class="badge badge-info">暂无回写</span></td>
+      <td><span class="badge badge-success">已覆盖</span></td>
+    </tr>
+    <tr style="background:#fef2f2">
+      <td>REQ-1055</td><td>设备巡检路线离线续传</td><td>P1</td>
+      <td><button class="badge badge-danger" data-drawer-open="tr-gap">缺口</button></td>
+      <td><a href="m11-01-defects.html">DEF-2103</a></td>
+      <td><button class="badge badge-danger" data-drawer-open="tr-gap">缺口 · 需求无用例</button></td>
+    </tr>
+    <tr>
+      <td>REQ-1061</td><td>导出 10 万行不超时</td><td>P2</td>
+      <td><a href="m10-01-cases.html">CASE-3318</a></td>
+      <td><a href="m11-01-defects.html">DEF-2091</a></td>
+      <td><span class="badge badge-success">已覆盖</span></td>
+    </tr>
+    <tr style="background:#fef2f2">
+      <td>REQ-1067</td><td>消息中心已读未读拆分</td><td>P3</td>
+      <td><a href="m10-01-cases.html">CASE-3309</a></td>
+      <td><button class="badge badge-danger" data-drawer-open="tr-gap">缺口</button></td>
+      <td><button class="badge badge-danger" data-drawer-open="tr-gap">缺口 · 用例无缺陷回写</button></td>
+    </tr>
+    <tr>
+      <td>REQ-1074</td><td>挡板交易组热加载生效</td><td>P2</td>
+      <td><a href="m10-01-cases.html">CASE-3325</a></td>
+      <td><a href="m11-01-defects.html">DEF-2110</a></td>
+      <td><span class="badge badge-success">已覆盖</span></td>
+    </tr>
+  </tbody>
+</table>
+<div class="stats" style="margin-top:12px">
+  <div class="stat"><b>4/6</b><span>需求覆盖数</span></div>
+  <div class="stat"><b>2</b><span>缺口数</span></div>
+  <div class="stat"><b>86.4%</b><span>双向一致率</span></div>
+</div>
+<p class="dim">矩阵为双向链路：任一侧变更即时高亮；缺口 fail-closed 提示（需求无用例／用例无缺陷回写均计缺口）。</p>
+<div class="page-links">
+  <a class="lk" href="m06-04-requirements.html">需求池</a>
+  <a class="lk" href="m10-01-cases.html">用例库</a>
+  <a class="lk" href="m11-01-defects.html">缺陷台账</a>
+</div>
+
+<div class="drawer" id="tr-gap" hidden>
+  <header><b>缺口处置 · 双向链路中断</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <div class="form-panel" style="box-shadow:none;border:0;padding:0">
+      <div class="form-item"><label>缺口对象<em>target</em></label><input class="input" readonly value="REQ-1055 设备巡检路线离线续传"></div>
+      <div class="form-item"><label>缺口类型<em>gapType</em></label><input class="input" readonly value="需求无用例（REQ-1067 为用例无缺陷回写）"></div>
+      <div class="form-item"><label>当前覆盖<em>coverage</em></label><input class="input" readonly value="4/6 已覆盖 · 缺口 2 条"></div>
+      <div class="form-item" style="grid-column:1/-1"><label>建议动作<em>actions</em></label><input class="input" value="新建用例并关联本需求／在用例详情挂接 APPROVED 需求（缺链定版 fail-closed）"></div>
+    </div>
+    <p class="dim" style="margin-top:8px">fail-closed：缺口未处置前，覆盖状态不允许人工改为「已覆盖」。</p>
+  </div>
+  <footer><button class="btn btn-primary btn-sm">新建关联用例</button><button class="btn btn-sm" data-close>关闭</button></footer>
+</div>

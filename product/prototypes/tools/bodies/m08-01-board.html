@@ -1,0 +1,53 @@
+<p class="page-sub">阶段列＋卡片拖拽＋泳道（演示态：点击卡片开抽屉；拖拽为视觉演示）。当前空间：PRJ-2026-014 智慧园区一期。</p>
+<div class="actions-bar" style="margin-bottom:12px">
+  <button class="btn btn-primary btn-sm">新建卡片</button>
+  <button class="btn btn-sm" data-drawer-open="bd-filter">泳道筛选</button>
+  <button class="btn btn-sm" data-drawer-open="bd-detail">卡片详情（示例）</button>
+</div>
+<div class="board">
+  <div class="board-col"><b>待处理 <span class="badge badge-info">3</span></b>
+    <div class="card-drag" data-drawer-open="bd-detail">登录支持企业微信扫码<small>CASE-3301 · 张启明 · P1</small></div>
+    <div class="card-drag" data-drawer-open="bd-detail">报表导出字段可配置<small>CASE-3312 · 王雪 · P2</small></div>
+    <div class="card-drag" data-drawer-open="bd-detail">结算周期对账自动化<small>CASE-3318 · 陈立群 · P1</small></div>
+  </div>
+  <div class="board-col"><b>进行中 <span class="badge badge-processing">2</span></b>
+    <div class="card-drag" data-drawer-open="bd-detail">订单查询接口统一分页规范<small>CASE-3305 · 李慕白 · P0</small></div>
+    <div class="card-drag" data-drawer-open="bd-detail">消息中心已读未读拆分<small>CASE-3309 · 赵晗 · P2</small></div>
+  </div>
+  <div class="board-col"><b>待验证 <span class="badge badge-warning">2</span></b>
+    <div class="card-drag" data-drawer-open="bd-detail">导出大数据量时前端假死<small>DEF-2091 · 孙婷 · 严重</small></div>
+    <div class="card-drag" data-drawer-open="bd-detail">看板拖拽后卡片顺序错乱<small>DEF-2103 · 周远 · 一般</small></div>
+  </div>
+  <div class="board-col"><b>已完成 <span class="badge badge-success">2</span></b>
+    <div class="card-drag" data-drawer-open="bd-detail">微信扫码登录成功路径<small>CASE-3301 · 吴迪 · PASS</small></div>
+    <div class="card-drag" data-drawer-open="bd-detail">SSO 回调偶发 502<small>DEF-2087 · 郑好 · 已关闭</small></div>
+  </div>
+</div>
+<p class="dim" style="margin-top:12px">拖拽演示：按住卡片可跨越阶段列（视觉态）；落列即触发状态机流转，驳回必填意见（见抽屉评论）。</p>
+
+<div class="drawer" id="bd-detail" hidden>
+  <header><b>卡片详情 · 登录支持企业微信扫码</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <div class="form-panel" style="box-shadow:none;border:0;padding:0">
+      <div class="form-item"><label>标题<em>title</em></label><input class="input" value="登录支持企业微信扫码"></div>
+      <div class="form-item"><label>负责人<em>owner</em></label><input class="input" value="张启明"></div>
+      <div class="form-item"><label>优先级<em>priority</em></label><input class="input" value="P1"></div>
+      <div class="form-item"><label>阶段<em>stage</em></label><input class="input" value="待处理"></div>
+      <div class="form-item"><label>关联<em>links</em></label><input class="input" value="REQ-1042 ／ CASE-3301 ／ DEF-2091"></div>
+      <div class="form-item"><label>工时<em>effort</em></label><input class="input" value="3.5h ／ 计划 8h"></div>
+    </div>
+    <div class="tabs" style="margin-top:8px"><button class="tab active" data-tab="0">评论</button><button class="tab" data-tab="1">活动</button></div>
+    <div class="tab-pane" data-pane="0"><p class="dim">李慕白：扫码回调参数要以 spaceId 为维度回跳。</p><p class="dim">张启明：已按此调整，明日提测。</p></div>
+    <div class="tab-pane" data-pane="1" hidden><p class="dim">11-24 创建 → 11-25 进入进行中 → 11-26 移交王雪。</p></div>
+  </div>
+  <footer><button class="btn btn-primary btn-sm">保存</button><button class="btn btn-sm" data-close>取消</button></footer>
+</div>
+
+<div class="drawer" id="bd-filter" hidden>
+  <header><b>泳道筛选</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <div class="form-item"><label>泳道<em>swimlane</em></label><input class="input" value="按负责人：张启明"></div>
+    <div class="form-item"><label>阶段<em>stage</em></label><input class="input" value="待处理 / 进行中"></div>
+  </div>
+  <footer><button class="btn btn-primary btn-sm">应用</button><button class="btn btn-sm" data-close>取消</button></footer>
+</div>

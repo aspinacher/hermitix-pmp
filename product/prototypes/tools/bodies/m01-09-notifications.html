@@ -1,0 +1,49 @@
+<p class="page-sub">站内消息与渠道投递记录合并视图（演示态，数据虚构）。当前空间：PRJ-2026-014 智慧园区一期。</p>
+<div class="stats">
+  <div class="stat"><b>12</b><span>未读站内消息<em>unread</em></span></div>
+  <div class="stat"><b>326</b><span>今日投递<em>delivered_today</em></span></div>
+  <div class="stat"><b>7</b><span>失败待重试<em>failed_retry</em></span></div>
+</div>
+<div class="actions-bar">
+  <button class="btn btn-primary btn-sm">全部已读</button>
+  <button class="btn btn-sm" data-drawer-open="nt-prefs">消息偏好设置</button>
+</div>
+<div class="detail-shell" style="margin-top:12px">
+  <div class="tabs"><button class="tab active" data-tab="0">站内消息</button><button class="tab" data-tab="1">投递记录</button></div>
+  <div class="tab-pane" data-pane="0">
+    <table class="tbl">
+      <thead><tr><th>消息标题<em>title</em></th><th>来源模块<em>module</em></th><th>时间<em>created_at</em></th><th>状态<em>read_state</em></th><th class="ops">操作</th></tr></thead>
+      <tbody>
+        <tr><td>REQ-1042 需求评审已安排</td><td>需求管理 M06</td><td>11-27 09:12</td><td><span class="badge badge-danger">未读</span></td><td class="ops"><button class="btn btn-sm">标为已读</button></td></tr>
+        <tr><td>DEF-2091 指派给你：导出大数据量前端假死</td><td>缺陷跟踪 M11</td><td>11-27 08:47</td><td><span class="badge badge-danger">未读</span></td><td class="ops"><button class="btn btn-sm">标为已读</button></td></tr>
+        <tr><td>CASE-3305 执行结果待确认</td><td>测试执行 M14</td><td>11-26 18:03</td><td><span class="badge badge-warning">未读</span></td><td class="ops"><button class="btn btn-sm">标为已读</button></td></tr>
+        <tr><td>压测计划 PT-117 已完成</td><td>性能压测 M13</td><td>11-26 11:20</td><td><span class="badge badge-info">已读</span></td><td class="ops"><button class="btn btn-sm" disabled>已读</button></td></tr>
+        <tr><td>挡板服务 stub-pay 实例被下线</td><td>挡板服务 M16</td><td>11-25 16:55</td><td><span class="badge badge-info">已读</span></td><td class="ops"><button class="btn btn-sm" disabled>已读</button></td></tr>
+      </tbody>
+    </table>
+    <div class="pager"><span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg-note">共 5 页 · 演示数据</span></div>
+  </div>
+  <div class="tab-pane" data-pane="1" hidden>
+    <table class="tbl">
+      <thead><tr><th>记录编号<em>record_id</em></th><th>渠道<em>channel</em></th><th>事件<em>event</em></th><th>投递状态<em>delivery_status</em></th><th>重试次数<em>retry_count</em></th><th>耗时<em>latency</em></th><th>时间<em>sent_at</em></th></tr></thead>
+      <tbody>
+        <tr><td>DLV-8801</td><td>企业微信应用消息</td><td>缺陷指派通知</td><td><span class="badge badge-success">成功</span></td><td>0</td><td class="ta-r">312ms</td><td>11-27 09:12</td></tr>
+        <tr><td>DLV-8802</td><td>邮件（SMTP）</td><td>周报汇总</td><td><span class="badge badge-success">成功</span></td><td>1</td><td class="ta-r">1.8s</td><td>11-27 08:00</td></tr>
+        <tr><td>DLV-8803</td><td>短信</td><td>值班告警升级</td><td><span class="badge badge-processing">投递中</span></td><td>0</td><td class="ta-r">-</td><td>11-27 07:41</td></tr>
+        <tr><td>DLV-8804</td><td>企业微信应用消息</td><td>压测完成通知</td><td><span class="badge badge-warning">重试中</span></td><td>2</td><td class="ta-r">-</td><td>11-26 11:22</td></tr>
+        <tr><td>DLV-8805</td><td>Webhook</td><td>开放集成回调</td><td><span class="badge badge-danger">失败</span></td><td>3</td><td class="ta-r">5.0s</td><td>11-26 02:15</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="dim" style="margin-top:12px">合并自 me_message＋M03 投递记录；渠道配置见 <a href="m04-01-channels.html">m04-01-channels.html</a>，完整投递记录见 <a href="m04-02-records.html">m04-02-records.html</a>。</p>
+<div class="drawer" id="nt-prefs" hidden>
+  <header><b>消息偏好设置</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <div class="form-panel" style="box-shadow:none;border:0;padding:0">
+      <div class="form-item"><label>缺陷指派<em>defect_assigned</em></label><select class="select"><option>站内＋企业微信</option><option>仅站内</option></select></div>
+      <div class="form-item"><label>静默时段<em>quiet_hours</em></label><input class="input" value="22:00 - 07:00"></div>
+    </div>
+  </div>
+  <footer><button class="btn btn-primary btn-sm">保存</button><button class="btn btn-sm" data-close>取消</button></footer>
+</div>

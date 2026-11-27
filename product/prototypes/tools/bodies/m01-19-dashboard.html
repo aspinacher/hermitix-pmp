@@ -1,0 +1,52 @@
+<div class="stats">
+  <a class="stat" href="m06-04-requirements.html"><b>14</b><span>我的待办<em>my_todo</em> · 需处理</span></a>
+  <a class="stat" href="m01-05-projects.html"><b>3</b><span>进行中项目<em>active_projects</em></span></a>
+  <a class="stat" href="m01-09-notifications.html"><b>26</b><span>未读消息<em>unread</em> · 含 @我 5</span></a>
+  <div class="stat"><b>2</b><span>今日告警<em>alerts</em> · 值班域</span></div>
+</div>
+
+<div class="filters">
+  <label class="fl">待办范围<em>scope</em>
+    <select><option selected>全部待办</option><option>我负责的</option><option>@ 我的</option></select>
+  </label>
+  <label class="fl">优先级<em>priority</em>
+    <select><option>全部</option><option selected>P0/P1</option><option>P2</option></select>
+  </label>
+  <span class="dim">聚合来源：需求池 / 缺陷台账 / 值班事件 / 消息中心（演示数据虚构）</span>
+</div>
+
+<table class="tbl">
+  <thead>
+    <tr><th>事项<em>subject</em></th><th>来源<em>source</em></th><th>优先级<em>priority</em></th><th>截止<em>due_at</em></th><th>状态<em>status</em></th><th class="ops">操作</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><a class="lk" href="m06-04-requirements.html">REQ-1042 需求评审意见待回复</a></td><td><a href="m06-04-requirements.html">需求池</a></td><td><span class="badge badge-danger">P0</span></td><td>今天 18:00</td><td><span class="badge badge-processing">进行中</span></td><td class="ops"><button class="btn btn-ghost btn-sm" data-drawer-open="todo-detail">详情</button></td></tr>
+    <tr><td><a class="lk" href="m11-01-defects.html">DEF-2087 回归验证结论待确认</a></td><td><a href="m11-01-defects.html">缺陷台账</a></td><td><span class="badge badge-warning">P1</span></td><td>11-28 12:00</td><td><span class="badge badge-warning">待验证</span></td><td class="ops"><button class="btn btn-ghost btn-sm" data-drawer-open="todo-detail">详情</button></td></tr>
+    <tr><td><a class="lk" href="m17-11-events.html">值班事件 EV-114 升级处理</a></td><td><a href="m17-11-events.html">值班事件</a></td><td><span class="badge badge-danger">P0</span></td><td>今天 20:00</td><td><span class="badge badge-success">已响应</span></td><td class="ops"><button class="btn btn-ghost btn-sm" data-drawer-open="todo-detail">详情</button></td></tr>
+    <tr><td><a class="lk" href="m01-09-notifications.html">消息中心 Iteration 7 站会通知未读</a></td><td><a href="m01-09-notifications.html">消息中心</a></td><td><span class="badge badge-info">P2</span></td><td>本周五</td><td><span class="badge badge-info">未读</span></td><td class="ops"><button class="btn btn-ghost btn-sm" data-drawer-open="todo-detail">详情</button></td></tr>
+  </tbody>
+</table>
+<div class="pager"><span class="pg on">1</span><span class="pg">2</span><span class="pg-dot">…</span><span class="pg-note">共 14 条</span></div>
+
+<div class="empty" style="margin-top:12px">
+  <div class="empty-ico">⚠</div>
+  <p>今日告警入口：PRJ-2026-014 迭代 7 缺陷收敛率低于阈值（演示）</p>
+  <a class="btn btn-primary btn-sm" href="m17-11-events.html">前往值班事件处理</a>
+</div>
+
+<div class="banner" style="margin-top:12px">快捷键提示：<b>Ctrl / ⌘ + K</b> 唤起全局检索（页面 / 路由 / 域），↑↓ 选择，Enter 打开，Esc 关闭。</div>
+<div class="page-links">相关页：<a class="lk" href="m01-05-projects.html">项目管理</a><a class="lk" href="m06-04-requirements.html">需求池</a><a class="lk" href="m01-09-notifications.html">消息中心</a></div>
+
+<div class="drawer" id="todo-detail" hidden>
+  <header><b>待办详情 · REQ-1042 需求评审意见待回复</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <div class="form-panel" style="box-shadow:none;border:0;padding:0">
+      <div class="form-item"><label>事项<em>subject</em></label><input class="input" value="REQ-1042 需求评审意见待回复"></div>
+      <div class="form-item"><label>来源<em>source</em></label><input class="input" value="需求池 · 智慧园区一期"></div>
+      <div class="form-item"><label>优先级<em>priority</em></label><input class="input" value="P0"></div>
+      <div class="form-item"><label>截止<em>due_at</em></label><input class="input" value="今天 18:00"></div>
+    </div>
+    <p class="dim" style="margin-top:8px">评审意见来自王雪：定级依据需补充行业对标说明（详见需求池评论）。</p>
+  </div>
+  <footer><button class="btn btn-primary btn-sm">标记完成</button><button class="btn btn-sm" data-close>取消</button></footer>
+</div>

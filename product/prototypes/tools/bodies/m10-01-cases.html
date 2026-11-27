@@ -1,0 +1,76 @@
+<p class="page-sub">用例库：列表＋详情抽屉；步骤 seq 结构化编辑器为跨模块公共件（case-steps），M12 场景同源只读渲染。当前空间：PRJ-2026-014 智慧园区一期。</p>
+<div class="filters">
+  <label class="fl">模块<select><option>全部模块</option><option>M10 用例</option><option>M06 需求</option><option>M02 权限</option><option>M16 挡板</option></select></label>
+  <label class="fl">状态<select><option>全部状态</option><option>DRAFT</option><option>IN_REVIEW</option><option>PASS</option><option>REJECT</option></select></label>
+  <label class="fl">优先级<select><option>全部优先级</option><option>P0</option><option>P1</option><option>P2</option><option>P3</option></select></label>
+  <button class="btn btn-sm">筛选</button>
+</div>
+<div class="actions-bar">
+  <button class="btn btn-primary btn-sm">新建用例</button>
+  <button class="btn btn-sm">批量进出库</button>
+  <a class="btn btn-sm" href="m10-09-specs-overview.html">规格总览</a>
+  <a class="btn btn-sm" href="m11-03-defect-convert.html">一键转缺陷</a>
+</div>
+<table class="tbl">
+  <thead><tr>
+    <th>用例编号<em>case_no</em></th><th>标题<em>title</em></th><th>模块<em>module</em></th><th>优先级<em>priority</em></th>
+    <th>状态<em>status</em></th><th>负责人<em>owner</em></th><th>更新时间<em>updated</em></th><th class="ops">操作<em>ops</em></th>
+  </tr></thead>
+  <tbody>
+    <tr><td>CASE-3301</td><td>微信扫码登录成功路径</td><td>M10 用例</td><td class="ta-c">P0</td><td><span class="badge badge-success">PASS</span></td><td>张启明</td><td>11-26 17:40</td><td class="ops"><button class="btn btn-sm" data-drawer-open="case-detail">详情</button></td></tr>
+    <tr><td>CASE-3305</td><td>订单分页参数边界</td><td>M06 需求</td><td class="ta-c">P1</td><td><span class="badge badge-processing">IN_REVIEW</span></td><td>李慕白</td><td>11-26 11:02</td><td class="ops"><button class="btn btn-sm" data-drawer-open="case-detail">详情</button></td></tr>
+    <tr><td>CASE-3312</td><td>导出 10 万行不超时</td><td>M10 用例</td><td class="ta-c">P1</td><td><span class="badge badge-success">PASS</span></td><td>王雪</td><td>11-25 16:30</td><td class="ops"><button class="btn btn-sm" data-drawer-open="case-detail">详情</button></td></tr>
+    <tr><td>CASE-3318</td><td>越权访问项目空间被拒</td><td>M02 权限</td><td class="ta-c">P0</td><td><span class="badge badge-danger">REJECT</span></td><td>陈立群</td><td>11-25 09:15</td><td class="ops"><button class="btn btn-sm" data-drawer-open="case-detail">详情</button></td></tr>
+    <tr><td>CASE-3324</td><td>挡板交易组热加载生效</td><td>M16 挡板</td><td class="ta-c">P2</td><td><span class="badge badge-info">DRAFT</span></td><td>赵晗</td><td>11-24 18:22</td><td class="ops"><button class="btn btn-sm" data-drawer-open="case-detail">详情</button></td></tr>
+    <tr><td>CASE-3330</td><td>取值池租约到期自动回收</td><td>M12 数据</td><td class="ta-c">P1</td><td><span class="badge badge-processing">IN_REVIEW</span></td><td>孙婷</td><td>11-24 10:47</td><td class="ops"><button class="btn btn-sm" data-drawer-open="case-detail">详情</button></td></tr>
+  </tbody>
+</table>
+<div class="pager"><span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg-dot">…</span><span class="pg-note">共 46 条</span></div>
+<p class="dim">链带 case id：抽屉链接可带 ?case=CASE-3305 直达（打开/403/空态由顶栏 A-A-A 演示器切换）。</p>
+
+<div class="drawer" id="case-detail" hidden>
+  <header><b>用例详情 · CASE-3301 微信扫码登录成功路径</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <div class="detail-shell">
+      <div class="tabs"><button class="tab active" data-tab="0">基本信息</button><button class="tab" data-tab="1">步骤编辑器</button><button class="tab" data-tab="2">评审记录</button></div>
+      <div class="tab-pane" data-pane="0">
+        <div class="form-panel" style="box-shadow:none;border:0;padding:0">
+          <div class="form-item"><label>标题<em>title</em></label><input class="input" value="微信扫码登录成功路径"></div>
+          <div class="form-item"><label>模块<em>module</em></label><input class="input" value="M10 用例"></div>
+          <div class="form-item"><label>优先级<em>priority</em></label><input class="input" value="P0"></div>
+          <div class="form-item"><label>前置条件<em>precondition</em></label><input class="input" value="账号已开通且绑定企业微信"></div>
+          <div class="form-item"><label>关联需求<em>req_no</em></label><input class="input" value="REQ-1042"></div>
+          <div class="form-item"><label>状态<em>status</em></label><input class="input" readonly value="PASS（评审通过）"></div>
+        </div>
+      </div>
+      <div class="tab-pane" data-pane="1" hidden>
+        <p class="dim">步骤 seq 在同一用例内唯一；下方演示「重复 seq 前端拦截」。</p>
+        <table class="tbl">
+          <thead><tr><th>#<em>seq</em></th><th>步骤<em>step</em></th><th>预期结果<em>expected</em></th><th class="ops">操作<em>ops</em></th></tr></thead>
+          <tbody>
+            <tr><td class="ta-c">1</td><td>打开登录页</td><td>跳转企业微信扫码授权页</td><td class="ops"><button class="btn btn-sm" disabled>上移</button><button class="btn btn-sm">下移</button><button class="btn btn-sm">删除</button></td></tr>
+            <tr><td class="ta-c">2</td><td>扫描二维码</td><td>授权页展示确认按钮</td><td class="ops"><button class="btn btn-sm">上移</button><button class="btn btn-sm">下移</button><button class="btn btn-sm">删除</button></td></tr>
+            <tr><td class="ta-c">3</td><td>点击确认</td><td>回调并按 spaceId 维度回跳来源路由</td><td class="ops"><button class="btn btn-sm">上移</button><button class="btn btn-sm">下移</button><button class="btn btn-sm">删除</button></td></tr>
+            <tr><td class="ta-c">4</td><td>校验登录态</td><td>顶栏展示当前用户与所属空间</td><td class="ops"><button class="btn btn-sm">上移</button><button class="btn btn-sm">下移</button><button class="btn btn-sm">删除</button></td></tr>
+            <tr><td class="ta-c">5</td><td>释放取值池租约</td><td>倒计时归零后资源自动回收并留痕</td><td class="ops"><button class="btn btn-sm">上移</button><button class="btn btn-sm" disabled>下移</button><button class="btn btn-sm">删除</button></td></tr>
+          </tbody>
+        </table>
+        <div class="actions-bar"><button class="btn btn-sm" data-modal-open="seq-dup">演示：重复 seq 前端拦截</button><button class="btn btn-sm">新增步骤</button></div>
+      </div>
+      <div class="tab-pane" data-pane="2" hidden>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-axis"></div><div class="tl-card"><b>创建用例（DRAFT）</b><time>11-24 09:12</time><p>张启明：按 REQ-1042 验收标准拆步。</p></div></div>
+          <div class="tl-item"><div class="tl-axis"></div><div class="tl-card"><b>提交评审（IN_REVIEW）</b><time>11-25 10:40</time><p>李慕白：意见——第 3 步补充越权反向断言。</p></div></div>
+          <div class="tl-item"><div class="tl-axis"></div><div class="tl-card"><b>评审通过（PASS）</b><time>11-26 17:40</time><p>王雪：结论通过，用例入库可执行。</p></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer><button class="btn btn-primary btn-sm">保存</button><button class="btn btn-sm" data-close>关闭</button></footer>
+</div>
+
+<div class="modal" id="seq-dup" hidden>
+  <header>步骤序号重复（前端拦截）<button class="btn btn-ghost btn-sm modal-x" data-close>✕</button></header>
+  <div class="modal-body">同一用例内步骤 seq 必须唯一：第 5 步不能重复使用 seq=4。<br>前端先拦截（本演示），后端断言兜底；请调整序号后重试。</div>
+  <footer><button class="btn btn-primary btn-sm" data-close>知道了</button></footer>
+</div>

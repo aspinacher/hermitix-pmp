@@ -1,0 +1,52 @@
+<p class="page-sub">统一附件上传组件（通用能力页，无业务路由）：拖拽／点选上传，file_key 契约为唯一句柄（演示态，数据虚构）。</p>
+<div class="empty" style="text-align:center">
+  <div class="empty-ico">⇪</div>
+  <div style="font-size:var(--fs-16);color:var(--text-1);margin-bottom:4px">点击或拖拽文件到此处</div>
+  <div class="dim">支持 CSV / Excel / 图片 / 日志，单文件 ≤ 50MB；演示数据 Mock 上传过程</div>
+  <div style="margin-top:12px"><button class="btn btn-primary btn-sm">选择文件</button><button class="btn btn-sm" data-drawer-open="up-contract">查看附件契约</button></div>
+</div>
+<div class="detail-shell" style="margin-top:12px">
+  <div class="tabs"><button class="tab active" data-tab="0">上传中</button><button class="tab" data-tab="1">已上传</button></div>
+  <div class="tab-pane" data-pane="0">
+    <table class="tbl">
+      <thead><tr><th>文件名<em>file_name</em></th><th>大小<em>size</em></th><th>进度<em>progress</em></th><th>状态<em>status</em></th><th class="ops">操作</th></tr></thead>
+      <tbody>
+        <tr><td>需求清单-v3.csv</td><td class="ta-r">1.2MB</td><td class="ta-r">100%</td><td><span class="badge badge-success">已完成</span></td><td class="ops"><button class="btn btn-sm" disabled>取消</button></td></tr>
+        <tr><td>接口日志-11-27.txt</td><td class="ta-r">8.6MB</td><td class="ta-r">64%</td><td><span class="badge badge-processing">上传中</span></td><td class="ops"><button class="btn btn-sm">取消</button></td></tr>
+        <tr><td>用例导入模板.xlsx</td><td class="ta-r">245KB</td><td class="ta-r">38%</td><td><span class="badge badge-warning">网络中断</span></td><td class="ops"><button class="btn btn-sm">重试</button></td></tr>
+      </tbody>
+    </table>
+    <p class="dim" style="text-align:center">断点续传：失败任务保留 24 小时，超时后可手动重试。</p>
+  </div>
+  <div class="tab-pane" data-pane="1" hidden>
+    <table class="tbl">
+      <thead><tr><th>文件名<em>file_name</em></th><th>file_key<em>统一句柄</em></th><th>sha256<em>摘要</em></th><th>状态<em>status</em></th><th class="ops">操作</th></tr></thead>
+      <tbody>
+        <tr><td>需求清单-v3.csv</td><td style="font-family:monospace;font-size:12px">fk_20261127_0007</td><td style="font-family:monospace;font-size:12px">sha256:9f3a…​c21d</td><td><span class="badge badge-success">可用</span></td><td class="ops"><button class="btn btn-sm" data-drawer-open="up-expired">预览</button></td></tr>
+        <tr><td>缺陷截图-def2091.png</td><td style="font-family:monospace;font-size:12px">fk_20261126_0031</td><td style="font-family:monospace;font-size:12px">sha256:71be…​04af</td><td><span class="badge badge-success">可用</span></td><td class="ops"><button class="btn btn-sm">预览</button></td></tr>
+        <tr><td>回归报告-502.pdf</td><td style="font-family:monospace;font-size:12px">fk_20261125_0002</td><td style="font-family:monospace;font-size:12px">sha256:2c08…​f9e1</td><td><span class="badge badge-warning">token 失效</span></td><td class="ops"><button class="btn btn-sm" data-drawer-open="up-expired">重新获取</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="banner" style="margin-top:12px">统一附件契约 file_key：M11 缺陷附件同契约；token 失效返回 404 并引导重新获取（见「重新获取」示例）。</div>
+<div class="drawer" id="up-contract" hidden>
+  <header><b>附件契约说明</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <div class="form-panel" style="box-shadow:none;border:0;padding:0">
+      <div class="form-item"><label>句柄<em>file_key</em></label><input class="input" readonly value="fk_20261127_0007"></div>
+      <div class="form-item"><label>大小上限<em>max_size</em></label><input class="input" readonly value="50MB / 文件"></div>
+      <div class="form-item"><label>有效期<em>token_ttl</em></label><input class="input" readonly value="15 分钟"></div>
+      <div class="form-item"><label>失效语义<em>on_expired</em></label><input class="input" readonly value="HTTP 404 + 重新获取引导"></div>
+    </div>
+  </div>
+  <footer><button class="btn btn-primary btn-sm" data-close>知道了</button></footer>
+</div>
+<div class="modal fail-closed" id="up-expired" hidden>
+  <header>下载链接已失效<em style="font-style:normal;color:var(--text-3);font-size:12px;margin-left:8px">HTTP 404</em></header>
+  <div class="modal-body">
+    <p>该文件的下载 token 已过期（有效期 15 分钟）。为安全起见链接不可恢复，请重新获取。</p>
+    <p class="dim">file_key：fk_20261125_0002（fail-closed：无关闭按钮，须重新获取）。</p>
+  </div>
+  <footer><button class="btn btn-primary btn-sm" data-close>重新获取链接</button></footer>
+</div>
