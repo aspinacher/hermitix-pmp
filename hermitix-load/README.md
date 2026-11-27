@@ -41,11 +41,12 @@ cargo build --manifest-path desktop-rs/Cargo.toml
 | `java/` | 压测引擎（Maven） |
 | `agent-rs/` | 代理服务（Rust，执行节点管理） |
 | `desktop-rs/` | 桌面端（Rust + GTK4） |
-| `docs/` | 设计文档（23_重构方案、12_Java-Rust 实现方案、协议插件方案） |
+| `../docs/` | 方案文档（工作区根六册树，本项目为 `压测-` 前缀件；原位 `docs/` 已清空，旧稿归档只读） |
 | `examples/` | 样例场景 |
 
 ## 文档
 
-- 重构方案与当前状态：`docs/23-重构方案.md`
-- 设计文档索引：`docs/`
+- 项目定位与能力清单：`../docs/01_产品定位/00_导读/压测-项目定位与能力清单-v1.md`
+- 项目级工程规范与批次门禁：`../docs/02_架构规制/30_卫星工程规范/压测-项目级工程规范-v1.md`、`../docs/04_过程协作/20_卫星批次门禁/压测-批次与门禁-v1.md`
+- 旧设计稿（归档只读，非规格）：`../_doc-archive-2026-11-25/hermitix-load-docs/`
 - 项目规则：`CLAUDE.md`

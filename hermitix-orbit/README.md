@@ -1,6 +1,6 @@
 # hermitix-orbit
 
-> **测试与工程效能平台本体**——内核 + 15 业务插件（app/modules 下 17 个目录，rbac/policy 为无 module.json 的内嵌目录；2026-11-25 R1 实测口径，详见 hermitix-orbit/docs/01_产品定位/现状基线与目标假设-v1.md）+ 前端 + Go 工具链的一体化实现。
+> **测试与工程效能平台本体**——内核 + 15 业务插件（app/modules 下 17 个目录，rbac/policy 为无 module.json 的内嵌目录；2026-11-25 R1 实测口径，详见 `../docs/01_产品定位/03_能力对账/现状基线与目标假设-v1.md`）+ 前端 + Go 工具链的一体化实现。
 
 ## 这是什么
 
@@ -12,7 +12,7 @@
 
 | 组件 | 技术 |
 |---|---|
-| 后端 | Java 25（Temurin 25.0.5+8）· Maven 多模块 · Netty/Jetty 双引擎 |
+| 后端 | Java 25（Temurin 25.0.5+8）· Maven 多模块 · Netty 单引擎（Jetty 仅回滚位） |
 | 数据层 | MySQL 8（生产）/ H2 MODE=MySQL（测试轨）· MyBatis + Flyway + HikariCP |
 | 前端 | Vite + React + antd（宿主与插件一个工程） |
 | 工具链 | Go（`tools/hermitix-orbit-tool`：deploy / api_smoke / compliance / doc_lint） |
@@ -38,7 +38,7 @@ mvnw.cmd test
 | `app/modules/` | 17 个目录＝15 业务插件＋rbac/policy 两内嵌（各自 api/pages/permissions/db/migration/sql） |
 | `app/frontend/` | 前端工程（构建产物出库，deploy 挂载） |
 | `tools/hermitix-orbit-tool/` | Go 工具链（deploy/smoke/compliance/doc_lint/seed_demo） |
-| `../docs/hermitix-orbit/` | 本项目的方案分册（方案树已上移至工作区根 `docs/`，入口 `../docs/README.md`） |
+| `../docs/` | 工作区根六册树（本项目共享规制在 orbit 02 册；总入口 `../docs/README.md`） |
 | `tools/config/local.yaml` | 本机 JDK/Maven 配置（不入库） |
 
 ## 数据库口径
@@ -55,5 +55,5 @@ mvnw.cmd test        # 全量 1765 项（含真库探针，env-gated）
 
 ## 文档
 
-- 设计/决策/规范入口：`../docs/hermitix-orbit/00_索引导读/README.md`
+- 设计/决策/规范入口：`../docs/00_索引起读/README.md`；架构规制单一真源：`../docs/02_架构规制/20_工程规制/架构规制-v2.md`
 - 项目规则：`CLAUDE.md`

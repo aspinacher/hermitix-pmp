@@ -7,7 +7,7 @@
 
 | 目录 | 说明 | 历史归档 |
 |---|---|---|
-| hermitix-orbit | 平台本体（Java 25 内核 + 24 插件 + 前端 + Go 工具链） | D:/workspace/git-archive/hermitix-orbit.git + https://gitee.com/aspinacher/hermitix.git |
+| hermitix-orbit | 平台本体（Java 25 内核 + 15 业务插件（17 目录，rbac/policy 内嵌）+ 前端 + Go 工具链） | D:/workspace/git-archive/hermitix-orbit.git + https://gitee.com/aspinacher/hermitix.git |
 | hermitix-mock | 挡板服务 | D:/workspace/git-archive/hermitix-mock.git（原远程 hermitsim.git 不可达） |
 | hermitix-kit | kit 工具 | D:/workspace/git-archive/hermitix-kit.git（原无远程） |
 | hermitix-seed | seed 服务 | D:/workspace/git-archive/hermitix-seed.git + https://gitee.com/aspinacher/hermitgen.git |

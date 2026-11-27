@@ -1,17 +1,17 @@
 # hermitix-pmp
 
-> hermitix 平台集成工作区（monorepo）——**项目全生命周期实施管理平台**：管理轮（立项/需求/评审/计划/验收/复盘）＋工具轮（用例、执行与性能、挡板、缺陷、发布、值班）双轮一体，压测引擎、挡板服务、测试数据生成、公共工具箱与平台本体统一于本仓库。（定位口径文档体系重构重建中，暂以 hermitix-orbit/docs/01_产品定位/现状基线与目标假设-v1.md 节四「定位实锤」为准；旧文档已归档只读）
+> hermitix 平台集成工作区（monorepo）——**项目全生命周期实施管理平台**：管理轮（立项/需求/评审/计划/验收/复盘）＋工具轮（用例、执行与性能、挡板、缺陷、发布、值班）双轮一体，压测引擎、挡板服务、测试数据生成、公共工具箱与平台本体统一于本仓库。（定位口径文档体系重构重建中，暂以 `docs/01_产品定位/03_能力对账/现状基线与目标假设-v1.md` §3 已证事实「定位自述」为准；旧文档已归档只读）
 
 ## 这是什么
 
 | 目录 | 定位 | 技术栈 |
 |---|---|---|
-| `hermitix-orbit/` | **平台本体**：内核（认证/工作空间/消息/看板/策略引擎）+ 15 业务插件（17 目录）+ 前端 + Go 工具链 | Java 25 · Maven 多模块 · Netty/Jetty 双引擎 · MySQL 8 + H2 双轨 · MyBatis + Flyway |
+| `hermitix-orbit/` | **平台本体**：内核（认证/工作空间/消息/看板/策略引擎）+ 15 业务插件（17 目录）+ 前端 + Go 工具链 | Java 25 · Maven 多模块 · Netty 单引擎（Jetty 仅回滚位）· MySQL 8（生产）＋H2（测试轨）· MyBatis + Flyway |
 | `hermitix-load/` | **压测引擎**：LoadRunner 风格脚本 + 三段流水线执行模型 + 多 Sink 数据回流 | Java 25（GraalVM）· Netty 4.2 · Rust（代理/桌面） |
 | `hermitix-mock/` | **挡板平台**：六协议可配置挡板，交易组 zip 热加载 | Java 25 · 离线可运行 |
 | `hermitix-seed/` | **测试数据生成**：Groovy 脚本 DSL，行号关联，CLI/桌面/Web 三端 | Java 25（GraalVM）· Groovy · Rust + GTK4（桌面） |
 | `hermitix-kit/` | **公共工具箱**：`hx` CLI（构建/体检/造数/验证式替换），统一五项目辅助工具 | Go · cobra |
-| `docs/` | **方案文档**：五组件项目各有分册文件夹（`hermitix-orbit/load/mock/seed/kit/`），总入口 `docs/README.md` | Markdown |
+| `docs/` | **方案文档**：单一六册树（`00_索引起读`～`05_运行运维`，四卫星件以能力短名前缀平入各册），总入口 `docs/README.md` | Markdown |
 
 ## 快速开始（平台本体）
 
@@ -41,7 +41,7 @@ mvnw.cmd test
 
 ## 文档
 
-- 方案文档（总入口）：`docs/README.md`——每组件项目一文件夹：`docs/hermitix-orbit/`（平台本体，含五项目共享规制单一真源）、`docs/hermitix-load/`、`docs/hermitix-mock/`、`docs/hermitix-seed/`、`docs/hermitix-kit/`
-- 平台设计文档分册：`docs/hermitix-orbit/`（`00_索引导读/README.md` 入口）
+- 方案文档（总入口）：`docs/README.md`——单一六册树：`00_索引起读`～`05_运行运维`；平台本体共享规制单一真源在 `docs/02_架构规制/`，四卫星件以能力短名前缀（压测-/挡板-/造数-/工具箱-）平入各册
+- 导读与规制入口：`docs/00_索引起读/README.md`；架构规制单一真源：`docs/02_架构规制/20_工程规制/架构规制-v2.md`
 - 旧文档体系：已归档只读于 `_doc-archive-2026-11-25/`，不作规格依据
 - 各项目详情：见各目录内 README.md

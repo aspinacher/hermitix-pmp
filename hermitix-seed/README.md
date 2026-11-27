@@ -22,7 +22,7 @@
 ## 快速开始
 
 ```bash
-# 构建须切 JDK 25（本机 JAVA_HOME 默认指向 17 时会编译失败，详见 docs/10）
+# 构建须切 JDK 25（本机 JAVA_HOME 默认指向 17 时会编译失败，构建口径见 ../docs/02_架构规制/30_卫星工程规范/造数-项目级工程规范-v1.md）
 mvnw.cmd test
 # CLI 样例
 java -jar target/hermitix-seed-*.jar run <脚本.groovy> -w <工作区>
@@ -36,12 +36,13 @@ java -jar target/hermitix-seed-*.jar serve   # Web 接口层（桌面端连接�
 |---|---|
 | `src/` | 引擎与 CLI（分层由包名表达） |
 | `desktop/` | 桌面端（Rust + GTK4） |
-| `docs/` | 总体方案/依赖实测/测试策略/缺陷审计（00_总体方案 入口） |
+| `../docs/` | 方案文档（工作区根六册树，本项目为 `造数-` 前缀件；原位 `docs/` 已清空，旧稿归档只读） |
 | `examples/` | 样例脚本 |
 | `tools/` | 辅助脚本 |
 
 ## 文档
 
-- 总体方案与架构：`docs/00-总体方案与架构.md`
+- 项目定位与工程规范：`../docs/01_产品定位/00_导读/造数-项目定位与能力清单-v1.md`、`../docs/02_架构规制/30_卫星工程规范/造数-项目级工程规范-v1.md`、`../docs/04_过程协作/20_卫星批次门禁/造数-批次与门禁-v1.md`
+- 旧设计稿（归档只读，非规格）：`../_doc-archive-2026-11-25/hermitix-seed-docs/`
 - 使用说明：`USAGE.md`
 - 项目规则：`CLAUDE.md`

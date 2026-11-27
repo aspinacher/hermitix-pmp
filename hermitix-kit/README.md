@@ -31,7 +31,7 @@ bin/hx.exe mock e2e-smoke            # mock 端到端冒烟（40 项基线）
 | `internal/` | exec（子进程环境：JAVA_HOME 定位 JDK 25 + bin 前置）/ mockops / … |
 | `config/` | tools.yml（辅助工具注册表）/ projects.yml |
 | `scripts/` | release.ps1（发布：版本注入 + zip + sha256） |
-| `docs/` | design.md 等设计文档 |
+| `../docs/` | 方案文档（工作区根六册树，本项目为 `工具箱-` 前缀件；原位 `docs/` 已清空，旧稿归档只读） |
 
 ## 测试
 
@@ -41,5 +41,5 @@ go test ./...
 
 ## 文档
 
-- 设计：`docs/design.md`
-- 工具盘点：`docs/工具盘点-2026-11-18.md`
+- 项目定位与工程规范：`../docs/01_产品定位/00_导读/工具箱-项目定位与能力清单-v1.md`、`../docs/02_架构规制/30_卫星工程规范/工具箱-项目级工程规范-v1.md`、`../docs/04_过程协作/20_卫星批次门禁/工具箱-批次与门禁-v1.md`
+- 旧设计稿（归档只读，非规格）：`../_doc-archive-2026-11-25/hermitix-kit-docs/`
