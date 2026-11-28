@@ -47,7 +47,7 @@ abstract class PolicyEngineTestBase {
                     Path.of("app/backend/src/main/resources/db/sql/kernel.sql"), StandardCharsets.UTF_8));
         }
         SqlCatalog.loadText("defect", Files.readString(
-                Path.of("app/modules/delivery/sql/defect/defect.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/defect/sql/defect/defect.sql"), StandardCharsets.UTF_8));
         // T-17b：policy 键迁插件源，策略规则随插件装载（引擎读插件源；未装载＝放行）
         if (!SqlCatalog.keys().contains("policy.profile.list")) {
             SqlCatalog.loadText("policy", Files.readString(
@@ -63,7 +63,7 @@ abstract class PolicyEngineTestBase {
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/modules/delivery/db/migration/V207__defect_init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/defect/db/migration/V1__defect_init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/modules/policy/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
@@ -80,8 +80,8 @@ abstract class PolicyEngineTestBase {
     void cleanTables() {
         db.execute("delete from pm_policy_rule");
         db.execute("delete from pm_policy_profile");
-        db.execute("delete from defect_link");
-        db.execute("delete from defect");
+        db.execute("delete from m11_defect_link");
+        db.execute("delete from m11_defect");
     }
 
     /** 插一条规范档，返回其 id。 */

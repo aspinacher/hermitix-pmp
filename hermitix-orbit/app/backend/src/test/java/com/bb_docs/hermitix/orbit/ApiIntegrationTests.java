@@ -216,6 +216,43 @@ class ApiIntegrationTests extends ApiIntegrationBase {
     }
 
     @Test
+    void defectErrorContractsUseHttp409AndStableErrorCodes() throws Exception {
+        long defect = create("POST", F + "/defects", map("title", "409 契约", "steps", "复现"));
+
+        HttpResponse<String> illegal = send("POST", F + "/defects/" + defect + "/transition",
+                map("targetStatus", "CLOSED"));
+        assertEquals(409, illegal.statusCode(), illegal.body());
+        assertEquals(1005, json(illegal).get("code"));
+        assertEquals("M11_STATE_ILLEGAL", json(illegal).get("errorCode"));
+
+        HttpResponse<String> missingConfig = send("POST", F + "/defects/" + defect + "/external", map());
+        assertEquals(409, missingConfig.statusCode(), missingConfig.body());
+        assertEquals(1005, json(missingConfig).get("code"));
+        assertEquals("M11_EXTERNAL_CONFIG_MISSING", json(missingConfig).get("errorCode"));
+    }
+
+    @Test
+    void caseConversionUsesRealUploadTokenAndReturnsDefectId() throws Exception {
+        long testCase = create("POST", F + "/cases",
+                map("name", "转换来源用例", "description", "来源说明", "steps", "来源步骤"));
+        HttpResponse<String> uploaded = sendMultipart("/api/v1/me/uploads", "convert.log",
+                "conversion attachment".getBytes(StandardCharsets.UTF_8), map());
+        assertEquals(0, json(uploaded).get("code"), uploaded.body());
+        String uploadToken = String.valueOf(data(uploaded).get("token"));
+
+        HttpResponse<String> converted = send("POST", F + "/cases/" + testCase + "/defects",
+                map("assignee", "bob", "attachments", List.of(uploadToken)));
+        assertEquals(0, json(converted).get("code"), converted.body());
+        long defect = ((Number) data(converted).get("id")).longValue();
+        assertEquals("NEW", data(converted).get("status"));
+        assertEquals("转换来源用例", data(send("GET", F + "/defects/" + defect, null)).get("title"));
+        List<Map<String, Object>> attachments = dataList(send("GET", F + "/defects/" + defect + "/attachments", null));
+        assertEquals(1, attachments.size());
+        assertEquals(uploadToken, attachments.get(0).get("token"));
+        assertEquals("convert.log", attachments.get(0).get("filename"));
+    }
+
+    @Test
     void perfAndSpecLifecycles() throws Exception {
         // 性能场景：详情 + 各子资源读 → 改 → 删
         long scenario = create("POST", F + "/scenarios", map("name", "集成本场景"));

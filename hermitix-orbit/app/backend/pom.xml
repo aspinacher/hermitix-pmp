@@ -629,6 +629,8 @@
                                      表用目标 m05_ 前缀、权限码运行期冒号式＋目标态 m4_* 映射，
                                      详见 app/modules/open-integration/README.md） -->
                                 <source>${project.basedir}/../../app/modules/open-integration</source>
+                                <!-- M11 缺陷域：独立插件；包名仍为 defect，SQL key 保持 defect.* -->
+                                <source>${project.basedir}/../../app/modules/defect</source>
                             </sources>
 
 
@@ -1148,6 +1150,19 @@
             </plugin>
 
 
+            <!-- 向独立插件模块共享 TestTemp 等测试基础设施；仅生成 tests 分类包。 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>3.4.2</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>test-jar</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
 
 

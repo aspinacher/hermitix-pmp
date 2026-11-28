@@ -148,6 +148,33 @@ class ContractDrivenApiTests {
     }
 
     @Test
+    void contractCoversDefectDomain() {
+        List<String> actual = OPERATIONS.stream()
+                .map(op -> op.get("method") + " " + op.get("path"))
+                .filter(operation -> {
+                    String path = operation.substring(operation.indexOf(' ') + 1);
+                    return path.contains("/defects") || path.contains("/project-defects")
+                            || path.startsWith("/api/v1/defect-")
+                            || path.equals("/api/v1/projects/{projectSlug}/{workType}/iterations");
+                })
+                .toList();
+        assertEquals(28, actual.size(), "缺陷域运行时操作数不符：" + actual);
+        List<String> expected = List.of(
+                "GET /api/v1/projects/{projectSlug}/{workType}/defects",
+                "POST /api/v1/projects/{projectSlug}/{workType}/defects",
+                "PUT /api/v1/projects/{projectSlug}/{workType}/defects/{id}",
+                "DELETE /api/v1/projects/{projectSlug}/{workType}/defects/{id}",
+                "POST /api/v1/projects/{projectSlug}/{workType}/defects/{id}/transition",
+                "GET /api/v1/projects/{projectSlug}/{workType}/defects/{id}/transitions",
+                "POST /api/v1/projects/{projectSlug}/{workType}/defects/{id}/links",
+                "POST /api/v1/projects/{projectSlug}/{workType}/defects/{id}/attachments",
+                "POST /api/v1/projects/{projectSlug}/{workType}/cases/{id}/defects",
+                "POST /api/v1/projects/{projectSlug}/{workType}/requirements/{id}/defects");
+        List<String> missing = expected.stream().filter(operation -> !actual.contains(operation)).toList();
+        assertTrue(missing.isEmpty(), "缺陷域端点未进运行时契约：" + missing);
+    }
+
+    @Test
     void protectedOperationsRejectMissingToken() throws Exception {
         List<String> wrong = new ArrayList<>();
         for (Map<String, Object> operation : OPERATIONS) {

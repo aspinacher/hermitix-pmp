@@ -69,10 +69,10 @@ class PolicyEngineTests extends PolicyEngineTestBase {
 
     @Test
     void linkedEntityPassesWhenLinked() throws Exception {
-        // 建一条缺陷并给它关联一个用例（defect_link）
-        db.execute("insert into defect (id, project_id, work_type, title, status, create_time, update_time, is_deleted) " +
+        // 建一条缺陷并给它关联一个用例（m11_defect_link）
+        db.execute("insert into m11_defect (id, project_id, work_type, title, status, create_time, update_time, is_deleted) " +
                 "values (1, ?, ?, '有关联', 'NEW', '2026-01-01 00:00:00', '2026-01-01 00:00:00', 0)", List.of(PROJECT, TYPE));
-        db.execute("insert into defect_link (id, defect_id, ref_type, ref_id) values (1, 1, 'case', 100)",
+        db.execute("insert into m11_defect_link (id, defect_id, ref_type, ref_id) values (1, 1, 'case', 100)",
                 List.of());
 
         long profile = insertProfile("GLOBAL", null, null, "全局规范", "BLOCK");
@@ -143,14 +143,14 @@ class PolicyEngineTests extends PolicyEngineTestBase {
 
     @Test
     void childCountAtLeastPassesWhenEnoughRows() throws Exception {
-        db.execute("insert into defect (id, project_id, work_type, title, status, create_time, update_time, is_deleted) " +
+        db.execute("insert into m11_defect (id, project_id, work_type, title, status, create_time, update_time, is_deleted) " +
                 "values (1, ?, ?, 'x', 'NEW', '2026-01-01 00:00:00', '2026-01-01 00:00:00', 0)", List.of(PROJECT, TYPE));
-        db.execute("insert into defect_link (id, defect_id, ref_type, ref_id) values (1, 1, 'case', 100)", List.of());
-        db.execute("insert into defect_link (id, defect_id, ref_type, ref_id) values (2, 1, 'case', 101)", List.of());
+        db.execute("insert into m11_defect_link (id, defect_id, ref_type, ref_id) values (1, 1, 'case', 100)", List.of());
+        db.execute("insert into m11_defect_link (id, defect_id, ref_type, ref_id) values (2, 1, 'case', 101)", List.of());
 
         long profile = insertProfile("GLOBAL", null, null, "全局规范", "BLOCK");
         insertRule(profile, "defect.create.childCount", "MANDATORY", "defect:create", "childCountAtLeast",
-                JSON.writeValueAsString(Map.of("table", "defect_link", "idColumn", "defect_id", "minCount", 2)),
+                JSON.writeValueAsString(Map.of("table", "m11_defect_link", "idColumn", "defect_id", "minCount", 2)),
                 "BLOCK", "至少关联两个对象");
 
         PolicyEngine engine = new PolicyEngine(db);
@@ -163,7 +163,7 @@ class PolicyEngineTests extends PolicyEngineTestBase {
     void childCountAtLeastBlocksWhenNotEnough() {
         long profile = insertProfile("GLOBAL", null, null, "全局规范", "BLOCK");
         insertRule(profile, "defect.create.childCount", "MANDATORY", "defect:create", "childCountAtLeast",
-                JSON.writeValueAsString(Map.of("table", "defect_link", "idColumn", "defect_id", "minCount", 3)),
+                JSON.writeValueAsString(Map.of("table", "m11_defect_link", "idColumn", "defect_id", "minCount", 3)),
                 "BLOCK", "至少关联三个对象");
 
         PolicyEngine engine = new PolicyEngine(db);
@@ -174,7 +174,7 @@ class PolicyEngineTests extends PolicyEngineTestBase {
 
     @Test
     void statusInPassesWhenStatusInList() throws Exception {
-        db.execute("insert into defect (id, project_id, work_type, title, status, create_time, update_time, is_deleted) " +
+        db.execute("insert into m11_defect (id, project_id, work_type, title, status, create_time, update_time, is_deleted) " +
                 "values (1, ?, ?, 'x', 'ASSIGNED', '2026-01-01 00:00:00', '2026-01-01 00:00:00', 0)", List.of(PROJECT, TYPE));
 
         long profile = insertProfile("GLOBAL", null, null, "全局规范", "BLOCK");

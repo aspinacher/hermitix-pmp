@@ -14,11 +14,17 @@ public class ApiException extends RuntimeException {
 
     private final int code;
     private final int httpStatus;
+    private final String errorCode;
 
     public ApiException(int code, String message, int httpStatus) {
+        this(code, message, httpStatus, null);
+    }
+
+    public ApiException(int code, String message, int httpStatus, String errorCode) {
         super(message);
         this.code = code;
         this.httpStatus = httpStatus;
+        this.errorCode = errorCode;
     }
 
     public int getCode() {
@@ -27,6 +33,11 @@ public class ApiException extends RuntimeException {
 
     public int getHttpStatus() {
         return httpStatus;
+    }
+
+    /** 可选的稳定机器错误码；为空时信封保持旧形状。 */
+    public String getErrorCode() {
+        return errorCode;
     }
 
     public static ApiException unauthorized() {
@@ -55,6 +66,11 @@ public class ApiException extends RuntimeException {
 
     public static ApiException conflict(String message) {
         return new ApiException(ErrorCode.CONFLICT, message, 200);
+    }
+
+    /** HTTP 409 冲突，并携带稳定的机器错误码。 */
+    public static ApiException conflict(String message, String errorCode) {
+        return new ApiException(ErrorCode.CONFLICT, message, 409, errorCode);
     }
 
     public static ApiException business(String message) {

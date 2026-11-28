@@ -60,7 +60,7 @@ class SystemRoutesDbCheckTests {
         database.runScript(Files.readString(
                 Path.of("app/modules/delivery/db/migration/V204__testcase_init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
-                Path.of("app/modules/delivery/db/migration/V207__defect_init.sql"), StandardCharsets.UTF_8));
+                Path.of("app/modules/defect/db/migration/V1__defect_init.sql"), StandardCharsets.UTF_8));
         database.runScript(Files.readString(
                 Path.of("app/modules/spec-performance/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
     }
@@ -74,13 +74,13 @@ class SystemRoutesDbCheckTests {
 
     @BeforeEach
     void freshDefects() {
-        db.execute("delete from defect");
-        db.execute("insert into defect (project_id, work_type, title, is_deleted) values (1, 'functional', '落表校验-有效行', 0)");
-        db.execute("insert into defect (project_id, work_type, title, is_deleted) values (1, 'functional', '落表校验-软删行', 1)");
+        db.execute("delete from m11_defect");
+        db.execute("insert into m11_defect (project_id, work_type, title, is_deleted) values (1, 'functional', '落表校验-有效行', 0)");
+        db.execute("insert into m11_defect (project_id, work_type, title, is_deleted) values (1, 'functional', '落表校验-软删行', 1)");
     }
 
     private long idOf(String title) {
-        return ((Number) db.one("select id from defect where title = ?", List.of(title)).get("id")).longValue();
+        return ((Number) db.one("select id from m11_defect where title = ?", List.of(title)).get("id")).longValue();
     }
 
     private ScriptContext context(String table, String id, String role) {

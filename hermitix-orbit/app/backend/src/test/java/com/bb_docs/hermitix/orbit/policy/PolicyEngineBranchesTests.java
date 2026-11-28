@@ -43,7 +43,7 @@ class PolicyEngineBranchesTests extends PolicyEngineTestBase {
         insertRule(profile, "g.linkedEntity", "TRANSITION", "defect:transition", "linkedEntity",
                 JSON.writeValueAsString(Map.of("entityType", "case")), "BLOCK", "x");
         insertRule(profile, "g.childCount", "MANDATORY", "defect:create", "childCountAtLeast",
-                JSON.writeValueAsString(Map.of("table", "defect_link", "idColumn", "defect_id", "minCount", 1)),
+                JSON.writeValueAsString(Map.of("table", "m11_defect_link", "idColumn", "defect_id", "minCount", 1)),
                 "BLOCK", "x");
         insertRule(profile, "g.statusIn", "TRANSITION", "defect:transition", "statusIn",
                 JSON.writeValueAsString(Map.of("statuses", List.of("ASSIGNED"))), "BLOCK", "x");
@@ -87,7 +87,7 @@ class PolicyEngineBranchesTests extends PolicyEngineTestBase {
     @Test
     void statusInBlocksWhenStatusNotInList() throws Exception {
         // S-200 回归：修前 currentStatus 少传参 → 查询失败 → 谓词异常被吞成通过 → 这里必红
-        db.execute("insert into defect (id, project_id, work_type, title, status, create_time, update_time, is_deleted) " +
+        db.execute("insert into m11_defect (id, project_id, work_type, title, status, create_time, update_time, is_deleted) " +
                 "values (1, ?, ?, 'x', 'FIXED', '2026-01-01 00:00:00', '2026-01-01 00:00:00', 0)", List.of(PROJECT, TYPE));
 
         long profile = insertProfile("GLOBAL", null, null, "全局", "BLOCK");
@@ -101,7 +101,7 @@ class PolicyEngineBranchesTests extends PolicyEngineTestBase {
 
     @Test
     void statusInMatchesLaterElementInList() throws Exception {
-        db.execute("insert into defect (id, project_id, work_type, title, status, create_time, update_time, is_deleted) " +
+        db.execute("insert into m11_defect (id, project_id, work_type, title, status, create_time, update_time, is_deleted) " +
                 "values (1, ?, ?, 'x', 'ASSIGNED', '2026-01-01 00:00:00', '2026-01-01 00:00:00', 0)", List.of(PROJECT, TYPE));
 
         long profile = insertProfile("GLOBAL", null, null, "全局", "BLOCK");
@@ -209,10 +209,10 @@ class PolicyEngineBranchesTests extends PolicyEngineTestBase {
 
     @Test
     void linkedEntityBlocksWhenRefTypeDiffers() throws Exception {
-        db.execute("insert into defect (id, project_id, work_type, title, status, create_time, update_time, is_deleted) " +
+        db.execute("insert into m11_defect (id, project_id, work_type, title, status, create_time, update_time, is_deleted) " +
                 "values (1, ?, ?, 'x', 'NEW', '2026-01-01 00:00:00', '2026-01-01 00:00:00', 0)", List.of(PROJECT, TYPE));
         // 已关联 'case'，但规则要的是 'requirement' → 遍历完所有关联仍不匹配 → 阻断
-        db.execute("insert into defect_link (id, defect_id, ref_type, ref_id) values (1, 1, 'case', 100)", List.of());
+        db.execute("insert into m11_defect_link (id, defect_id, ref_type, ref_id) values (1, 1, 'case', 100)", List.of());
 
         long profile = insertProfile("GLOBAL", null, null, "全局", "BLOCK");
         insertRule(profile, "defect.transition.requireReq", "TRANSITION", "defect:transition", "linkedEntity",

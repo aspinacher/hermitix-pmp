@@ -45,7 +45,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ProjectDashboardPluginsTests {
 
     /** 本用例覆盖的项目级插件（清单 + SQL 都是仓库里的那一份）。 */
-    private static final List<String> PLUGINS = List.of("delivery", "spec-performance");
+    private static final List<String> PLUGINS = List.of("delivery", "defect", "spec-performance");
 
     /** 每个插件 SQL 文件里的一个代表键：别的测试已装载过就复用，避免同源重复装载。 */
     private static final Map<String, String> PROBE_KEYS = Map.of(
@@ -69,7 +69,7 @@ class ProjectDashboardPluginsTests {
         }
         if (!SqlCatalog.keys().contains("defect.projectDashboard.byStatus")) {
             SqlCatalog.loadText("defect", Files.readString(
-                    Path.of("app/modules/delivery/sql/defect/defect.sql"), StandardCharsets.UTF_8));
+                    Path.of("app/modules/defect/sql/defect/defect.sql"), StandardCharsets.UTF_8));
         }
         for (String plugin : PLUGINS) {
             if (!SqlCatalog.keys().contains(PROBE_KEYS.get(plugin))) {
@@ -91,13 +91,13 @@ class ProjectDashboardPluginsTests {
         database.runScript(Files.readString(
                 Path.of("app/backend/src/main/resources/db/migration/V1__hermitix_orbit_baseline.sql"), StandardCharsets.UTF_8));
         for (String plugin : PLUGINS) {
-            database.runScript(Files.readString(
-                    Path.of(plugin.equals("delivery")
-                            ? "app/modules/delivery/db/migration/V204__testcase_init.sql"
-                            : "app/modules/" + plugin + "/db/migration/V1__init.sql"), StandardCharsets.UTF_8));
+            String migration = switch (plugin) {
+                case "delivery" -> "app/modules/delivery/db/migration/V204__testcase_init.sql";
+                case "defect" -> "app/modules/defect/db/migration/V1__defect_init.sql";
+                default -> "app/modules/" + plugin + "/db/migration/V1__init.sql";
+            };
+            database.runScript(Files.readString(Path.of(migration), StandardCharsets.UTF_8));
         }
-        database.runScript(Files.readString(
-                Path.of("app/modules/delivery/db/migration/V207__defect_init.sql"), StandardCharsets.UTF_8));
 
         plugins = new PluginRegistry(new SystemConfigStore(database), new MenuConfigStore(database), true);
         ObjectMapper json = new ObjectMapper();
@@ -124,7 +124,7 @@ class ProjectDashboardPluginsTests {
 
     @BeforeEach
     void clean() {
-        for (String table : List.of("test_case", "defect", "perf_scenario", "perf_execution")) {
+        for (String table : List.of("test_case", "m11_defect", "perf_scenario", "perf_execution")) {
             db.execute("delete from " + table);
         }
     }
@@ -197,7 +197,7 @@ class ProjectDashboardPluginsTests {
     }
 
     private static void insertDefect(long projectId, String title, String status) {
-        db.execute("insert into defect (project_id, work_type, title, status, is_deleted)"
+        db.execute("insert into m11_defect (project_id, work_type, title, status, is_deleted)"
                 + " values (?, 'functional', ?, ?, 0)", List.of(projectId, title, status));
     }
 

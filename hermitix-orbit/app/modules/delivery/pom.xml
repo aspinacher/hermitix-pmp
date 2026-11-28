@@ -31,7 +31,14 @@
             <scope>provided</scope>
         </dependency>
 
-            <dependency>
+        <dependency>
+            <groupId>com.bb_docs.hermitix</groupId>
+            <artifactId>hermitix-orbit</artifactId>
+            <version>${project.version}</version>
+            <type>test-jar</type>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
             <version>6.0.3</version>

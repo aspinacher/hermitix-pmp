@@ -41,6 +41,24 @@ class RoleAuthoritiesTests {
         assertTrue(permissions.contains("board:delete:project"));
     }
 
+    /** M11 拆分前仅有 manage 的自定义角色继续拥有全部缺陷写操作及类型管理路由。 */
+    @Test
+    void legacyDefectManageImpliesFineGrainedPermissions() {
+        Set<String> permissions = expand("defect:manage");
+        assertTrue(permissions.containsAll(List.of(
+                "defect:create", "defect:edit", "defect:delete",
+                "defect:transition", "defect:link", "defect:attachment",
+                "defect:category:manage", "defect:external:manage")));
+    }
+
+    /** 缺陷域的兼容派生不扩散为其他模块的通用隐式授权。 */
+    @Test
+    void defectCompatibilityDoesNotLeakToOtherModules() {
+        Set<String> permissions = expand("case:manage");
+        assertFalse(permissions.contains("case:transition"));
+        assertFalse(permissions.contains("case:category:manage"));
+    }
+
     /** 非 `manage` 的权限点（含 `view` / `view:project` / 已细分的码）不受影响。 */
     @Test
     void otherCodesUnaffected() {

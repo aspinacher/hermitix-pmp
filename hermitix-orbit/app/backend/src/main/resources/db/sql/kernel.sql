@@ -94,7 +94,7 @@ select count(*) from sys_system s
 select * from test_case where id = ? and is_deleted = 0
 
 -- name: kernel.dbcheck.defect
-select * from defect where id = ? and is_deleted = 0
+select * from m11_defect where id = ? and is_deleted = 0
 
 -- name: kernel.dbcheck.perf_scenario
 select * from perf_scenario where id = ? and is_deleted = 0

@@ -111,6 +111,14 @@ public class RoleAuthorities {
             derived.add(prefix + ":create" + suffix);
             derived.add(prefix + ":edit" + suffix);
             derived.add(prefix + ":delete" + suffix);
+            if (code.equals("defect:manage")) {
+                // M11 新增的细粒度码必须继承旧授权，包括宿主前端路由使用的 category:manage。
+                derived.add("defect:transition");
+                derived.add("defect:link");
+                derived.add("defect:attachment");
+                derived.add("defect:category:manage");
+                derived.add("defect:external:manage");
+            }
         }
         permissions.addAll(derived);
     }

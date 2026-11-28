@@ -39,7 +39,7 @@ class PolicyProfileUpsertTests {
 
     @BeforeAll
     static void openDatabase() throws Exception {
-        if (!SqlCatalog.keys().contains("policy.rule.listEffective")) {
+        if (!SqlCatalog.keys().contains("kernel.config.all")) {
             SqlCatalog.loadText("kernel", Files.readString(
                     Path.of("app/backend/src/main/resources/db/sql/kernel.sql"), StandardCharsets.UTF_8));
         }

@@ -59,7 +59,7 @@ delete from lc_retro_ref where retro_id = ?
 
 -- name: retro.snapshotAgg
 select
-    (select count(*) from defect where project_id = ? and is_deleted = 0) as "defectTotal",
+    (select count(*) from m11_defect where project_id = ? and is_deleted = 0) as "defectTotal",
     (select count(*) from lc_event where project_id = ?) as "eventTotal",
     (select case when count(*) = 0 then null
                  else round(sum(case when status = 'CLOSED' then 1 else 0 end) * 1.0 / count(*), 4) end

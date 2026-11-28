@@ -194,7 +194,7 @@ public class RequestHandler {
             }
         } catch (ApiException ex) {
             status = ex.getHttpStatus();
-            result = context.error(ex.getCode(), ex.getMessage());
+            result = envelopeOf(ex);
         } catch (Exception ex) {
             // 未预期异常：连栈一起记（页面上的 TID 凭此在日志里检索到）
             log.warn("处理请求出错：{} {} -> {}", serverRequest.method, serverRequest.path, ex.getMessage(), ex);
@@ -411,7 +411,11 @@ public class RequestHandler {
 
     /** 异常 → 统一信封。 */
     private static Map<String, Object> envelopeOf(ApiException ex) {
-        return envelope(ex.getCode(), ex.getMessage());
+        Map<String, Object> item = envelope(ex.getCode(), ex.getMessage());
+        if (ex.getErrorCode() != null) {
+            item.put("errorCode", ex.getErrorCode());
+        }
+        return item;
     }
 
     private static Map<String, Object> envelope(int code, String message) {
