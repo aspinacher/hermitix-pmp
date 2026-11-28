@@ -535,6 +535,13 @@
 
 
                     <release>${maven.compiler.release}</release>
+                    <!-- 插件源码根＝模块目录本身：模块若带自己的测试源码（src/test/java，
+                         如 open-integration——首个带测试的模块）会被主编译误当主源码
+                         （junit 不在主 classpath → 编译红）。与其模块 pom 同口径排除 src/**；
+                         其余插件模块无 src/ 子树，此排除对它们是空操作。 -->
+                    <excludes>
+                        <exclude>src/**</exclude>
+                    </excludes>
 
 
                 </configuration>
@@ -618,6 +625,10 @@
                                 <source>${project.basedir}/../../app/modules/diagnosis</source>
                                 <source>${project.basedir}/../../app/modules/artifact</source>
                                 <source>${project.basedir}/../../app/modules/lifecycle</source>
+                                <!-- M05 开放集成（2026-11-28：目标态 19 域重构首个新域；
+                                     表用目标 m05_ 前缀、权限码运行期冒号式＋目标态 m4_* 映射，
+                                     详见 app/modules/open-integration/README.md） -->
+                                <source>${project.basedir}/../../app/modules/open-integration</source>
                             </sources>
 
 
@@ -1062,6 +1073,7 @@
 
 
                                         <exclude>com/bb_docs/hermitix/orbit/knowledge/**</exclude>
+                                        <exclude>com/bb_docs/hermitix/orbit/openintegration/**</exclude>
 
 
                                         <!--

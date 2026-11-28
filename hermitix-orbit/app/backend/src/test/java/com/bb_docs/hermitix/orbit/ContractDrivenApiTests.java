@@ -11,7 +11,6 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -22,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * **契约驱动**功能测试：以 `docs/06_接口参考/openapi.json`（运行时路由表导出的 OpenAPI 3）为**入参**，
+ * **契约驱动**功能测试：以**运行时路由表导出的** OpenAPI 3（{@code GET /api/v1/system/openapi.json}）为**入参**，
  * 把**每一个操作**都打一遍——
  *
  * <ul>
@@ -32,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * </ul>
  *
  * <p>契约即入参、实现即文档：路由一改，这份测试自动跟着覆盖新端点——是冲覆盖率与回归安全的主手段。
- * 只读 `docs/06_接口参考/openapi.json`，不改实现。</p>
+ * 契约取自运行中的内核（不读任何文档文件，也不读归档区），故恒与实现一致。</p>
  *
  * @author aspinacher
  * @since 2026-10-14
@@ -82,12 +81,26 @@ class ContractDrivenApiTests {
         }
     }
 
-    /** 读取导出的 OpenAPI 契约，打平成操作清单。 */
+    /**
+     * **从运行中的内核取契约**，打平成操作清单。
+     *
+     * <p>契约源＝{@code GET /api/v1/system/openapi.json}——内核按**当前路由表**实时导出的 OpenAPI 3。
+     * 早期版本从 {@code docs/06_接口参考/openapi.json} 读快照，2026-11-25 文档体系重构后该快照已随旧
+     * 文档树进入只读归档区（归档区禁引为规格），快照即失效。改为运行时自取后有两个好处：
+     * 契约永远与实现一致；**新增端点自动进入回归网**——路由一改，这个测试立刻跟着覆盖，
+     * 不需要有人记得改测试。</p>
+     */
     @SuppressWarnings("unchecked")
     private static void loadContract() throws Exception {
-        Map<String, Object> doc = (Map<String, Object>) JSON.readValue(
-                Files.readString(Path.of("docs/06_接口参考/openapi.json")), Map.class);
+        HttpResponse<String> response = call("GET", "/api/v1/system/openapi.json", adminToken, null);
+        if (response.statusCode() != 200) {
+            // 导出面若要求匿名可读则退回匿名再取一次；两条路都断才算环境问题。
+            response = call("GET", "/api/v1/system/openapi.json", null, null);
+        }
+        assertEquals(200, response.statusCode(), "取运行时 OpenAPI 契约失败：" + truncate(response.body()));
+        Map<String, Object> doc = (Map<String, Object>) JSON.readValue(response.body(), Map.class);
         Map<String, Object> paths = (Map<String, Object>) doc.get("paths");
+        assertTrue(paths != null && !paths.isEmpty(), "运行时导出的契约缺少 paths");
         for (Map.Entry<String, Object> entry : paths.entrySet()) {
             Map<String, Object> byMethod = (Map<String, Object>) entry.getValue();
             for (Map.Entry<String, Object> method : byMethod.entrySet()) {
@@ -107,6 +120,31 @@ class ContractDrivenApiTests {
     @Test
     void contractCoversTheApiSurface() {
         assertTrue(OPERATIONS.size() >= 300, "契约应覆盖大部分接口面，实际 " + OPERATIONS.size());
+    }
+
+    /**
+     * 开放集成域（M05）端点在契约里必须齐备——该域是目标态 19 域重构的**首个新域**，
+     * 它的 14 个端点一旦漏注册，页面就会 404 而回归网不会报警。
+     */
+    @Test
+    void contractCoversOpenIntegrationDomain() {
+        List<String> expected = List.of(
+                "/api/v1/open/api-keys",
+                "/api/v1/open/webhooks",
+                "/api/v1/open/webhooks/{id}",
+                "/api/v1/open/webhooks/{id}/deliveries",
+                "/api/v1/open/connectors",
+                "/api/v1/open/connectors/{id}",
+                "/api/v1/open/connectors/{id}/test",
+                "/api/v1/open/event-schemas");
+        List<String> actual = OPERATIONS.stream()
+                .map(op -> (String) op.get("path"))
+                .distinct()
+                .filter(path -> path.startsWith("/api/v1/open/"))
+                .toList();
+        List<String> missing = expected.stream().filter(path -> !actual.contains(path)).toList();
+        assertTrue(missing.isEmpty(), "开放集成域端点未进契约，缺：" + missing + "；实有：" + actual);
+        assertTrue(actual.size() >= 8, "开放集成域端点数偏少，实有：" + actual);
     }
 
     @Test

@@ -26,6 +26,7 @@
         <module>app/modules/executor</module>
         <module>app/modules/mock</module>
         <module>app/modules/notification</module>
+        <module>app/modules/open-integration</module>
         <module>app/modules/ops</module>
         <module>app/modules/project-board</module>
         <module>app/modules/spec-automation</module>
