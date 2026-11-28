@@ -33,7 +33,7 @@
 ```bash
 hutil build clean             # 清 target/（先编译 hutil：go -C tools/hutil build -o ../../.tmp/hutil.exe .）
 hutil build package           # 打 fat jar（clean 与 package 是两个子命令，不能连写）
-hutil run httpServer          # 起 HTTP 挡板（六模式互斥，必显式 --mode）
+hutil run httpServer          # 起 HTTP 挡板（九模式互斥，必显式 --mode）
 curl http://127.0.0.1:11000/api/groupA/ping   # 样例交易
 ```
 

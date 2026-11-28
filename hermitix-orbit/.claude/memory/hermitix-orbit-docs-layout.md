@@ -17,7 +17,7 @@ hermitix-orbit 文档布局（**以仓库根 `CLAUDE.md` 第 22 条为准**，�
 - **项目层三件套**：根级 `README.md`（身份/栈/构建/指针）· `CLAUDE.md`（会话自动加载的项目规矩）·
   `.claude/memory/`（工程教训，一条一文件）。规格内容一律落根树，项目内不另立规格文档。
 - **防脱节机制**：`../docs/00_索引导读/文档治理规则-v1.md`（单一 authority、指针化、数字机械钉住、
-  归档纪律、漂移检查）；门禁脚本在 `.task-memory/dgate-r17.py`（git 忽略，主理人侧运行）。
+  归档纪律、漂移检查）；门禁脚本已入仓为 `../tools/doclint/dgate.py`（仓根执行 `python tools/doclint/dgate.py`；早期工作件 `.task-memory/dgate-r17.py` 仅为溯源副本，已被入仓版取代）。
 - 旧笔记里若见 `docs/08_功能设计`、`docs/开发手册`、`docs/23-*.md`、`00_索引.md`、`doc_lint` 等路径，
   一律按「已归档」处理，检索走 `../_doc-archive-2026-11-25/`。
 
