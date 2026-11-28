@@ -1,0 +1,110 @@
+name: CI
+
+# 研发阶段基线流水线：每个 job 只做本语言的检查，任一 job 失败即阻断合并。
+# 判定式来源见 04 册《门禁可执行化-v1》；「无证据视为未完成」——每个 job 都必须产出可查的通过证据。
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  doclint:
+    name: 文档门禁
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      # D1 断链 / D2 分级 / D3 中文名 / D4 后缀 / D5 卫星重现 / D6 旧路径禁引 / D8 裸前缀
+      - name: 文档门禁（tools/doclint/dgate.py）
+        run: python tools/doclint/dgate.py
+
+  java:
+    name: Java 后端与插件（${matrix.module}）
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module: [orbit]
+    defaults:
+      run:
+        working-directory: hermitix-orbit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      # Maven 不在 PATH：走仓库自带 wrapper（分发随 wrapper jar 拉取）
+      - name: 构建（package）
+        run: ./mvnw -B -DskipTests package
+      - name: 测试（回归网：契约驱动 + 模块自测）
+        run: ./mvnw -B test
+
+  frontend:
+    name: React 前端
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hermitix-orbit/app/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: pnpm
+          cache-dependency-path: hermitix-orbit/app/frontend/pnpm-lock.yaml
+      - uses: pnpm/action-setup@v4
+        with:
+          version: '12.11.2'
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm build
+
+  rust:
+    name: Rust（${{ matrix.crate }}）
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        crate:
+          - hermitix-load/agent-rs
+          - hermitix-load/desktop-rs
+          - hermitix-seed/desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: 测试
+        working-directory: ${{ matrix.crate }}
+        run: cargo test --all-targets
+
+  go:
+    name: Go（${{ matrix.module }}）
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        module:
+          - hermitix-kit
+          - hermitix-load
+          - hermitix-mock/tools/hutil
+          - hermitix-mock/tools/loadclient
+          - hermitix-mock/tools/testkit
+          - hermitix-orbit/services/consumer
+          - hermitix-orbit/tools/hermitix-orbit-tool
+          - hermitix-seed/tools
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.27'
+      - name: 测试
+        working-directory: ${{ matrix.module }}
+        run: go test ./...

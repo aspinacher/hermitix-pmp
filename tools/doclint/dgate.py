@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""R17 D-gate: D1 断链 / D2 目录分级命名 / D3 中文文件名 / D4 版本后缀 / D5 卫星规制重现 / D6 旧路径禁引 / D8 旧编号裸前缀未登记
+
+Usage: python tools/doclint/dgate.py
+（路径无关：仓库根由本文件位置推导，`Path(__file__).resolve().parents[2]`，可从任意 cwd 执行）
+"""
+import os, re, sys
+from pathlib import Path
+
+# 仓库根 = tools/doclint/dgate.py -> tools/doclint -> tools -> <repo>
+REPO_ROOT = Path(__file__).resolve().parents[2]
+DOCS = REPO_ROOT / 'docs'
+EXTRA = ['README.md', 'WORKSPACE.md', 'hermitix-orbit/README.md', 'hermitix-load/README.md',
+         'hermitix-mock/README.md', 'hermitix-seed/README.md', 'hermitix-kit/README.md']
+# 非仓库内引用的目录前缀：文档把它当「过程档案出处」引用（文件名指称），不做存在性校验。
+# .task-memory 是 git 忽略的机器本地目录，CI 上根本不存在；若纳入校验，CI 必然全量误报断链。
+NON_REPO_REF_PREFIXES = ('.task-memory/',)
+FIVE = ['技术栈版本串', 'JDK25', '五连', 'Flyway 单史', 'Maven']
+BARE_PAT = re.compile(r'(?<![A-Za-z0-9_`])m(?:[01][0-9]|[1-9]|1[0-5])(?![0-9_`])')
+
+
+def repo_rel(p):
+    """绝对路径 -> 仓库根相对、POSIX 分隔符的字符串（判定式与打印口径统一）。"""
+    return Path(p).relative_to(REPO_ROOT).as_posix()
+
+
+def exists_in_repo(rel_path):
+    """按仓库根解析相对路径并判断是否存在；绝对路径按原样判断。"""
+    p = Path(rel_path)
+    return (p if p.is_absolute() else REPO_ROOT / p).exists()
+
+
+def is_prov(tok):
+    """出处型引用（非仓库内路径 / 同目录文件名指称 / glob 片段）：不校验存在性。"""
+    if any(tok.startswith(pre) for pre in NON_REPO_REF_PREFIXES):
+        return True
+    return '/' not in tok or '{' in tok or '*' in tok
+
+
+def iter_md():
+    for dp, dn, fn in os.walk(DOCS):
+        if '_doc-archive' in dp: continue
+        for f in fn:
+            if f.endswith('.md'): yield repo_rel(os.path.join(dp, f))
+    for e in EXTRA:
+        if (REPO_ROOT / e).exists(): yield e
+
+
+def main():
+    files = list(iter_md())
+    broken, prov, linkrefs = [], 0, 0
+    d2, d3, d4, d5, d6, d8 = [], [], [], [], [], []
+    book_re = re.compile(r'^\d{2}_[\u4e00-\u9fa5]{4}$')
+    grp_re = re.compile(r'^\d{2}_(F\d_)?[\u4e00-\u9fa5]{2,8}$')
+    dom_re = re.compile(r'^M\d{2}_[\u4e00-\u9fa5]{2,8}$')
+    for f in files:
+        # D1: backtick .md tokens
+        try: t = (REPO_ROOT / f).read_text(encoding='utf-8')
+        except Exception: broken.append((f, 'UNREADABLE')); continue
+        for m in re.finditer(r'`([^`\n]+\.md)`', t):
+            tok = m.group(1).strip()
+            linkrefs += 1
+            # PROV whitelist: 非仓库内目录前缀、裸文件名（同名或件名指称）、glob 片段
+            if is_prov(tok):
+                prov += 1; continue
+            base = os.path.dirname(f)
+            cand = os.path.normpath(os.path.join(base, tok))
+            if not exists_in_repo(cand):
+                broken.append((f, tok))
+        # D1b: markdown links [text](target.md)（fix-links 转换产物；与反引号指称并存期双形态计数）
+        base = os.path.dirname(f)
+        for m in re.finditer(r'\[([^\]\n]*)\]\(([^)\s]+\.md)\)', t):
+            tok = m.group(2).strip()
+            linkrefs += 1
+            if is_prov(tok):
+                prov += 1; continue
+            cand = os.path.normpath(os.path.join(base, tok))
+            if not exists_in_repo(cand):
+                broken.append((f, tok))
+        # D5 satellite regulation re-statement (keywords present AND no citation marker)
+        if re.match(r'^docs/(?!02_)', f) and re.search(r'压测-|挡板-|造数-|工具箱-', os.path.basename(f)):
+            hits = [k for k in FIVE if k in t]
+            cited = re.search(r'只引用不照抄|照引|引用纪律|归 orbit|引 0[245] 册|引用段|不复制|对应物|挂点', t)
+            if hits and not cited:
+                d5.append((f, hits))
+        # D6 old path as spec
+        for m in re.finditer(r'_doc-archive-2026-11-25/', t):
+            seg = t[max(0, m.start()-80):m.start()+120]
+            if not re.search(r'只读|归档|迁入|不作规格|不引为规格|禁止|禁引|不作依据|旧路径|已推翻|存档', seg):
+                d6.append((f, '_doc-archive as spec?'))
+        # D8 old-numbering bare prefix (no-underscore prose type) without registration
+        rel = f
+        if rel in EXTRA: continue  # README/WORKSPACE 层不受 docs 专属 D8 规则约束
+        registered = ('编号映射' in t
+                       or ('80_施工溯源' in rel) or ('00_索引导读' in rel and '命名' in os.path.basename(f)))
+        r3ctx = re.search(r'R3\s*(快照|期|期两位|历史)|施工期口径|旧前缀|旧两位', t)
+        if not registered and not r3ctx:
+            for m in BARE_PAT.finditer(t):
+                seg = t[max(0, m.start()-12):m.end()+12].replace('\n', ' ')
+                d8.append((f, m.group(0), seg.strip()))
+    for dp, dn, fn in os.walk(DOCS):
+        if '_doc-archive' in dp: continue
+        rel = os.path.relpath(dp, DOCS)
+        parts = rel.split(os.sep)
+        if len(parts) == 1 and parts[0] != '.':
+            if not book_re.match(parts[0]): d2.append((dp, 'BOOK'))
+        elif len(parts) == 2:
+            if not grp_re.match(parts[1]): d2.append((dp, 'GROUP'))
+        elif len(parts) == 3:
+            if not (dom_re.match(parts[2]) or grp_re.match(parts[2])):
+                d2.append((dp, 'DOMAIN'))
+    for f in files:
+        b = os.path.basename(f)
+        if f in EXTRA: continue
+        if b == 'README.md': continue
+        stem = re.sub(r'-v\d+$', '', b[:-3])
+        if re.search(r'[A-Za-z0-9_]', stem): d3.append((f, 'non-chinese stem'))
+        if not re.search(r'-v\d+$', b[:-3]) and b[:-3] not in ('域册总览', '横切域挂点清单', '横切命名裁诀'):
+            d4.append((f, 'no version suffix'))
+    print('D1 files=%d linkrefs=%d broken=%d prov=%d' % (len(files), linkrefs, len(broken), prov))
+    for f, tok in broken: print('  BROKEN', f, '->', tok)
+    print('D2 violations=%d' % len(d2)); [print('  D2', x) for x in d2]
+    print('D3 violations=%d' % len(d3)); [print('  D3', x) for x in d3]
+    print('D4 no-suffix=%d %s' % (len(d4), [os.path.basename(x[0]) for x in d4]))
+    print('D5 violations=%d' % len(d5)); [print('  D5', x) for x in d5]
+    print('D6 suspects=%d' % len(d6)); [print('  D6', x) for x in d6]
+    print('D8 bare-prefix=%d' % len(d8)); [print('  D8', x) for x in d8[:40]]
+    ok = not broken and not d2 and not d3 and not d5 and not d6 and not d8
+    print('GATE:', 'PASS' if ok else 'FAIL')
+    sys.exit(0 if ok else 1)
+
+if __name__ == '__main__':
+    main()

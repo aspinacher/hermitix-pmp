@@ -48,8 +48,6 @@ function emit(): void {
   cachedSnapshot = null
   listeners.forEach((listener) => listener())
 }
-  listeners.forEach((listener) => listener())
-}
 
 /** 挂接覆盖包（宿主登录后 / revalidate 拉到新包时；version 未变的包不重复触发重绘）。 */
 export function applyTextBundle(bundle: TextOverrideBundle | null | undefined): void {
@@ -122,8 +120,6 @@ function snapshot(): TextOverrideState {
   }
   return cachedSnapshot
 }
-  return { locale, overrides, version }
-}
 
 /** 当前生效语言（非 React 上下文用；组件内请用 useTextOverrideState 订阅）。 */
 export function currentTextLocale(): string {
@@ -135,7 +131,8 @@ export function currentTextOverrides(): Record<string, Record<string, string>> {
   return overrides
 }
 
-/** React 订阅覆盖层（ConceptHint 等合成消费点用它即时重绘）。 */export function useTextOverrideState(): TextOverrideState {
+/** React 订阅覆盖层（ConceptHint 等合成消费点用它即时重绘）。 */
+export function useTextOverrideState(): TextOverrideState {
   return useSyncExternalStore(subscribe, snapshot, snapshot)
 }
 
