@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Button, Card, Drawer, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Table, Tag, Timeline, Typography, message } from 'antd'
 import type { PluginPageProps } from '@hermitix-orbit/plugin-ui'
-import { DataTable, PageTitle, showError } from '@hermitix-orbit/plugin-ui'
+import { ConvertToDefectDrawer, DataTable, PageTitle, showError } from '@hermitix-orbit/plugin-ui'
 import type { DataTableColumn } from '@hermitix-orbit/plugin-ui'
 
 /**
@@ -96,11 +96,12 @@ const LINK_TYPE_OPTIONS = [
 ]
 const LINK_TYPE_LABEL: Record<string, string> = { CASE: '用例', DEFECT: '缺陷', MILESTONE: '里程碑' }
 
-export default function RequirementList({ http, user }: PluginPageProps) {
+export default function RequirementList({ http, user, hasPermission, navigate }: PluginPageProps) {
   const [rows, setRows] = useState<RequirementRow[]>([])
   const [loading, setLoading] = useState(false)
   const [creating, setCreating] = useState(false)
   const [detail, setDetail] = useState<RequirementDetail | null>(null)
+  const [converting, setConverting] = useState(false)
   const [savingReview, setSavingReview] = useState(false)
   const [savingLink, setSavingLink] = useState(false)
   const [createForm] = Form.useForm<CreateValues>()
@@ -265,10 +266,13 @@ export default function RequirementList({ http, user }: PluginPageProps) {
         {detail && (
           <Space orientation="vertical" size={20} style={{ width: '100%' }}>
             <div>
-              <Space size={8}>
+              <Space size={8} wrap>
                 <Tag color={PRIORITY_COLOR[detail.priority]}>{detail.priority}</Tag>
                 <Tag color={STATUS_COLOR[detail.status]}>{detail.status}</Tag>
                 <Typography.Text type="secondary">创建人 {detail.creator ?? '—'}</Typography.Text>
+                {hasPermission('defect:manage') && (
+                  <Button size="small" onClick={() => setConverting(true)}>转缺陷</Button>
+                )}
               </Space>
               <Typography.Paragraph style={{ marginTop: 8, whiteSpace: 'pre-wrap' }}>
                 {detail.description || '（无描述）'}
@@ -349,6 +353,23 @@ export default function RequirementList({ http, user }: PluginPageProps) {
           </Space>
         )}
       </Drawer>
+
+      {detail && (
+        <ConvertToDefectDrawer
+          open={converting}
+          sourceType="REQUIREMENT"
+          sourceId={detail.id}
+          sourceTitle={detail.title}
+          sourceDescription={detail.description}
+          http={http}
+          navigate={navigate}
+          onClose={() => setConverting(false)}
+          onSuccess={() => {
+            void reloadDetail(detail.id)
+            void load()
+          }}
+        />
+      )}
     </Card>
   )
 }

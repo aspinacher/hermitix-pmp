@@ -3,5 +3,6 @@
   "_default": { "shape": "table", "expect": ".ant-table, .ant-empty" },
   "/ops/actions": { "shape": "cards", "expect": ".ant-card.action-card, .ant-empty" },
   "/ops/deploy-config": { "shape": "config", "expect": ".ant-card" },
+  "/defects/stats": { "shape": "cards", "expect": ".ant-card" },
   "/cases": { "shape": "workspace", "expect": ".ant-table, .ant-empty", "guide": "请先选择一个项目" }
 }

@@ -177,6 +177,8 @@ export {
   resolveErrorDisplayMode, setErrorDisplayMode, DEFAULT_ERROR_DISPLAY,
 } from './error'
 export type { ErrorDisplayMode } from './error'
+export { default as ConvertToDefectDrawer } from './ConvertToDefectDrawer'
+export type { ConvertToDefectDrawerProps, DefectSourceType } from './ConvertToDefectDrawer'
 
 // ─── 页面组装（S-232 P4/P5）：配置决定结构，代码决定内容 ───
 //

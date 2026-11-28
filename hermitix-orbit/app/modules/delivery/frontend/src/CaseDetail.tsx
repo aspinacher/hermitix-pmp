@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Alert, Button, Card, Descriptions, Form, Input, Modal, Space, Tag, message } from 'antd'
-import { MarkdownEditor, MarkdownView, showError } from '@hermitix-orbit/plugin-ui'
+import { ConvertToDefectDrawer, MarkdownEditor, MarkdownView, showError } from '@hermitix-orbit/plugin-ui'
 import type { PluginPageProps } from '@hermitix-orbit/plugin-ui'
 import type { TestCase } from './CaseList'
 
@@ -16,10 +16,12 @@ export default function CaseDetail({ http, params, navigate, hasPermission }: Pl
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [editing, setEditing] = useState(false)
+  const [converting, setConverting] = useState(false)
   const [saving, setSaving] = useState(false)
   const [form] = Form.useForm()
 
   const canEdit = hasPermission('case:edit')
+  const canConvert = hasPermission('defect:manage')
 
   useEffect(() => {
     if (!id) {
@@ -76,6 +78,9 @@ export default function CaseDetail({ http, params, navigate, hasPermission }: Pl
       extra={
         <Space>
           <Button onClick={() => navigate('/cases')}>返回列表</Button>
+          {canConvert && detail && (
+            <Button onClick={() => setConverting(true)}>转缺陷</Button>
+          )}
           {canEdit && detail && (
             <Button
               type="primary"
@@ -150,6 +155,19 @@ export default function CaseDetail({ http, params, navigate, hasPermission }: Pl
           </Form.Item>
         </Form>
       </Modal>
+
+      {detail && (
+        <ConvertToDefectDrawer
+          open={converting}
+          sourceType="CASE"
+          sourceId={detail.id}
+          sourceTitle={detail.name}
+          sourceDescription={detail.description}
+          http={http}
+          navigate={navigate}
+          onClose={() => setConverting(false)}
+        />
+      )}
     </Card>
   )
 }
