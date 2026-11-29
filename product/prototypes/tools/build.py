@@ -12,6 +12,7 @@
 校验：EXTRA 全覆盖 120、custom body 齐备、links 目标存在、试渲染无异常。
 """
 import os
+import re
 import sys
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +42,18 @@ def load_extras():
     return extras
 
 
+def check_overlay_hooks(file, html, errs):
+    """钩子必须指向本页真实元素，且元素 ID 全页唯一。"""
+    ids = re.findall(r'\bid="([^"]+)"', html)
+    duplicates = sorted({x for x in ids if ids.count(x) > 1})
+    for target in duplicates:
+        errs.append("%s: 元素 id 重复 %s" % (file, target))
+    id_set = set(ids)
+    for attr, target in re.findall(r'\bdata-(drawer|modal)-open="([^"]+)"', html):
+        if target not in id_set:
+            errs.append("%s: data-%s-open 目标不存在 %s" % (file, attr, target))
+
+
 def check(extras):
     errs = []
     # 1) 物理页全覆盖
@@ -62,7 +75,8 @@ def check(extras):
     # 4) 试渲染（全部页＋门户＋索引）
     for p in PHYS:
         try:
-            render.page_html(p, extras.get(p["file"]), PHYS)
+            html = render.page_html(p, extras.get(p["file"]), PHYS)
+            check_overlay_hooks(p["file"], html, errs)
         except Exception as ex:  # noqa: BLE001
             errs.append("渲染失败 %s: %s" % (p["file"], ex))
     try:

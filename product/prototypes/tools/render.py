@@ -94,17 +94,53 @@ def _th(c):
     return "<th%s%s>%s<em>%s</em></th>" % (sty, cls, esc(name), esc(field))
 
 
-def table_html(cols, n):
+def table_html(cols, n, interactive=False, id_prefix=None):
+    """通用表格；仅 list 模板启用行级抽屉/弹窗，其他版式保持原样。"""
+    if interactive and not id_prefix:
+        raise AssertionError("交互表格必须提供 id_prefix")
     h = ['<table class="tbl"><thead><tr>']
     h += [_th(c) for c in cols]
     h.append('<th class="ops">操作</th></tr></thead><tbody>')
+    overlays = []
     for r in range(n):
         h.append("<tr>")
         for ci, c in enumerate(cols):
             h.append(cell_html(c[2], r, ci, c[4] if len(c) > 4 else None))
-        h.append('<td class="ops"><button class="btn btn-ghost btn-sm">查看</button></td></tr>')
+        if interactive:
+            drawer_id = "%s-r%d-drawer" % (id_prefix, r + 1)
+            modal_id = "%s-r%d-modal" % (id_prefix, r + 1)
+            h.append('<td class="ops"><button class="btn btn-ghost btn-sm" data-drawer-open="%s" '
+                     'aria-controls="%s" aria-haspopup="dialog">查看</button>'
+                     '<button class="btn btn-ghost btn-sm" data-modal-open="%s" '
+                     'aria-controls="%s" aria-haspopup="dialog">编辑</button></td></tr>'
+                     % (drawer_id, drawer_id, modal_id, modal_id))
+            fields = []
+            for c in cols[:4]:
+                fields.append('<div class="form-item"><label>%s<em>%s</em></label>'
+                              '<input class="input" value="%s" readonly></div>'
+                              % (esc(c[0]), esc(c[1]), esc(sample(c[2], r, len(fields)))))
+            overlays.append('<div class="drawer" id="%s" hidden role="dialog" aria-modal="true">'
+                            '<header><b>记录详情 · 第 %d 行</b>'
+                            '<button class="btn btn-ghost btn-sm" data-close aria-label="关闭">✕</button></header>'
+                            '<div class="drawer-body">%s</div>'
+                            '<footer><button class="btn btn-sm" data-close>关闭</button></footer></div>'
+                            % (drawer_id, r + 1, "".join(fields)))
+            edit_fields = []
+            for c in cols[:4]:
+                edit_fields.append('<div class="form-item"><label>%s<em>%s</em></label>'
+                                   '<input class="input" value="%s"></div>'
+                                   % (esc(c[0]), esc(c[1]), esc(sample(c[2], r, len(edit_fields)))))
+            overlays.append('<div class="modal" id="%s" hidden role="dialog" aria-modal="true">'
+                            '<header>编辑记录 · 第 %d 行<button class="btn btn-ghost btn-sm modal-x" '
+                            'data-close aria-label="关闭">✕</button></header>'
+                            '<div class="modal-body">%s</div>'
+                            '<footer><button class="btn btn-primary btn-sm" data-close>保存</button>'
+                            '<button class="btn btn-sm" data-close>取消</button></footer></div>'
+                            % (modal_id, r + 1, "".join(edit_fields)))
+        else:
+            h.append('<td class="ops"><button class="btn btn-ghost btn-sm">查看</button></td></tr>')
     h.append("</tbody></table>")
-    return "".join(h)
+    return "".join(h) + "".join(overlays)
 
 
 def filters_html(e):
@@ -231,7 +267,7 @@ def body_html(page, e):
     if k == "timeline":
         return timeline_html(e)
     return flow_html(e.get("flow")) + stats_html(e) + filters_html(e) \
-        + table_html(e["cols"], e.get("n", 8)) \
+        + table_html(e["cols"], e.get("n", 8), interactive=True, id_prefix=page["file"]) \
         + '<div class="pager"><span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span>' \
           '<span class="pg-dot">…</span><span class="pg-note">共 %s 条</span></div>' % esc(sample("num_cnt", 3, 1))
 
