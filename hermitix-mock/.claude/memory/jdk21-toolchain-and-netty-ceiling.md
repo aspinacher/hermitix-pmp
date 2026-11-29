@@ -8,20 +8,19 @@
 - **运行时 25 不可行**：Netty 4.1.115（本地 m2 最高，无 4.1.12x 可升）与 JDK 25 的 NIO 不兼容——
   实测 GroupInflightEndToEndTest **挂死**：连接 Established、Netty worker 无 IO 事件、客户端与 **curl** 都超时。
   同代码在 JDK 21 上全量测试 0 失败。
-- 未来 Netty 升到 4.1.12x+ ⇒ 改 `tools/hutil/internal/jdk` 的 `MaxSupportedMajor` 为 25 即可，
-  pom 的 release 无需动（25 能跑 21 字节码）。
+- 后续升级 Netty 或 JDK 时必须同步重验字节码、JaCoCo、Groovy/ASM 与 NIO 运行时兼容性，
+  不能只修改版本号后沿用旧结论。
 
-## 工具链单一来源
+## 工具链选择
 
-`tools/hutil/internal/jdk`：选「**Netty 支持上限内的最高版本**」，扫 `~/.jdks` 与
-Program Files 下常见发行版目录（`Microsoft/jdk-*`、`Eclipse Adoptium`、`Java`、`Zulu`）；
-`HERMITIX_JAVA_HOME` 显式指定优先（做对照实验用）。
-**maven 子进程强制注入该 JAVA_HOME**——否则 `mvnw` 会悄悄用环境里的旧 JDK。
+使用仓库自带 Maven Wrapper，并通过 `JAVA_HOME` 显式选择经验证的 JDK。
+当前统一基线为 JDK 25；做版本对照实验时应分别记录 `JAVA_HOME`、`maven.compiler.release`、
+Netty 与 JaCoCo 版本，避免 Maven Wrapper 拾取环境里的旧 JDK。
 
 ## 三个真踩过的坑
 
-1. **包内 jre 必须与构建 JDK 同版本**：dist 曾硬编码 graalvm-ce-17.0.9 ⇒ jre 是 v61 而 jar 是 v65
-   ⇒ 装完起不来（`UnsupportedClassVersionError`）。现在 dist 的 findJDK 复用 internal/jdk。
+1. **包内 jre 必须与构建 JDK 同版本**：历史便携包曾硬编码 graalvm-ce-17.0.9 ⇒ jre 是 v61 而 jar 是 v65
+   ⇒ 装完起不来（`UnsupportedClassVersionError`）。制作部署包时必须核对两者字节码版本。
 2. **Netty `shutdownGracefully(0, 5, SECONDS)` 改静默期会抛**
    `IllegalArgumentException: timeout: 5 (expected >= quietPeriod (200))`——两参单位不一致。
    更糟的是它会让测试的 finally 中断 ⇒ **系统属性残留** ⇒ 后续测试连锁失败（一次改动炸出 55 个失败）。
@@ -37,9 +36,9 @@ Program Files 下常见发行版目录（`Microsoft/jdk-*`、`Eclipse Adoptium`�
   ⇒ 连接建立了但服务端不处理）；再用 `curl` 打同一端口（curl 也超时 ⇒ 与客户端无关）；
   再看 `Get-NetTCPConnection` 的连接归属（Listen/Established 的 PID）。
 - **cmd 的 `%ERRORLEVEL%` 展开时机**：`cmd /c "x > log && echo EXIT=%ERRORLEVEL% > f"` 里
-  `%ERRORLEVEL%` 在 cmd 解析时就展开了 ⇒ **永远是上一条命令的值**。用
-  `& hutil ... ; ("EXIT=" + $LASTEXITCODE) | Out-File` 取真实退出码。
+  `%ERRORLEVEL%` 在 cmd 解析时就展开了 ⇒ **永远是上一条命令的值**。应在命令结束后立即读取
+  真实退出码并单独落盘，不能用同一命令行里提前展开的变量。
 
 **2026-11-18 更新**：统一改造已升 JDK 25（Temurin 25.0.5）+ Netty 4.2.21.Final + release 25（v69）——
-本条的「上限 21」已解除（`jdk.MaxSupportedMajor=25`，Jacoco 0.8.16 支持 v69）。决策记录在仓库
+本条的「上限 21」已解除（JaCoCo 0.8.16 支持 v69）。决策记录在仓库
 `docs/开发手册/adr/D6-jdk25-unified-refactor.md`；本条保留作历史（Netty 4.1.115 时代的坑仍是回退位）。

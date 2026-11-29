@@ -25,23 +25,21 @@
 | 组件 | 技术 |
 |---|---|
 | 运行时 | Java 25（`maven.compiler.release=25`，ADR D6 统一；JDK 17 支持已终止） |
-| 构建 | `hutil`（Go，`tools/hutil`） |
+| 构建 | Maven Wrapper（`mvnw` / `mvnw.cmd`） |
 | 打包 | fat jar + 便携安装包（包内 jre 与构建 JDK 同版本） |
 
 ## 快速开始
 
 ```bash
-hutil build clean             # 清 target/（先编译 hutil：go -C tools/hutil build -o ../../.tmp/hutil.exe .）
-hutil build package           # 打 fat jar（clean 与 package 是两个子命令，不能连写）
-hutil run httpServer          # 起 HTTP 挡板（九模式互斥，必显式 --mode）
+./mvnw clean package          # 打 fat jar；Windows 使用 mvnw.cmd
+java -jar target/hermitix-mock-1.1.2.jar --mode=httpServer
 curl http://127.0.0.1:11000/api/groupA/ping   # 样例交易
 ```
 
 ## 测试
 
 ```bash
-hutil build test              # 全量测试
-bin/hx.exe mock e2e-smoke     # 端到端冒烟（40 项基线，kit 入口）
+./mvnw test                   # 全量测试；Windows 使用 mvnw.cmd
 ```
 
 ## 文档

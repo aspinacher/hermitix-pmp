@@ -23,8 +23,8 @@
 ① 挂本子目录的 `src/` 为源码根（`build-helper:add-source`）；② 加宿主依赖（**含 netty 锁版**）；
 ③ 经 `${hermitix.mainClass}` 覆盖 shade 的 `Main-Class`。
 
-- 默认：`hutil build package` → **纯 Netty**（= 基线）
-- 宿主：`hutil build package -P <宿主>`（可重复 `-P`）
+- 默认：`./mvnw clean package` → **纯 Netty**（= 基线）
+- 宿主：`./mvnw clean package -P <宿主>`（可重复 `-P`）
   - quarkus 另产出 `target/quarkus-app/quarkus-run.jar`（宿主 CDI 入口）
 
 > ⚠ **quarkus profile 的一个坑（已在 pom 注释留痕）**：profile 的插件在 effective-pom 里

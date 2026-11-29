@@ -6,8 +6,8 @@
 
 ## 运行规则（本项目注意点）
 
-- **禁用 bash / PowerShell / cmd 直连命令**，一律走 hutil 辅助工具（见「常用命令」）。Windows 下 shell
-  不兼容，换行符/编码差异会造成假失败。
+- Java 构建与测试统一使用仓库自带 **Maven Wrapper**，Git 操作使用标准 `git` 命令；
+  Windows 下注意换行符与编码差异，长输出落盘到 `.tmp/` 后读取，避免终端显示造成误判。
 - 代码尽量简洁易懂，不炫技式抽象；**日志中文化**。
 - 每完成一个阶段就 `git commit`（结合 git 做增量审查与回退）；每次改完做**适度**验证
   （小改动针对性验证；全量 e2e 仅大改动或用户明确要求时跑）。
@@ -17,7 +17,7 @@
 ## 技术栈
 
 - **Java：运行时/工具链 JDK 25**（LTS，本机 Temurin 25.0.5+8，位于 `C:\Users\<你>\.jdks\jdk-25.0.5+8`；
-  hutil 的 jdk 包自动选「不超过 MaxSupportedMajor 的最高版本」，现为 25），
+  通过 `JAVA_HOME` 显式选择，避免 Maven Wrapper 拾取旧 JDK），
   源码级 `maven.compiler.release=25`（2026-11-18 统一技术风格规范 §1#1；
   ADR D5/D6 见第一档归档 `../_doc-archive-2026-11-25/hermitix-mock-docs/`，现行 authority＝根 `../docs/02_架构规制/30_卫星工程规范/挡板-项目级工程规范-v1.md`）+ Maven（`mvnw`）
 - Netty 4.2（各协议服务自建 pipeline；2026-11-18 由 4.1.115 升 4.2.21，解除 4.1 在 JDK 22+
@@ -42,9 +42,9 @@ target/                                # 构建产物（不入库）
 > **2026-11-09 起 main 只保留 Java 实现。** Go / Rust / OpenResty 三条语言实现
 > （`impl/go`、`impl/rust`、`impl/openresty`）与共享夹具 `impl/testdata`
 > 整体维护在 **`preview/multi-lang`** 分支——它们在 main 上曾被一并跟踪，
-> 但 `check_lang` 等契约校验需要那三份代码在场。要校验契约同步/跑语言实现，
-> `git checkout preview/multi-lang`（该分支是一个完整快照，不是增量）。
-> main 上跑 `hutil check-lang` 会得到指路提示并 exit 3（不是失败）。
+> 但跨端契约校验需要那三份代码在场。要校验契约同步或运行语言实现，
+> `git checkout preview/multi-lang`（该分支是一个完整快照，不是增量），再按各实现目录的说明执行；
+> main 不提供统一的三端校验入口。
 
 `tools/`、`scripts/`、`docs/`、`wars/`、`offline/` 都在仓库根（与运行期 CWD 契约绑定）。
 
@@ -55,19 +55,19 @@ target/                                # 构建产物（不入库）
 | 宿主 · Quarkus 3.15.1 | `framework/quarkus/` | `-P quarkus` | `…boot.QuarkusHermitixApplication` |
 | 语言 · Go / Rust / OpenResty | **见 `preview/multi-lang` 分支的 `impl/{go,rust,openresty}/`** | 各自构建 | 见该分支各 `impl/*/README.md` |
 
-- **构建**：`hutil build package` = 纯 Netty；`hutil build package -P <宿主>` 叠加宿主（可重复 `-P`）。
-  - **Maven 工程根 = 仓库根**（`pom.xml`/`mvnw` 都在根）——`hutil build`/`hutil run` 已指好，一般不用手敲 `mvnw`；
+- **构建**：`./mvnw clean package` = 纯 Netty；`./mvnw clean package -P <宿主>` 叠加宿主（可重复 `-P`）。
+  - **Maven 工程根 = 仓库根**（`pom.xml`/`mvnw` 都在根），须从本目录执行 Wrapper；
   - netty / micronaut：shade `Main-Class` 即入口，`java -jar target/hermitix-mock-<版本>.jar` 可用；
   - quarkus：fat jar **仍是**纯 Netty 入口；宿主经 `target/quarkus-app/quarkus-run.jar` 起
     （`-Pquarkus` 的 `quarkus:build` 绑在 `prepare-package`——必须早于 shade，见 pom 注释）。
-- **运行期 CWD = 仓库根**：`scripts/<mode>`、`wars` 均按 CWD 相对解析；启动器（`hutil run` 等）都 `cwd=仓库根`——
+- **运行期 CWD = 仓库根**：`scripts/<mode>`、`wars` 均按 CWD 相对解析——
   从别的目录起 jar 会找不到 `scripts/`（测试的 surefire workingDirectory 也钉在仓库根）。
 - 约定：**框架代码与框架依赖只留在 `framework/<宿主>/` 子目录 + 该 profile**，默认构建零宿主依赖。
 - **三条语言实现路线在 `preview/multi-lang` 分支**（`impl/go` / `impl/rust` / `impl/openresty`，
   该分支内是唯一开发位）——**main 不跟踪它们**，故下述命令均需先切分支：
   - **Go / Rust**：**自有内核**的完整挡板（不依赖 Java 代码），交易逻辑用 **Lua**；
-    覆盖**五个可适用模式**（http/job/mq/tcp/proxy；war 需 JVM 不适用）；端到端一致性跑
-    `hutil e2e-lang-stub`（五模式 **31 项**，Go↔Rust 解码后一致）。
+    覆盖**五个可适用模式**（http/job/mq/tcp/proxy；war 需 JVM 不适用）；跨端一致性验证按该分支
+    各实现目录的现存说明执行，main 不再提供统一入口。
   - **OpenResty**：**入口治理层**——nginx 反代到 Java 服务化层，**不跑交易脚本**。
   - **性能现状**（2026-11-05）：lang-go ≈ Java 的 **94%**（过 P6 门槛）、lang-rust ≈ **51%**。
 - **netty 版本仲裁是带宿主 profile 的共同老坑**：框架 BOM 会把 `netty-common`/`netty-codec` 拉到比项目低、
@@ -101,8 +101,8 @@ src/main/java/com/bb_docs/hermitix/
   `../_doc-archive-2026-11-25/hermitix-mock-docs/`，**禁引为规格**。改行为请同步改根树域册。
 - **术语表**：`CONTEXT.md`（本目录）；**用大模型的规范与高频误报模式**见归档件
   `../_doc-archive-2026-11-25/hermitix-mock-docs/大模型使用规范*.md`（历史沿用，新会话以根树＋本文件为准）。
-- **工具链**：`tools/hutil`（Go 单二进制，统一入口，勿在根目录新增散脚本）——原 `tools/*.py`
-  已于 M13 提交整体删除，手册里若见 `python -m tools.*` 一律换算成 `hutil <子命令>`。
+- **工具链**：现存工具与各自执行方式见 `tools/README.md`；Java 工程使用 Maven Wrapper，
+  Go 子模块在各自模块目录执行原生命令，不在根目录新增统一包装入口。
 
 ## 挡板运行时要点
 
@@ -120,39 +120,29 @@ src/main/java/com/bb_docs/hermitix/
   实例名取 `HERMITIX_INSTANCE` / `hermitix.metrics.instance`（缺省主机名）。见《平台公共/03-监控指标》。
 - **无公网环境**：须能离线运行（无 CDN 之类依赖）。
 
-## 常用命令（统一走 hutil，不用 bash/PowerShell）
+## 常用命令
 
-> 工具链已 Go 化（`tools/hutil`，单二进制多子命令）。构建：`go -C tools/hutil build -o .tmp/hutil.exe .`
-> （本机 `.tmp/hutil.exe` 已就绪）。**Windows 下 shell 直连会因编码/换行假失败，一律走 hutil。**
+> 以下命令均从本项目根目录执行。Windows 可使用 `mvnw.cmd`；Unix 环境使用 `./mvnw`。
+> 构建与测试串行执行，长输出写入 `.tmp/` 固定日志文件后读取。
 
 ```bash
-hutil build compile          # 编译
-hutil build test [-t 类名]   # 跑测试（可加 -t 指定测试类）
-hutil build coverage         # 覆盖率报告（target/site/jacoco/）
-hutil build clean            # 清 target/（换依赖后先 clean 再 package——两者是分开的子命令）
-hutil build package          # 打 fat jar（-P quarkus/-P micronaut 叠加宿主，可重复）
-hutil run httpServer         # 起挡板（九模式互斥；启动前预检监控端口 19999，被占报 PID 并 exit 2）
-hutil packaging              # 打包守卫（MR-JAR 属性 / 无残留资源 / 双宿主可构建）
-hutil dist                   # 便携安装包（clean+package+jlink JRE+zip；--no-build/--no-jre）
-hutil docs                   # 文档守卫（必备文档/死链/新文档挂没挂导航）
-hutil new-protocol [模式名]  # 新协议接入完整性检查（无参=查全部九模式基线；加第十种前跑）
-hutil check-all              # 全量自证：packaging/docs/new-protocol/e2e-smoke 一次跑齐（发布前用）
-hutil e2e-smoke              # 端到端冒烟：真起进程跑八模式 HTTP/MQ/TCP/JOB/WAR/PROXY/FILE/MQTT（先 clean 再 package）
-hutil test-report            # 读 surefire 报告出汇总/失败明细（跑完 test 后直接看）
-hutil test-stable -n 3       # 连跑 N 轮验证稳定（防间歇失败；[-t 类] 可选）
-hutil load-test --target http # 负载测试（报 TPS/延迟分位；--client go 非 GIL 客户端）
-hutil capacity --tps 3000 --delay-ms 80   # 按目标 TPS 反推并发（Little 定律标定）
-hutil container-perf --delay-ms 0,50,100  # 4C8G 容器化压测（服务端关容器、客户端留宿主）
-hutil git add <路径...>      # 按路径暂存（不要 -A）
-hutil git commit -F .tmp/msg.txt   # 中文信息写文件（UTF-8 自检后），免转义
-hutil git log -n 5 / status -s
-hutil git probe gitee / push-all gitee   # 先探再推（一条命令推 main + 全部 tag）
-hutil git run <git 参数...>   # 逃生舱
+./mvnw clean compile                  # 编译
+./mvnw test                           # 全量测试，同时产出 JaCoCo 报告
+./mvnw test -Dtest=类名                # 定向测试
+./mvnw clean package                  # 打 fat jar
+./mvnw clean package -P micronaut     # 叠加宿主，可按需替换为 quarkus
+java -jar target/hermitix-mock-1.1.2.jar --mode=httpServer
+
+git add <路径...>                     # 按路径暂存，不使用笼统全量暂存
+git commit -F .tmp/msg.txt            # 中文提交信息先写 UTF-8 文件
+git status --short
+git log -n 5
+git push origin main
 ```
 
-> **`.tmp/` 是落盘供读的，不是垃圾场**：约定「昂贵命令输出落此、之后读文件分析」——
-> 落盘**是为了读**，读完了就该清。工具一律写**固定名**（覆盖式）而非 `xxxN.log`。
-> 定期 `hutil tmp-clean --list` 看一眼。
+> **`.tmp/` 是落盘供读的，不是垃圾场**：昂贵命令输出落此、之后读文件分析；
+> 日志使用固定名覆盖写入，不再需要的过程日志应及时清理，不提交到版本库。
+> 已删除的统一辅助工具不再提供打包、文档、跨端或全量冒烟守卫；不得把这些能力写成现行命令。
 
 > **Git 中文硬规则**：中文内容绝不进 bash heredoc（GBK 代码页会**静默**毁全角标点）。
 > 要给 git 传中文信息 → Write 写 `.tmp/*.txt` 再 `git commit -F`；写完自检
@@ -163,9 +153,9 @@ hutil git run <git 参数...>   # 逃生舱
 
 - **shade 的 fat jar 必须声明 `Multi-Release: true`**（pom 里已加，改 pom/换依赖时**别弄丢**）：
   依赖里有 MR-JAR（`META-INF/versions/N/` 覆盖层）时，少了该清单属性 JVM 就不会加载覆盖层，
-  依赖会**悄悄回落旧实现**。由 `hutil packaging` 守卫（当前无 MR-JAR 依赖，属性保留作通用护栏）。
+  依赖会**悄悄回落旧实现**。修改打包配置后应检查产物清单。
 - **打包前先 `clean`**：Maven `resources:resources` 只复制**不删除**——从 src 删掉的资源会残留在
-  `target/classes` 并被 shade 打进 jar（守卫 `hutil packaging` 会兜住回归）。
+  `target/classes` 并被 shade 打进 jar，需通过干净构建避免旧资源混入。
 - `scripts/**/*.zip` 被 `.gitignore` 显式放行（引擎运行时加载用）；其它临时目录/包不要提交。
 
 ## 项目记忆

@@ -144,5 +144,5 @@
     全限定名的世界唯一性靠它，且**不随产品改名变**（S-300 重命名 hermitix→hermitix-orbit 时
     Java 包/目录明确豁免，见 37 册）。compliance 第 31 项机械校验（`checkJavaPackagePrefix`，P1 起校验 `com.bb_docs.hermitix.orbit` 前缀）。
 > 细则：`../docs/04_过程协作/`（门禁批次/回归冒烟/非破坏性验证）与根 `README.md`（仓库口径）；
-> 目录全貌与理由见根 `README.md` 五项目表与本文件第 21 条。
+> 目录全貌与理由见根 `README.md` 四项目表与本文件第 21 条。
 

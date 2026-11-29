@@ -47,7 +47,7 @@
 
 - [该重构就直接重构，别让用户做选择题](decide-yourself-dont-ask-everything.md) — 用户 2026-11-09：「不要总是让我决策，自行根据收益直接决策」；工程选择自己拍板并说理由，只对**对外可见/不可逆**动作请示
 - [git-bash 改写了以 `/` 开头的参数](msys-path-mangling.md) — `--path /api/x` 被改成 `C:/Program Files/Git/api/x` → 全错误 0 req/s；传 URL 路径给工具须加 `MSYS_NO_PATHCONV=1`
-- [子进程资源护栏与 OOM 连坐事故](subprocess-resource-guardrail.md) — 未限并发 `go test` 峰值数 GB ⇒ 编译器 OOM 自杀 ⇒ DSH Job 清理二次崩、连坐宿主；**跑重型命令先看余量、一律限并发**（go `-p 2`+GOMAXPROCS=2、Maven `-Xmx2g`）；hutil go.mod 零依赖 ⇒ Windows 上限用 stdlib syscall 直调 Job Object，不引 x/sys
+- [子进程资源护栏与 OOM 连坐事故](subprocess-resource-guardrail.md) — 未限并发 `go test` 峰值数 GB ⇒ 编译器 OOM 自杀 ⇒ DSH Job 清理二次崩、连坐宿主；**跑重型命令先看余量、一律限并发**（go `-p 2`+GOMAXPROCS=2、Maven `-Xmx2g`），构建与打包串行执行，不假定存在外层资源护栏
 
 - **新增模式必查入口不止一个**：`HermitixApplication` 之外的三个宿主 `boot/*Application` 各有自己的 `switch(mode)`，漏注册会让该模式下启动即失败（实测踩过：proxyServer 三通道全漏）
 - **测试放对包**：断言 protected 方法时测试类必须与实现**同包**（如引擎的 `describe*` 在 `mock.server.engine.proxy`）；放 `mock.server.proxy` 编译不过

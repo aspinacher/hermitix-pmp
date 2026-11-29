@@ -8,8 +8,7 @@
 
 ### 统一技术风格改造（2026-11-18，决策记录见 docs/开发手册/adr/D6）
 
-- **改进** JDK 21 → **JDK 25**（`maven.compiler.release=25`，运行时 Temurin 25.0.5）；hutil 的
-  JDK 选择上限随 Netty 升级同步放开（`jdk.MaxSupportedMajor` 21 → 25）；
+- **改进** JDK 21 → **JDK 25**（`maven.compiler.release=25`，运行时 Temurin 25.0.5）；
 - **改进** Netty **4.1.115.Final → 4.2.21.Final**——解除 4.1 在 JDK 22+「连接 Established 但无 IO
   事件」的运行时上限（D5 实测根因）；JaCoCo 0.8.12 → 0.8.16（原生支持 v69 字节码）；
 - **移除 Spring 宿主方向**（统一规范 §1#4）：删 `framework/springboot/` 与 pom `springboot` profile、
@@ -17,7 +16,7 @@
 - **改进** 包前缀 `com.bb_docs.hermitix.server.*` → `com.bb_docs.hermitix.mock.server.*`（纯插入
   `.mock` 段）；`scripts/*.zip` 内交易脚本、logback.xml、文档同步改写，旧前缀全仓清零；
 - **改进** Maven 工程由 `impl/java/` 整体迁至**仓库根**（git mv 保历史）；surefire 测试 CWD 契约
-  （仓库根）不变；hutil 路径中枢（paths.JavaDir）与文档同步；
+  （仓库根）不变，构建与运行文档同步调整；
 - **改进** H2 降 **test scope**（统一规范 §1#6）：生产 fat jar 不再自带 H2 驱动，交易组用「模拟下游库」
   需把 h2 jar 放组 `lib/`（`tools.db.at(url, driverClass)` 加载机制不变）；长期方案 MySQL（P2 评估）；
 - **文档** CLAUDE.md / 设计方案 / 手册 / ADR（D5 注记 + 新增 D6）全量同步。
@@ -68,29 +67,12 @@
 
 > 1.0.0 之后的累积变更，按里程碑倒序。**注意：运行时要求 JDK 21+**（JDK 17 支持随本次升级终止）；
 
-### 子进程资源护栏（工具链不拖垮宿主，2026-11-17）
-
-hutil 起的外部命令（Go / Maven / jlink）加**四层护栏**（设计详录《平台公共/16-子进程资源护栏》）：
-
-- **L1 限并发**：go build/test 一律 `-p 2` + `GOMAXPROCS=2`（`HERMITSIM_GO_PARALLELISM` 可调）——
-  按核数并行编译峰值数 GB，是 OOM 事故主因；
-- **L2 堆上限**：Maven 缺省补 `MAVEN_OPTS=-Xmx2g`（只限 Maven 自身）；
-- **L3 内存上限**：Windows Job Object 整树上限（默认 4096MB，`HERMITSIM_MEM_LIMIT_MB` 可调）
-  + KILL_ON_JOB_CLOSE 孤儿清理；嵌套 Job 层级下内存上限不强制（仅根 Job 生效）的诚实边界已实测入档；
-- **L4 并发闸**：build / e2e-smoke / dist / packaging 叶子命令持 OS 级字节锁互斥
-  （锁随进程存活，无陈锁；check-all 以子进程调叶子，自身不持闸防自死锁）。
-
-**check-lang 修复与增强**：语言探针首跑（合并到 preview 分支后）暴露两处 Go 移植 bug——
-退出码误报 -1（`cmd.Process.Wait()` 与 os/exec 记账冲突，改 `cmd.Wait()`）、openresty 硬编码 `sh`
-（DSH/pwsh 环境无 POSIX shell，改 LookPath + git-bash 兜底）；并新增**分支文档滞后检查**
-（gK8 根治：非 main 分支列出 main 已改而本分支未跟进的共用文档，advisory 不改退出码）。
-
 ### 基线 100% 实测复核（2026-11-17）
 
 - Java 单测 **759 全绿**（125 类）、e2e 冒烟 **22/22**（六模式真进程）、打包守卫 **6/6**、
   new-protocol **9/9**、覆盖率 **行 83.8% / 分支 74.2% / 指令 85.0%**、
   宿主一致性 test 级 **三宿主各 759 全绿**（netty 版本仲裁老坑运行时级验证闭环）——
-  《项目适配》C.4 验证维度表七行全部有实测数，命令列全面 hutil 化。
+  《项目适配》C.4 验证维度表七行全部有实测数。
 
 ### 项目改名（2026-11-16）
 
@@ -101,7 +83,7 @@ hutil 起的外部命令（Go / Maven / jlink）加**四层护栏**（设计详�
 
 - JDK 工具链 **17 → 21**（`release 21` 字节码 + 21 特性重构；运行时上限受 Netty 4.1.115 约束，
   包内 jre 强制与构建 JDK 同版本）；
-- `hutil dist` 便携安装包：clean + package + jlink JRE + zip，**离线部署解压即用**；
+- 便携安装包采用 clean + package + jlink JRE + zip，**离线部署解压即用**；
   安装包名与启停脚本 jar 名改从 pom 读（不硬编码）。
 
 ### 脚本工具库与协议评估（2026-11-15）
@@ -138,13 +120,6 @@ hutil 起的外部命令（Go / Maven / jlink）加**四层护栏**（设计详�
 - 脚本文件存取（`fileRoot` 受限读写 + JOB 组合）；上游 TLS（`scheme https` + `trustFile`）；
   交易配置键白名单校验 + 样例库；
 - **Lua 5.2 作为第二脚本语言**（M13，`scriptType: lua`，与 Groovy 并存兼容，存量零改动）。
-
-### 工具链 Go 化（hutil，2026-11-10~11）
-
-- Python 工具链整体迁 Go（六批）：build / cov / check-all / packaging / new-protocol / docs /
-  tmp-clean / restart-check / e2e-smoke / e2e-extensions / check-lang / e2e-lang-stub / load-test /
-  capacity / gendecl / container-perf / parity-check / run / rename-project / git——
-  **`python -m tools.*` 命令废止**，手册如见一律换算 `hutil <子命令>`。
 
 ### 测试框架重构 + 文档三通道（2026-11-10）
 

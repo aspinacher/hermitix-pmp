@@ -8,45 +8,38 @@
 
 | 项 | 要求 |
 |---|---|
-| JDK | 运行时/工具链 **25**（LTS，本机 Temurin 25.0.5+8；hutil 的 jdk 包自动选「不超过 MaxSupportedMajor 的最高版本」，现为 25）；源码级 `maven.compiler.release=25`（ADR D5/D6 见第一档归档；现行规范见根树 `../docs/02_架构规制/30_卫星工程规范/挡板-项目级工程规范-v1.md`） |
+| JDK | 运行时/工具链 **25**（LTS，本机 Temurin 25.0.5+8；通过 `JAVA_HOME` 显式选择）；源码级 `maven.compiler.release=25`（ADR D5/D6 见第一档归档；现行规范见根树 `../docs/02_架构规制/30_卫星工程规范/挡板-项目级工程规范-v1.md`） |
 | Maven | 用仓库自带 `mvnw`，**不要求全局安装** |
-| Go | 仅改 `tools/hutil`（统一 CLI，Go 单二进制）时需要 |
+| Go | 仅修改 `tools/` 下现存 Go 子模块时需要，在对应模块目录执行原生命令 |
 | Docker | 仅跑容器化压测（`tools.dev.container_perf`）时需要 |
 | 网络 | **无公网也可构建**（离线可运行是硬约束） |
 
-## 二、日常命令（统一走 hutil，不直连 bash/PowerShell/cmd）
+## 二、日常命令
 
-> Windows 下 shell 不兼容（换行符/编码差异会造成假失败），**禁用 bash/PowerShell/cmd 直连命令**。
-> 原 `tools/*.py`（`python -m tools.*`）已于 M13 删除——旧笔记里见到一律换算成 `hutil <子命令>`。
+> 以下命令均从本项目根目录执行。Windows 可使用 `mvnw.cmd`；Unix 环境使用 `./mvnw`。
+> Windows 下注意换行符与编码差异，长输出落盘到 `.tmp/` 后读取，避免终端显示造成误判。
 
 ```bash
-hutil build compile          # 编译
-hutil build test [-t 类名]   # 跑测试
-hutil build coverage         # 测试 + 覆盖率报告（target/site/jacoco/）
-hutil build package          # 打 fat jar（-P micronaut/-P quarkus 叠加宿主，可重复）
-hutil run httpServer         # 起挡板服务（九模式互斥，必显式 --mode）
-
-# 守卫类（改完对应东西就跑）
-hutil packaging              # 改 pom/换依赖后（MR-JAR 属性 / 无残留资源 / 双宿主可构建）
-hutil docs                   # 改文档后（必备文档在不在 / 全仓死链 / 新文档挂没挂导航）
-hutil check-lang             # 改共享契约后（防三端并行实现腐烂）
-hutil e2e-smoke              # 大改动后（真起进程，先 clean package）
-hutil check-all              # 全量自证：上面几项一次跑齐（最慢，发布前用）
+./mvnw clean compile                  # 编译
+./mvnw test                           # 全量测试 + 覆盖率报告（target/site/jacoco/）
+./mvnw test -Dtest=类名                # 定向测试
+./mvnw clean package                  # 打 fat jar
+./mvnw clean package -P micronaut     # 叠加宿主，可按需替换为 quarkus
+java -jar target/hermitix-mock-1.1.2.jar --mode=httpServer
 ```
 
-改完对应东西，跑上面与之相关的那几条；**发布前或准备推送前**跑 `check-all`
-一次跑齐全部（仓库没有 CI，漏跑一条不会有东西响）。
-
-完整清单见 [CLAUDE.md](CLAUDE.md) 的「常用命令」。
+小改动执行对应的定向测试；涉及打包配置时先 `clean` 再 `package`，并检查 fat jar 清单与资源。
+统一辅助工具已移除，不再提供单独的打包、文档、跨端或全量冒烟包装命令；不得把这些能力写成现行守卫。
+完整说明见 [CLAUDE.md](CLAUDE.md) 的「常用命令」。
 
 ## 三、提交约定
 
 - **每完成一个阶段就 commit**（结合 git 做增量审查与回退）。
-- **中文提交信息必须写文件**再 `hutil git commit -F`：git-bash 的 GBK 代码页会
+- **中文提交信息必须写文件**再 `git commit -F`：git-bash 的 GBK 代码页会
   静默毁掉全角标点、把 `\n` 转成真实换行，**且不报错、句子照样读得通**。
   ```bash
-  hutil git add <路径...>    # 按路径暂存，不要 -A
-  hutil git commit -F .tmp/msg.txt
+  git add <路径...>          # 按路径暂存，不要笼统全量暂存
+  git commit -F .tmp/msg.txt
   ```
 - 写完自检：`bytes.decode('utf-8')` 严格解 + 数 `chr(0xFF0C)` 是否为 0（为 0 即被吞）。
 - **别凭记忆断言"某条提交坏了"**。要判断就 `git log --format=%B -n 1 <sha>` 看原文：
@@ -83,12 +76,8 @@ git log --format=%H%x00%s%x00%b | head -40   # 看每条的主题+正文
 ## 五、三端一致性（改共享契约时）
 
 `仓库根` / `impl/go` / `impl/rust` 共享同一份 `transaction.yaml` 契约（后两者在 `preview/multi-lang` 分支；`main` 上只在本分支内改动不受影响）。
-**任何一端的能力改动都要三端同步**，并以这两道守卫证明：
-
-```bash
-hutil check-lang             # 构建守卫
-hutil e2e-lang-stub          # 五模式 31 项，Go↔Rust 同入参响应解码后一致
-```
+**任何一端的能力改动都要三端同步**。切到 `preview/multi-lang` 后，按各实现目录的现存说明分别执行原生构建、测试和跨端验证；
+main 不再提供统一包装入口，未实际执行时不得宣称三端守卫已通过。
 
 **反复出现的形态**：各册限制登记表里标「已解决」的项，常**只在一个端落实**。
 查法：把那行拿去另两端 grep，且要 grep 到**行为**，不是只看有没有同名方法。
@@ -103,8 +92,10 @@ hutil e2e-lang-stub          # 五模式 31 项，Go↔Rust 同入参响应解�
 
 ### 相对路径别手数（本会话在此错了 3 次）
 
-写完直接跑守卫（它就是这条经验的固化版）：
+写完后从本项目根目录运行根树文档门禁，并复核本次修改涉及的相对链接：
 
 ```bash
-hutil docs    # 必备文档在不在 / 全仓死链 / 新文档挂没挂导航
+python ../tools/doclint/dgate.py
 ```
+
+该门禁只覆盖其已配置的机械规则，不能替代人工核对语义和现存运行入口。

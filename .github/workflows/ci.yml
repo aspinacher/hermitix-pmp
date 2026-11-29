@@ -92,9 +92,7 @@ jobs:
       fail-fast: false
       matrix:
         module:
-          - hermitix-kit
           - hermitix-load
-          - hermitix-mock/tools/hutil
           - hermitix-mock/tools/loadclient
           - hermitix-mock/tools/testkit
           - hermitix-orbit/services/consumer

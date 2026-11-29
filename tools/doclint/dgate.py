@@ -12,7 +12,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DOCS = REPO_ROOT / 'docs'
 EXTRA = ['README.md', 'WORKSPACE.md', 'hermitix-orbit/README.md', 'hermitix-load/README.md',
-         'hermitix-mock/README.md', 'hermitix-seed/README.md', 'hermitix-kit/README.md']
+         'hermitix-mock/README.md', 'hermitix-seed/README.md']
 # 非仓库内引用的目录前缀：文档把它当「过程档案出处」引用（文件名指称），不做存在性校验。
 # .task-memory 是 git 忽略的机器本地目录，CI 上根本不存在；若纳入校验，CI 必然全量误报断链。
 NON_REPO_REF_PREFIXES = ('.task-memory/',)
@@ -79,7 +79,7 @@ def main():
             if not exists_in_repo(cand):
                 broken.append((f, tok))
         # D5 satellite regulation re-statement (keywords present AND no citation marker)
-        if re.match(r'^docs/(?!02_)', f) and re.search(r'压测-|挡板-|造数-|工具箱-', os.path.basename(f)):
+        if re.match(r'^docs/(?!02_)', f) and re.search(r'压测-|挡板-|造数-', os.path.basename(f)):
             hits = [k for k in FIVE if k in t]
             cited = re.search(r'只引用不照抄|照引|引用纪律|归 orbit|引 0[245] 册|引用段|不复制|对应物|挂点', t)
             if hits and not cited:
