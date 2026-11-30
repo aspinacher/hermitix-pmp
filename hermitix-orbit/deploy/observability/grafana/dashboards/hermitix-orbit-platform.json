@@ -1,391 +1,0 @@
-{
-  "uid": "hermitix-orbit-platform",
-  "title": "hermitix-orbit 平台运营（用户 / 项目 / 资源 / 活跃）",
-  "tags": [
-    "hermitix-orbit"
-  ],
-  "timezone": "browser",
-  "schemaVersion": 41,
-  "version": 1,
-  "refresh": "1m",
-  "templating": {
-    "list": []
-  },
-  "panels": [
-    {
-      "id": 1,
-      "title": "平台存活与规模",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "hermitix-orbit-prometheus"
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 8,
-        "x": 0,
-        "y": 0
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "hermitix-orbit-prometheus"
-          },
-          "expr": "hermitixorbit_users{enabled=\"true\"}",
-          "legendFormat": "启用用户"
-        },
-        {
-          "refId": "B",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "hermitix-orbit-prometheus"
-          },
-          "expr": "hermitixorbit_projects",
-          "legendFormat": "项目"
-        },
-        {
-          "refId": "C",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "hermitix-orbit-prometheus"
-          },
-          "expr": "hermitixorbit_plugins{state=\"enabled\"}",
-          "legendFormat": "已启用插件"
-        }
-      ]
-    },
-    {
-      "id": 2,
-      "title": "平台存活",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "hermitix-orbit-prometheus"
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 6,
-        "x": 8,
-        "y": 0
-      },
-      "options": {
-        "colorMode": "background",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ]
-        },
-        "thresholds": {
-          "mode": "absolute",
-          "steps": [
-            {
-              "color": "red",
-              "value": null
-            },
-            {
-              "color": "green",
-              "value": 1
-            }
-          ]
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "hermitix-orbit-prometheus"
-          },
-          "expr": "hermitixorbit_up",
-          "legendFormat": "up"
-        }
-      ]
-    },
-    {
-      "id": 3,
-      "title": "JVM 内存（used / max）",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "hermitix-orbit-prometheus"
-      },
-      "gridPos": {
-        "h": 6,
-        "w": 10,
-        "x": 14,
-        "y": 0
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "bytes"
-        },
-        "overrides": []
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "hermitix-orbit-prometheus"
-          },
-          "expr": "hermitixorbit_jvm_memory_bytes",
-          "legendFormat": "{{kind}}"
-        }
-      ]
-    },
-    {
-      "id": 21,
-      "title": "近 30 天新增用户（MySQL）",
-      "type": "timeseries",
-      "datasource": {
-        "type": "mysql",
-        "uid": "hermitix-orbit-db"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 8,
-        "x": 0,
-        "y": 6
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "mysql",
-            "uid": "hermitix-orbit-db"
-          },
-          "format": "time_series",
-          "rawSql": "select date(create_time) as time, count(*) as 新增用户 from sys_user where create_time >= date_sub(now(), interval 30 day) group by date(create_time) order by time"
-        }
-      ]
-    },
-    {
-      "id": 22,
-      "title": "各工作类型的用例数",
-      "type": "barchart",
-      "datasource": {
-        "type": "mysql",
-        "uid": "hermitix-orbit-db"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 8,
-        "x": 8,
-        "y": 6
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "mysql",
-            "uid": "hermitix-orbit-db"
-          },
-          "format": "table",
-          "rawSql": "select '功能' as 工作类型, count(*) as 用例数 from test_case union all select '性能', count(*) from perf_scenario union all select '自动化', count(*) from auto_script union all select '安全', count(*) from sec_case union all select '前端', count(*) from fe_case"
-        }
-      ]
-    },
-    {
-      "id": 23,
-      "title": "各工作类型的缺陷数",
-      "type": "barchart",
-      "datasource": {
-        "type": "mysql",
-        "uid": "hermitix-orbit-db"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 8,
-        "x": 16,
-        "y": 6
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "mysql",
-            "uid": "hermitix-orbit-db"
-          },
-          "format": "table",
-          "rawSql": "select work_type as 工作类型, count(*) as 缺陷数 from defect where is_deleted = 0 group by work_type"
-        }
-      ]
-    },
-    {
-      "id": 24,
-      "title": "近 30 天执行次数（按工作类型）",
-      "type": "timeseries",
-      "datasource": {
-        "type": "mysql",
-        "uid": "hermitix-orbit-db"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 12,
-        "x": 0,
-        "y": 13
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "mysql",
-            "uid": "hermitix-orbit-db"
-          },
-          "format": "time_series",
-          "rawSql": "select date(create_time) as time, work_type, count(*) as 执行次数 from perf_execution where create_time >= date_sub(now(), interval 30 day) group by date(create_time), work_type order by time"
-        }
-      ]
-    },
-    {
-      "id": 25,
-      "title": "近 30 天活跃用户（按天）",
-      "type": "timeseries",
-      "datasource": {
-        "type": "mysql",
-        "uid": "hermitix-orbit-db"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 12,
-        "x": 12,
-        "y": 13
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {
-        "legend": {
-          "displayMode": "list",
-          "placement": "bottom",
-          "showLegend": true
-        },
-        "tooltip": {
-          "mode": "multi"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "mysql",
-            "uid": "hermitix-orbit-db"
-          },
-          "format": "time_series",
-          "rawSql": "select date(create_time) as time, count(distinct username) as 活跃用户 from audit_log where create_time >= date_sub(now(), interval 30 day) group by date(create_time) order by time"
-        }
-      ]
-    },
-    {
-      "id": 26,
-      "title": "平台资源总览",
-      "type": "table",
-      "datasource": {
-        "type": "mysql",
-        "uid": "hermitix-orbit-db"
-      },
-      "gridPos": {
-        "h": 4,
-        "w": 24,
-        "x": 0,
-        "y": 0
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "short"
-        },
-        "overrides": []
-      },
-      "options": {},
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "mysql",
-            "uid": "hermitix-orbit-db"
-          },
-          "format": "table",
-          "rawSql": "select (select count(*) from sys_user) as 用户, (select count(*) from sys_project) as 项目, (select count(*) from sys_system) as 被测系统, (select count(*) from sys_project_member) as 项目成员, (select count(*) from perf_execution) as 压测执行累计, (select count(*) from defect where is_deleted = 0) as 缺陷累计"
-        }
-      ]
-    }
-  ]
-}

@@ -1,9 +1,0 @@
-[
-  {
-    "op": "replace",
-    "file": "CLAUDE.md",
-    "find": "555 项测试（Java）、30 项测试（Go 辅助脚本）**、15 条顶级 CLI 命令**（`run`",
-    "replace": "564 项测试（Java）、30 项测试（Go 辅助脚本）**、15 条顶级 CLI 命令**（`run`",
-    "expect": 1
-  }
-]

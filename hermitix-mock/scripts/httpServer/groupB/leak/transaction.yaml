@@ -1,6 +1,0 @@
-# 组 B 越界隔离测试：import 组 A 独有的 OnlyInA，应编译失败（验证组间类不可越界访问）
-method: GET
-path: /api/groupB/leak
-description: 组 B 越界访问组 A 私有类（应失败，返回 500）
-main: main.groovy
-entry: execute

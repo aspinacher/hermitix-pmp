@@ -1,9 +1,0 @@
-# ISO 20022 长度前缀 + XML 透传示例
-main: main.groovy
-entry: execute
-port: 10007
-codec:
-  type: iso20022
-  config:
-    maxBodyLength: 1048576
-    lengthFieldLength: 4

@@ -1,9 +1,0 @@
-[
-  {
-    "op": "replace",
-    "file": "src/test/java/com/bb_docs/hermitix-seed/kernel/CustomGeneratorTest.java",
-    "find": "    /** 缺 generate：ScriptLoader 直接报错（闭包位置缺参数），消息点名 generate。 */\n    @Test\n    void missingClosureFailsAtLoad(@TempDir Path dir) throws Exception {\n        Path file = writeScript(dir, \"\"\"\n                dataset(\"订单\") {\n                    rows 1\n                    field \"折后价\", type: \"custom\"\n                }\n                \"\"\");\n        RuntimeException e = assertThrows(RuntimeException.class,\n                () -> new com.bb_docs.hermitix.script.ScriptLoader().load(file));\n        assertTrue(String.valueOf(e.getMessage()).contains(\"generate\"),\n                \"应点名 generate：\" + e.getMessage());\n    }",
-    "replace": "    /**\n     * 缺 generate 闭包：静态阶段由 ScriptValidator 的 **CUS10** 拦（沙箱不报——\n     * 它只管危险载荷；缺参数是语法/配置问题）。测校验器而不是 loader：\n     * loader 对「字段没有 generate」是**合法**结构（引擎运行时才抱怨）。\n     */\n    @Test\n    void missingClosureFailsAtStaticCheck(@TempDir Path dir) throws Exception {\n        Path file = writeScript(dir, \"\"\"\n                dataset(\"订单\") {\n                    rows 1\n                    field \"折后价\", type: \"custom\"\n                }\n                \"\"\");\n        var def = new com.bb_docs.hermitix.script.ScriptLoader().load(file);\n        var issues = new com.bb_docs.hermitix.service.ScriptValidator(\n                DefaultPlugins.generators(), DefaultPlugins.sinks()).validate(def);\n        assertTrue(issues.stream().anyMatch(i -> i.code().equals(\"HERMITIX-SEED-CUS10\")),\n                \"缺 generate 闭包应报 CUS10：\" + issues);\n    }",
-    "expect": 1
-  }
-]

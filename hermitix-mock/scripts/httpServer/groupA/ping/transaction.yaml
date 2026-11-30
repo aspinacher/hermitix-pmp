@@ -1,6 +1,0 @@
-# 组 A 交易：ping，验证本组 jar 隔离
-method: GET
-path: /api/groupA/ping
-description: 组 A 隔离测试 - 加载本组 jar 的类
-main: main.groovy
-entry: execute

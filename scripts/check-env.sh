@@ -55,33 +55,20 @@ else
   fi
 fi
 
-# ---- Maven wrapper ----
-if [ -f "hermitix-orbit/mvnw" ]; then
-  pass "mvnw" "hermitix-orbit/mvnw 存在"
-else
-  fail "mvnw" "hermitix-orbit/mvnw 缺失"
-fi
-
-# ---- Maven 分发缓存 ----
-wrapper_props="hermitix-orbit/.mvn/wrapper/maven-wrapper.properties"
-if [ -f "$wrapper_props" ]; then
-  dist_url="$(grep -oE 'https?://[^ ]*' "$wrapper_props" | head -n 1)"
-  dist_name="$(basename "${dist_url:-unknown}" | sed -E 's/-bin$//; s/\.zip$//')"
-  found=""
-  for d in "$HOME"/.m2/wrapper/dists/*/; do
-    [ -d "$d" ] || continue
-    if [ -n "$dist_name" ] && ls -d "$d"*"$dist_name"* >/dev/null 2>&1; then found="$d"; break; fi
-    # 兜底：目录里已有解压出的 maven 发行版
-    if ls -d "$d"/*/bin/mvn >/dev/null 2>&1; then found="$d"; break; fi
-  done
-  if [ -n "$found" ]; then
-    pass "maven-dist" "已缓存: $found"
+# ---- 当前需求与原型资产 ----
+for required in \
+  "docs/README.md" \
+  "product/prototypes/tools/manifest.py" \
+  "product/prototypes/tools/build.py" \
+  "product/prototypes/tools/verify_output.py" \
+  "tools/doclint/dgate.py"
+do
+  if [ -f "$required" ]; then
+    pass "asset" "$required 存在"
   else
-    fail "maven-dist" "未在 ~/.m2/wrapper/dists 缓存 $dist_name（首次构建需联网）"
+    fail "asset" "$required 缺失"
   fi
-else
-  fail "maven-dist" "缺少 $wrapper_props"
-fi
+done
 
 # ---- Node ----
 if command -v node >/dev/null 2>&1; then
@@ -103,27 +90,8 @@ else
   fail "pnpm" "pnpm 不在 PATH（前端依赖用 pnpm 安装）"
 fi
 
-# ---- 前端锁文件一致性 ----
-FE="hermitix-orbit/app/frontend"
-if [ -f "$FE/pnpm-lock.yaml" ]; then
-  if [ -f "$FE/package-lock.json" ]; then
-    info "frontend-lock" "同时存在 pnpm-lock.yaml 与 package-lock.json（历史遗留；CI 只用 pnpm）"
-  fi
-  pass "pnpm-lock" "$FE/pnpm-lock.yaml 存在"
-else
-  fail "pnpm-lock" "$FE/pnpm-lock.yaml 缺失"
-fi
-
-# ---- 前端 node_modules ----
-if [ -d "$FE/node_modules" ]; then
-  if [ -d "$FE/node_modules/.pnpm" ]; then
-    pass "node_modules" "已就绪（pnpm 布局）"
-  else
-    info "node_modules" "已存在但非 pnpm 布局，请跑 pnpm install --frozen-lockfile"
-  fi
-else
-  fail "node_modules" "$FE/node_modules 缺失，请跑 pnpm install --frozen-lockfile"
-fi
+# 新工程尚未建立，不检查已删除的旧锁文件或 node_modules。
+# 新前端落地后必须增加新锁文件、类型检查、测试和构建检查。
 
 # ---- Rust ----
 if command -v cargo >/dev/null 2>&1; then

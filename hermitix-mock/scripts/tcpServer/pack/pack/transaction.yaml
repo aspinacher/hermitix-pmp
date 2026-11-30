@@ -1,9 +1,0 @@
-# TCP 交易：按 cmdId=100 路由
-main: main.groovy
-entry: execute
-cmdId: 100
-port: 10001
-codec:
-  type: fixed-header
-  config:
-    maxBodyLength: 1048576

@@ -1,8 +1,0 @@
-{
-  "_comment": "页面包契约（S-291 P0）：每路由的渲染形状与期望选择器。UI 改版=改这里；引擎 openPage 按契约分发，测试代码本体不动。_default 为表格页兜底。",
-  "_default": { "shape": "table", "expect": ".ant-table, .ant-empty" },
-  "/ops/actions": { "shape": "cards", "expect": ".ant-card.action-card, .ant-empty" },
-  "/ops/deploy-config": { "shape": "config", "expect": ".ant-card" },
-  "/defects/stats": { "shape": "cards", "expect": ".ant-card" },
-  "/cases": { "shape": "workspace", "expect": ".ant-table, .ant-empty", "guide": "请先选择一个项目" }
-}

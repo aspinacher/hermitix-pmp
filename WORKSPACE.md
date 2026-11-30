@@ -1,24 +1,27 @@
 # hermitix-pmp 工作区（monorepo）
 
-> 本仓库自 2026-11-20 起为 **monorepo**：当前四项目按目录结构整体入库（hermitix-orbit / hermitix-mock / hermitix-seed / hermitix-load + docs/）。
-> 各项目自身的 .gitignore 继续在子目录内生效（构建产物 / 运行数据不入库）。
+> 当前分支 `rewrite/from-scratch` 处于从零重构阶段。平台本体、压测、挡板、造数仍是需求中的四类业务能力，但旧工程目录和旧实现已移除，不能把业务边界等同于现成代码。
 
-## 四项目一览
+## 当前目录
 
-| 目录 | 说明 | 历史归档 |
-|---|---|---|
-| hermitix-orbit | 平台本体（Java 25 内核 + 15 业务插件（17 目录，rbac/policy 内嵌）+ 前端 + Go 工具链） | D:/workspace/git-archive/hermitix-orbit.git + https://gitee.com/aspinacher/hermitix.git |
-| hermitix-mock | 挡板服务 | D:/workspace/git-archive/hermitix-mock.git（原远程 hermitsim.git 不可达） |
-| hermitix-seed | seed 服务 | D:/workspace/git-archive/hermitix-seed.git + https://gitee.com/aspinacher/hermitgen.git |
-| hermitix-load | 压测引擎 | D:/workspace/git-archive/hermitix-load.git + https://gitee.com/aspinacher/hermitron.git |
+| 目录 | 说明 |
+|---|---|
+| `docs/` | 六册需求与规制树，唯一规格来源 |
+| `product/prototypes/` | 120 物理页原型及生成、校验工具 |
+| `product/design-docs/` | 功能点与页面需求摘要 |
+| `tools/doclint/` | 文档门禁工具 |
+| `.github/workflows/` | 过渡期 CI，仅执行现存资产门禁 |
 
-## 同步周期
+新工程目录、构建入口和运行方式须在需求驱动的垂直切片基线确定后创建并实测；不得恢复已删除的旧工程命令。
 
-1. **波次 checkpoint**：每波全量验证绿后 push 本仓库；
-2. **每日兜底**：计划任务每天 22:30 推送未推送提交（禁 force）；
-3. 原各项目独立远程仅作历史归档，不再日常推送（如需继续用某项目仓，从归档恢复或 subtree 拆分）。
+## 备份与恢复
 
-## 版本管理口径（2026-11-19 用户定）
+- 完整 Git 备份：`backup/pre-rewrite-20261130-0544`，提交 `c3ff77e8d00e99e87ecbe55832ba6930f5f5ba35`。
+- 独立源码快照与全量 SHA-256 清单位于 `D:/WorkBuddy/spaces/2026_11_24_23-39-41/hermitix-pmp-pre-rewrite-20261130-0544` 及同名旁置文件。
+- 本地配置、运行数据、日志和输出另有 `hermitix-pmp-pre-rewrite-20261130-0544-ignored-safeguard` 本机保护快照，不上传远程。
 
-- 只进**源码和文档**；构建产物 / 运行数据 / 大文件（>100MB）一律 .gitignore 前置排除；
-- 各子目录的 .gitignore 继续生效（如 orbit: tools/bin, target, var）。
+## 版本管理口径
+
+- 只提交新源码、必要配置和需求文档；构建产物、依赖、运行数据、密钥、缓存与大文件不入库。
+- 每波变更必须有真实验证证据，按逻辑边界提交并及时推送，禁止强制推送。
+- 根 `docs/` 与原型属于保留面；历史归档只读，不得作为新代码实现来源。

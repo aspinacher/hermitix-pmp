@@ -1,9 +1,0 @@
-[
-  {
-    "op": "replace",
-    "file": "src/test/java/com/bb_docs/hermitix-seed/kernel/CustomGeneratorTest.java",
-    "find": "import com.bb_docs.hermitix.plugin.builtin.CustomGenerator;\nimport com.bb_docs.hermitix.spi.GenContext;",
-    "replace": "import com.bb_docs.hermitix.plugin.builtin.CustomGenerator;\nimport com.bb_docs.hermitix.service.DefaultPlugins;\nimport com.bb_docs.hermitix.spi.GenContext;",
-    "expect": 1
-  }
-]

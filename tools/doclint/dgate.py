@@ -11,8 +11,7 @@ from pathlib import Path
 # 仓库根 = tools/doclint/dgate.py -> tools/doclint -> tools -> <repo>
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DOCS = REPO_ROOT / 'docs'
-EXTRA = ['README.md', 'WORKSPACE.md', 'hermitix-orbit/README.md', 'hermitix-load/README.md',
-         'hermitix-mock/README.md', 'hermitix-seed/README.md']
+EXTRA = ['README.md', 'WORKSPACE.md']
 # 非仓库内引用的目录前缀：文档把它当「过程档案出处」引用（文件名指称），不做存在性校验。
 # .task-memory 是 git 忽略的机器本地目录，CI 上根本不存在；若纳入校验，CI 必然全量误报断链。
 NON_REPO_REF_PREFIXES = ('.task-memory/',)

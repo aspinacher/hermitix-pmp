@@ -1,5 +1,0 @@
-# MQ 交易：转账结果通知（发布订阅场景）
-# 客户端 SEND 到该 destination，挡板执行脚本并将应答投递给订阅者
-main: main.groovy
-entry: execute
-destination: /queue/transfer.notify

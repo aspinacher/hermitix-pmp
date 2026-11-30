@@ -1,7 +1,0 @@
-# 交易配置：请求头测试
-# 对应路由：GET /api/headers
-method: GET
-path: /api/headers
-description: 获取请求头信息
-main: main.groovy
-entry: execute

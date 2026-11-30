@@ -1,5 +1,0 @@
-hermitix:
-  mqttServer:
-    port: 1883
-    bossThreads: 1
-    workerThreads: 2

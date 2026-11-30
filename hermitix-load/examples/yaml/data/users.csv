@@ -1,7 +1,0 @@
-# 多列测试数据：用户名,密码,渠道
-# 首行是表头，按下述规则剔除（用户名列非数字，而其它列含数字时可识别；
-# 这里纯文本故作为真实数据保留——所以本文件不写表头，避免歧义）
-alice,pwd-alice,app
-bob,pwd-bob,web
-carol,pwd-carol,h5
-dave,pwd-dave,app

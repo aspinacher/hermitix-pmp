@@ -1,7 +1,0 @@
-{
-  "_comment": "引擎目录自备清单（S-285：目录零预置，e2e 场景头引用的引擎在这里声明；S-291 P2：加引擎=改本文件）。capabilities=高级配置能力块显隐（S-108）。",
-  "engines": [
-    { "code": "jmeter", "name": "JMeter", "scriptFormat": "jmx", "language": "xml", "extension": "jmx", "unitName": "线程组", "capabilities": "listeners,engineVersion,sink,hosts,variables" },
-    { "code": "k6", "name": "k6", "scriptFormat": "k6", "language": "javascript", "extension": "js", "unitName": "executor", "capabilities": "listeners,engineVersion,sink,hosts,variables" }
-  ]
-}

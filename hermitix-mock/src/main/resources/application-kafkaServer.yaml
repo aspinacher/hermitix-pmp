@@ -1,5 +1,0 @@
-hermitix:
-  kafkaServer:
-    port: 19092
-    bossThreads: 1
-    workerThreads: 2
