@@ -1,7 +1,6 @@
 name: CI
 
-# 从零重构过渡期：只执行仍存在的需求文档与原型门禁。
-# 新工程就绪后必须新增新代码的 lint、类型、测试与构建门禁，不恢复旧工程任务。
+# 当前只校验新评审交付物与保留原型；新工程就绪后新增真实代码门禁。
 on:
   push:
     branches: [main, rewrite/from-scratch]
@@ -13,16 +12,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  doclint:
-    name: 文档门禁
+  deliverables:
+    name: 评审交付物门禁
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: 文档门禁（tools/doclint/dgate.py）
-        run: python tools/doclint/dgate.py
+      - name: 校验三件交付物
+        run: python tools/doclint/delivery_gate.py
 
   prototype:
     name: 原型生成与验收
