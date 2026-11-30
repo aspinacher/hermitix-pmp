@@ -54,7 +54,7 @@ def main():
         errors.append(f"requirement counts mismatch: {counts}")
 
     plan = texts.get("实施计划-v1.md", "")
-    task_pattern = r"^\| ((?:BASE|AUTH|CORE|MGMT|QA|PERF|EXEC|MOCK|SEED|DATA|REL|KNOW|OPS|OPT)-\d{2}) \|"
+    task_pattern = r"^\| ((?:BASE|AUTH|CORE|MGMT|QA|PERF|EXEC|MOCK|SEED|DATA|REL|KNOW|OPS|OPT)-\d{2}) \|.*\| P[012] \| [^|]+ \|$"
     tasks = re.findall(task_pattern, plan, re.M)
     if len(tasks) != 40 or len(set(tasks)) != 40:
         errors.append(f"task count/uniqueness mismatch: total={len(tasks)} unique={len(set(tasks))}")
