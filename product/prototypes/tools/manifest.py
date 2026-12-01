@@ -3,8 +3,8 @@
 现行权威＝docs/需求文档-v1.md（FR-M01～M28）与 docs/解决方案-v1.md；页面/路由/序号转录自
 19 域册 §五 页面清单（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼，禁引为现行规格）。
 fp 锚点挂 FP 勾稽编号，经 FR 定义括注映射现行 FR（如 H2→FR-M13、G6★→FR-M09）；
-横切新增 FR 无 FP 挂点（FR-M24→m10-11-precision、FR-M27→m01-20-portfolio、FR-M28→m01-21-approvals，
-2026-12-01 补建后 28 条 FR 全部有页面承载）。
+横切新增 FR 无 FP 挂点（FR-M24→m10-11-precision、FR-M27→m01-20-portfolio、FR-M28→m01-21-approvals、
+FR-M29→m02-04-policy/m02-05-policy-violations，2026-12-01 补建后 29 条 FR 全部有页面承载）。
 
 P(file, title, route, dom, seq, share, rep, space, kind, aaa, fp, note)
   file  物理页文件名（mNN-KK-slug）；share 非空＝共页挂注行（不建文件，指向物理页）
@@ -85,9 +85,9 @@ PAGES = [
       note="123→目标权限点全量目录（按模块命名空间分组），只读＋检索"),
     P("m02-03-my-permissions", "我的权限", "/settings/my-permissions", D02, 3, kind="form", fp="B3",
       aaa="开—本人/链", note="当前账号生效权限自证视图；数据面＝M01 u_self_permission_read"),
-    P("m02-04-policy", "策略配置", "/settings/policy", D02, 4, kind="form", fp="待挂 FP",
+    P("m02-04-policy", "策略配置", "/settings/policy", D02, 4, kind="form", fp="FR-M29（横切新增）",
       note="策略档/规则 CRUD（pm_policy_*）"),
-    P("m02-05-policy-violations", "违例留痕", "/settings/policy/violations", D02, 5, fp="待挂 FP",
+    P("m02-05-policy-violations", "违例留痕", "/settings/policy/violations", D02, 5, fp="FR-M29（横切新增）",
       note="违例记录查询"),
     P("m02-06-audit-share", "审计日志", "/settings/audit", D02, 6, share="m03-01-audit", fp="B9（共页挂注）",
       note="M02/M03 共页：域册双列实数，物理页归 M03 建图"),

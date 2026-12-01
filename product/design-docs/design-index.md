@@ -4,7 +4,7 @@
 
 > 口径：页面清单逐域实数相加 **126 行** − 跨域共页 **5 行**（M02/M03 审计日志 1；M14/M15 共 4）＝ **121 个物理页**。
 
-> FP 勾稽：待挂 FP 2 页（策略配置、违例留痕；见 requirements-summary.md §6，待产品/甲方裁决）。
+> FP 勾稽：全部物理页均有 FP 锚点或归口登记，无待挂缺口。
 
 
 ## 逐页规格（126 行照录）
@@ -35,8 +35,8 @@
 | 22 | m02-01-roles.html | 角色管理 | /settings/roles | M02 权限与策略 | 1 | list | B2 | 开/403/链 mock（默认） |  |  | 角色 CRUD＋权限点分配（动作×范围；合并原 ProjectRoleRoutes＋rbac） |
 | 23 | m02-02-permissions.html | 权限点目录 | /settings/permissions | M02 权限与策略 | 2 | custom | B3 | 开/403/链 mock（默认） | ★ |  | 权限点目录：全量只读＋检索（按模块命名空间分组；目录真源归一） |
 | 24 | m02-03-my-permissions.html | 我的权限 | /settings/my-permissions | M02 权限与策略 | 3 | form | B3 | 开—本人/链 |  |  | 我的权限自证视图：当前账号生效权限与目录一致 |
-| 25 | m02-04-policy.html | 策略配置 | /settings/policy | M02 权限与策略 | 4 | form | 待挂 FP | 开/403/链 mock（默认） |  |  | 策略档/规则 CRUD（pm_policy_*：时间窗口/IP 段/频次限制） |
-| 26 | m02-05-policy-violations.html | 违例留痕 | /settings/policy/violations | M02 权限与策略 | 5 | list | 待挂 FP | 开/403/链 mock（默认） |  |  | 违例留痕查询（策略命中记录） |
+| 25 | m02-04-policy.html | 策略配置 | /settings/policy | M02 权限与策略 | 4 | form | FR-M29（横切新增） | 开/403/链 mock（默认） |  |  | 策略档/规则 CRUD（pm_policy_*：时间窗口/IP 段/频次限制；FR-M29 横切新增） |
+| 26 | m02-05-policy-violations.html | 违例留痕 | /settings/policy/violations | M02 权限与策略 | 5 | list | FR-M29（横切新增） | 开/403/链 mock（默认） |  |  | 违例留痕查询（策略命中记录；FR-M29 横切新增） |
 | 27 | （共页）　↳m03-01-audit | 审计日志 | /settings/audit | M02 权限与策略 | 6 | list | B9（共页挂注） | 开/403/链 mock（默认） |  | 共页 | M02/M03 共页：域册双列实数，物理页归 M03 建图 |
 | 28 | m03-01-audit.html | 审计日志 | /settings/audit | M03 审计 | 1 | monitor | B9 | 开/403/链 mock（默认） | ★ |  | 审计日志：请求级留痕（username/module/action/uri/ip/success/duration）查询＋导出 |
 | 29 | m06-01-charter.html | 立项单 | /charter | M06 需求与设计 | 1 | form | C1 | 开/403 仅立项角色/链 |  |  | 立项单：表单＋状态机（草稿→已激活）；激活后可挂需求 |
@@ -142,7 +142,7 @@
 
 - 页面清单行数：126（含共页挂注 5）｜物理页：121｜代表页：24
 - 版式分布：custom 19、form 34、detail 21、list 42、monitor 4、timeline 1
-- FP 状态：显式锚点 111 ｜ 聚合/衍生归口 8 ｜ 待挂 FP 2（待裁决）
+- FP 状态：显式锚点 113 ｜ 聚合/衍生归口 8 ｜ 待挂 FP 0（待裁决）
 - 待建候选页：无
 
 本索引随 build.py 重新生成；源事实 authority＝docs/需求文档-v1.md（FR-M01～M28）＋docs/解决方案-v1.md；页面/路由/序号转录自 19 域册 §五 页面清单（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼）。

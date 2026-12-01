@@ -127,13 +127,13 @@ EXTRA = {
                 ("权限真源", "source", ["M02 权限点目录（单一真源）"]), ("自证时间", "verified", "dt_recent")],
         actions=["刷新自证", "导出"], banner="数据面＝M01 u_self_permission_read（页归 M02、端点在 M01）"),
     "m02-04-policy": dict(
-        purpose="策略档/规则 CRUD（pm_policy_*：时间窗口/IP 段/频次限制）",
+        purpose="策略档/规则 CRUD（pm_policy_*：时间窗口/IP 段/频次限制；FR-M29 横切新增）",
         fields=[("策略档名称", "name", ["工作时间窗口", "办公网 IP 段", "登录频次限制"]), ("规则类型", "type", ["时间窗口", "IP 段", "频次限制", "角色排除"]),
                 ("作用范围", "scope", ["全局", "项目", "模块"]), ("效果", "effect", ["允许", "拒绝", "二次认证"]),
                 ("状态", "status", "status_generic"), ("更新时间", "updated", "dt_recent")],
         actions=["新建策略", "编辑", "启用/停用"]),
     "m02-05-policy-violations": dict(
-        purpose="违例留痕查询（策略命中记录）",
+        purpose="违例留痕查询（策略命中记录；FR-M29 横切新增）",
         cols=[("记录编号", "no", "id_res", 130), ("策略档", "policy", ["工作时间窗口", "办公网 IP 段", "登录频次限制"], 160),
               ("主体", "subject", "user", 100), ("动作", "action", "http", 90, "center"),
               ("命中规则", "rule", ["23:00 后访问拒绝", "非办公网 IP", "5 分钟内 6 次登录"], 260), ("时间", "time", "dt_recent", 160)],
