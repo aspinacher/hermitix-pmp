@@ -1,11 +1,11 @@
 # -*- coding: utf-8 -*-
 """verify_output.py —— 产后验收（build.py 落盘后运行）。
 证明产物可用，而非仅存在：
-  1) 118 个物理页文件＋index.html＋assets/pages-index.js＋design-index.md 齐备；
+  1) 119 个物理页文件＋index.html＋assets/pages-index.js＋design-index.md 齐备；
   2) 每页内部链接全部可解析（pages/ 内相对 href/src）；
   3) 无外网资源依赖（属性中的 http(s) 引用＝0，离线可开）；
   4) 每页含壳要件（app.css/app.js/demo 四态/page-foot 元数据）；
-  5) pages-index.js 条目数＝118；design-index.md 行数＝123。
+  5) pages-index.js 条目数＝119；design-index.md 行数＝124。
 用法：python tools/verify_output.py
 """
 import os
@@ -25,8 +25,8 @@ errs = []
 
 def main():
     files = sorted(f for f in os.listdir(PAGES) if f.endswith(".html"))
-    if len(files) != 118:
-        errs.append("pages/ 文件数 %d != 118" % len(files))
+    if len(files) != 119:
+        errs.append("pages/ 文件数 %d != 119" % len(files))
     if set(files) != set(f + ".html" for f in PHYS):
         errs.append("pages/ 文件名与 manifest 物理页不一致")
     for req in ("index.html", "assets/pages-index.js", "assets/app.css", "assets/app.js"):
@@ -66,19 +66,19 @@ def main():
     pij = os.path.join(ROOT, "assets", "pages-index.js")
     if os.path.exists(pij):
         n = len(re.findall(r'\{"f":"', open(pij, encoding="utf-8").read()))
-        if n != 118:
-            errs.append("pages-index.js 条目 %d != 118" % n)
+        if n != 119:
+            errs.append("pages-index.js 条目 %d != 119" % n)
     if os.path.exists(di):
         rows = len(re.findall(r"^\| \d+ \|", open(di, encoding="utf-8").read(), re.M))
-        if rows != 123:
-            errs.append("design-index.md 数据行 %d != 123" % rows)
+        if rows != 124:
+            errs.append("design-index.md 数据行 %d != 124" % rows)
     if errs:
         print("验收失败 %d 项：" % len(errs))
         for e in errs[:40]:
             print("  - " + e)
         sys.exit(1)
-    print("产后验收 PASS：pages/ 118/118；死链 0；外网依赖 0；壳要件齐备；"
-          "pages-index.js 118 条；design-index.md 123 行。")
+    print("产后验收 PASS：pages/ 119/119；死链 0；外网依赖 0；壳要件齐备；"
+          "pages-index.js 119 条；design-index.md 124 行。")
 
 
 if __name__ == "__main__":

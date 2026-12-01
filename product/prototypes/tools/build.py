@@ -2,14 +2,14 @@
 """build.py —— 原型生成器（单一出口）。
 合并 manifest.py（123 行页面清单）＋spec_f1..f6.py（EXTRA 设计载荷）
 ＋ tools/bodies/*.html（custom 页 body 片段），产出：
-  pages/<file>.html ×118（物理页）
+  pages/<file>.html ×119（物理页）
   index.html（门户）
   assets/pages-index.js（全局检索索引）
   ../design-docs/design-index.md（全量索引＋逐页规格）
 用法：
   python tools/build.py            # 生成（先校验后落盘）
   python tools/build.py --check    # 只校验＋试渲染，不写文件
-校验：EXTRA 全覆盖 118、custom body 齐备、links 目标存在、试渲染无异常。
+校验：EXTRA 全覆盖 119、custom body 齐备、links 目标存在、试渲染无异常。
 """
 import os
 import re
@@ -115,7 +115,7 @@ def main():
         for e in errs:
             print("  - " + e)
         sys.exit(1)
-    print("校验通过：118/118 物理页 EXTRA 全覆盖、links 可解析、试渲染无异常。")
+    print("校验通过：119/119 物理页 EXTRA 全覆盖、links 可解析、试渲染无异常。")
     if "--check" in sys.argv:
         print("--check 模式：不写文件。")
         return

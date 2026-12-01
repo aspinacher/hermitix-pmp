@@ -5,7 +5,7 @@
 | 文档版本 | v1.0 |
 | 编制日期 | 2026-12-01 |
 | 适用范围 | 原型与前端实现的全部页面；与需求文档 §2.1 组织分层、解决方案 §3.5 前端信息架构配套 |
-| 状态 | 随三件套 v1.2（2026-12-01）落盘；原型 118/118 验收通过 |
+| 状态 | 随三件套 v1.2（2026-12-01）落盘；原型 119/119 验收通过（2026-12-01 增补 m10-11-precision：FR-M24 精准测试） |
 
 ## 1. 双层壳组织
 
@@ -43,10 +43,10 @@
 ## 5. 通用壳要件
 
 - 每页含 `assets/app.css`、`assets/app.js`、`<title>`、`data-demo-state` 四态（空态/少量/满载/异常）、`page-foot` 元数据（原型验收由 `tools/verify_output.py` 强制）。
-- 页面文件数＝118（2026-12-01 移除 m14-05-engines 与 m17-08-diag-cases 两页：前者并入制品视图、后者需求未支撑「诊断用例」对象；`m04-01-channels` 通知渠道与 `m14-03` 机器通道均有 FR 支撑，保留）。
+- 页面文件数＝119（2026-12-01 移除 m14-05-engines 与 m17-08-diag-cases 两页：前者并入制品视图、后者需求未支撑「诊断用例」对象；2026-12-01 增补 m10-11-precision 承载 FR-M24 精准测试；`m04-01-channels` 通知渠道与 `m14-03` 机器通道均有 FR 支撑，保留）。
 - 禁则：不使用外网资源依赖；不把静态原型、mock 数据当作真实业务验收（需求 §2.3 非目标第 5 条）。
 
 ## 6. 与门禁的对应
 
-- 生成：`python product/prototypes/tools/build.py`；验收：`python product/prototypes/tools/verify_output.py`（期望 118/118、pages-index 118 条、design-index 123 行）。
+- 生成：`python product/prototypes/tools/build.py`；验收：`python product/prototypes/tools/verify_output.py`（期望 119/119、pages-index 119 条、design-index 124 行）。
 - `design-docs/design-index.md` 由 build 自动生成，不手改。

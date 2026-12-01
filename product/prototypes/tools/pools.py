@@ -50,6 +50,12 @@ T_MILESTONE = ["需求基线确认", "设计评审通过", "测试准入", "性�
 T_STAKE = ["甲方项目经理-王建国", "技术负责人-刘敏", "业务方-陈晨", "运维接口人-李锋", "质量接口人-周琳", "安全合规-赵婧"]
 T_CHANGE = ["结算规则调整变更", "数据库扩容变更", "网关域名切换变更", "缓存策略调整变更", "定时任务窗口变更"]
 T_RISK = ["第三方接口交付延迟", "压测环境资源不足", "核心开发人员变动", "需求范围蔓延风险", "验收环境造数准备不足"]
+T_SLI = ["支付成功率≥99.9%", "P99 延迟≤200ms", "错误率≤0.1%", "吞吐≥800TPS", "对账差异笔数=0"]
+T_VERIFY = ["成功率跌破阈值即演练失败", "延迟劣化超 20% 触发回滚", "错误率突增自动熔断验证", "指标恢复窗口内视为验证通过"]
+T_RADIUS = ["单 Pod", "单服务", "单可用区", "单集群", "单 Region"]
+T_ABORT = ["成功率跌破阈值自动中止", "演练窗口到期强制回滚", "爆炸半径越界即中止", "人工一键中止回滚"]
+T_TRIGGER = ["手动执行", "定时每晚", "定时每周", "事件触发", "手动＋事件"]
+T_FLAKY = ["稳定", "观察中", "连续失败", "已隔离"]
 T_NOTE = ["联调注意幂等键", "回滚先摘流量", "对账以流水号为准", "压测前关监控告警", "证书 12 月过期"]
 T_INTERP = ["python3.11", "node-18", "openjdk-17", "jmeter-5.6", "shell-core"]
 T_DEVTYPE = ["物理机", "虚拟机", "容器 Pod", "K8s 节点", "网络设备", "存储设备"]
@@ -95,6 +101,8 @@ POOLS = {
     "t_tpl": T_TPL, "t_spec": T_SPEC, "t_cat": T_CAT, "t_milestone": T_MILESTONE,
     "t_stake": T_STAKE, "t_change": T_CHANGE, "t_risk": T_RISK, "t_note": T_NOTE,
     "t_interp": T_INTERP, "t_devtype": T_DEVTYPE,
+    "t_sli": T_SLI, "t_verify": T_VERIFY, "t_radius": T_RADIUS, "t_abort": T_ABORT,
+    "t_trigger": T_TRIGGER, "t_flaky": T_FLAKY,
     "id_req": ("id", "REQ", 1042), "id_def": ("id", "DEF", 2087), "id_case": ("id", "CASE", 3301),
     "id_scn": ("id", "SCN", 5502), "id_dat": ("id", "DAT", 6603), "id_doc": ("id", "DOC", 7701),
     "id_know": ("id", "KNW", 8801), "id_rpt": ("id", "RPT", 9901), "id_nod": ("id", "NOD", 1102),

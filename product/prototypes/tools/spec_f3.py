@@ -120,18 +120,21 @@ EXTRA = {
         n=8,
     ),
     "m10-06-spec-automation": dict(
-        purpose="自动化规格 tab：框架/仓库路径/入口表单＋脚本上传（file_key），execution_kind 机器规格后端裁定。",
+        purpose="自动化规格 tab：框架/仓库路径/入口表单＋脚本上传（file_key），execution_kind 机器规格后端裁定；触发方式（手动/定时/事件）与 flaky 识别隔离、重试策略留痕（FR-M21）。",
         tabs=["自动化配置", "脚本附件"],
         cols=[
             ("用例编号", "caseNo", "id_case", 110, "center"),
             ("规格名称", "specName", "t_spec", None, "left"),
             ("框架", "framework", "t_engine", 120, "center"),
+            ("触发方式", "trigger", "t_trigger", 110, "center"),
+            ("flaky 状态", "flaky", "t_flaky", 110, "center"),
+            ("重试上限", "retry", "num_cnt", 100, "center"),
             ("仓库路径", "repoPath", "t_doc", None, "left"),
             ("入口", "entry", "t_pipe", 110, "center"),
             ("机器规格", "execKind", "t_engine", 100, "center"),
         ],
-        actions=["保存配置", "上传脚本", "移出脚本"],
-        banner="execution_kind 唯一机器规格由后端裁定；同 kind 二次提交 upsert（UI 提示「已存在将更新」）",
+        actions=["保存配置", "上传脚本", "移出脚本", "标记 flaky 隔离", "配置重试策略"],
+        banner="execution_kind 唯一机器规格由后端裁定；同 kind 二次提交 upsert（UI 提示「已存在将更新」）；连续失败用例可标记隔离，重试策略可配置且留痕",
         n=8,
     ),
     "m10-07-spec-frontend": dict(
@@ -149,7 +152,7 @@ EXTRA = {
         n=8,
     ),
     "m10-08-spec-security": dict(
-        purpose="安全规格 tab：风险等级/检查项/依据标准，合并自 spec-security 插件页。",
+        purpose="安全规格 tab：风险等级/检查项/依据标准，合并自 spec-security 插件页；执行证据附件管理与结果可追溯（FR-M23）。",
         tabs=["安全检查项", "依据标准"],
         cols=[
             ("用例编号", "caseNo", "id_case", 110, "center"),
@@ -157,9 +160,11 @@ EXTRA = {
             ("风险等级", "riskLevel", "severity", 100, "center"),
             ("依据标准", "standard", "t_doc", None, "left"),
             ("核查结果", "result", "status_case", 100, "center"),
+            ("证据附件", "evidence", "num_cnt", 100, "center"),
         ],
-        actions=["保存配置", "导出核查报告"],
+        actions=["保存配置", "上传证据", "导出核查报告"],
         filters=["风险等级", "核查结果"],
+        banner="核查结果须挂证据附件方可留痕；导出核查报告含证据清单，无证据不合规",
         n=8,
     ),
     "m10-09-specs-overview": dict(
@@ -189,6 +194,24 @@ EXTRA = {
         actions=["下载模板", "开始导入", "导出结果"],
         banner="导入失败行将以失败行报告形式输出，可修正后重导",
         n=8,
+    ),
+    "m10-11-precision": dict(
+        purpose="精准测试覆盖映射（FR-M24 横切新增）：用例↔代码覆盖双向映射，按变更影响向各执行域推荐最小用例集并记录采纳结果；无映射数据不生成推荐。",
+        tabs=["覆盖映射", "推荐最小集"],
+        cols=[
+            ("用例编号", "caseNo", "id_case", 110, "center"),
+            ("用例名称", "caseName", "t_case", None, "left"),
+            ("覆盖模块", "module", "module", 130, "left"),
+            ("覆盖基线", "baseline", "t_doc", None, "left"),
+            ("关联变更", "changeRef", "t_change", None, "left"),
+            ("推荐用例数", "recCount", "num_cnt", 100, "center"),
+            ("采纳结果", "adopted", "status_case", 100, "center"),
+        ],
+        actions=["生成推荐集", "标记采纳", "标记驳回", "查看推荐理由"],
+        filters=["关联变更", "采纳结果"],
+        links=[("用例池", "m10-01-cases"), ("关联层", "m19-01-trace")],
+        banner="fail-closed：无映射数据不生成推荐；推荐理由可展开（可解释），漏测可归因；不虚构推荐",
+        n=10,
     ),
 
     # ================= M11 缺陷（7） =================
