@@ -1,6 +1,5 @@
 name: CI
 
-# 当前只校验新评审交付物与保留原型；新工程就绪后新增真实代码门禁。
 on:
   push:
     branches: [main, rewrite/from-scratch]
@@ -10,6 +9,12 @@ on:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  HERMITIX_TMP_DIR: ${{ github.workspace }}/.tmp
+  MAVEN_USER_HOME: ${{ github.workspace }}/.tmp/maven
+  MAVEN_OPTS: -Djava.io.tmpdir=${{ github.workspace }}/.tmp/java
+  npm_config_cache: ${{ github.workspace }}/.tmp/npm
 
 jobs:
   deliverables:
@@ -38,3 +43,43 @@ jobs:
         run: python tools/build.py
       - name: 校验原型
         run: python tools/verify_output.py
+
+  backend:
+    name: Java 25 测试、依赖锁与构建
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hermitix-orbit
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - name: 初始化显式临时目录
+        run: mkdir -p "$HERMITIX_TMP_DIR/java" "$HERMITIX_TMP_DIR/maven/repository"
+      - name: 校验依赖锁、测试并打包
+        run: ./mvnw -Dmaven.repo.local="$HERMITIX_TMP_DIR/maven/repository" clean verify --no-transfer-progress
+
+  frontend:
+    name: React 测试、类型检查与构建
+    runs-on: ubuntu-latest
+    env:
+      TMP: ${{ github.workspace }}/.tmp
+      TEMP: ${{ github.workspace }}/.tmp
+      TMPDIR: ${{ github.workspace }}/.tmp
+      NODE_COMPILE_CACHE: ${{ github.workspace }}/.tmp/node-compile-cache
+    defaults:
+      run:
+        working-directory: hermitix-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 初始化显式临时目录
+        run: mkdir -p "$HERMITIX_TMP_DIR/npm" "$NODE_COMPILE_CACHE"
+      - name: 按锁文件安装依赖
+        run: npm ci --no-audit --no-fund
+      - name: 类型检查、测试与生产构建
+        run: npm run verify

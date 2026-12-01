@@ -1,0 +1,49 @@
+:root {
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #17233d;
+  background: #f3f6fb;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+.workspace {
+  width: min(880px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 72px 0;
+}
+
+.intro {
+  margin-bottom: 28px;
+}
+
+.intro h1 {
+  margin: 16px 0 8px;
+  font-size: clamp(36px, 8vw, 64px);
+  letter-spacing: -0.04em;
+}
+
+.intro p {
+  max-width: 680px;
+  color: #58657a;
+  font-size: 17px;
+  line-height: 1.8;
+}
+
+.baseline {
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .workspace {
+    padding: 40px 0;
+  }
+}

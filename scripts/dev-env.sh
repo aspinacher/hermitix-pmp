@@ -1,101 +1,92 @@
 #!/usr/bin/env bash
-# hermitix-pmp 本地开发环境自举（bash / Git Bash / WSL）
-#
-# 用法：
-#   source scripts/dev-env.sh          # 在当前 shell 里生效（导出 JAVA_HOME / PATH）
-#   bash scripts/dev-env.sh             # 只打印解析结果，不污染父 shell
-#
-# JDK 25 解析优先级：
-#   1) HERMITIX_JDK_HOME 环境变量（显式覆盖）
-#   2) ~/.jdks/jdk-25* （本机 Temurin 25 默认位置）
-#   3) JAVA_HOME 已经是 25 时沿用
-#   4) 兜底：从 PATH 里的 java 反查其安装目录，且版本号为 25
+# Load an isolated Java 25 / Maven / Node development environment.
+# Usage: source scripts/dev-env.sh
 
 set -u
 
-_hermitix_target_major=25
+HERMITIX_REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+HERMITIX_TMP_DIR="${HERMITIX_TMP_DIR:-$HERMITIX_REPO_ROOT/.tmp}"
+if command -v cygpath >/dev/null 2>&1; then
+  HERMITIX_TMP_DIR="$(cygpath -m "$HERMITIX_TMP_DIR")"
+fi
+export HERMITIX_TMP_DIR
+export TMP="$HERMITIX_TMP_DIR"
+export TEMP="$HERMITIX_TMP_DIR"
+export TMPDIR="$HERMITIX_TMP_DIR"
+export NODE_COMPILE_CACHE="${NODE_COMPILE_CACHE:-$HERMITIX_TMP_DIR/node-compile-cache}"
+mkdir -p "$HERMITIX_TMP_DIR/java" "$HERMITIX_TMP_DIR/maven/repository" "$HERMITIX_TMP_DIR/npm" "$NODE_COMPILE_CACHE"
 
-# 读某个 java 可执行文件的版本号，形如 openjdk version "25.0.5" 2025-10-21
 _hermitix_java_major() {
-  local java_bin="$1" raw
-  raw="$("$java_bin" -version 2>&1 | head -n 1)" || return 1
-  # 形如 'openjdk version "25.0.5" 2025-10-21' / 'java version "1.8.0_452"'
+  local raw
+  raw="$("$1/bin/java" -version 2>&1 | head -n 1)" || return 1
   case "$raw" in
-    *'"'*) raw="${raw#*\"}"; raw="${raw%%\"*}" ;;
+    *\"*\"*) raw="${raw#*\"}"; raw="${raw%%\"*}" ;;
   esac
-  case "$raw" in
-    1.*) echo "${raw%%.*}" | sed 's/^1$/8/' ;;
-    *)   echo "${raw%%.*}" ;;
-  esac
+  printf '%s\n' "${raw%%.*}"
 }
 
-_hermitix_resolve_jdk() {
-  local candidate major
-
-  # 1) 显式覆盖
+_hermitix_find_jdk() {
+  local candidate
   if [ -n "${HERMITIX_JDK_HOME:-}" ]; then
-    if [ ! -x "$HERMITIX_JDK_HOME/bin/java" ]; then
-      echo "dev-env.sh: HERMITIX_JDK_HOME='$HERMITIX_JDK_HOME' 下没有 bin/java" >&2
-      return 1
-    fi
-    major="$(_hermitix_java_major "$HERMITIX_JDK_HOME/bin/java")"
-    if [ "$major" != "$_hermitix_target_major" ]; then
-      echo "dev-env.sh: HERMITIX_JDK_HOME='$HERMITIX_JDK_HOME' 是 Java $major，不是 $_hermitix_target_major" >&2
-      return 1
-    fi
-    echo "$HERMITIX_JDK_HOME"
-    return 0
+    candidate="$HERMITIX_JDK_HOME"
+  elif [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ] && [ "$(_hermitix_java_major "$JAVA_HOME")" = "25" ]; then
+    candidate="$JAVA_HOME"
+  else
+    candidate=""
+    for candidate in "$HERMITIX_REPO_ROOT"/.tmp/toolchain/jdk-25* "$HOME"/.jdks/jdk-25*; do
+      [ -x "$candidate/bin/java" ] || continue
+      [ "$(_hermitix_java_major "$candidate")" = "25" ] && break
+      candidate=""
+    done
   fi
-
-  # 2) ~/.jdks/jdk-25*
-  for candidate in "$HOME"/.jdks/jdk-25*; do
-    [ -x "$candidate/bin/java" ] || continue
-    major="$(_hermitix_java_major "$candidate/bin/java")"
-    if [ "$major" = "$_hermitix_target_major" ]; then
-      echo "$candidate"
-      return 0
-    fi
-  done
-
-  # 3) JAVA_HOME 已经是 25
-  if [ -n "${JAVA_HOME:-}" ] && [ -x "$JAVA_HOME/bin/java" ]; then
-    major="$(_hermitix_java_major "$JAVA_HOME/bin/java")"
-    if [ "$major" = "$_hermitix_target_major" ]; then
-      echo "$JAVA_HOME"
-      return 0
-    fi
+  if [ -z "$candidate" ] || [ ! -x "$candidate/bin/java" ]; then
+    printf 'dev-env: JDK 25 not found; set HERMITIX_JDK_HOME\n' >&2
+    return 1
   fi
-
-  # 4) PATH 里的 java 反查
-  local java_on_path
-  java_on_path="$(command -v java 2>/dev/null || true)"
-  if [ -n "$java_on_path" ]; then
-    major="$(_hermitix_java_major "$java_on_path")"
-    if [ "$major" = "$_hermitix_target_major" ]; then
-      # <jdk>/bin/java -> <jdk>
-      local resolved
-      resolved="$(cd "$(dirname "$java_on_path")/.." && pwd)"
-      echo "$resolved"
-      return 0
-    fi
+  if [ "$(_hermitix_java_major "$candidate")" != "25" ]; then
+    printf 'dev-env: HERMITIX_JDK_HOME is not Java 25: %s\n' "$candidate" >&2
+    return 1
   fi
-
-  echo "dev-env.sh: 找不到 JDK $_hermitix_target_major" >&2
-  echo "  设置 HERMITIX_JDK_HOME=/path/to/jdk-25 后重试" >&2
-  return 1
+  printf '%s\n' "$candidate"
 }
 
-_hermitix_jdk_home="$(_hermitix_resolve_jdk)" || {
-  echo "dev-env.sh: JDK $_hermitix_target_major 解析失败，退出" >&2
+_hermitix_find_maven() {
+  local candidate
+  if [ -n "${HERMITIX_MAVEN_HOME:-}" ]; then
+    candidate="$HERMITIX_MAVEN_HOME"
+  else
+    candidate=""
+    for candidate in "$HERMITIX_REPO_ROOT"/.tmp/toolchain/apache-maven-*; do
+      [ -x "$candidate/bin/mvn" ] && break
+      candidate=""
+    done
+  fi
+  if [ -n "$candidate" ] && [ -x "$candidate/bin/mvn" ]; then
+    printf '%s\n' "$candidate"
+  elif command -v mvn >/dev/null 2>&1; then
+    dirname "$(dirname "$(command -v mvn)")"
+  else
+    printf 'dev-env: Maven not found; set HERMITIX_MAVEN_HOME\n' >&2
+    return 1
+  fi
+}
+
+JAVA_HOME="$(_hermitix_find_jdk)" || {
   return 1 2>/dev/null || exit 1
 }
+MAVEN_HOME="$(_hermitix_find_maven)" || {
+  return 1 2>/dev/null || exit 1
+}
+export JAVA_HOME MAVEN_HOME
+export MAVEN_USER_HOME="${MAVEN_USER_HOME:-$HERMITIX_TMP_DIR/maven}"
+export HERMITIX_MAVEN_REPO="${HERMITIX_MAVEN_REPO:-$MAVEN_USER_HOME/repository}"
+export MAVEN_OPTS="${MAVEN_OPTS:-} -Djava.io.tmpdir=$HERMITIX_TMP_DIR/java"
+export npm_config_cache="${npm_config_cache:-$HERMITIX_TMP_DIR/npm}"
+export PATH="$JAVA_HOME/bin:$MAVEN_HOME/bin:$PATH"
 
-export JAVA_HOME="$_hermitix_jdk_home"
-# PATH 前置：JAVA_HOME/bin 优先，其次去掉旧的 java 路径前缀
-case ":$PATH:" in
-  *":$JAVA_HOME/bin:"*) ;;
-  *) export PATH="$JAVA_HOME/bin:$PATH" ;;
-esac
-
-echo "dev-env.sh: JAVA_HOME=$JAVA_HOME"
-"$JAVA_HOME/bin/java" -version 2>&1 | head -n 1
+printf 'JAVA_HOME=%s\nMAVEN_HOME=%s\nHERMITIX_TMP_DIR=%s\n' \
+  "$JAVA_HOME" "$MAVEN_HOME" "$HERMITIX_TMP_DIR"
+"$JAVA_HOME/bin/java" -version
+"$MAVEN_HOME/bin/mvn" -version
+node --version
+npm --version

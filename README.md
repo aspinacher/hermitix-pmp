@@ -1,6 +1,6 @@
 # hermitix-pmp
 
-> 项目全生命周期实施管理平台：管理轮与工具轮双轮一体。当前处于新需求评审阶段，新系统尚未实现，旧实现和旧测试结论不属于当前交付基线。
+> 项目全生命周期实施管理平台：管理轮与工具轮双轮一体。当前仅建立 BASE-03 前后端工程骨架，不包含认证、数据库或业务切片；旧实现和旧测试结论不属于当前交付基线。
 
 ## 当前评审交付物
 
@@ -16,6 +16,31 @@
 
 旧六册文档已完整移动至 `backup/docs-legacy-20261130/`，仅作为新文档的提炼输入与历史参考。备份目录不是现行规格来源，不得直接指导新代码实现。
 
+## 工程模块
+
+- `hermitix-orbit/`：Java 25／Spring Boot 4.2 多模块后端；`hermitix-core` 提供临时目录边界，`hermitix-app` 提供应用入口和健康检查。
+- `hermitix-web/`：React 19＋antd 6＋TypeScript 单 SPA，含类型检查、Vitest 和生产构建。
+- `scripts/dev-env.sh`／`dev-env.ps1`：解析工作区隔离 JDK、Maven，统一 `.tmp`、依赖仓和 npm 缓存，不修改全局配置。
+- `scripts/mvnw`／`mvnw.ps1`：从仓库根目录调用固定 Maven 3.10.2 Wrapper。
+- `scripts/run-backend.sh`／`run-backend.ps1`：在 JVM 启动前固定临时目录并运行后端 JAR，避免启动器提前读取系统临时目录。
+
+## 本地运行
+
+```bash
+# Bash：加载隔离工具链；PowerShell 使用 . .\scripts\dev-env.ps1
+source scripts/dev-env.sh
+./scripts/mvnw clean verify
+(cd hermitix-web && npm ci && npm run verify)
+
+# 后端：http://127.0.0.1:8080/actuator/health
+./scripts/run-backend.sh
+
+# 前端开发服务：http://127.0.0.1:5173
+(cd hermitix-web && npm run dev)
+```
+
+Maven 和 npm 锁文件均已入库。后端 `verify` 会校验 Java／Maven 版本、`HERMITIX_TMP_DIR` 和依赖完整性；缺少显式临时目录时构建或启动会失败，不回落系统临时目录。后端必须通过运行脚本或显式 `-Djava.io.tmpdir=<工作区目录>` 启动，不能直接依赖 JVM 的系统默认临时目录。
+
 ## 其他资产
 
 - `product/prototypes/`：页面结构与交互参考，不作为真实业务验收证据。
@@ -30,4 +55,4 @@ python product/prototypes/tools/build.py
 python product/prototypes/tools/verify_output.py
 ```
 
-当前验证只覆盖文档与原型资产，不代表业务功能、接口、数据库、部署或安全验收已通过。
+当前工程验证只覆盖骨架、健康检查、依赖锁和前端静态交互，不代表认证、数据库、部署、浏览器端到端或安全验收已通过；完整证据门禁仍属于 BASE-04。
