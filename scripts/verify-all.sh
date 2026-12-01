@@ -39,67 +39,20 @@ gate_docs() { python tools/doclint/delivery_gate.py; }
 gate_prototype() {
   python product/prototypes/tools/build.py &&
   python product/prototypes/tools/verify_output.py &&
-  python - <<'PY'
-import hashlib, os, subprocess, sys
-root = os.getcwd()
-
-def snap():
-    h = {}
-    for d in ("product/prototypes/pages", "product/prototypes/assets", "product/prototypes/index.html"):
-        p = os.path.join(root, d)
-        files = [p] if os.path.isfile(p) else [os.path.join(dp, fn) for dp, _, fns in os.walk(p) for fn in fns]
-        for f in sorted(files):
-            h[f] = hashlib.sha256(open(f, "rb").read()).hexdigest()
-    return h
-
-a = snap()
-r = subprocess.run([sys.executable, "product/prototypes/tools/build.py"], capture_output=True, text=True)
-if r.returncode != 0:
-    sys.stderr.write(r.stdout + r.stderr)
-    sys.exit("零漂移复核：重建失败")
-b = snap()
-diff = [k for k in a if a[k] != b[k]]
-print("零漂移指纹：%d 文件，%s" % (len(a), "NONE（一致）" if not diff else "DRIFT: %s" % diff))
-sys.exit(1 if diff else 0)
-PY
+  python product/prototypes/tools/zero_drift.py
 }
 
 gate_frontend() { ( cd hermitix-web && npm ci --no-audit --no-fund && npm run verify ); }
 
 gate_backend() { ( cd hermitix-orbit && ./mvnw clean verify --no-transfer-progress ); }
 
+# 证据摘要由 scripts/evidence_summary.py 单一写入（bash/PS 两入口共用同一证据契约）
 write_summary() {
-  {
-    printf '# 证据摘要 %s\n\n' "$RUN_ID"
-    printf -- '- 判定：**%s**\n' "$VERDICT"
-    printf -- '- 起始（UTC）：%s\n' "$STARTED_AT"
-    printf -- '- 结束（UTC）：%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
-    printf -- '- 提交：%s\n' "$HEAD_SHA"
-    printf -- '- 证据目录：.evidence/run-%s/\n\n' "$RUN_ID"
-    printf '| gate | 结果 | 耗时 | 完整日志 |\n|---|---|---|---|\n'
-    local g name rest rc dur verdict
-    for g in ${GATES[@]+"${GATES[@]}"}; do
-      name="${g%% rc=*}"; rest="${g#* rc=}"; rc="${rest%% *}"; dur="${rest##*dur=}"
-      [ "$rc" = "0" ] && verdict="PASS" || verdict="FAIL"
-      printf '| %s | %s | %s | %s.log |\n' "$name" "$verdict" "$dur" "$name"
-    done
-    printf '\n边界：本流水线覆盖四类本地门禁与原型零漂移指纹；MySQL 真库数据验收、契约对面、CI 平台与浏览器端到端属 BASE-02/Q-12 依赖范围，未覆盖不视为通过。\n'
-  } >"$EV_DIR/summary.md"
-  EV_DIR="$EV_DIR" RUN_ID="$RUN_ID" VERDICT="$VERDICT" HEAD_SHA="$HEAD_SHA" STARTED_AT="$STARTED_AT" \
-  GATES_JOINED="$(IFS='|'; echo "${GATES[*]-}")" python - >"$EV_DIR/summary.json" <<'PY'
-import json, os
-gates = [dict(zip(("gate", "rc", "dur"), (p.split()[0], int(p.split()[1].split("=")[1]), p.split()[2].split("=")[1])))
-         for p in os.environ.get("GATES_JOINED", "").split("|") if p.strip()]
-print(json.dumps({
-    "run": os.environ["RUN_ID"],
-    "verdict": os.environ["VERDICT"],
-    "started_at": os.environ["STARTED_AT"],
-    "head": os.environ["HEAD_SHA"],
-    "evidence_dir": os.environ["EV_DIR"],
-    "gates": gates,
-    "scope_note": "本地四门禁＋原型零漂移；MySQL 真库/契约/CI 平台/浏览器流水线属 BASE-02 依赖，未覆盖",
-}, ensure_ascii=False, indent=2))
-PY
+  python scripts/evidence_summary.py "$RUN_ID" "$EV_DIR" "$VERDICT" "$HEAD_SHA" "$STARTED_AT" \
+    ${GATES[@]+"${GATES[@]}"} || {
+      printf 'verify-all: 证据摘要写入失败\n' >&2
+      exit 1
+    }
 }
 
 run_gate() {

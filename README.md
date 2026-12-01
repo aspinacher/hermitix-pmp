@@ -55,10 +55,14 @@ python product/prototypes/tools/build.py
 python product/prototypes/tools/verify_output.py
 ```
 
-BASE-04 可复探证据流水线（不依赖外部实例部分）一键顺序执行四类本地门禁（文档／原型＋零漂移指纹／前端／后端），每 gate 输出与退出码落盘 `.evidence/run-<UTC>/` 并生成 summary.md/summary.json，任一 gate 失败即阻断：
+BASE-04 可复探证据流水线（不依赖外部实例部分）一键顺序执行四类本地门禁（文档／原型＋零漂移指纹／前端／后端），每 gate 输出与退出码落盘 `.evidence/run-<UTC>/` 并生成 summary.md/summary.json，任一 gate 失败即阻断。bash 与 PowerShell 双入口命令逐条对齐、证据契约一致（零漂移指纹与摘要由 `product/prototypes/tools/zero_drift.py`、`scripts/evidence_summary.py` 单一实现）：
 
 ```bash
 bash scripts/verify-all.sh
+```
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-all.ps1
 ```
 
 当前工程验证只覆盖骨架、健康检查、依赖锁、前端静态交互与本地四门禁＋原型零漂移，不代表认证、数据库、部署、浏览器端到端或安全验收已通过；MySQL 真库数据验收、契约对面、CI 平台与浏览器流水线属 BASE-02/Q-12 依赖范围，完整证据门禁仍属于 BASE-04。
