@@ -24,7 +24,7 @@ EXTRA = {
         actions=["领取", "释放", "导出"],
         filters=["数据集", "领取人", "状态"],
         stats=[("当前租约", "num_cnt"), ("今日领取", "num_cnt")],
-        banner="lease 租约唯一且到期自动回收；取值池耗尽返回 409 M11_POOL_EXHAUSTED。",
+        banner="lease 租约唯一且到期自动回收；取值池耗尽返回 409 M11_POOL_EXHAUSTED；取值租约可释放、耗尽拒绝（FR-M12）",
         empty="暂无租约记录",
         links=[("测试数据集", "m12-01-datasets")],
     ),
@@ -41,7 +41,7 @@ EXTRA = {
         actions=["新建", "导入", "导出"],
         filters=["所属项目", "更新人"],
         stats=[("文档总数", "num_cnt"), ("本月新增", "num_cnt")],
-        banner="文档编辑器沿用 milkdown＋bytemd 双栈现状，重构期保留不引新版。",
+        banner="文档编辑器沿用 milkdown＋bytemd 双栈现状，重构期保留不引新版；每次编辑生成原子版本（FR-M25）",
         links=[("文档版本", "m12-04-doc-versions"), ("文档分享", "m12-05-doc-share")],
     ),
     "m12-04-doc-versions": dict(
@@ -57,6 +57,7 @@ EXTRA = {
         ],
         actions=["恢复此版本", "导出 diff"],
         empty="暂无历史版本",
+        banner="版本 diff 对比与历史版本恢复留痕；历史版本只读（FR-M25）",
         links=[("项目文档", "m12-03-docs")],
     ),
     "m12-05-doc-share": dict(
@@ -71,7 +72,7 @@ EXTRA = {
         ],
         actions=["创建分享链接", "撤销链接"],
         flow=["有效", "已撤销", "已过期"],
-        banner="token 过期或撤销后匿名访问返回 410 M11_SHARE_TOKEN_GONE。",
+        banner="token 过期或撤销后匿名访问返回 410 M11_SHARE_TOKEN_GONE；分享过期即拒（FR-M25）",
         empty="暂无分享链接",
         links=[("项目文档", "m12-03-docs")],
     ),
@@ -87,6 +88,7 @@ EXTRA = {
         actions=["新建", "编辑", "点赞"],
         filters=["作者"],
         stats=[("条目总数", "num_cnt")],
+        banner="经验条目来源关联必填；无权限不可检索（FR-M25）",
         links=[("报告中心", "m12-07-reports")],
     ),
     "m12-07-reports": dict(
@@ -101,6 +103,7 @@ EXTRA = {
         actions=["生成报告", "导出"],
         filters=["所属项目", "模板"],
         stats=[("报告总数", "num_cnt"), ("本月生成", "num_cnt")],
+        banner="报告汇聚与外部 hook 重放幂等；用例结果归入报告详情（FR-M25）",
         links=[("报告模板", "m12-08-report-templates")],
     ),
     "m12-08-report-templates": dict(
@@ -114,6 +117,7 @@ EXTRA = {
             ("创建人", "creator", "user", "readonly"),
         ],
         actions=["保存", "删除", "导出"],
+        banner="模板按适用范围配置、默认项唯一；报表页眉随模板（FR-M25）",
     ),
 
     # ================= M13 性能场景（10） =================
@@ -151,6 +155,7 @@ EXTRA = {
         ],
         actions=["保存线程组", "新增线程组"],
         links=[("场景库", "m13-01-scenarios")],
+        banner="线程组参数属场景配置一部分；保存随场景版本留痕（FR-M13）",
     ),
     "m13-03-exec-plan": dict(
         purpose="场景执行计划：计划主档、计划步骤与高级参数三件套，高级参数折叠展开。",
@@ -165,6 +170,7 @@ EXTRA = {
         ],
         actions=["保存计划", "添加步骤"],
         links=[("场景库", "m13-01-scenarios"), ("执行记录", "m13-05-executions")],
+        banner="计划步骤保存后为可重复触发单元；执行以计划版本为准（FR-M13）",
     ),
     "m13-04-scenes": dict(
         purpose="场景编排视图：perf-scenes 场景组合与 group-pressures 组压测配比编排。",
@@ -179,6 +185,7 @@ EXTRA = {
         actions=["新建编排", "组压测配置", "导出"],
         filters=["编排状态"],
         links=[("场景库", "m13-01-scenarios"), ("执行记录", "m13-05-executions")],
+        banner="编排可重复触发；组压测配比保存留痕（FR-M13）",
     ),
     "m13-05-executions": dict(
         purpose="性能执行记录：触发执行、实时进度与报告入口，进度条消费回流事件。",
@@ -193,7 +200,7 @@ EXTRA = {
         actions=["触发执行", "查看报告", "导出"],
         filters=["执行状态", "关联场景"],
         stats=[("执行总数", "num_cnt"), ("今日执行", "num_cnt")],
-        banner="执行进度消费 M13 回流事件 m12.execution.progressed；失败可重跑。",
+        banner="执行进度消费 M13 回流事件 m12.execution.progressed；失败可重跑；监控与执行记录一致（FR-M13）",
         empty="暂无执行记录",
         links=[("测试报告", "m13-09-reports"), ("监控拓扑", "m13-06-monitor")],
     ),
@@ -206,7 +213,7 @@ EXTRA = {
             ("在线状态", "state", "status_node", 110),
             ("采样吞吐", "tps", "num_tps", 100, "right"),
         ],
-        banner="只读拓扑视图；surveys 问卷读视暂随本页呈现，M18 独立页定档后迁出。",
+        banner="只读拓扑视图；surveys 问卷读视暂随本页呈现，M18 独立页定档后迁出；采样与执行记录一致（FR-M13）",
         links=[("执行记录", "m13-05-executions"), ("问卷管理", "m18-01-surveys")],
     ),
     "m13-07-settings": dict(
@@ -219,6 +226,7 @@ EXTRA = {
             ("负责人", "owner", "user"),
         ],
         actions=["保存", "恢复默认"],
+        banner="全局设置档变更留痕；结果保留策略统一作用于所有执行（FR-M13）",
     ),
     "m13-08-report-templates": dict(
         purpose="性能报告模板 CRUD：模板名称、报告类型与默认模板设置。",
@@ -230,6 +238,7 @@ EXTRA = {
             ("创建人", "creator", "user", "readonly"),
         ],
         actions=["保存", "删除"],
+        banner="默认模板项唯一；模板变更不影响历史报告内容（FR-M13）",
     ),
     "m13-09-reports": dict(
         purpose="性能测试报告列表与导出，未验章标识禁默认通过色（未验不假绿）。",
@@ -243,7 +252,7 @@ EXTRA = {
         ],
         actions=["导出", "查看详情"],
         filters=["验章状态", "关联场景"],
-        banner="「未验不假绿」：未验章标识禁默认通过色。",
+        banner="「未验不假绿」：未验章标识禁默认通过色；报告只能由真实执行记录生成（FR-M13）",
         links=[("报告模板", "m13-08-report-templates"), ("执行记录", "m13-05-executions")],
     ),
     "m13-10-purposes": dict(
@@ -256,6 +265,7 @@ EXTRA = {
             ("负责人", "owner", "user"),
         ],
         actions=["保存", "删除"],
+        banner="测试目的两级管理；达标目标为场景执行验收输入（FR-M13）",
     ),
 
     # ================= M18 调研与问卷（2，FR-M18 条件范围：页面已就位，范围门控） =================

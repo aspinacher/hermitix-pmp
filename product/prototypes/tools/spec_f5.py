@@ -39,7 +39,7 @@ EXTRA = {
             ("对账时间", "reconciledAt", "dt_recent", 140),
         ],
         actions=["安装引擎", "部署引擎", "版本对账", "重新安装"],
-        banner="版本握手失败 409（M13_ENGINE_VERSION_MISMATCH）专用对话框；引擎未就绪领取置灰不假绿",
+        banner="版本握手失败 409（M13_ENGINE_VERSION_MISMATCH）专用对话框；引擎未就绪领取置灰不假绿；装机记录与对账留痕（FR-M15）",
         links=[("执行机节点", "m14-01-exec-nodes")],
     ),
     "m14-03-exec-agents": dict(
@@ -53,7 +53,7 @@ EXTRA = {
             ("回执结果", "result", "status_task", 100, "center"),
         ],
         actions=["导出", "刷新"],
-        banner="只读监控 2s 轮询；claim 无对应 result 高亮待追，重发走节点管理",
+        banner="只读监控 2s 轮询；claim 无对应 result 高亮待追，重发走节点管理；指令回执幂等不乱序（FR-M15）",
         links=[("执行机节点", "m14-01-exec-nodes"), ("任务队列", "m14-04-exec-tasks")],
         empty="暂无指令回执记录",
     ),
@@ -88,7 +88,7 @@ EXTRA = {
         actions=["上传制品", "编辑分类", "下载", "删除"],
         filters=["制品分类", "启用状态", "所属环境"],
         stats=[("制品总数", "num_cnt"), ("引用次数", "num_cnt")],
-        banner="token 失效 410（M13_ARTIFACT_TOKEN_GONE）→ 下载页转「重新签发」引导",
+        banner="token 失效 410（M13_ARTIFACT_TOKEN_GONE）→ 下载页转「重新签发」引导；非法类型和超限拒绝；制品元数据、校验值和实际文件一致（FR-M14）",
         links=[("公开令牌", "m14-07-artifact-tokens"), ("节点装机", "m14-02-node-installs")],
     ),
     "m14-07-artifact-tokens": dict(
@@ -104,7 +104,7 @@ EXTRA = {
             ("备注", "note", "t_note", "optional"),
         ],
         actions=["签发令牌", "重新签发", "吊销令牌"],
-        banner="secret 只显一次＋遮罩；失效 410（M13_ARTIFACT_TOKEN_GONE）→ 重新签发引导",
+        banner="secret 只显一次＋遮罩；失效 410（M13_ARTIFACT_TOKEN_GONE）→ 重新签发引导；令牌失效即拒（FR-M14）",
         links=[("制品库", "m14-06-artifacts")],
     ),
 
@@ -121,7 +121,7 @@ EXTRA = {
         ],
         actions=["新建资源", "编辑配置", "删除", "导出"],
         filters=["资源类型", "命名空间", "环境"],
-        banner="对 K8s 只保留只读 CRUD 面；破坏性动作走二次确认（平台管理员权限点兜底）",
+        banner="对 K8s 只保留只读 CRUD 面；破坏性动作走二次确认（平台管理员权限点兜底）；资源操作留痕（FR-M17）",
         links=[("资源池", "m17-03-pools"), ("编排流水线", "m17-02-pipelines")],
     ),
     "m17-02-pipelines": dict(
@@ -137,7 +137,7 @@ EXTRA = {
         actions=["触发运行", "查看历史", "删除记录"],
         filters=["运行状态", "负责人"],
         stats=[("流水线", "num_cnt"), ("今日运行", "num_cnt"), ("失败", "num_cnt")],
-        banner="触发 run 后轮询 runs 历史（GET）；DELETE 走二次确认",
+        banner="触发 run 后轮询 runs 历史（GET）；DELETE 走二次确认；编排动作留痕可追（FR-M17）",
         links=[("资源浏览器", "m17-01-resources"), ("资源池", "m17-03-pools")],
     ),
     "m17-03-pools": dict(
@@ -154,7 +154,7 @@ EXTRA = {
         ],
         actions=["新建资源池", "保存", "删除"],
         stats=[("资源池", "num_cnt"), ("已用容量", "num_pct")],
-        banner="usages 用量按分钟采样；删除池前校验无绑定节点",
+        banner="usages 用量按分钟采样；删除池前校验无绑定节点；池调度优先级生效于任务领取（FR-M17）",
         links=[("执行机节点", "m14-01-exec-nodes"), ("资源浏览器", "m17-01-resources")],
     ),
     "m17-04-interpreters": dict(
@@ -167,7 +167,7 @@ EXTRA = {
             ("备注", "note", "t_note", "optional"),
         ],
         actions=["新建解释器", "保存", "删除"],
-        banner="现状零 permission＝隐式放行；本页补齐治理自证（与权限点目录互链）",
+        banner="现状零 permission＝隐式放行；本页补齐治理自证（与权限点目录互链）；解释器登记操作留痕（FR-M17）",
         links=[("设备类型", "m17-05-device-types"), ("资源池", "m17-03-pools")],
     ),
     "m17-05-device-types": dict(
@@ -181,7 +181,7 @@ EXTRA = {
             ("备注", "note", "t_note", "optional"),
         ],
         actions=["新建设备类型", "保存", "删除"],
-        banner="现状零 permission＝隐式放行；本页补齐治理自证（与权限点目录互链）",
+        banner="现状零 permission＝隐式放行；本页补齐治理自证（与权限点目录互链）；设备类型字典维护留痕、支撑节点与资源池分类（FR-M17）",
         links=[("解释器", "m17-04-interpreters"), ("资源池", "m17-03-pools")],
     ),
     "m17-06-chaos": dict(
@@ -220,7 +220,7 @@ EXTRA = {
             ("创建人", "creator", "user", "readonly"),
         ],
         actions=["新建模板", "保存", "删除"],
-        banner="fault-templates CRUD；五要素：稳态预设/半径上限/中止条件/演练记录留痕；注入无模板 404 引导新建",
+        banner="fault-templates CRUD；五要素：稳态预设/半径上限/中止条件/演练记录留痕；注入无模板 404 引导新建；不存在故障模板拒绝执行（FR-M20）",
         links=[("混沌场景", "m17-06-chaos")],
     ),
     "m17-08-diag-cases": dict(
@@ -251,7 +251,7 @@ EXTRA = {
             ("规则说明", "note", "t_note", "optional"),
         ],
         actions=["新建规则", "保存", "删除"],
-        banner="同优先级规则冲突→409 M17_RULE_PRIORITY_CONFLICT 提示",
+        banner="同优先级规则冲突→409 M17_RULE_PRIORITY_CONFLICT 提示；规则触发自动分析留痕（FR-M17）",
         links=[("值班事件", "m17-11-events")],
     ),
     "m17-10-duty": dict(
@@ -265,7 +265,7 @@ EXTRA = {
             ("备注", "note", "t_note", "optional"),
         ],
         actions=["新建排班", "保存", "删除"],
-        banner="排班 uk_(人,时间) 冲突前端预校验",
+        banner="排班 uk_(人,时间) 冲突前端预校验；值班变更即时生效并通知（FR-M17）",
         links=[("值班事件", "m17-11-events"), ("复盘", "m17-12-retros")],
     ),
     "m17-11-events": dict(
@@ -299,7 +299,7 @@ EXTRA = {
             ("复盘结论", "summary", "t_note", "optional"),
         ],
         actions=["新建复盘", "保存", "删除"],
-        banner="复盘表归 M07、页在 M17（表页错位持账）",
+        banner="复盘表归 M07、页在 M17（表页错位持账）；复盘可关联发布、缺陷与事件（FR-M07）",
         links=[("值班事件", "m17-11-events")],
     ),
 }

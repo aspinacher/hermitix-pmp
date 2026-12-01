@@ -42,6 +42,7 @@ EXTRA = {
         actions=["重新执行", "查看 Hook 日志", "导出执行记录"],
         filters=["执行结果", "关联迭代", "Hook 触发"],
         stats=[("执行总数", "num_cnt"), ("成功率", "num_pct")],
+        banner="执行完成事件供报告中心与看板消费；排期偏差按实际记录计算、无证据不置完成（FR-M09）",
         n=10,
     ),
 
@@ -68,7 +69,7 @@ EXTRA = {
         ],
         actions=["新增步骤", "拖拽排序", "保存"],
         filters=["所属用例"],
-        banner="同用例内步骤 seq 唯一，重复提交由前端拦截（后端断言兜底）",
+        banner="同用例内步骤 seq 唯一，重复提交由前端拦截（后端断言兜底）；执行记录可反查用例版本（FR-M10）",
         n=10,
     ),
     "m10-03-case-review": dict(
@@ -85,7 +86,7 @@ EXTRA = {
         actions=["提交评审", "评审通过", "评审驳回"],
         filters=["评审状态", "评审人"],
         flow=["DRAFT", "IN_REVIEW", "PASS", "REJECT"],
-        banner="驳回必须填写评审意见（同 M06 评审拦截口径）",
+        banner="驳回必须填写评审意见（同 M06 评审拦截口径）；评审结论驱动用例状态（FR-M10）",
         n=8,
     ),
     "m10-04-case-versions": dict(
@@ -101,6 +102,7 @@ EXTRA = {
         ],
         actions=["版本恢复", "查看差异", "导出版本"],
         filters=["修改人", "版本状态"],
+        banner="diff 视图公共件同源渲染（同 M12 文档版本）；历史版本可回溯、恢复留痕（FR-M10）",
         n=8,
     ),
     "m10-05-case-coverage": dict(
@@ -117,7 +119,7 @@ EXTRA = {
         actions=["挂载需求", "解除关联"],
         filters=["需求状态", "覆盖确认"],
         links=[("需求池", "m06-04-requirements")],
-        banner="缺链定版：fail-closed 对话框弹出且无关闭开关（M06 宿主公共件）",
+        banner="缺链定版：fail-closed 对话框弹出且无关闭开关（M06 宿主公共件）；覆盖关联双向互见（FR-M10/FR-M19）",
         n=8,
     ),
     "m10-06-spec-automation": dict(
@@ -150,6 +152,7 @@ EXTRA = {
             ("机器规格", "execKind", "t_engine", 100, "center"),
         ],
         actions=["保存配置", "页面预览"],
+        banner="浏览器/页面路径/视口三要素维护；视觉基线可管理、比对结果可追溯（FR-M22）",
         n=8,
     ),
     "m10-08-spec-security": dict(
@@ -193,7 +196,7 @@ EXTRA = {
             ("失败行报告", "report", "id_rpt", "readonly"),
         ],
         actions=["下载模板", "开始导入", "导出结果"],
-        banner="导入失败行将以失败行报告形式输出，可修正后重导",
+        banner="导入失败行将以失败行报告形式输出，可修正后重导；导入导出口径一致（FR-M10）",
         n=8,
     ),
     "m10-11-precision": dict(
@@ -249,13 +252,13 @@ EXTRA = {
             ("附件数", "attachments", "num_cnt", 90, "center"),
         ],
         actions=["发起流转", "上传附件"],
-        banner="驳回意见 NOT NULL：驳回态必须填写意见方可提交",
+        banner="驳回意见 NOT NULL：驳回态必须填写意见方可提交；非法跃迁 409（M10_STATE_ILLEGAL）拦截（FR-M11）",
         n=8,
     ),
     "m11-03-defect-convert": dict(
         purpose="一键转缺陷：来源页动作（用例执行/值班事件），从执行失败/事件预填＋带现场证据（截图/日志 file_key）。",
         links=[("缺陷台账", "m11-01-defects")],
-        banner="转单抽屉为跨模块公共件（M11 登记，M15 值班事件页同款挂载）",
+        banner="转单抽屉为跨模块公共件（M11 登记，M15 值班事件页同款挂载）；转换保留来源线索（FR-M11）",
     ),
     "m11-04-defect-links": dict(
         purpose="缺陷关联：详情关联面板，挂需求/用例/发布单，双向互见；跨模块目标禁 DB FK、应用层校验＋孤儿扫描。",
@@ -270,6 +273,7 @@ EXTRA = {
         ],
         actions=["新建关联", "解除关联"],
         filters=["关联类型", "双向互见"],
+        banner="双向关联一致；跨模块目标禁 DB FK、应用层校验＋孤儿扫描（FR-M11/FR-M19）",
         n=8,
     ),
     "m11-05-defect-stats": dict(
@@ -285,6 +289,7 @@ EXTRA = {
         actions=["导出统计报表", "切换维度"],
         filters=["状态", "严重度", "时间范围"],
         stats=[("缺陷总数", "num_cnt"), ("未关闭", "num_cnt"), ("严重缺陷", "num_cnt")],
+        banner="分类统计与明细一致；图表复用报告域公共件（M12/M14 同源）（FR-M11）",
         n=8,
     ),
     "m11-06-defect-categories": dict(
@@ -297,7 +302,7 @@ EXTRA = {
             ("启用状态", "status", "status_generic"),
         ],
         actions=["新建类型", "保存", "删除"],
-        banner="类型名称唯一；删除被台账引用的类型将被后端拦截",
+        banner="类型名称唯一；删除被台账引用的类型将被后端拦截；筛选值来源单一（FR-M11）",
         n=6,
     ),
     "m11-07-defect-legacy": dict(
@@ -314,7 +319,7 @@ EXTRA = {
         actions=["导出发布单", "转跟踪缺陷"],
         filters=["发布版本", "严重度"],
         links=[("缺陷台账", "m11-01-defects")],
-        banner="未关闭缺陷按发布版本聚合挂入，作为放行评估输入",
+        banner="未关闭缺陷按发布版本聚合挂入，作为放行评估输入；随发布单归档只读（FR-M11）",
         n=10,
     ),
 
@@ -333,7 +338,7 @@ EXTRA = {
         ],
         actions=["新建实例", "启动", "停止", "下发"],
         filters=["运行状态", "下发状态", "关联环境"],
-        banner="重复启动返回 409 M14_INSTANCE_ALREADY_RUNNING；下发走 m14→m13 事件，UI 呈现「下发中」",
+        banner="重复启动返回 409 M14_INSTANCE_ALREADY_RUNNING；下发走 m14→m13 事件，UI 呈现「下发中」；支持无平台及常驻 MySQL/Redis 时按批准形态离线启动（FR-M16）",
         links=[("运行态", "m16-04-mock-runtimes")],
         n=10,
     ),
@@ -350,6 +355,7 @@ EXTRA = {
         ],
         actions=["新建规则", "编辑", "删除"],
         filters=["所属实例", "规则状态"],
+        banner="规则可预验证；匹配条件与响应体保存留痕（FR-M16）",
         n=8,
     ),
     "m16-03-mock-package": dict(
@@ -365,7 +371,7 @@ EXTRA = {
         ],
         actions=["保存配置", "重置配置"],
         filters=["所属实例", "保存结果"],
-        banner="fail-hold：保存失败保留原配置，不清空交易组",
+        banner="fail-hold：保存失败保留原配置，不清空交易组；热加载失败回退原配置（FR-M16）",
         n=8,
     ),
     "m16-04-mock-runtimes": dict(
@@ -382,7 +388,7 @@ EXTRA = {
         actions=["导出快照", "刷新"],
         filters=["健康状态", "实例名称"],
         stats=[("在线实例", "num_cnt"), ("告警实例", "num_cnt")],
-        banner="只读监控视图（2s 轮询）；实例下发作为制品/任务走 m14→m13 事件",
+        banner="只读监控视图（2s 轮询）；实例下发作为制品/任务走 m14→m13 事件；运行态与实例页一致（FR-M16）",
         n=10,
     ),
 }

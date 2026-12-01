@@ -41,6 +41,7 @@ EXTRA = {
         links=[("消息中心", "m01-09-notifications")],
         stats=[("今日投递", "num_cnt"), ("失败待重发", "num_cnt")],
         empty="暂无投递记录",
+        banner="投递状态与消息中心已读未读计数一致；渠道失败返回稳定错误码、重发幂等（FR-M04）",
         n=10,
     ),
     "m04-03-rules": dict(
@@ -54,6 +55,7 @@ EXTRA = {
             ("启用状态", "status", "status_generic", "required"),
         ],
         actions=["新建规则", "编辑矩阵", "删除"],
+        banner="订阅规则仅向匹配接收人投递；静默窗口与启用状态即时生效（FR-M04）",
     ),
     # ---- M05 开放集成（4 页；域册 §五：api key 签发/吊销/最近调用／事件×URL×签名 secret＋投递日志／外部同步连接（P2 起）／openapi.json 只读导出） ----
     "m05-01-clients": dict(
@@ -82,7 +84,7 @@ EXTRA = {
             ("最近投递", "lastDelivery", "dt_recent", "readonly"),
         ],
         actions=["新建订阅", "编辑", "删除"],
-        banner="签名 secret 只显示一次并遮罩存储；上游 5xx/超时返回 502 时前端呈现失败提示。",
+        banner="签名 secret 只显示一次并遮罩存储；上游 5xx/超时返回 502 时前端呈现失败提示；签名失败拒绝、重放幂等（FR-M05）。",
     ),
     "m05-03-connectors": dict(
         purpose="外部系统同步连接配置（P2 起，首批 Jira 类）：类型/端点/凭据维护与测试连接，触发限流时尊重 Retry-After。",
@@ -96,7 +98,7 @@ EXTRA = {
             ("启用状态", "status", "status_generic", "required"),
         ],
         actions=["新建连接", "测试连接", "删除"],
-        banner="首批接入 Jira 类外部系统；触发 429 限流时前端展示「尊重 Retry-After」等待提示。",
+        banner="首批接入 Jira 类外部系统（P2 条件范围）；触发 429 限流时前端展示「尊重 Retry-After」等待提示；外部不可达有降级记录且不丢失内部业务事实（FR-M05）。",
     ),
     "m05-04-apis": dict(
         purpose="openapi.json 只读导出视图：平台实时接口清单（路径/方法/模块/公开性），支持导出与复制地址。",
@@ -112,6 +114,7 @@ EXTRA = {
         filters=["方法", "模块", "公开性"],
         stats=[("开放接口数", "num_cnt"), ("日均调用", "num_cnt")],
         empty="暂无接口",
+        banner="导出与运行时一致、不漂移；接口清单随平台构建更新（FR-M05）",
     ),
     # ---- M19 检索与追溯（2 页；kind=custom：rtm-matrix 承载页＋顶栏全局检索，只给 purpose/links/banner） ----
     "m19-01-trace": dict(
@@ -121,6 +124,7 @@ EXTRA = {
     ),
     "m19-02-global-search": dict(
         purpose="跨项目对象统一检索入口：需求/用例/缺陷/计划一框检索（P1 顶栏占位不渲染→实体化）。",
+        banner="关键词可定位原文；检索结果无权限内容不出现、不进计数（FR-M19）",
         links=[("需求池", "m06-04-requirements"), ("用例库", "m10-01-cases"), ("缺陷台账", "m11-01-defects")],
     ),
 }
