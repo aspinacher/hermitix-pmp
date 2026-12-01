@@ -44,6 +44,19 @@ else
   FAILED=$((FAILED + 1))
 fi
 
+# scripts/ 下交付的 .ps1 必须带 UTF-8 BOM：PS 5.1 对无 BOM 脚本按系统 ANSI 代码页解码，
+# 非 ASCII 内容会被乱码化并吞换行、造成解析错位（2026-12-02 实测踩坑）。
+for ps1 in "$REPO_ROOT"/scripts/*.ps1; do
+  [ -e "$ps1" ] || continue
+  name="${ps1#"$REPO_ROOT"/}"
+  if [ "$(head -c 3 "$ps1" | od -An -tx1 | tr -d ' \n')" = "efbbbf" ]; then
+    printf 'PASS  UTF-8 BOM %s\n' "$name"
+  else
+    printf 'FAIL  UTF-8 BOM %s\n' "$name"
+    FAILED=$((FAILED + 1))
+  fi
+done
+
 printf 'HERMITIX_TMP_DIR=%s\n' "$HERMITIX_TMP_DIR"
 if [ "$FAILED" -eq 0 ]; then
   printf 'RESULT: PASS\n'

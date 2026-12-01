@@ -1,4 +1,4 @@
-# Load an isolated Java 25 / Maven / Node development environment.
+﻿# Load an isolated Java 25 / Maven / Node development environment.
 # Usage: . .\scripts\dev-env.ps1
 
 Set-StrictMode -Version Latest

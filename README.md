@@ -23,6 +23,7 @@
 - `scripts/dev-env.sh`／`dev-env.ps1`：解析工作区隔离 JDK、Maven，统一 `.tmp`、依赖仓和 npm 缓存，不修改全局配置。
 - `scripts/mvnw`／`mvnw.ps1`：从仓库根目录调用固定 Maven 3.10.2 Wrapper。
 - `scripts/run-backend.sh`／`run-backend.ps1`：在 JVM 启动前固定临时目录并运行后端 JAR，避免启动器提前读取系统临时目录。
+- `scripts/check-env.sh`／`check-env.ps1`：工程基线双入口检查（基线文件、Java 25、Node.js ≥ 22、`scripts/` 下交付 .ps1 的 UTF-8 BOM 校验——PS 5.1 对无 BOM 脚本按 ANSI 代码页解码会错位，见下）。
 
 ## 本地运行
 
