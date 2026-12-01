@@ -1,0 +1,5 @@
+CREATE TABLE platform_migration_probe (
+    id BIGINT NOT NULL PRIMARY KEY,
+    probe_key VARCHAR(64) NOT NULL UNIQUE,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
