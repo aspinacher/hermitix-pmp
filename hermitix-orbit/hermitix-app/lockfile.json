@@ -387,121 +387,6 @@
       "boms": []
     },
     {
-      "artifact": "pkg:maven/com.h2database/h2@2.5.252",
-      "scope": "test",
-      "selectedVersion": "2.5.252",
-      "included": true,
-      "children": [],
-      "boms": []
-    },
-    {
-      "artifact": "pkg:maven/com.mysql/mysql-connector-j@26.10.0",
-      "scope": "runtime",
-      "selectedVersion": "26.10.0",
-      "included": true,
-      "children": [],
-      "boms": []
-    },
-    {
-      "artifact": "pkg:maven/org.flywaydb/flyway-mysql@12.11.0",
-      "scope": "runtime",
-      "parentPom": {
-        "artifact": "pkg:maven/org.flywaydb/flyway-parent@12.11.0?type=pom",
-        "boms": [
-          {
-            "artifact": "pkg:maven/io.netty/netty-bom@4.2.15.Final?type=pom",
-            "parent": {
-              "artifact": "pkg:maven/org.sonatype.oss/oss-parent@7?type=pom"
-            }
-          }
-        ]
-      },
-      "selectedVersion": "12.11.0",
-      "included": true,
-      "children": [
-        {
-          "artifact": "pkg:maven/org.flywaydb/flyway-core@12.11.0",
-          "scope": "compile",
-          "parentPom": {
-            "artifact": "pkg:maven/org.flywaydb/flyway-parent@12.11.0?type=pom",
-            "boms": [
-              {
-                "artifact": "pkg:maven/io.netty/netty-bom@4.2.15.Final?type=pom",
-                "parent": {
-                  "artifact": "pkg:maven/org.sonatype.oss/oss-parent@7?type=pom"
-                }
-              }
-            ]
-          },
-          "selectedVersion": "12.11.0",
-          "included": true,
-          "children": [
-            {
-              "artifact": "pkg:maven/tools.jackson.core/jackson-databind@3.1.8",
-              "scope": "compile",
-              "parentPom": {
-                "artifact": "pkg:maven/tools.jackson/jackson-base@3.1.8?type=pom",
-                "parent": {
-                  "artifact": "pkg:maven/tools.jackson/jackson-bom@3.1.8?type=pom",
-                  "parent": {
-                    "artifact": "pkg:maven/com.fasterxml/oss-parent@79?type=pom"
-                  }
-                },
-                "boms": [
-                  {
-                    "artifact": "pkg:maven/org.junit/junit-bom@6.0.3?type=pom"
-                  }
-                ]
-              },
-              "selectedVersion": "3.1.8",
-              "included": true,
-              "children": [
-                {
-                  "artifact": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.21",
-                  "scope": "compile",
-                  "parentPom": {
-                    "artifact": "pkg:maven/com.fasterxml.jackson/jackson-parent@2.21?type=pom",
-                    "parent": {
-                      "artifact": "pkg:maven/com.fasterxml/oss-parent@75?type=pom"
-                    }
-                  },
-                  "selectedVersion": "2.21",
-                  "included": true,
-                  "children": [],
-                  "boms": []
-                },
-                {
-                  "artifact": "pkg:maven/tools.jackson.core/jackson-core@3.1.8",
-                  "scope": "compile",
-                  "parentPom": {
-                    "artifact": "pkg:maven/tools.jackson/jackson-base@3.1.8?type=pom",
-                    "parent": {
-                      "artifact": "pkg:maven/tools.jackson/jackson-bom@3.1.8?type=pom",
-                      "parent": {
-                        "artifact": "pkg:maven/com.fasterxml/oss-parent@79?type=pom"
-                      }
-                    },
-                    "boms": [
-                      {
-                        "artifact": "pkg:maven/org.junit/junit-bom@6.0.3?type=pom"
-                      }
-                    ]
-                  },
-                  "selectedVersion": "3.1.8",
-                  "included": true,
-                  "children": [],
-                  "boms": []
-                }
-              ],
-              "boms": []
-            }
-          ],
-          "boms": []
-        }
-      ],
-      "boms": []
-    },
-    {
       "artifact": "pkg:maven/org.springframework.boot/spring-boot-starter-actuator@4.2.0",
       "scope": "compile",
       "selectedVersion": "4.2.0",
@@ -597,105 +482,6 @@
               "children": [
                 {
                   "artifact": "pkg:maven/org.springframework.boot/spring-boot-micrometer-observation@4.2.0",
-                  "scope": "compile",
-                  "selectedVersion": "4.2.0",
-                  "included": true,
-                  "children": [],
-                  "boms": []
-                }
-              ],
-              "boms": []
-            }
-          ],
-          "boms": []
-        }
-      ],
-      "boms": []
-    },
-    {
-      "artifact": "pkg:maven/org.springframework.boot/spring-boot-starter-flyway@4.2.0",
-      "scope": "compile",
-      "selectedVersion": "4.2.0",
-      "included": true,
-      "children": [
-        {
-          "artifact": "pkg:maven/org.springframework.boot/spring-boot-flyway@4.2.0",
-          "scope": "compile",
-          "selectedVersion": "4.2.0",
-          "included": true,
-          "children": [],
-          "boms": []
-        }
-      ],
-      "boms": []
-    },
-    {
-      "artifact": "pkg:maven/org.springframework.boot/spring-boot-starter-jdbc@4.2.0",
-      "scope": "compile",
-      "selectedVersion": "4.2.0",
-      "included": true,
-      "children": [
-        {
-          "artifact": "pkg:maven/com.zaxxer/HikariCP@7.1.0",
-          "scope": "compile",
-          "selectedVersion": "7.1.0",
-          "included": true,
-          "children": [
-            {
-              "artifact": "pkg:maven/org.slf4j/slf4j-api@2.0.20",
-              "scope": "compile",
-              "parentPom": {
-                "artifact": "pkg:maven/org.slf4j/slf4j-parent@2.0.20?type=pom",
-                "parent": {
-                  "artifact": "pkg:maven/org.slf4j/slf4j-bom@2.0.20?type=pom"
-                }
-              },
-              "selectedVersion": "2.0.20",
-              "included": true,
-              "children": [],
-              "boms": []
-            }
-          ],
-          "boms": []
-        },
-        {
-          "artifact": "pkg:maven/org.springframework.boot/spring-boot-jdbc@4.2.0",
-          "scope": "compile",
-          "selectedVersion": "4.2.0",
-          "included": true,
-          "children": [
-            {
-              "artifact": "pkg:maven/org.springframework/spring-jdbc@7.1.0",
-              "scope": "compile",
-              "selectedVersion": "7.1.0",
-              "included": true,
-              "children": [],
-              "boms": []
-            },
-            {
-              "artifact": "pkg:maven/org.springframework.boot/spring-boot-sql@4.2.0",
-              "scope": "compile",
-              "selectedVersion": "4.2.0",
-              "included": true,
-              "children": [],
-              "boms": []
-            },
-            {
-              "artifact": "pkg:maven/org.springframework.boot/spring-boot-transaction@4.2.0",
-              "scope": "compile",
-              "selectedVersion": "4.2.0",
-              "included": true,
-              "children": [
-                {
-                  "artifact": "pkg:maven/org.springframework/spring-tx@7.1.0",
-                  "scope": "compile",
-                  "selectedVersion": "7.1.0",
-                  "included": true,
-                  "children": [],
-                  "boms": []
-                },
-                {
-                  "artifact": "pkg:maven/org.springframework.boot/spring-boot-persistence@4.2.0",
                   "scope": "compile",
                   "selectedVersion": "4.2.0",
                   "included": true,
@@ -946,7 +732,67 @@
               "scope": "compile",
               "selectedVersion": "4.2.0",
               "included": true,
-              "children": [],
+              "children": [
+                {
+                  "artifact": "pkg:maven/tools.jackson.core/jackson-databind@3.1.8",
+                  "scope": "compile",
+                  "parentPom": {
+                    "artifact": "pkg:maven/tools.jackson/jackson-base@3.1.8?type=pom",
+                    "parent": {
+                      "artifact": "pkg:maven/tools.jackson/jackson-bom@3.1.8?type=pom",
+                      "parent": {
+                        "artifact": "pkg:maven/com.fasterxml/oss-parent@79?type=pom"
+                      }
+                    },
+                    "boms": [
+                      {
+                        "artifact": "pkg:maven/org.junit/junit-bom@6.0.3?type=pom"
+                      }
+                    ]
+                  },
+                  "selectedVersion": "3.1.8",
+                  "included": true,
+                  "children": [
+                    {
+                      "artifact": "pkg:maven/com.fasterxml.jackson.core/jackson-annotations@2.21",
+                      "scope": "compile",
+                      "parentPom": {
+                        "artifact": "pkg:maven/com.fasterxml.jackson/jackson-parent@2.21?type=pom",
+                        "parent": {
+                          "artifact": "pkg:maven/com.fasterxml/oss-parent@75?type=pom"
+                        }
+                      },
+                      "selectedVersion": "2.21",
+                      "included": true,
+                      "children": [],
+                      "boms": []
+                    },
+                    {
+                      "artifact": "pkg:maven/tools.jackson.core/jackson-core@3.1.8",
+                      "scope": "compile",
+                      "parentPom": {
+                        "artifact": "pkg:maven/tools.jackson/jackson-base@3.1.8?type=pom",
+                        "parent": {
+                          "artifact": "pkg:maven/tools.jackson/jackson-bom@3.1.8?type=pom",
+                          "parent": {
+                            "artifact": "pkg:maven/com.fasterxml/oss-parent@79?type=pom"
+                          }
+                        },
+                        "boms": [
+                          {
+                            "artifact": "pkg:maven/org.junit/junit-bom@6.0.3?type=pom"
+                          }
+                        ]
+                      },
+                      "selectedVersion": "3.1.8",
+                      "included": true,
+                      "children": [],
+                      "boms": []
+                    }
+                  ],
+                  "boms": []
+                }
+              ],
               "boms": []
             }
           ],
@@ -1080,7 +926,22 @@
               "scope": "test",
               "selectedVersion": "3.0.0",
               "included": true,
-              "children": [],
+              "children": [
+                {
+                  "artifact": "pkg:maven/org.slf4j/slf4j-api@2.0.20",
+                  "scope": "compile",
+                  "parentPom": {
+                    "artifact": "pkg:maven/org.slf4j/slf4j-parent@2.0.20?type=pom",
+                    "parent": {
+                      "artifact": "pkg:maven/org.slf4j/slf4j-bom@2.0.20?type=pom"
+                    }
+                  },
+                  "selectedVersion": "2.0.20",
+                  "included": true,
+                  "children": [],
+                  "boms": []
+                }
+              ],
               "boms": []
             },
             {
@@ -1408,184 +1269,6 @@
               "selectedVersion": "4.2.0",
               "included": true,
               "children": [],
-              "boms": []
-            }
-          ],
-          "boms": []
-        }
-      ],
-      "boms": []
-    },
-    {
-      "artifact": "pkg:maven/org.testcontainers/testcontainers-mysql@2.0.5",
-      "scope": "test",
-      "selectedVersion": "2.0.5",
-      "included": true,
-      "children": [
-        {
-          "artifact": "pkg:maven/org.testcontainers/testcontainers-jdbc@2.0.5",
-          "scope": "test",
-          "selectedVersion": "2.0.5",
-          "included": true,
-          "children": [
-            {
-              "artifact": "pkg:maven/org.testcontainers/testcontainers-database-commons@2.0.5",
-              "scope": "test",
-              "selectedVersion": "2.0.5",
-              "included": true,
-              "children": [
-                {
-                  "artifact": "pkg:maven/org.testcontainers/testcontainers@2.0.5",
-                  "scope": "test",
-                  "selectedVersion": "2.0.5",
-                  "included": true,
-                  "children": [
-                    {
-                      "artifact": "pkg:maven/com.github.docker-java/docker-java-api@3.7.1",
-                      "scope": "test",
-                      "parentPom": {
-                        "artifact": "pkg:maven/com.github.docker-java/docker-java-parent@3.7.1?type=pom"
-                      },
-                      "selectedVersion": "3.7.1",
-                      "included": true,
-                      "children": [],
-                      "boms": []
-                    },
-                    {
-                      "artifact": "pkg:maven/com.github.docker-java/docker-java-transport-zerodep@3.7.1",
-                      "scope": "test",
-                      "parentPom": {
-                        "artifact": "pkg:maven/com.github.docker-java/docker-java-parent@3.7.1?type=pom"
-                      },
-                      "selectedVersion": "3.7.1",
-                      "included": true,
-                      "children": [
-                        {
-                          "artifact": "pkg:maven/com.github.docker-java/docker-java-transport@3.7.1",
-                          "scope": "test",
-                          "parentPom": {
-                            "artifact": "pkg:maven/com.github.docker-java/docker-java-parent@3.7.1?type=pom"
-                          },
-                          "selectedVersion": "3.7.1",
-                          "included": true,
-                          "children": [],
-                          "boms": []
-                        },
-                        {
-                          "artifact": "pkg:maven/net.java.dev.jna/jna@5.18.1",
-                          "scope": "test",
-                          "selectedVersion": "5.18.1",
-                          "included": true,
-                          "children": [],
-                          "boms": []
-                        }
-                      ],
-                      "boms": []
-                    },
-                    {
-                      "artifact": "pkg:maven/org.apache.commons/commons-compress@1.28.0",
-                      "scope": "test",
-                      "parentPom": {
-                        "artifact": "pkg:maven/org.apache.commons/commons-parent@85?type=pom",
-                        "parent": {
-                          "artifact": "pkg:maven/org.apache/apache@35?type=pom"
-                        },
-                        "boms": [
-                          {
-                            "artifact": "pkg:maven/org.junit/junit-bom@5.13.1?type=pom"
-                          }
-                        ]
-                      },
-                      "selectedVersion": "1.28.0",
-                      "included": true,
-                      "children": [
-                        {
-                          "artifact": "pkg:maven/commons-codec/commons-codec@1.22.1",
-                          "scope": "test",
-                          "parentPom": {
-                            "artifact": "pkg:maven/org.apache.commons/commons-parent@103?type=pom",
-                            "parent": {
-                              "artifact": "pkg:maven/org.apache/apache@39?type=pom"
-                            },
-                            "boms": [
-                              {
-                                "artifact": "pkg:maven/org.junit/junit-bom@5.14.3?type=pom"
-                              },
-                              {
-                                "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
-                              }
-                            ]
-                          },
-                          "selectedVersion": "1.22.1",
-                          "included": true,
-                          "children": [],
-                          "boms": []
-                        },
-                        {
-                          "artifact": "pkg:maven/commons-io/commons-io@2.20.0",
-                          "scope": "test",
-                          "parentPom": {
-                            "artifact": "pkg:maven/org.apache.commons/commons-parent@85?type=pom",
-                            "parent": {
-                              "artifact": "pkg:maven/org.apache/apache@35?type=pom"
-                            },
-                            "boms": [
-                              {
-                                "artifact": "pkg:maven/org.junit/junit-bom@5.13.1?type=pom"
-                              }
-                            ]
-                          },
-                          "selectedVersion": "2.20.0",
-                          "included": true,
-                          "children": [],
-                          "boms": []
-                        },
-                        {
-                          "artifact": "pkg:maven/org.apache.commons/commons-lang3@3.21.0",
-                          "scope": "test",
-                          "parentPom": {
-                            "artifact": "pkg:maven/org.apache.commons/commons-parent@105?type=pom",
-                            "parent": {
-                              "artifact": "pkg:maven/org.apache/apache@39?type=pom"
-                            },
-                            "boms": [
-                              {
-                                "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
-                              },
-                              {
-                                "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
-                              }
-                            ]
-                          },
-                          "selectedVersion": "3.21.0",
-                          "included": true,
-                          "children": [],
-                          "boms": []
-                        }
-                      ],
-                      "boms": []
-                    },
-                    {
-                      "artifact": "pkg:maven/org.rnorth.duct-tape/duct-tape@1.0.8",
-                      "scope": "test",
-                      "selectedVersion": "1.0.8",
-                      "included": true,
-                      "children": [
-                        {
-                          "artifact": "pkg:maven/org.jetbrains/annotations@17.0.0",
-                          "scope": "test",
-                          "selectedVersion": "17.0.0",
-                          "included": true,
-                          "children": [],
-                          "boms": []
-                        }
-                      ],
-                      "boms": []
-                    }
-                  ],
-                  "boms": []
-                }
-              ],
               "boms": []
             }
           ],
@@ -8908,43 +8591,6 @@
       "resolved": "https://repo.maven.apache.org/maven2/com/github/cliftonlabs/json-simple/3.0.2/json-simple-3.0.2.jar",
       "repositoryId": "central"
     },
-    "pkg:maven/com.github.docker-java/docker-java-api@3.7.1": {
-      "groupId": "com.github.docker-java",
-      "artifactId": "docker-java-api",
-      "version": "3.7.1",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "dad153d484b1f4ef009e2fdbad27e07aeb3191122da52b8985507ac504300081",
-      "resolved": "https://repo.maven.apache.org/maven2/com/github/docker-java/docker-java-api/3.7.1/docker-java-api-3.7.1.jar",
-      "repositoryId": "central"
-    },
-    "pkg:maven/com.github.docker-java/docker-java-parent@3.7.1?type=pom": {
-      "groupId": "com.github.docker-java",
-      "artifactId": "docker-java-parent",
-      "version": "3.7.1",
-      "type": "pom",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "78e673434e0e1a4b825863a8fe4d6417f495affdce7b4d308f3774447a73b0ff",
-      "resolved": "https://repo.maven.apache.org/maven2/com/github/docker-java/docker-java-parent/3.7.1/docker-java-parent-3.7.1.pom",
-      "repositoryId": "central"
-    },
-    "pkg:maven/com.github.docker-java/docker-java-transport-zerodep@3.7.1": {
-      "groupId": "com.github.docker-java",
-      "artifactId": "docker-java-transport-zerodep",
-      "version": "3.7.1",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "b89bdb1754160323597f9ea32a7fe7a4a3aa8f5b3b43b88e8d71fff3b267ab21",
-      "resolved": "https://repo.maven.apache.org/maven2/com/github/docker-java/docker-java-transport-zerodep/3.7.1/docker-java-transport-zerodep-3.7.1.jar",
-      "repositoryId": "central"
-    },
-    "pkg:maven/com.github.docker-java/docker-java-transport@3.7.1": {
-      "groupId": "com.github.docker-java",
-      "artifactId": "docker-java-transport",
-      "version": "3.7.1",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "d15eec8034bf0f92c2a48ca9172691804048115c96dc853272f9486fa2695c3c",
-      "resolved": "https://repo.maven.apache.org/maven2/com/github/docker-java/docker-java-transport/3.7.1/docker-java-transport-3.7.1.jar",
-      "repositoryId": "central"
-    },
     "pkg:maven/com.github.javaparser/javaparser-core@3.28.2": {
       "groupId": "com.github.javaparser",
       "artifactId": "javaparser-core",
@@ -9133,15 +8779,6 @@
       "resolved": "https://repo.maven.apache.org/maven2/com/google/protobuf/protobuf-bom/4.36.2/protobuf-bom-4.36.2.pom",
       "repositoryId": "central"
     },
-    "pkg:maven/com.h2database/h2@2.5.252": {
-      "groupId": "com.h2database",
-      "artifactId": "h2",
-      "version": "2.5.252",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "90b11dc413da82070ef15fc943282c1408e6ffd34fa68998335fea8603b5ff20",
-      "resolved": "https://repo.maven.apache.org/maven2/com/h2database/h2/2.5.252/h2-2.5.252.jar",
-      "repositoryId": "central"
-    },
     "pkg:maven/com.jayway.jsonpath/json-path@3.0.0": {
       "groupId": "com.jayway.jsonpath",
       "artifactId": "json-path",
@@ -9149,15 +8786,6 @@
       "checksumAlgorithm": "SHA-256",
       "checksum": "e4e49440701674ace75af44a98840d9e13f53b34aab280446707661318405dc8",
       "resolved": "https://repo.maven.apache.org/maven2/com/jayway/jsonpath/json-path/3.0.0/json-path-3.0.0.jar",
-      "repositoryId": "central"
-    },
-    "pkg:maven/com.mysql/mysql-connector-j@26.10.0": {
-      "groupId": "com.mysql",
-      "artifactId": "mysql-connector-j",
-      "version": "26.10.0",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "cef70caf532833c9ab8f41f74773ce22c08bf503fad215c9c2ee1e9db87e759e",
-      "resolved": "https://repo.maven.apache.org/maven2/com/mysql/mysql-connector-j/26.10.0/mysql-connector-j-26.10.0.jar",
       "repositoryId": "central"
     },
     "pkg:maven/com.querydsl/querydsl-bom@5.1.0?type=pom": {
@@ -9396,15 +9024,6 @@
       "resolved": "https://repo.maven.apache.org/maven2/com/vladsch/flexmark/flexmark/0.62.2/flexmark-0.62.2.jar",
       "repositoryId": "central"
     },
-    "pkg:maven/com.zaxxer/HikariCP@7.1.0": {
-      "groupId": "com.zaxxer",
-      "artifactId": "HikariCP",
-      "version": "7.1.0",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "2be45c641b841e81df87292e181f2c203500c5f0e9a1676f135927387f3cf40b",
-      "resolved": "https://repo.maven.apache.org/maven2/com/zaxxer/HikariCP/7.1.0/HikariCP-7.1.0.jar",
-      "repositoryId": "central"
-    },
     "pkg:maven/commons-beanutils/commons-beanutils@1.8.3": {
       "groupId": "commons-beanutils",
       "artifactId": "commons-beanutils",
@@ -9448,15 +9067,6 @@
       "checksumAlgorithm": "SHA-256",
       "checksum": "d164fe79f262c32d9b18a0b5b2d317d1c27653d5e98fd2b998c24bf901c72ce4",
       "resolved": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.22.0/commons-codec-1.22.0.jar",
-      "repositoryId": "central"
-    },
-    "pkg:maven/commons-codec/commons-codec@1.22.1": {
-      "groupId": "commons-codec",
-      "artifactId": "commons-codec",
-      "version": "1.22.1",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "78a5d732fbd715e2d10bd7150d2f8030bae57267f8aacc5c88f642cb6c2e5d3f",
-      "resolved": "https://repo.maven.apache.org/maven2/commons-codec/commons-codec/1.22.1/commons-codec-1.22.1.jar",
       "repositoryId": "central"
     },
     "pkg:maven/commons-collections/commons-collections@3.2.2": {
@@ -9631,16 +9241,6 @@
       "checksumAlgorithm": "SHA-256",
       "checksum": "e60a31674ca72de80238a23e3d740a820c9ce736916d9092153f604c57160fef",
       "resolved": "https://repo.maven.apache.org/maven2/io/micrometer/micrometer-tracing-bom/1.8.0/micrometer-tracing-bom-1.8.0.pom",
-      "repositoryId": "central"
-    },
-    "pkg:maven/io.netty/netty-bom@4.2.15.Final?type=pom": {
-      "groupId": "io.netty",
-      "artifactId": "netty-bom",
-      "version": "4.2.15.Final",
-      "type": "pom",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "e7c8324ab2761402c7d189240320e8cc7f8818a9d1a3bd07d89faa62be5702a2",
-      "resolved": "https://repo.maven.apache.org/maven2/io/netty/netty-bom/4.2.15.Final/netty-bom-4.2.15.Final.pom",
       "repositoryId": "central"
     },
     "pkg:maven/io.netty/netty-bom@4.2.20.Final?type=pom": {
@@ -9874,15 +9474,6 @@
       "resolved": "https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar",
       "repositoryId": "central"
     },
-    "pkg:maven/net.java.dev.jna/jna@5.18.1": {
-      "groupId": "net.java.dev.jna",
-      "artifactId": "jna",
-      "version": "5.18.1",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "260c4b1e22b1db9e110ee441c4f13ce115f841fa48c41d78750986214b395557",
-      "resolved": "https://repo.maven.apache.org/maven2/net/java/dev/jna/jna/5.18.1/jna-5.18.1.jar",
-      "repositoryId": "central"
-    },
     "pkg:maven/net.java/jvnet-parent@3?type=pom": {
       "groupId": "net.java",
       "artifactId": "jvnet-parent",
@@ -10069,15 +9660,6 @@
       "resolved": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.20.0/commons-lang3-3.20.0.jar",
       "repositoryId": "central"
     },
-    "pkg:maven/org.apache.commons/commons-lang3@3.21.0": {
-      "groupId": "org.apache.commons",
-      "artifactId": "commons-lang3",
-      "version": "3.21.0",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "a2af247ec4db6eb8947e18e23e0433e4871a7c5d0a40e1f92e46ede54ae1defe",
-      "resolved": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-lang3/3.21.0/commons-lang3-3.21.0.jar",
-      "repositoryId": "central"
-    },
     "pkg:maven/org.apache.commons/commons-parent@102?type=pom": {
       "groupId": "org.apache.commons",
       "artifactId": "commons-parent",
@@ -10086,26 +9668,6 @@
       "checksumAlgorithm": "SHA-256",
       "checksum": "1a3775fa4b265910941ca7f09c6b0df4b30f61e301f03dbebbfd35c49ca740af",
       "resolved": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/102/commons-parent-102.pom",
-      "repositoryId": "central"
-    },
-    "pkg:maven/org.apache.commons/commons-parent@103?type=pom": {
-      "groupId": "org.apache.commons",
-      "artifactId": "commons-parent",
-      "version": "103",
-      "type": "pom",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "07407815f3c1441a078e16e5dde2deaf652a3dbdfbf2eba3b563d561210794bf",
-      "resolved": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/103/commons-parent-103.pom",
-      "repositoryId": "central"
-    },
-    "pkg:maven/org.apache.commons/commons-parent@105?type=pom": {
-      "groupId": "org.apache.commons",
-      "artifactId": "commons-parent",
-      "version": "105",
-      "type": "pom",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "31a68daabb4b361453788b9045ac87a6ae87c705e578facd99e4d9ddb6a481e9",
-      "resolved": "https://repo.maven.apache.org/maven2/org/apache/commons/commons-parent/105/commons-parent-105.pom",
       "repositoryId": "central"
     },
     "pkg:maven/org.apache.commons/commons-parent@14?type=pom": {
@@ -12101,34 +11663,6 @@
       "resolved": "https://repo.maven.apache.org/maven2/org/eclipse/sisu/sisu-inject/1.0.0/sisu-inject-1.0.0.pom",
       "repositoryId": "central"
     },
-    "pkg:maven/org.flywaydb/flyway-core@12.11.0": {
-      "groupId": "org.flywaydb",
-      "artifactId": "flyway-core",
-      "version": "12.11.0",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "34c9696e6fd4ebae87ba36e021fa491dfcb853c72e8dbe3e4177da22a1e9eacc",
-      "resolved": "https://repo.maven.apache.org/maven2/org/flywaydb/flyway-core/12.11.0/flyway-core-12.11.0.jar",
-      "repositoryId": "central"
-    },
-    "pkg:maven/org.flywaydb/flyway-mysql@12.11.0": {
-      "groupId": "org.flywaydb",
-      "artifactId": "flyway-mysql",
-      "version": "12.11.0",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "1036542953dde05d73bd85e66f2838a79dda8c31b2ee615ca7645f28ccccbf2f",
-      "resolved": "https://repo.maven.apache.org/maven2/org/flywaydb/flyway-mysql/12.11.0/flyway-mysql-12.11.0.jar",
-      "repositoryId": "central"
-    },
-    "pkg:maven/org.flywaydb/flyway-parent@12.11.0?type=pom": {
-      "groupId": "org.flywaydb",
-      "artifactId": "flyway-parent",
-      "version": "12.11.0",
-      "type": "pom",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "85738eb7287586a94eba6fa4cbe56d1fb939f608d3e6763bdf9da70cc95e38eb",
-      "resolved": "https://repo.maven.apache.org/maven2/org/flywaydb/flyway-parent/12.11.0/flyway-parent-12.11.0.pom",
-      "repositoryId": "central"
-    },
     "pkg:maven/org.glassfish.jersey/jersey-bom@4.0.3?type=pom": {
       "groupId": "org.glassfish.jersey",
       "artifactId": "jersey-bom",
@@ -12243,15 +11777,6 @@
       "checksumAlgorithm": "SHA-256",
       "checksum": "d74599cef2b363fdb3cdd3198515aca090e3ea3e98b2ba473c6e46f114dab272",
       "resolved": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/15.0/annotations-15.0.jar",
-      "repositoryId": "central"
-    },
-    "pkg:maven/org.jetbrains/annotations@17.0.0": {
-      "groupId": "org.jetbrains",
-      "artifactId": "annotations",
-      "version": "17.0.0",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "195fb0da046d55bb042e91543484cf1da68b02bb7afbfe031f229e45ac84b3f2",
-      "resolved": "https://repo.maven.apache.org/maven2/org/jetbrains/annotations/17.0.0/annotations-17.0.0.jar",
       "repositoryId": "central"
     },
     "pkg:maven/org.jetbrains/annotations@26.1.0": {
@@ -12724,15 +12249,6 @@
       "resolved": "https://repo.maven.apache.org/maven2/org/ow2/ow2/1.5.1/ow2-1.5.1.pom",
       "repositoryId": "central"
     },
-    "pkg:maven/org.rnorth.duct-tape/duct-tape@1.0.8": {
-      "groupId": "org.rnorth.duct-tape",
-      "artifactId": "duct-tape",
-      "version": "1.0.8",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "31cef12ddec979d1f86d7cf708c41a17da523d05c685fd6642e9d0b2addb7240",
-      "resolved": "https://repo.maven.apache.org/maven2/org/rnorth/duct-tape/duct-tape/1.0.8/duct-tape-1.0.8.jar",
-      "repositoryId": "central"
-    },
     "pkg:maven/org.seleniumhq.selenium/selenium-bom@4.51.0?type=pom": {
       "groupId": "org.seleniumhq.selenium",
       "artifactId": "selenium-bom",
@@ -12962,15 +12478,6 @@
       "resolved": "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-dependencies/4.2.0/spring-boot-dependencies-4.2.0.pom",
       "repositoryId": "central"
     },
-    "pkg:maven/org.springframework.boot/spring-boot-flyway@4.2.0": {
-      "groupId": "org.springframework.boot",
-      "artifactId": "spring-boot-flyway",
-      "version": "4.2.0",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "5eae33dd8791a51388f682392b0a82c9c55acd9008c1354d00342416eb7c6f98",
-      "resolved": "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-flyway/4.2.0/spring-boot-flyway-4.2.0.jar",
-      "repositoryId": "central"
-    },
     "pkg:maven/org.springframework.boot/spring-boot-health@4.2.0": {
       "groupId": "org.springframework.boot",
       "artifactId": "spring-boot-health",
@@ -12996,15 +12503,6 @@
       "checksumAlgorithm": "SHA-256",
       "checksum": "5a4a0b02353f299e92b100779b9ae40faa4b1a7a1b8ee7a6d0831536b72d4b5b",
       "resolved": "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-jackson/4.2.0/spring-boot-jackson-4.2.0.jar",
-      "repositoryId": "central"
-    },
-    "pkg:maven/org.springframework.boot/spring-boot-jdbc@4.2.0": {
-      "groupId": "org.springframework.boot",
-      "artifactId": "spring-boot-jdbc",
-      "version": "4.2.0",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "9d73a58cffbed2507cbbba2d8fdd92cbdbe22a6a790375d4610f201d1cc1ea8a",
-      "resolved": "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-jdbc/4.2.0/spring-boot-jdbc-4.2.0.jar",
       "repositoryId": "central"
     },
     "pkg:maven/org.springframework.boot/spring-boot-loader-tools@4.2.0": {
@@ -13043,15 +12541,6 @@
       "resolved": "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-micrometer-observation/4.2.0/spring-boot-micrometer-observation-4.2.0.jar",
       "repositoryId": "central"
     },
-    "pkg:maven/org.springframework.boot/spring-boot-persistence@4.2.0": {
-      "groupId": "org.springframework.boot",
-      "artifactId": "spring-boot-persistence",
-      "version": "4.2.0",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "6c4d44cd77181f9126250f0b497aea09f1a5eead90c84c579bb2cc31682ced0c",
-      "resolved": "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-persistence/4.2.0/spring-boot-persistence-4.2.0.jar",
-      "repositoryId": "central"
-    },
     "pkg:maven/org.springframework.boot/spring-boot-resttestclient@4.2.0": {
       "groupId": "org.springframework.boot",
       "artifactId": "spring-boot-resttestclient",
@@ -13070,15 +12559,6 @@
       "resolved": "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-servlet/4.2.0/spring-boot-servlet-4.2.0.jar",
       "repositoryId": "central"
     },
-    "pkg:maven/org.springframework.boot/spring-boot-sql@4.2.0": {
-      "groupId": "org.springframework.boot",
-      "artifactId": "spring-boot-sql",
-      "version": "4.2.0",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "45ae99889c793f90858a01b2a7cc1309fa9f4e3148fa77f3c305cdf4aa7800be",
-      "resolved": "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-sql/4.2.0/spring-boot-sql-4.2.0.jar",
-      "repositoryId": "central"
-    },
     "pkg:maven/org.springframework.boot/spring-boot-starter-actuator@4.2.0": {
       "groupId": "org.springframework.boot",
       "artifactId": "spring-boot-starter-actuator",
@@ -13086,15 +12566,6 @@
       "checksumAlgorithm": "SHA-256",
       "checksum": "59eb96eac28b5a012f8cb9170b3e3e4ea6ceeba2468cbea192ede8917580955e",
       "resolved": "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-starter-actuator/4.2.0/spring-boot-starter-actuator-4.2.0.jar",
-      "repositoryId": "central"
-    },
-    "pkg:maven/org.springframework.boot/spring-boot-starter-flyway@4.2.0": {
-      "groupId": "org.springframework.boot",
-      "artifactId": "spring-boot-starter-flyway",
-      "version": "4.2.0",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "3b304119eeffe811e28955743bef812811d645f8e128fabffbad17fa13712071",
-      "resolved": "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-starter-flyway/4.2.0/spring-boot-starter-flyway-4.2.0.jar",
       "repositoryId": "central"
     },
     "pkg:maven/org.springframework.boot/spring-boot-starter-jackson-test@4.2.0": {
@@ -13113,15 +12584,6 @@
       "checksumAlgorithm": "SHA-256",
       "checksum": "78faa8d3f7bbc9ea7188afaa7b5a9dded210f73f7a4ff3bdf3c286a25a6c52b2",
       "resolved": "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-starter-jackson/4.2.0/spring-boot-starter-jackson-4.2.0.jar",
-      "repositoryId": "central"
-    },
-    "pkg:maven/org.springframework.boot/spring-boot-starter-jdbc@4.2.0": {
-      "groupId": "org.springframework.boot",
-      "artifactId": "spring-boot-starter-jdbc",
-      "version": "4.2.0",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "a18c5c500064fa374cbd8df8bcb4555d6aa6432bb25873272e55eaefcf96ce5b",
-      "resolved": "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-starter-jdbc/4.2.0/spring-boot-starter-jdbc-4.2.0.jar",
       "repositoryId": "central"
     },
     "pkg:maven/org.springframework.boot/spring-boot-starter-logging@4.2.0": {
@@ -13231,15 +12693,6 @@
       "checksumAlgorithm": "SHA-256",
       "checksum": "ed43f79debac1dab730c1a7488d3ef65adf251a2f98fc8c78494222d1966eb1b",
       "resolved": "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-tomcat/4.2.0/spring-boot-tomcat-4.2.0.jar",
-      "repositoryId": "central"
-    },
-    "pkg:maven/org.springframework.boot/spring-boot-transaction@4.2.0": {
-      "groupId": "org.springframework.boot",
-      "artifactId": "spring-boot-transaction",
-      "version": "4.2.0",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "090ae4fa524edef287fece42cfe3bd79dadbbe61c5d6c96692f0c7fe89e208d1",
-      "resolved": "https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-transaction/4.2.0/spring-boot-transaction-4.2.0.jar",
       "repositoryId": "central"
     },
     "pkg:maven/org.springframework.boot/spring-boot-web-server@4.2.0": {
@@ -13413,15 +12866,6 @@
       "resolved": "https://repo.maven.apache.org/maven2/org/springframework/spring-framework-bom/7.1.0/spring-framework-bom-7.1.0.pom",
       "repositoryId": "central"
     },
-    "pkg:maven/org.springframework/spring-jdbc@7.1.0": {
-      "groupId": "org.springframework",
-      "artifactId": "spring-jdbc",
-      "version": "7.1.0",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "9d2929524c910394e4a1f66c16dd447f9a601eba2a534e5d0b94314e5568305d",
-      "resolved": "https://repo.maven.apache.org/maven2/org/springframework/spring-jdbc/7.1.0/spring-jdbc-7.1.0.jar",
-      "repositoryId": "central"
-    },
     "pkg:maven/org.springframework/spring-test@7.1.0": {
       "groupId": "org.springframework",
       "artifactId": "spring-test",
@@ -13429,15 +12873,6 @@
       "checksumAlgorithm": "SHA-256",
       "checksum": "052d1526801edee13a6a04d48ab4d6d3cb08facea39f5772675f12496d6ad1a2",
       "resolved": "https://repo.maven.apache.org/maven2/org/springframework/spring-test/7.1.0/spring-test-7.1.0.jar",
-      "repositoryId": "central"
-    },
-    "pkg:maven/org.springframework/spring-tx@7.1.0": {
-      "groupId": "org.springframework",
-      "artifactId": "spring-tx",
-      "version": "7.1.0",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "3a0ad69661225aa20f0d824b23da86a281e6ae42d26ff79c304db3c4c211cf13",
-      "resolved": "https://repo.maven.apache.org/maven2/org/springframework/spring-tx/7.1.0/spring-tx-7.1.0.jar",
       "repositoryId": "central"
     },
     "pkg:maven/org.springframework/spring-web@7.1.0": {
@@ -13476,42 +12911,6 @@
       "checksumAlgorithm": "SHA-256",
       "checksum": "bbba1376021fbf4e14663a61f10cd1aff14a5d74fb55f1a14be6fd6de83d7eef",
       "resolved": "https://repo.maven.apache.org/maven2/org/testcontainers/testcontainers-bom/2.0.5/testcontainers-bom-2.0.5.pom",
-      "repositoryId": "central"
-    },
-    "pkg:maven/org.testcontainers/testcontainers-database-commons@2.0.5": {
-      "groupId": "org.testcontainers",
-      "artifactId": "testcontainers-database-commons",
-      "version": "2.0.5",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "0ebbc62bdcfb315cb840a63fbaa148b455927666d9034b5e5c00009d84c755b0",
-      "resolved": "https://repo.maven.apache.org/maven2/org/testcontainers/testcontainers-database-commons/2.0.5/testcontainers-database-commons-2.0.5.jar",
-      "repositoryId": "central"
-    },
-    "pkg:maven/org.testcontainers/testcontainers-jdbc@2.0.5": {
-      "groupId": "org.testcontainers",
-      "artifactId": "testcontainers-jdbc",
-      "version": "2.0.5",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "0f7fe603a32692c33739cf99d638206f9060ca47615bf0141ca2eb32d33d764a",
-      "resolved": "https://repo.maven.apache.org/maven2/org/testcontainers/testcontainers-jdbc/2.0.5/testcontainers-jdbc-2.0.5.jar",
-      "repositoryId": "central"
-    },
-    "pkg:maven/org.testcontainers/testcontainers-mysql@2.0.5": {
-      "groupId": "org.testcontainers",
-      "artifactId": "testcontainers-mysql",
-      "version": "2.0.5",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "1fafe80953b9b5ef947035b3ee6ae387466f54c401b6f84c6827a1126746d9b5",
-      "resolved": "https://repo.maven.apache.org/maven2/org/testcontainers/testcontainers-mysql/2.0.5/testcontainers-mysql-2.0.5.jar",
-      "repositoryId": "central"
-    },
-    "pkg:maven/org.testcontainers/testcontainers@2.0.5": {
-      "groupId": "org.testcontainers",
-      "artifactId": "testcontainers",
-      "version": "2.0.5",
-      "checksumAlgorithm": "SHA-256",
-      "checksum": "0466f481343d5f350a91274cd7bf984308cbaf90d706247fd1cf4b1a8010c2e1",
-      "resolved": "https://repo.maven.apache.org/maven2/org/testcontainers/testcontainers/2.0.5/testcontainers-2.0.5.jar",
       "repositoryId": "central"
     },
     "pkg:maven/org.tomlj/tomlj@1.0.0": {

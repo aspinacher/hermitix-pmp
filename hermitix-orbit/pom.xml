@@ -28,7 +28,6 @@
         <maven.compiler.release>25</maven.compiler.release>
         <maven-lockfile.version>5.19.1</maven-lockfile.version>
         <hermitix.tmp.dir>${env.HERMITIX_TMP_DIR}/java</hermitix.tmp.dir>
-        <surefire.excludedGroups>mysql</surefire.excludedGroups>
     </properties>
 
     <build>
@@ -69,7 +68,6 @@
                     <systemPropertyVariables>
                         <java.io.tmpdir>${hermitix.tmp.dir}</java.io.tmpdir>
                     </systemPropertyVariables>
-                    <excludedGroups>${surefire.excludedGroups}</excludedGroups>
                 </configuration>
             </plugin>
             <plugin>
