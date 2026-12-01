@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
 """spec_f1.py —— EXTRA 规格：F1 平台基础域（M01 平台壳与认证 19＋M02 权限与策略 5＋M03 审计 1）25 物理页。
 页面清单唯一真源＝tools/manifest.py；页面事实 authority＝
-docs/03_领域设计/00_总览与对账/页面交互总览-v1.md §2.1 ＋
-10_F1_平台基础/M01_平台壳与认证、M02_权限与策略、M03_审计 三份域册 §三/§五。
-custom 页（body 由主理人自制）只给 purpose＋可选 links/banner。"""
+docs/需求文档-v1.md（FR-M01～M29）＋docs/解决方案-v1.md；页面/路由/动作/要点
+转录自 19 域册 §三/§五（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼，禁引为现行规格）；
+FR 验收口径＝需求文档同编号 FR「验收标准」列原文。custom 页（body 由主理人自制）只给 purpose＋可选 links/banner。"""
 
 EXTRA = {
     # ---- M01 ----
     "m01-01-login": dict(purpose="口令＋TOTP 双因素登录入口；成功后回跳来源页（403→登录/链带 redirect）",
-                         links=[("工作台", "m01-19-dashboard"), ("原型门户", "__portal__")]),
+                         banner="登录失败留风控记录并计数；登出立即使服务端会话失效（FR-M01）",
+                         links=[("工作台", "m01-19-dashboard"), ("登录来源渠道", "m01-03-login-providers"), ("原型门户", "__portal__")]),
     "m01-02-sso-callback": dict(purpose="OIDC/SSO 回调落地；校验通过后进入工作台",
                                 links=[("工作台", "m01-19-dashboard")]),
     "m01-03-login-providers": dict(
@@ -23,8 +24,10 @@ EXTRA = {
                 ("手机", "phone", ["138****2201", "139****8877"]), ("双因素", "totp", "yesno"), ("最近登录", "lastLogin", "dt_recent")],
         actions=["保存资料", "修改密码", "绑定 TOTP"]),
     "m01-05-projects": dict(purpose="项目管理：组织维度列表＋创建；非成员不见条目（条目裁剪）",
-                            links=[("项目空间", "m01-06-space-shell"), ("仪表盘", "m01-19-dashboard")]),
+                            banner="非成员不见项目：条目与计数同时裁剪（fail-closed）（FR-M01）",
+                            links=[("项目成员", "m01-07-members"), ("项目空间", "m01-06-space-shell"), ("仪表盘", "m01-19-dashboard")]),
     "m01-06-space-shell": dict(purpose="项目空间壳：二级菜单＝各业务域；面包屑＋空间切换器；非成员 403 不泄露",
+                               banner="非成员 403 且不泄露空间存在性；二级菜单按权限点裁剪（FR-M02）",
                                links=[("需求池", "m06-04-requirements"), ("项目看板", "m08-01-board"), ("用例库", "m10-01-cases")]),
     "m01-07-members": dict(
         purpose="项目成员增删＋角色分配（经 M02 权限点即时生效）",
@@ -39,7 +42,8 @@ EXTRA = {
         actions=["新建迭代", "编辑", "归档"], filters=["状态"],
         links=[("迭代进度", "m08-08-iterations-progress"), ("计划与阶段", "m08-09-plan-phases")]),
     "m01-09-notifications": dict(purpose="消息中心：站内消息＋投递记录合并（me_message＋M03 投递记录）",
-                                 links=[("渠道配置", "m04-01-channels"), ("投递记录", "m04-02-records")]),
+                                 banner="已读与未读计数一致；渠道失败返回稳定错误码；重投幂等（FR-M04）",
+                                 links=[("渠道配置", "m04-01-channels"), ("订阅规则", "m04-03-rules"), ("投递记录", "m04-02-records")]),
     "m01-10-upload": dict(purpose="上传通用组件：统一附件契约（file_key）；token 失效 404"),
     "m01-11-system-info": dict(
         purpose="系统信息：版本/健康/引擎与 DB 状态（壳件只读）",
@@ -65,6 +69,7 @@ EXTRA = {
                 ("覆盖值", "value", ["确认", "Pending"]), ("生效范围", "scope", ["全局", "项目空间"]), ("修改人", "modifier", "user")],
         actions=["保存", "导出", "重置默认"]),
     "m01-15-plugins": dict(purpose="插件管理：15 插件启停/详情（api/菜单/权限/前端检视）",
+                           banner="插件停用时宿主仍可用（fail-closed：仅停用插件自身不可用）（FR-M01）",
                            links=[("菜单调优", "m01-17-menu-config"), ("权限点目录", "m02-02-permissions")]),
     "m01-16-layout": dict(
         purpose="布局方案：CRUD/activate/duplicate",
@@ -84,6 +89,7 @@ EXTRA = {
               ("环境", "env", "env", 110, "center"), ("地址", "addr", "ip", 150), ("状态", "status", "status_generic", 100, "center")],
         actions=["刷新", "导出"], banner="只读视图"),
     "m01-19-dashboard": dict(purpose="工作台仪表盘：待办/项目/告警入口卡＋计划口径汇总（无执行证据置灰，FR-M09）（聚合壳件）",
+                             banner="聚合壳件 fail-closed：计划口径汇总只读，无执行证据的完成态置灰不显示（FR-M09）",
                              links=[("需求池", "m06-04-requirements"), ("缺陷台账", "m11-01-defects"),
                                     ("值班事件", "m17-11-events"), ("消息中心", "m01-09-notifications"),
                                     ("测试计划", "m09-01-plans")]),
@@ -120,7 +126,9 @@ EXTRA = {
         actions=["新建角色", "分配权限点", "删除"], filters=["作用范围", "状态"],
         links=[("权限点目录", "m02-02-permissions"), ("我的权限", "m02-03-my-permissions")]),
     "m02-02-permissions": dict(purpose="权限点目录：全量只读＋检索（按模块命名空间分组；目录真源归一）",
-                               links=[("角色管理", "m02-01-roles"), ("我的权限", "m02-03-my-permissions")]),
+                               banner="目录为单一真源：与「我的权限」一致；无权限时路由/按钮/接口/导出均拒绝（FR-M02）",
+                               links=[("角色管理", "m02-01-roles"), ("我的权限", "m02-03-my-permissions"),
+                                      ("访问策略", "m02-04-policy"), ("违例留痕", "m02-05-policy-violations")]),
     "m02-03-my-permissions": dict(
         purpose="我的权限自证视图：当前账号生效权限与目录一致",
         fields=[("账号", "account", "id_usr"), ("当前角色", "role", "role"), ("生效权限点数", "count", "num_cnt"),
@@ -145,6 +153,6 @@ EXTRA = {
         cols=[("时间", "time", "dt_recent", 160), ("用户", "user", "user", 100), ("模块", "module", "module", 140),
               ("动作", "action", "http", 80, "center"), ("路径", "uri", ["/api/v1/orders", "/api/v1/requirements", "/api/v1/cases", "/api/v1/defects"], 200),
               ("来源 IP", "ip", "ip", 140), ("结果", "result", ["成功", "失败"], 90, "center"), ("耗时", "cost", "dur", 100, "right")],
-        actions=["查询", "导出"], filters=["模块", "用户", "结果"],
-        banner="自旧「权限与审计」析出（T2）；M02/M03 共页（本页物理归 M03 建图）"),
+        actions=["查询", "导出", "清理（合法范围）"], filters=["模块", "用户", "结果"],
+        banner="自旧「权限与审计」析出（T2）；M02/M03 共页（本页物理归 M03 建图）；非法清理范围拒绝，审计与事件投递不混写（FR-M03）"),
 }

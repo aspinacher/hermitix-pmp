@@ -65,7 +65,7 @@
 | 52 | m08-10-board-share.html | 分享 | /board/share | M08 计划与协作 | 10 | form | —（F1 衍生） | 开/403/链 mock（默认） |  |  | 分享：匿名分享链接（短效可撤令牌，同构 M12 文档令牌） |
 | 53 | m09-01-plans.html | 计划制订 | /plans | M09 测试计划 | 1 | form | G6★ | 开/403/链 mock（默认） | ★ |  | 测试计划制订页：计划 CRUD＋范围挂载（用例/迭代）＋状态机（草稿→激活→归档），承载 plan 读写面。 |
 | 54 | m09-02-plans-executions.html | 计划执行跟踪 | /plans/executions | M09 测试计划 | 2 | list | G6★ | 开/403/链 mock（默认） |  |  | 计划执行跟踪页：执行记录＋排期/实际偏差视图＋hook 触发日志，执行完成事件供报告中心与看板消费。 |
-| 55 | m10-01-cases.html | 用例库 | /cases | M10 用例与规格 | 1 | custom | G1 | 开/403/链带 case id | ★ |  | 用例库：列表＋详情抽屉，步骤 seq 结构化编辑器（case-steps 公共件），打开/403/链带 case id。 |
+| 55 | m10-01-cases.html | 用例库 | /cases | M10 用例与规格 | 1 | custom | G1 | 开/403/链带 case id | ★ |  | 用例库：列表默认按评审状态分组＋详情抽屉，步骤 seq 结构化编辑器（case-steps 公共件）；批量向导与行内「一键转缺陷」为 P0 主操作（persona §4.1 功能测试高频人群）。 |
 | 56 | m10-02-case-steps.html | 用例步骤 | 嵌入用例详情 | M10 用例与规格 | 2 | detail | G1 | 开/403/链 mock（默认） |  |  | 用例步骤嵌入用例详情：步骤序＋预期＋前置，重复 seq 前端拦截；编辑器为跨模块公共件。 |
 | 57 | m10-03-case-review.html | 用例评审 | 同域 review tab | M10 用例与规格 | 3 | detail | G1 | 开/403/链 mock（默认） |  |  | 用例评审 tab：DRAFT→IN_REVIEW→PASS/REJECT 全流转，评审结论驱动用例状态（新增升格页）。 |
 | 58 | m10-04-case-versions.html | 用例版本 | 同域 versions tab | M10 用例与规格 | 4 | detail | G1 | 开/403/链 mock（默认） |  |  | 用例版本 tab：版本 diff＋恢复留痕，diff 视图公共件同源渲染（同 M12 文档版本）。 |
@@ -126,8 +126,8 @@
 | 113 | m17-10-duty.html | 值班表 | /ops/duty | M17 运维值班 | 10 | form | O5 | 开/403/链 mock（默认） |  |  | 值班排班管理：班次安排、备份值班人与轮换周期维护 |
 | 114 | m17-11-events.html | 值班事件 | /ops/events | M17 运维值班 | 11 | list | O5 | 开/403/链 mock（默认） | ★ |  | 值班事件登记与流转：状态机 transition、一键转缺陷、Jira 限流等待提示 |
 | 115 | m17-12-retros.html | 复盘 | /ops/retros | M17 运维值班 | 12 | form | O6 | 开/403/链 mock（默认） |  |  | 值班复盘记录：改进项沉淀与关联事件回放（表归 M07 持账） |
-| 116 | m18-01-surveys.html | 问卷管理 | /surveys | M18 调研与问卷 | 1 | form | H8★ | 开/403/链 mock（默认） | ★ |  | 问卷管理（待建候选）：问卷 CRUD、字段编辑器与发布/回收状态机。 |
-| 117 | m18-02-survey-answers.html | 作答监控 | /surveys/answers | M18 调研与问卷 | 2 | list | H8★ | 开/403/链 mock（默认） |  |  | 问卷作答监控（待建候选）：作答列表、字段统计与导出。 |
+| 116 | m18-01-surveys.html | 问卷管理 | /surveys | M18 调研与问卷 | 1 | form | H8★ | 开/403/链 mock（默认） | ★ |  | 问卷管理（FR-M18 条件范围）：问卷 CRUD、字段编辑器与发布/回收状态机；定档纳入前不计入默认完成率。 |
+| 117 | m18-02-survey-answers.html | 作答监控 | /surveys/answers | M18 调研与问卷 | 2 | list | H8★ | 开/403/链 mock（默认） |  |  | 问卷作答监控（FR-M18 条件范围）：作答列表、字段统计与导出。 |
 | 118 | m04-01-channels.html | 渠道配置 | /settings/notification/channels | M04 通知与投递 | 1 | form | B9 | 开/403/链 mock（默认） | ★ |  | 邮件与 Webhook 通知渠道配置：渠道 CRUD、凭据引用、启停管理，连通测试走表单向导壳。 |
 | 119 | m04-02-records.html | 投递记录 | /settings/notification/records | M04 通知与投递 | 2 | list | A3/B9 | 开/403/链 mock（默认） |  |  | 通知投递结果留痕查询：按渠道/事件/状态检索推送记录，失败记录支持重发，与消息中心互链。 |
 | 120 | m04-03-rules.html | 订阅规则 | /settings/notification/rules | M04 通知与投递 | 3 | form | A3/B10★ | 开/403/链 mock（默认） |  |  | 事件×订阅者×渠道订阅矩阵配置：定义事件分发规则、静默窗口与启用状态（规则粒度升级待裁）。 |
@@ -145,4 +145,4 @@
 - FP 状态：显式锚点 113 ｜ 聚合/衍生归口 8 ｜ 待挂 FP 0（待裁决）
 - 待建候选页：无
 
-本索引随 build.py 重新生成；源事实 authority＝docs/需求文档-v1.md（FR-M01～M28）＋docs/解决方案-v1.md；页面/路由/序号转录自 19 域册 §五 页面清单（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼）。
+本索引随 build.py 重新生成；源事实 authority＝docs/需求文档-v1.md（FR-M01～M29）＋docs/解决方案-v1.md；页面/路由/序号转录自 19 域册 §五 页面清单（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼）。

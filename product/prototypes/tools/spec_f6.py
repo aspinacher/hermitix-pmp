@@ -2,8 +2,9 @@
 """spec_f6.py —— F6 集成与横切域（M04 通知与投递／M05 开放集成／M19 检索与追溯）9 物理页 EXTRA 规格。
 
 事实来源（照录，不发明产品事实）：
-  - 页面/路由/动作/要点/A-A-A：docs/03_领域设计/00_总览与对账/页面交互总览-v1.md §2.6；
-  - 表列推导：三份域册 §二 对象关键属性＋§三 表清单（原型补齐，中文列名专业化）；
+  - 页面清单唯一真源＝tools/manifest.py；页面/路由/动作/要点/A-A-A 权威口径＝
+    docs/需求文档-v1.md（FR-M01～M29）＋docs/解决方案-v1.md（域册原文存档 backup/docs-legacy-20261130/，仅作来源提炼）；
+  - 表列推导：域册 §二 对象关键属性＋§三 表清单（原型补齐，中文列名专业化）；
   - 演示数据池：tools/pools.py（POOLS 池名或 ("id",前缀,起始)/("dt",d0,d1)/("num",lo,hi,unit) 形态，不发明新池）。
 """
 
@@ -21,6 +22,8 @@ EXTRA = {
             ("启用状态", "status", "status_generic", "required"),
         ],
         actions=["新建渠道", "编辑", "删除", "连通测试"],
+        banner="连通测试通过后方可启用；渠道失败返回稳定错误码；重投幂等（FR-M04）",
+        links=[("投递记录", "m04-02-records"), ("订阅规则", "m04-03-rules"), ("消息中心", "m01-09-notifications")],
     ),
     "m04-02-records": dict(
         purpose="通知投递结果留痕查询：按渠道/事件/状态检索推送记录，失败记录支持重发，与消息中心互链。",
@@ -65,7 +68,7 @@ EXTRA = {
         ],
         actions=["签发密钥", "吊销", "轮换"],
         stats=[("客户端数", "num_cnt"), ("今日调用", "num_cnt")],
-        banner="Secret 仅在签发时显示一次，请妥善保存；疑似泄漏请立即吊销。",
+        banner="Secret 仅在签发时显示一次，请妥善保存；疑似泄漏请立即吊销；签名失败拒绝、重放幂等（FR-M05）。",
         links=[("实时接口", "m05-04-apis")],
     ),
     "m05-02-webhooks": dict(
@@ -113,6 +116,7 @@ EXTRA = {
     # ---- M19 检索与追溯（2 页；kind=custom：rtm-matrix 承载页＋顶栏全局检索，只给 purpose/links/banner） ----
     "m19-01-trace": dict(
         purpose="需求×用例×缺陷双向链路追溯矩阵：缺口高亮，双向跳转用例/缺陷页（rtm-matrix 承载页）。",
+        banner="双向关联一致；矩阵可导出且与页面同源；无权限内容不出现在结果与计数中（FR-M19）",
         links=[("需求池", "m06-04-requirements"), ("用例库", "m10-01-cases"), ("缺陷台账", "m11-01-defects")],
     ),
     "m19-02-global-search": dict(

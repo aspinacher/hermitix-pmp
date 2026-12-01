@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """spec_f2.py —— EXTRA 规格：F2 交付生命周期域（M06 需求与设计 9＋M07 发布与验收 5＋M08 计划与协作 10）24 物理页。
 页面清单唯一真源＝tools/manifest.py；页面事实 authority＝
-docs/03_领域设计/00_总览与对账/页面交互总览-v1.md §2.2 ＋
-20_F2_交付生命周期/M06_需求与设计、M07_发布与验收、M08_计划与协作 三份域册 §三/§五。
-custom 页（body 由主理人自制）只给 purpose＋可选 links/banner。"""
+docs/需求文档-v1.md（FR-M01～M29）＋docs/解决方案-v1.md；页面/路由/动作/要点
+转录自 19 域册 §三/§五（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼，禁引为现行规格）；
+FR 验收口径＝需求文档同编号 FR「验收标准」列原文。custom 页（body 由主理人自制）只给 purpose＋可选 links/banner。"""
 
 EXTRA = {
     # ---- M06 ----
@@ -36,7 +36,7 @@ EXTRA = {
         flow=["草稿", "已受理", "已定级", "已规划", "已转开发", "已驳回"],
         stats=[("需求总数", "num_cnt"), ("待定级", "num_cnt"), ("已转开发", "num_cnt")],
         links=[("追溯矩阵", "m19-01-trace"), ("需求基线", "m06-06-requirements-baseline"), ("需求评审", "m06-05-requirements-review")],
-        banner="驳回流转必填意见（fail-closed）；A-A-A：开/403/链带需求 id"),
+        banner="驳回流转必填意见（fail-closed）；被基线/用例/缺陷引用时禁删（FR-M06）；A-A-A：开/403/链带需求 id"),
     "m06-05-requirements-review": dict(
         purpose="需求评审：评审记录＋结论（驳回必填意见）",
         tabs=["评审记录", "结论", "操作日志"],
@@ -74,7 +74,8 @@ EXTRA = {
 
     # ---- M07 ----
     "m07-01-release-checks": dict(purpose="发布检查单：逐项确认＋放行动作；未全勾禁放行（门禁件）",
-                                  links=[("发布单", "m07-02-release-orders")], banner="检查项未全部确认 → 放行按钮禁用"),
+                                  links=[("发布单", "m07-02-release-orders"), ("验收单", "m07-03-acceptance")],
+                                  banner="检查项未全部确认 → 放行按钮禁用；未通过检查禁发布、验收项未全过禁完成、签收后只读（FR-M07）"),
     "m07-02-release-orders": dict(
         purpose="发布单：状态机＋遗留缺陷清单挂入（消费 M11）",
         cols=[("发布单号", "orderNo", "id_rel", 130), ("版本", "version", ["v2.4.1", "v2.5.0-rc1", "v2.3.7"], 130, "center"),
@@ -103,7 +104,9 @@ EXTRA = {
 
     # ---- M08 ----
     "m08-01-board": dict(purpose="项目看板：阶段列＋卡片拖拽＋泳道（自定义阶段/归档）",
-                         links=[("卡片详情", "m08-02-board-card"), ("日程", "m08-03-schedule")]),
+                         banner="非法看板导入拒绝；卡片进度按统一口径汇总、与实际记录一致（FR-M08）",
+                         links=[("卡片详情", "m08-02-board-card"), ("日程", "m08-03-schedule"),
+                                ("迭代进度", "m08-08-iterations-progress")]),
     "m08-02-board-card": dict(
         purpose="卡片详情抽屉：评论/活动/工时/关联",
         tabs=["评论", "活动", "工时", "关联"],

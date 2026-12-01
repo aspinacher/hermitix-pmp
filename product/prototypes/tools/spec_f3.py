@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """spec_f3.py —— F3 质量工程域（M09/M10/M11/M16）23 页 EXTRA 规格。
 
-页面事实 authority＝docs/03_领域设计/00_总览与对账/页面交互总览-v1.md §2.3；
-列定义/表清单推导自 docs/03_领域设计/30_F3_质量工程 四件域册 §三。
-页面名/路由/动作/要点/A-A-A 一律照录域册 §五，不发明产品事实。
+页面事实 authority＝docs/需求文档-v1.md（FR-M01～M29）＋docs/解决方案-v1.md；
+页面名/路由/动作/要点/A-A-A 一律照录 19 域册 §五（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼）；
+FR 验收口径＝需求文档同编号 FR「验收标准」列原文。
 池引用仅限 product/prototypes/tools/pools.py 之 POOLS 池名或
 ("id",前缀,起始)/("dt",d0,d1)/("num",lo,hi,unit) 元组形态。
 """
@@ -24,7 +24,7 @@ EXTRA = {
         ],
         actions=["新增计划", "保存", "挂载用例", "范围移除"],
         flow=["草稿", "已激活", "已归档"],
-        banner="计划范围为用例/迭代两类挂载；hook 入站触发走幂等键 token+planId",
+        banner="计划范围为用例/迭代两类挂载；hook 入站触发走幂等键 token+planId；无执行证据的完成态置灰禁显示（FR-M09）",
         n=8,
     ),
     "m09-02-plans-executions": dict(
@@ -47,12 +47,13 @@ EXTRA = {
 
     # ================= M10 用例与规格（10） =================
     "m10-01-cases": dict(
-        purpose="用例库：列表＋详情抽屉，步骤 seq 结构化编辑器（case-steps 公共件），打开/403/链带 case id。",
+        purpose="用例库：列表默认按评审状态分组＋详情抽屉，步骤 seq 结构化编辑器（case-steps 公共件）；批量向导与行内「一键转缺陷」为 P0 主操作（persona §4.1 功能测试高频人群）。",
         links=[
             ("规格总览", "m10-09-specs-overview"),
             ("一键转缺陷", "m11-03-defect-convert"),
+            ("批量进出向导", "m10-10-cases-batch"),
         ],
-        banner="步骤编辑器为跨模块公共件（宿主 shared/，落 M01 壳交付），M12 场景同源只读渲染",
+        banner="被引用用例禁删；历史版本可回溯、执行记录反查版本（FR-M10）；打开/403/链带 case id",
     ),
     "m10-02-case-steps": dict(
         purpose="用例步骤嵌入用例详情：步骤序＋预期＋前置，重复 seq 前端拦截；编辑器为跨模块公共件。",
@@ -229,7 +230,10 @@ EXTRA = {
         actions=["新建缺陷", "一键转缺陷", "导出台账"],
         filters=["状态", "严重度", "类型"],
         flow=["待确认", "修复中", "待验证", "已关闭", "已驳回"],
-        links=[("类型配置", "m11-06-defect-categories"), ("缺陷统计", "m11-05-defect-stats")],
+        stats=[("缺陷总数", "num_cnt"), ("未关闭", "num_cnt"), ("待验证", "num_cnt")],
+        links=[("类型配置", "m11-06-defect-categories"), ("缺陷统计", "m11-05-defect-stats"),
+               ("缺陷流转", "m11-02-defect-flow")],
+        banner="关闭须留验证记录；分类统计与明细一致；行内一键转缺陷入口前置（FR-M11）",
         n=12,
     ),
     "m11-02-defect-flow": dict(

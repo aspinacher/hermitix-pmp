@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 """spec_f4.py —— EXTRA 规格：F4 性能与数据域（M12 数据与知识 8 页＋M13 性能场景 10 页＋M18 调研与问卷 2 页）。
-页面清单唯一真源＝tools/manifest.py；页面事实 authority＝docs/03_领域设计/00_总览与对账/页面交互总览-v1.md §2.4
-（动作/要点/A-A-A 逐行照录 M12/M13/M18 三域册 §五）；列/字段定义由域册 §三 表清单推导，池一律引自 tools/pools.py。
-"""
+页面清单唯一真源＝tools/manifest.py；页面事实 authority＝docs/需求文档-v1.md（FR-M01～M29）＋docs/解决方案-v1.md
+（页面/路由/动作/要点/A-A-A 转录自 M12/M13/M18 三域册 §五，旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼）；
+FR 验收口径＝需求文档同编号 FR「验收标准」列原文。"""
 
 EXTRA = {
     # ================= M12 数据与知识（8） =================
     "m12-01-datasets": dict(
         purpose="CSV/Excel 数据集登记与取值池管理：claim/release 领取释放，lease 租约过期倒计时。",
         links=[("取值记录", "m12-02-dataset-claims"), ("报告中心", "m12-07-reports")],
-        banner="数据集支持 CSV/Excel 登记；lease 租约唯一，取值池耗尽返回 409 M11_POOL_EXHAUSTED。",
+        banner="数据集支持 CSV/Excel 登记；lease 租约唯一、可释放，取值池耗尽返回 409 M11_POOL_EXHAUSTED；数据行可追脚本与取用记录（FR-M12）",
     ),
     "m12-02-dataset-claims": dict(
         purpose="取值池租约台账，记录谁、何时、领取了哪种数据集，lease 到期自动释放。",
@@ -134,7 +134,9 @@ EXTRA = {
             ("线程组", "m13-02-thread-groups"),
             ("执行计划", "m13-03-exec-plan"),
             ("执行记录", "m13-05-executions"),
+            ("压测监控", "m13-06-monitor"),
         ],
+        banner="校验失败脚本禁生效；编排可重复触发；报告只能由真实执行记录生成（FR-M13）",
     ),
     "m13-02-thread-groups": dict(
         purpose="场景线程模型配置：线程数、Ramp-Up 与循环次数等线程组参数。",
@@ -256,9 +258,9 @@ EXTRA = {
         actions=["保存", "删除"],
     ),
 
-    # ================= M18 调研与问卷（2，待建候选） =================
+    # ================= M18 调研与问卷（2，FR-M18 条件范围：页面已就位，范围门控） =================
     "m18-01-surveys": dict(
-        purpose="问卷管理（待建候选）：问卷 CRUD、字段编辑器与发布/回收状态机。",
+        purpose="问卷管理（FR-M18 条件范围）：问卷 CRUD、字段编辑器与发布/回收状态机；定档纳入前不计入默认完成率。",
         fields=[
             ("问卷标题", "title", "t_survey", "required"),
             ("问卷说明", "desc", "t_note"),
@@ -269,11 +271,11 @@ EXTRA = {
         ],
         actions=["保存", "发布", "回收"],
         flow=["编辑中", "已发布", "已回收"],
-        banner="待建候选页：survey 8 端点现状零独立页，定档前按全量登记。",
+        banner="条件范围门控（persona §4.4）：范围/角色/数据模型/验收用例先批准；未批准前不得开发或计入完成率（FR-M18）",
         links=[("作答监控", "m18-02-survey-answers")],
     ),
     "m18-02-survey-answers": dict(
-        purpose="问卷作答监控（待建候选）：作答列表、字段统计与导出。",
+        purpose="问卷作答监控（FR-M18 条件范围）：作答列表、字段统计与导出。",
         cols=[
             ("所属问卷", "survey", "t_survey", None, "left"),
             ("作答编号", "answerId", "id_ord", 110),
@@ -285,7 +287,7 @@ EXTRA = {
         actions=["导出", "字段统计"],
         filters=["所属问卷", "作答环境"],
         stats=[("作答总数", "num_cnt"), ("今日作答", "num_cnt")],
-        banner="待建候选页：作答提交事件 m18.survey.submitted 供报告中心消费。",
+        banner="条件范围门控：作答提交事件 m18.survey.submitted 定档后供报告中心消费（FR-M18）。",
         empty="暂无作答记录",
         links=[("问卷管理", "m18-01-surveys")],
     ),

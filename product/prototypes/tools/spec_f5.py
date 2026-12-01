@@ -1,8 +1,9 @@
 # -*- coding: utf-8 -*-
 """spec_f5.py —— F5 执行与运维域 EXTRA 规格（M14 制品与引擎 7 页＋M17 运维值班 12 页）。
 
-页面/路由/动作/要点 authority＝docs/03_领域设计/00_总览与对账/页面交互总览-v1.md §2.5
-（＝域册 §五 逐行照录）；列/字段定义由域册 §三 表清单推导补齐。
+页面/路由/动作/要点 authority＝docs/需求文档-v1.md（FR-M01～M29）＋docs/解决方案-v1.md
+（页面/路由/动作/要点＝M14/M17 两域册 §五 逐行照录，旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼）；
+FR 验收口径＝需求文档同编号 FR「验收标准」列原文。
 演示数据池＝pools.py；文件清单＝manifest.py（19 个物理页，非共页）。
 """
 
@@ -22,8 +23,8 @@ EXTRA = {
         actions=["注册节点", "心跳上报", "节点上线", "节点下线", "转维护"],
         filters=["状态", "资源池", "环境"],
         stats=[("在线节点", "num_cnt"), ("失联降级", "num_cnt"), ("维护中", "num_cnt")],
-        links=[("任务队列", "m14-04-exec-tasks"), ("节点装机", "m14-02-node-installs")],
-        banner="WS 15s 未心跳判失联（degraded）；lease 45s 到期自动回收，倒计时环＋重连引导",
+        links=[("任务队列", "m14-04-exec-tasks"), ("节点装机", "m14-02-node-installs"), ("指令回执", "m14-03-exec-agents")],
+        banner="WS 15s 未心跳判失联（degraded）；lease 45s 到期自动回收，倒计时环＋重连引导；未就绪节点拒接任务（FR-M15）",
         n=10,
     ),
     "m14-02-node-installs": dict(
@@ -71,7 +72,7 @@ EXTRA = {
         filters=["任务状态", "执行节点", "优先级"],
         stats=[("排队中", "num_cnt"), ("执行中", "num_cnt"), ("已回队列", "num_cnt")],
         flow=["排队中", "执行中", "成功", "失败", "已回队列"],
-        banner="失败任务自动回队列重派；引擎未就绪即领取→409 M13_ENGINE_NOT_READY（不假绿）",
+        banner="失败任务自动回队列重派；claim/progress/report 幂等，乱序回执不覆盖较新状态；引擎未就绪即领取→409 M13_ENGINE_NOT_READY（不假绿）（FR-M15）",
         links=[("执行机节点", "m14-01-exec-nodes"), ("资源池", "m17-03-pools")],
     ),
     "m14-06-artifacts": dict(
@@ -282,8 +283,8 @@ EXTRA = {
         filters=["状态", "优先级", "投递状态"],
         stats=[("待处理", "num_cnt"), ("处理中", "num_cnt"), ("已解决", "num_cnt")],
         flow=["待处理", "处理中", "已解决", "已关闭"],
-        banner="Jira 同步 429 尊重 Retry-After；告警触达显示投递状态徽标",
-        links=[("值班表", "m17-10-duty"), ("复盘", "m17-12-retros")],
+        banner="事件可分派和升级（升级走 M17 值班链路）；Jira 同步 429 尊重 Retry-After；告警触达显示投递状态徽标；重复事件幂等（FR-M17）",
+        links=[("值班表", "m17-10-duty"), ("复盘", "m17-12-retros"), ("风险台账", "m07-04-risks")],
         n=10,
     ),
     "m17-12-retros": dict(

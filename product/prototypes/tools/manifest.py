@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """页面清单 manifest —— 页面清单单一真源；build.py 据此生成全部物理页。
-现行权威＝docs/需求文档-v1.md（FR-M01～M28）与 docs/解决方案-v1.md；页面/路由/序号转录自
+现行权威＝docs/需求文档-v1.md（FR-M01～M29）与 docs/解决方案-v1.md；页面/路由/序号转录自
 19 域册 §五 页面清单（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼，禁引为现行规格）。
 fp 锚点挂 FP 勾稽编号，经 FR 定义括注映射现行 FR（如 H2→FR-M13、G6★→FR-M09）；
 横切新增 FR 无 FP 挂点（FR-M24→m10-11-precision、FR-M27→m01-20-portfolio、FR-M28→m01-21-approvals、
