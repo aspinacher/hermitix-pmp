@@ -401,6 +401,10 @@ def page_html(page, e, pages, prefix="../"):
 
 
 def portal_html(pages, extras):
+    n_rows = len(pages)
+    n_share = sum(1 for q in pages if q["share"])
+    n_phys = n_rows - n_share
+    n_rep = sum(1 for q in pages if q["rep"])
     rows = []
     cur = None
     for p in pages:
@@ -408,7 +412,7 @@ def portal_html(pages, extras):
             cur = p["dom"]
             n = sum(1 for q in pages if q["dom"] == cur and not q["share"])
             rows.append('<tr class="dom-row" id="%s"><td colspan="7"><b>%s</b>'
-                        "<span>域册 §五 %d 行 · 物理页 %d</span></td></tr>"
+                        "<span>清单 %d 行 · 物理页 %d</span></td></tr>"
                         % (cur.split()[0], esc(cur), sum(1 for q in pages if q["dom"] == cur), n))
         e = extras.get(p["file"]) or {}
         if p["share"]:
@@ -432,17 +436,18 @@ def portal_html(pages, extras):
             '<link rel="stylesheet" href="assets/app.css">\n</head>\n'
             '<body data-demo-state="normal">\n%s\n'
             '<main class="portal"><header class="portal-head"><h1>hermitix orbit · 平台框架原型门户</h1>'
-            "<p>全量口径：域册 §五 逐域实数相加 <b>125</b> 行 − 跨域共页 <b>5</b> 行（M14/M15 四页＋M02/M03 审计日志一页）"
-            "＝ <b>120</b> 个物理页；每个物理页一个 HTML 文件，共页行在域表中挂注不重复建图。"
-            "首批 <b>24</b> 代表页标「代表」。全部数据为虚构演示样例，离线可开。</p>"
+            "<p>全量口径：页面清单逐域实数相加 <b>%d</b> 行 − 跨域共页 <b>%d</b> 行（M14/M15 四页＋M02/M03 审计日志一页）"
+            "＝ <b>%d</b> 个物理页；每个物理页一个 HTML 文件，共页行在域表中挂注不重复建图。"
+            "首批 <b>%d</b> 代表页标「代表」。全部数据为虚构演示样例，离线可开。</p>"
             '<p class="dim">设计输入：product/design-docs/requirements-summary.md（v1）＋design-style.md（v1）；'
             "页面清单单一真源：tools/manifest.py；生成器：python tools/build.py。</p></header>"
             '<table class="tbl portal-tbl"><thead><tr><th>文件</th><th>页面</th><th>路由</th><th>所属域</th>'
             "<th>版式</th><th>FP 锚点</th><th>标记</th></tr></thead><tbody>%s</tbody></table>"
             '<footer class="portal-foot">页头「页面状态演示器」可切换 正常/加载中(链 mock)/403/空态，'
-            "把域册 §五 的 A-A-A 走查可视化。</footer></main>\n"
+            "把各页 A-A-A 状态走查可视化。</footer></main>\n"
             '<script src="assets/app.js"></script>\n</body>\n</html>\n'
-            % (topbar().replace("INDEX", "index.html"), "".join(rows)))
+            % (topbar().replace("INDEX", "index.html"), n_rows, n_share, n_phys, n_rep,
+               "".join(rows)))
 
 
 def pages_index_js(pages):

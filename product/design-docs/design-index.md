@@ -140,6 +140,6 @@
 - 域册 §五 行数：123（含共页挂注 5）｜物理页：118｜代表页：24
 - 版式分布：custom 18、form 34、detail 21、list 40、monitor 4、timeline 1
 - FP 状态：显式锚点 106 ｜ 聚合/衍生归口 8 ｜ 待挂 FP 4（待裁决）
-- 待建候选页：m09-01-plans、m09-02-plans-executions、m18-01-surveys、m18-02-survey-answers
+- 待建候选页：无
 
 本索引随 build.py 重新生成；源事实 authority＝docs/03_领域设计/00_总览与对账/页面交互总览-v1.md §2＋19 域册 §五。

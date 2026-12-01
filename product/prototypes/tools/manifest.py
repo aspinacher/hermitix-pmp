@@ -1,19 +1,21 @@
 # -*- coding: utf-8 -*-
-"""页面清单 manifest —— 19 域册 §五 逐行转写（125 行）＋FP 锚点勾稽＋共页去重标记。
-单一真源；build.py 据此生成 120 个物理页。页面/路由/动作/要点一律照录
-docs/03_领域设计/00_总览与对账/页面交互总览-v1.md §2（其 authority＝19 域册 §五＋fe 输入件）。
+"""页面清单 manifest —— 页面清单单一真源；build.py 据此生成全部物理页。
+现行权威＝docs/需求文档-v1.md（FR-M01～M26）与 docs/解决方案-v1.md；页面/路由/序号转录自
+19 域册 §五 页面清单（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼，禁引为现行规格）。
+fp 锚点挂 FP 勾稽编号，经 FR 定义括注映射现行 FR（如 H2→FR-M13、G6★→FR-M09）；
+横切新增 FR 无 FP 挂点（FR-M24 精准测试暂无页面承载，见审计记录）。
 
 P(file, title, route, dom, seq, share, rep, space, kind, aaa, fp, note)
   file  物理页文件名（mNN-KK-slug）；share 非空＝共页挂注行（不建文件，指向物理页）
-  title 域册 §五 页面名（照录）  route 域册 §五 路由（照录）
-  dom   所属域  seq 域内序号（照录 §五 行序）
+  title 页面名（照录域册转写稿）  route 路由（照录域册转写稿）
+  dom   所属域  seq 域内序号
   rep   首批 24 代表页（甲方选定）  space  /p/:spaceId 空间壳内页（渲染空间二级菜单）
   kind  生成器版式：custom/form/detail/list/monitor/timeline
-  aaa   域册 §五 A-A-A 状态（None＝默认「开/403/链 mock」）
-  fp    FP 锚点（78 全集编号；—（聚合/衍生/壳件）＝可归口非独立 FP；待挂 FP＝缺口，见 requirements-summary §6）
-  note  嵌入态/共页/待建/持账注释（照录源件）
+  aaa   A-A-A 状态（None＝默认「开/403/链 mock」）
+  fp    FP 勾稽锚点（旧 78 全集编号，经 FR 定义括注映射现行 FR；—（聚合/衍生/壳件）＝可归口非独立 FP；待挂 FP＝未决缺口）
+  note  嵌入态/共页/持账注释
 
-去重口径：125 行 − 共页 5 行（m02-06 审计日志↔m03-01；m15-01..04 ↔ m14-01..04）＝120 物理页。
+去重口径：123 行 − 共页 5 行（m02-06 审计日志↔m03-01；m15-01..04 ↔ m14-01..04）＝118 物理页。
 """
 
 D01 = "M01 平台壳与认证"; D02 = "M02 权限与策略"; D03 = "M03 审计"
@@ -143,11 +145,11 @@ PAGES = [
     P("m08-10-board-share", "分享", "/board/share", D08, 10, space=True, kind="form", fp="—（F1 衍生）",
       note="分享链接（匿名令牌，同构 M12 文档令牌）"),
 
-    # ---- M09 测试计划（2，待建候选） ----
+    # ---- M09 测试计划（2） ----
     P("m09-01-plans", "计划制订", "/plans", D09, 1, kind="form", rep=True, fp="G6★",
-      note="待建候选【待域册裁】：plan 13 端点现状零前端承载；计划 CRUD＋范围挂载＋状态机"),
+      note="计划 CRUD＋范围挂载＋状态机；对应 FR-M09（G6★）"),
     P("m09-02-plans-executions", "计划执行跟踪", "/plans/executions", D09, 2, fp="G6★",
-      note="待建候选【待域册裁】：执行记录＋排期/实际偏差视图＋hook 触发日志"),
+      note="执行记录＋排期/实际偏差视图＋hook 触发日志；对应 FR-M09（G6★）"),
 
     # ---- M10 用例与规格（10） ----
     P("m10-01-cases", "用例库", "/cases", D10, 1, kind="custom", rep=True, space=True, fp="G1",
@@ -285,11 +287,11 @@ PAGES = [
     P("m17-12-retros", "复盘", "/ops/retros", D17, 12, kind="form", fp="O6",
       note="表归 M07、页在 M17（表页错位持账）；retros 记录"),
 
-    # ---- M18 调研与问卷（2，待建候选） ----
+    # ---- M18 调研与问卷（2，条件范围 FR-M18） ----
     P("m18-01-surveys", "问卷管理", "/surveys", D18, 1, kind="form", rep=True, fp="H8★",
-      note="待建候选【待域册裁】：survey 8 端点零独立页；问卷 CRUD＋字段编辑器＋发布/回收状态机"),
+      note="条件范围（FR-M18 定档纳入后）：问卷 CRUD＋字段编辑器＋发布/回收状态机"),
     P("m18-02-survey-answers", "作答监控", "/surveys/answers", D18, 2, fp="H8★",
-      note="待建候选【待域册裁】：作答列表＋字段统计＋导出"),
+      note="条件范围（FR-M18 定档纳入后）：作答列表＋字段统计＋导出"),
 
     # ---- M04 通知与投递（3） ----
     P("m04-01-channels", "渠道配置", "/settings/notification/channels", D04, 1, kind="form", rep=True, fp="B9",
