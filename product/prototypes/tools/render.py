@@ -463,14 +463,21 @@ def pages_index_js(pages):
 
 
 def design_index_md(pages, extras):
+    n_rows = len(pages)
+    n_phys = sum(1 for p in pages if not p["share"])
+    n_rep = sum(1 for p in pages if p["rep"] and not p["share"])
+    n_gap = [p for p in pages if not p["share"] and p["fp"] == "待挂 FP"]
     L = []
     L.append("# 设计索引 · 全量页面清单（design-index）\n")
-    L.append("> 版本：v1 ｜ 2026-11-27 ｜ 由 `python tools/build.py` 从 manifest.py＋spec_f1..f6.py 自动生成，勿手改\n")
-    L.append("> 口径：域册 §五 逐域实数相加 **125 行** − 跨域共页 **5 行**（M02/M03 审计日志 1；M14/M15 共 4）"
-             "＝ **120 个物理页**。三数持账：125（域册逐行）／121（fe 输入）／120（物理页）。\n")
-    L.append("> FP 勾稽：78 FP 中 73 条有明确页承载；唯一实质缺口＝M05「API 客户端」「Webhook 订阅」＋"
-             "M02「策略配置」「违例留痕」共 4 页 FP 锚点待挂（见 requirements-summary.md §6，待产品/甲方裁决）。\n")
-    L.append("\n## 逐页规格（125 行照录）\n")
+    L.append("> 版本：v1.1 ｜ 2026-12-01 ｜ 由 `python tools/build.py` 从 manifest.py＋spec_f1..f6.py 自动生成，勿手改\n")
+    L.append("> 口径：页面清单逐域实数相加 **%d 行** − 跨域共页 **%d 行**（M02/M03 审计日志 1；M14/M15 共 4）"
+             "＝ **%d 个物理页**。\n" % (n_rows, n_rows - n_phys, n_phys))
+    if n_gap:
+        L.append("> FP 勾稽：待挂 FP %d 页（%s；见 requirements-summary.md §6，待产品/甲方裁决）。\n"
+                 % (len(n_gap), "、".join(p["title"] for p in n_gap)))
+    else:
+        L.append("> FP 勾稽：全部物理页均有 FP 锚点或归口登记，无待挂缺口。\n")
+    L.append("\n## 逐页规格（%d 行照录）\n" % n_rows)
     L.append("| # | 文件 | 页面 | 路由 | 所属域 | 域内序 | 版式 | FP | A-A-A | 代表 | 共页 | 目的（EXTRA） |")
     L.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
     for i, p in enumerate(pages, 1):
@@ -482,9 +489,8 @@ def design_index_md(pages, extras):
                     p["fp"], p.get("aaa") or "开/403/链 mock（默认）",
                     "★" if p["rep"] else "", "共页" if p["share"] else "", purpose))
     L.append("\n## 统计\n")
-    L.append("- 域册 §五 行数：%d（含共页挂注 5）｜物理页：%d｜代表页：%d"
-             % (len(pages), sum(1 for p in pages if not p["share"]),
-                sum(1 for p in pages if p["rep"] and not p["share"])))
+    L.append("- 页面清单行数：%d（含共页挂注 %d）｜物理页：%d｜代表页：%d"
+             % (n_rows, n_rows - n_phys, n_phys, n_rep))
     L.append("- 版式分布：%s" % "、".join(
         "%s %d" % (k, sum(1 for p in pages if p["kind"] == k and not p["share"]))
         for k in ("custom", "form", "detail", "list", "monitor", "timeline")))
@@ -493,5 +499,5 @@ def design_index_md(pages, extras):
                 sum(1 for p in pages if not p["share"] and "—" in p["fp"]),
                 sum(1 for p in pages if not p["share"] and p["fp"] == "待挂 FP")))
     L.append("- 待建候选页：%s" % ("、".join(p["file"] for p in pages if "待建" in (p["note"] or "")) or "无"))
-    L.append("\n本索引随 build.py 重新生成；源事实 authority＝docs/03_领域设计/00_总览与对账/页面交互总览-v1.md §2＋19 域册 §五。\n")
+    L.append("\n本索引随 build.py 重新生成；源事实 authority＝docs/需求文档-v1.md（FR-M01～M28）＋docs/解决方案-v1.md；页面/路由/序号转录自 19 域册 §五 页面清单（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼）。\n")
     return "\n".join(L)

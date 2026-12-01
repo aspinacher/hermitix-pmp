@@ -309,9 +309,9 @@ PAGES = [
       note="事件×订阅者×渠道矩阵【待确认：规则粒度是否升级为范围×静默窗口，随 M05 一并裁】"),
 
     # ---- M05 开放集成（4） ----
-    P("m05-01-clients", "API 客户端", "/settings/integration/clients", D05, 1, kind="form", rep=True, fp="待挂 FP",
+    P("m05-01-clients", "API 客户端", "/settings/integration/clients", D05, 1, kind="form", rep=True, fp="B8/L5",
       note="api key 签发/吊销/最近调用；secret 只显一次＋遮罩"),
-    P("m05-02-webhooks", "Webhook 订阅", "/settings/integration/webhooks", D05, 2, kind="form", fp="待挂 FP",
+    P("m05-02-webhooks", "Webhook 订阅", "/settings/integration/webhooks", D05, 2, kind="form", fp="B8/L5",
       note="订阅事件×URL×签名 secret＋投递日志"),
     P("m05-03-connectors", "外部连接器", "/settings/integration/connectors", D05, 3, kind="form", fp="L5",
       note="P2 起；外部系统同步连接配置（首批 Jira 类）；429 尊重 Retry-After"),

@@ -1,13 +1,13 @@
 # 设计索引 · 全量页面清单（design-index）
 
-> 版本：v1 ｜ 2026-11-27 ｜ 由 `python tools/build.py` 从 manifest.py＋spec_f1..f6.py 自动生成，勿手改
+> 版本：v1.1 ｜ 2026-12-01 ｜ 由 `python tools/build.py` 从 manifest.py＋spec_f1..f6.py 自动生成，勿手改
 
-> 口径：域册 §五 逐域实数相加 **125 行** − 跨域共页 **5 行**（M02/M03 审计日志 1；M14/M15 共 4）＝ **120 个物理页**。三数持账：125（域册逐行）／121（fe 输入）／120（物理页）。
+> 口径：页面清单逐域实数相加 **126 行** − 跨域共页 **5 行**（M02/M03 审计日志 1；M14/M15 共 4）＝ **121 个物理页**。
 
-> FP 勾稽：78 FP 中 73 条有明确页承载；唯一实质缺口＝M05「API 客户端」「Webhook 订阅」＋M02「策略配置」「违例留痕」共 4 页 FP 锚点待挂（见 requirements-summary.md §6，待产品/甲方裁决）。
+> FP 勾稽：待挂 FP 2 页（策略配置、违例留痕；见 requirements-summary.md §6，待产品/甲方裁决）。
 
 
-## 逐页规格（125 行照录）
+## 逐页规格（126 行照录）
 
 | # | 文件 | 页面 | 路由 | 所属域 | 域内序 | 版式 | FP | A-A-A | 代表 | 共页 | 目的（EXTRA） |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -131,8 +131,8 @@
 | 118 | m04-01-channels.html | 渠道配置 | /settings/notification/channels | M04 通知与投递 | 1 | form | B9 | 开/403/链 mock（默认） | ★ |  | 邮件与 Webhook 通知渠道配置：渠道 CRUD、凭据引用、启停管理，连通测试走表单向导壳。 |
 | 119 | m04-02-records.html | 投递记录 | /settings/notification/records | M04 通知与投递 | 2 | list | A3/B9 | 开/403/链 mock（默认） |  |  | 通知投递结果留痕查询：按渠道/事件/状态检索推送记录，失败记录支持重发，与消息中心互链。 |
 | 120 | m04-03-rules.html | 订阅规则 | /settings/notification/rules | M04 通知与投递 | 3 | form | A3/B10★ | 开/403/链 mock（默认） |  |  | 事件×订阅者×渠道订阅矩阵配置：定义事件分发规则、静默窗口与启用状态（规则粒度升级待裁）。 |
-| 121 | m05-01-clients.html | API 客户端 | /settings/integration/clients | M05 开放集成 | 1 | form | 待挂 FP | 开/403/链 mock（默认） | ★ |  | 开放平台 API 客户端管理：api key 签发/吊销/轮换，secret 只显一次＋遮罩，查看最近调用情况。 |
-| 122 | m05-02-webhooks.html | Webhook 订阅 | /settings/integration/webhooks | M05 开放集成 | 2 | form | 待挂 FP | 开/403/链 mock（默认） |  |  | Webhook 订阅管理：订阅事件×回调 URL×签名 secret 的配置维护，密钥遮罩并可查看投递日志。 |
+| 121 | m05-01-clients.html | API 客户端 | /settings/integration/clients | M05 开放集成 | 1 | form | B8/L5 | 开/403/链 mock（默认） | ★ |  | 开放平台 API 客户端管理：api key 签发/吊销/轮换，secret 只显一次＋遮罩，查看最近调用情况。 |
+| 122 | m05-02-webhooks.html | Webhook 订阅 | /settings/integration/webhooks | M05 开放集成 | 2 | form | B8/L5 | 开/403/链 mock（默认） |  |  | Webhook 订阅管理：订阅事件×回调 URL×签名 secret 的配置维护，密钥遮罩并可查看投递日志。 |
 | 123 | m05-03-connectors.html | 外部连接器 | /settings/integration/connectors | M05 开放集成 | 3 | form | L5 | 开/403/链 mock（默认） |  |  | 外部系统同步连接配置（P2 起，首批 Jira 类）：类型/端点/凭据维护与测试连接，触发限流时尊重 Retry-After。 |
 | 124 | m05-04-apis.html | 实时接口 | /settings/apis | M05 开放集成 | 4 | list | B8 | 链 |  |  | openapi.json 只读导出视图：平台实时接口清单（路径/方法/模块/公开性），支持导出与复制地址。 |
 | 125 | m19-01-trace.html | 追溯矩阵 | 同域 trace tab（自 M06 迁入，T4） | M19 检索与追溯 | 1 | custom | D2/D4 | 开/403/链带筛选态 | ★ |  | 需求×用例×缺陷双向链路追溯矩阵：缺口高亮，双向跳转用例/缺陷页（rtm-matrix 承载页）。 |
@@ -140,9 +140,9 @@
 
 ## 统计
 
-- 域册 §五 行数：126（含共页挂注 5）｜物理页：121｜代表页：24
+- 页面清单行数：126（含共页挂注 5）｜物理页：121｜代表页：24
 - 版式分布：custom 19、form 34、detail 21、list 42、monitor 4、timeline 1
-- FP 状态：显式锚点 109 ｜ 聚合/衍生归口 8 ｜ 待挂 FP 4（待裁决）
+- FP 状态：显式锚点 111 ｜ 聚合/衍生归口 8 ｜ 待挂 FP 2（待裁决）
 - 待建候选页：无
 
-本索引随 build.py 重新生成；源事实 authority＝docs/03_领域设计/00_总览与对账/页面交互总览-v1.md §2＋19 域册 §五。
+本索引随 build.py 重新生成；源事实 authority＝docs/需求文档-v1.md（FR-M01～M28）＋docs/解决方案-v1.md；页面/路由/序号转录自 19 域册 §五 页面清单（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼）。
