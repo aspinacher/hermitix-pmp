@@ -6,7 +6,7 @@
 | 交接日期 | 2026-12-01 |
 | 分支 | `rewrite/from-scratch` |
 | 起始基线 | `e29dbae`（`docs: 确认六项前置裁诀并完成 BASE-01`） |
-| 完成口径 | 本地独立验收已完成；远端流水线状态以对应提交的 GitHub Actions 检查为准 |
+| 完成口径 | 本地独立验收已完成并推送 Gitee；GitHub Actions 配置未在当前 Gitee 远端触发 |
 
 ## 1. 任务目标
 
@@ -120,7 +120,7 @@ bash scripts/check-env.sh
 - BASE-04：完整 CI 证据门禁、真实浏览器、部署与产物复探尚未开始。
 - BASE-05：Flyway、MySQL／H2 对账、备份与回滚尚未开始。
 - AUTH／CORE／MGMT／QA 等后续业务垂直切片均未交付。
-- 远端 GitHub Actions 结果属于提交后的动态检查，应以对应提交的检查记录为准，不在本交接文档中固化。
+- 当前 `origin` 为 Gitee，提交 `9e570f2` 已推送并由 `git ls-remote` 核实；GitHub Actions 配置未在该远端触发，不能声明远端 GitHub 流水线已通过。
 
 ## 7. 后续接手所需上下文
 
