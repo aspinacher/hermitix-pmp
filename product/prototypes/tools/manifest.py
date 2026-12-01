@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 """页面清单 manifest —— 页面清单单一真源；build.py 据此生成全部物理页。
-现行权威＝docs/需求文档-v1.md（FR-M01～M26）与 docs/解决方案-v1.md；页面/路由/序号转录自
+现行权威＝docs/需求文档-v1.md（FR-M01～M28）与 docs/解决方案-v1.md；页面/路由/序号转录自
 19 域册 §五 页面清单（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼，禁引为现行规格）。
 fp 锚点挂 FP 勾稽编号，经 FR 定义括注映射现行 FR（如 H2→FR-M13、G6★→FR-M09）；
-横切新增 FR 无 FP 挂点（FR-M24 精准测试由 m10-11-precision 承载，2026-12-01 补建后 26 条 FR 全部有页面承载）。
+横切新增 FR 无 FP 挂点（FR-M24→m10-11-precision、FR-M27→m01-20-portfolio、FR-M28→m01-21-approvals，
+2026-12-01 补建后 28 条 FR 全部有页面承载）。
 
 P(file, title, route, dom, seq, share, rep, space, kind, aaa, fp, note)
   file  物理页文件名（mNN-KK-slug）；share 非空＝共页挂注行（不建文件，指向物理页）
@@ -15,7 +16,7 @@ P(file, title, route, dom, seq, share, rep, space, kind, aaa, fp, note)
   fp    FP 勾稽锚点（旧 78 全集编号，经 FR 定义括注映射现行 FR；—（聚合/衍生/壳件）＝可归口非独立 FP；待挂 FP＝未决缺口）
   note  嵌入态/共页/持账注释
 
-去重口径：124 行 − 共页 5 行（m02-06 审计日志↔m03-01；m15-01..04 ↔ m14-01..04）＝119 物理页。
+去重口径：126 行 − 共页 5 行（m02-06 审计日志↔m03-01；m15-01..04 ↔ m14-01..04）＝121 物理页。
 """
 
 D01 = "M01 平台壳与认证"; D02 = "M02 权限与策略"; D03 = "M03 审计"
@@ -71,7 +72,11 @@ PAGES = [
     P("m01-18-topology", "拓扑", "/settings/topology", D01, 18, fp="—（壳件）",
       note="部署拓扑只读视图"),
     P("m01-19-dashboard", "仪表盘", "/w/dashboard", D01, 19, kind="custom", rep=True, fp="—（聚合）",
-      note="待办/项目/告警入口卡"),
+      note="待办/项目/告警入口卡＋计划口径汇总（无执行证据置灰，FR-M09）"),
+    P("m01-20-portfolio", "项目组合总览", "/portfolio", D01, 20, kind="custom", fp="FR-M27（横切新增）",
+      note="管理端 T4：PM 跨项目阶段/待审批/开放风险/最近发布；只读投影逐项目鉴权，无权限不出现不进计数"),
+    P("m01-21-approvals", "我的审批", "/approvals", D01, 21, fp="FR-M28（横切新增）",
+      note="管理端 T1：跨域待办审批中心（立项/变更/发布放行）；驳回必填意见，审批不替代执行证据"),
 
     # ---- M02 权限与策略（6；审计日志共页 M03） ----
     P("m02-01-roles", "角色管理", "/settings/roles", D02, 1, fp="B2",
@@ -320,4 +325,4 @@ PAGES = [
       aaa="开（token 有效）/403/链", note="跨项目对象检索（需求/用例/缺陷/计划统一入口）；P1 占位不渲染→实体化"),
 ]
 
-assert len(PAGES) == 124, f"manifest 行数 {len(PAGES)} != 124"
+assert len(PAGES) == 126, f"manifest 行数 {len(PAGES)} != 126"

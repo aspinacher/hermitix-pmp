@@ -1,0 +1,78 @@
+<p class="page-sub">项目组合总览（FR-M27，管理端 T4 聚合）：PM 视角跨项目一屏——所处阶段、待审批数、开放风险数与最近发布状态。演示环境，数据虚构。</p>
+<div class="stats">
+  <div class="stat"><b>3</b><span>可见项目<em>visible_projects</em> · 逐项目鉴权后</span></div>
+  <div class="stat"><b>7</b><span>待审批<em>pending_approvals</em> · 跨域</span></div>
+  <div class="stat"><b>5</b><span>开放风险<em>open_risks</em> · 含升级值班 1</span></div>
+  <div class="stat"><b>2</b><span>本周发布<em>recent_releases</em> · 1 通过 1 受阻</span></div>
+</div>
+<div class="filters">
+  <label class="fl">健康度<em>health</em>
+    <select><option selected>全部</option><option>正常</option><option>关注</option><option>受阻</option></select>
+  </label>
+  <label class="fl">阶段<em>phase</em>
+    <select><option selected>全部阶段</option><option>需求基线</option><option>设计评审</option><option>测试执行</option><option>发布验收</option><option>复盘</option></select>
+  </label>
+  <span class="dim">聚合来源：管理轮状态机＋各域执行证据（只读投影）</span>
+</div>
+<div class="banner">汇总只读（IR-08 只读投影，不写业务表）；逐项目鉴权，无权限项目不出现且不进计数；组合计数与逐项目明细一致（FR-M27）</div>
+<table class="tbl" style="margin-top:12px">
+  <thead><tr>
+    <th>项目<em>project</em></th><th>所处阶段<em>phase</em></th><th>里程碑进度<em>milestones</em></th>
+    <th>待审批<em>pending</em></th><th>开放风险<em>risks</em></th><th>最近发布<em>last_release</em></th>
+    <th>健康度<em>health</em></th><th class="ops">操作</th>
+  </tr></thead>
+  <tbody>
+    <tr>
+      <td><a href="m06-01-charter.html">PRJ-2026-014 智慧园区一期</a></td>
+      <td><span class="badge badge-info">测试执行</span></td>
+      <td>5/6（性能达标进行中）</td>
+      <td>3</td><td>2</td>
+      <td>11-26 放行（检查全过）</td>
+      <td><span class="badge badge-success">正常</span></td>
+      <td class="ops"><button class="btn btn-ghost btn-sm" data-drawer-open="portfolio-detail">下钻</button></td>
+    </tr>
+    <tr>
+      <td><a href="m06-01-charter.html">PRJ-2026-021 零售中台改造</a></td>
+      <td><span class="badge badge-warning">发布验收</span></td>
+      <td>4/6（安全扫描受阻）</td>
+      <td>2</td><td>2</td>
+      <td>11-28 受阻（安全检查未过）</td>
+      <td><span class="badge badge-danger">受阻</span></td>
+      <td class="ops"><button class="btn btn-ghost btn-sm" data-drawer-open="portfolio-detail">下钻</button></td>
+    </tr>
+    <tr>
+      <td><a href="m06-01-charter.html">PRJ-2026-033 金融风控平台</a></td>
+      <td><span class="badge badge-info">设计评审</span></td>
+      <td>2/6</td>
+      <td>2</td><td>1</td>
+      <td>—（未发布）</td>
+      <td><span class="badge badge-warning">关注</span></td>
+      <td class="ops"><button class="btn btn-ghost btn-sm" data-drawer-open="portfolio-detail">下钻</button></td>
+    </tr>
+    <tr>
+      <td>PRJ-2026-040 渠道商城重构</td>
+      <td colspan="6"><span class="badge badge-danger">无权限</span> 非成员不可见该项目及其任何数据，且不进上方计数（FR-M01/M02）</td>
+      <td class="ops">—</td>
+    </tr>
+  </tbody>
+</table>
+<div class="empty" style="margin-top:12px">
+  <div class="empty-ico">✔</div>
+  <p>「无权限项目不进计数」反例：把 PRJ-2026-040 计入可见项目数（应为 3 而非 4）即失败。</p>
+</div>
+<div class="page-links">相关页：<a class="lk" href="m01-05-projects.html">项目管理</a><a class="lk" href="m01-21-approvals.html">我的审批</a><a class="lk" href="m19-01-trace.html">追溯矩阵</a><a class="lk" href="m01-19-dashboard.html">工作台</a></div>
+<div class="drawer" id="portfolio-detail" hidden>
+  <header><b>项目下钻 · 待审批与开放风险明细</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+  <div class="drawer-body">
+    <table class="tbl">
+      <thead><tr><th>事项</th><th>类型</th><th>等待</th><th>入口</th></tr></thead>
+      <tbody>
+        <tr><td>需求基线变更审批</td><td><span class="badge badge-info">变更审批</span></td><td>36 小时</td><td><a class="lk" href="m07-05-changes.html">变更单</a></td></tr>
+        <tr><td>发布放行审批</td><td><span class="badge badge-warning">发布放行</span></td><td>12 小时</td><td><a class="lk" href="m07-02-release-orders.html">发布单</a></td></tr>
+        <tr><td>验收环境资源不足风险</td><td><span class="badge badge-danger">开放风险</span></td><td>4 天</td><td><a class="lk" href="m07-04-risks.html">风险台账</a></td></tr>
+      </tbody>
+    </table>
+    <p class="dim" style="margin-top:8px">下钻明细与首屏计数同源（同一只读投影）；任何手工改数即口径断裂。</p>
+  </div>
+  <footer><button class="btn btn-primary btn-sm">前往我的审批</button><button class="btn btn-sm" data-close>关闭</button></footer>
+</div>

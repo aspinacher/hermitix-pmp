@@ -83,9 +83,33 @@ EXTRA = {
         cols=[("节点", "node", "t_node", 180), ("角色", "role", ["控制面", "执行面", "数据面", "网关"], 110, "center"),
               ("环境", "env", "env", 110, "center"), ("地址", "addr", "ip", 150), ("状态", "status", "status_generic", 100, "center")],
         actions=["刷新", "导出"], banner="只读视图"),
-    "m01-19-dashboard": dict(purpose="工作台仪表盘：待办/项目/告警入口卡（聚合壳件）",
+    "m01-19-dashboard": dict(purpose="工作台仪表盘：待办/项目/告警入口卡＋计划口径汇总（无执行证据置灰，FR-M09）（聚合壳件）",
                              links=[("需求池", "m06-04-requirements"), ("缺陷台账", "m11-01-defects"),
-                                    ("值班事件", "m17-11-events"), ("消息中心", "m01-09-notifications")]),
+                                    ("值班事件", "m17-11-events"), ("消息中心", "m01-09-notifications"),
+                                    ("测试计划", "m09-01-plans")]),
+    "m01-20-portfolio": dict(
+        purpose="项目组合总览（FR-M27，管理端 T4）：PM 视角跨项目阶段/待审批数/开放风险数/最近发布状态，只读投影逐项目鉴权，无权限项目不出现且不进计数。",
+        links=[("项目管理", "m01-05-projects"), ("我的审批", "m01-21-approvals"),
+               ("追溯矩阵", "m19-01-trace"), ("工作台", "m01-19-dashboard")],
+    ),
+    "m01-21-approvals": dict(
+        purpose="我的审批（FR-M28，管理端 T1）：跨域汇总立项/变更/发布放行待审批事项，通过/驳回（必填意见）并留痕；审批不替代执行证据、不改写工具轮执行记录。",
+        cols=[
+            ("审批ID", "apvNo", ("id", "APV", 8801), 110, "center"),
+            ("审批类型", "apvType", ["立项审批", "变更审批", "发布放行"], 110, "center"),
+            ("审批对象", "objectRef", "t_doc", None, "left"),
+            ("来源域", "domain", "module", 130, "left"),
+            ("发起人", "applicant", "user", 100, "center"),
+            ("等待时长", "waitDur", ("num", 1, 96, "小时"), 100, "center"),
+            ("状态", "status", "status_generic", 100, "center"),
+        ],
+        actions=["通过", "驳回（必填意见）", "查看详情"],
+        filters=["审批类型", "状态"],
+        banner="驳回必填意见；审批留痕可追；审批放行不替代执行证据、不改写工具轮执行记录（FR-M28）",
+        links=[("立项", "m06-01-charter"), ("变更", "m07-05-changes"), ("发布", "m07-02-release-orders"),
+               ("组合总览", "m01-20-portfolio")],
+        n=10,
+    ),
 
     # ---- M02 ----
     "m02-01-roles": dict(
