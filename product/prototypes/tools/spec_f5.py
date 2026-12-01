@@ -39,7 +39,7 @@ EXTRA = {
         ],
         actions=["安装引擎", "部署引擎", "版本对账", "重新安装"],
         banner="版本握手失败 409（M13_ENGINE_VERSION_MISMATCH）专用对话框；引擎未就绪领取置灰不假绿",
-        links=[("执行机节点", "m14-01-exec-nodes"), ("引擎仓库", "m14-05-engines")],
+        links=[("执行机节点", "m14-01-exec-nodes")],
     ),
     "m14-03-exec-agents": dict(
         purpose="机器指令通道只读监控：指令下发与回执 claim/result 双列对账，缺失回执高亮待追",
@@ -72,23 +72,7 @@ EXTRA = {
         stats=[("排队中", "num_cnt"), ("执行中", "num_cnt"), ("已回队列", "num_cnt")],
         flow=["排队中", "执行中", "成功", "失败", "已回队列"],
         banner="失败任务自动回队列重派；引擎未就绪即领取→409 M13_ENGINE_NOT_READY（不假绿）",
-        links=[("执行机节点", "m14-01-exec-nodes"), ("引擎仓库", "m14-05-engines"), ("资源池", "m17-03-pools")],
-    ),
-    "m14-05-engines": dict(
-        purpose="引擎/安装包/部署组件仓库管理：CRUD 与下载，支持 60s 断点续传进度展示",
-        cols=[
-            ("引擎ID", "engineId", ("id", "ENG", 4300), 110),
-            ("引擎名称", "name", "t_engine", 180),
-            ("启用状态", "status", "status_generic", 110, "center"),
-            ("包大小", "size", "num_mb", 100, "right"),
-            ("下载进度", "progress", "num_pct", 100, "right"),
-            ("更新时间", "updatedAt", "dt_recent", 140),
-        ],
-        actions=["新建引擎", "上传安装包", "下载", "删除"],
-        filters=["启用状态", "组件类型", "所属环境"],
-        stats=[("引擎", "num_cnt"), ("安装包", "num_cnt"), ("组件", "num_cnt")],
-        banner="下载 60s 断点续传，中断后从断点继续（m13_file_state 断点态）",
-        links=[("节点装机", "m14-02-node-installs")],
+        links=[("执行机节点", "m14-01-exec-nodes"), ("资源池", "m17-03-pools")],
     ),
     "m14-06-artifacts": dict(
         purpose="制品库统一管理：分类目录与制品引用记录查询，支持下载与公开令牌访问",
@@ -259,7 +243,7 @@ EXTRA = {
         ],
         actions=["新建规则", "保存", "删除"],
         banner="同优先级规则冲突→409 M17_RULE_PRIORITY_CONFLICT 提示",
-        links=[("诊断用例", "m17-08-diag-cases")],
+        links=[("值班事件", "m17-11-events")],
     ),
     "m17-10-duty": dict(
         purpose="值班排班管理：班次安排、备份值班人与轮换周期维护",
@@ -291,7 +275,7 @@ EXTRA = {
         stats=[("待处理", "num_cnt"), ("处理中", "num_cnt"), ("已解决", "num_cnt")],
         flow=["待处理", "处理中", "已解决", "已关闭"],
         banner="Jira 同步 429 尊重 Retry-After；告警触达显示投递状态徽标",
-        links=[("值班表", "m17-10-duty"), ("复盘", "m17-12-retros"), ("诊断用例", "m17-08-diag-cases")],
+        links=[("值班表", "m17-10-duty"), ("复盘", "m17-12-retros")],
         n=10,
     ),
     "m17-12-retros": dict(

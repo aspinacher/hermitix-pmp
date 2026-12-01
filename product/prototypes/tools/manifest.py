@@ -236,8 +236,6 @@ PAGES = [
       note="指令下发与回执监控；claim/result 双列对账"),
     P("m14-04-exec-tasks", "任务队列", "/exec/tasks", D14, 4, rep=True, fp="H3",
       note="领取/进度/报告三动作；失败回队列重派提示"),
-    P("m14-05-engines", "引擎仓库", "/exec/engines", D14, 5, fp="I2",
-      note="引擎/安装包/组件 CRUD＋下载（60s 断点续传进度条）"),
     P("m14-06-artifacts", "制品库", "/exec/artifacts", D14, 6, fp="I2",
       note="制品 categories/usages＋下载"),
     P("m14-07-artifact-tokens", "公开令牌", "/exec/artifacts/tokens", D14, 7, kind="form", fp="I2",
@@ -278,8 +276,6 @@ PAGES = [
       note="chaos-scenarios＋触发/回滚"),
     P("m17-07-chaos-templates", "故障模板", "/ops/chaos/templates", D17, 7, kind="form", fp="O3",
       note="fault-templates CRUD；注入无模板 404 引导新建"),
-    P("m17-08-diag-cases", "诊断用例", "/ops/diagnosis/cases", D17, 8, fp="O4",
-      note="diag-cases＋clues 线索面板"),
     P("m17-09-diag-rules", "诊断规则", "/ops/diagnosis/rules", D17, 9, kind="form", fp="O4",
       note="diag-rules＋analysis；同优先级冲突 409 提示"),
     P("m17-10-duty", "值班表", "/ops/duty", D17, 10, kind="form", fp="O5",
@@ -320,4 +316,4 @@ PAGES = [
       aaa="开（token 有效）/403/链", note="跨项目对象检索（需求/用例/缺陷/计划统一入口）；P1 占位不渲染→实体化"),
 ]
 
-assert len(PAGES) == 125, f"manifest 行数 {len(PAGES)} != 125"
+assert len(PAGES) == 123, f"manifest 行数 {len(PAGES)} != 123"

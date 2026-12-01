@@ -102,46 +102,44 @@
 | 89 | m14-02-node-installs.html | 节点装机 | 节点详情 installs tab | M14 制品与引擎 | 2 | detail | I1 | 开/403/链 mock（默认） |  |  | 节点维度装机管理：引擎安装/部署/版本对账四动作，版本握手失败 409 专用对话框提示 |
 | 90 | m14-03-exec-agents.html | 机器通道 | /exec/agents | M14 制品与引擎 | 3 | monitor | H3 | 开/403/链 mock（默认） |  |  | 机器指令通道只读监控：指令下发与回执 claim/result 双列对账，缺失回执高亮待追 |
 | 91 | m14-04-exec-tasks.html | 任务队列 | /exec/tasks | M14 制品与引擎 | 4 | list | H3 | 开/403/链 mock（默认） | ★ |  | 执行任务队列领取与跟踪：领取/进度/报告三动作，失败任务自动回队列重派提示 |
-| 92 | m14-05-engines.html | 引擎仓库 | /exec/engines | M14 制品与引擎 | 5 | list | I2 | 开/403/链 mock（默认） |  |  | 引擎/安装包/部署组件仓库管理：CRUD 与下载，支持 60s 断点续传进度展示 |
-| 93 | m14-06-artifacts.html | 制品库 | /exec/artifacts | M14 制品与引擎 | 6 | list | I2 | 开/403/链 mock（默认） |  |  | 制品库统一管理：分类目录与制品引用记录查询，支持下载与公开令牌访问 |
-| 94 | m14-07-artifact-tokens.html | 公开令牌 | /exec/artifacts/tokens | M14 制品与引擎 | 7 | form | I2 | 开/403/链 mock（默认） |  |  | 制品公开令牌签发与吊销：secret 只显一次并遮罩，失效 410 引导重新签发 |
-| 95 | （共页）　↳m14-01-exec-nodes | 执行机节点 | /exec/nodes | M15 执行机与调度 | 1 | list | I1 | 开/403/链 mock |  | 共页 | executor 前端包整族平入；M14/M15 共页（域册双列实数） |
-| 96 | （共页）　↳m14-02-node-installs | 节点装机 | 节点详情 installs tab | M15 执行机与调度 | 2 | list | I1 | 开/403/链 mock |  | 共页 | 合并（自 ops engine-installs）；共页 |
-| 97 | （共页）　↳m14-03-exec-agents | 机器通道 | /exec/agents | M15 执行机与调度 | 3 | list | H3 | 开/403/链 mock |  | 共页 | 合并（自 ops/agent claim-result）；共页 |
-| 98 | （共页）　↳m14-04-exec-tasks | 任务队列 | /exec/tasks | M15 执行机与调度 | 4 | list | H3 | 开/403/链 mock |  | 共页 | 合并（自 spec-performance executions claim）；共页 |
-| 99 | m16-01-mock-instances.html | 挡板实例 | /mock/instances | M16 挡板联调 | 1 | list | J1 | 开/403/链 mock（默认） | ★ |  | 挡板实例：实例 CRUD＋status/dispatched，重复启动 409（M14_INSTANCE_ALREADY_RUNNING）拦截。 |
-| 100 | m16-02-mock-rules.html | 挡板规则 | 实例详情 rules tab | M16 挡板联调 | 2 | detail | J2 | 开/403/链 mock（默认） |  |  | 挡板规则：实例详情 rules tab，规则 CRUD（{instanceId}/rules 4），匹配条件＋响应体。 |
-| 101 | m16-03-mock-package.html | 交易组 | 实例详情 package tab | M16 挡板联调 | 3 | detail | J3 | 开/403/链 mock（默认） |  |  | 交易组：实例详情 package tab，package GET＋conf GET/PUT，fail-hold：保存失败保留原配置。 |
-| 102 | m16-04-mock-runtimes.html | 运行态 | /mock/runtimes | M16 挡板联调 | 4 | monitor | J4 | 开/403/链 mock（默认） |  |  | 挡板运行态：mock-runtimes 只读监控，2s 轮询，实例/健康/最近活动快照。 |
-| 103 | m17-01-resources.html | 资源浏览器 | /ops/resources | M17 运维值班 | 1 | list | O1 | 开/403/链 mock（默认） |  |  | K8s 类集群资源受控管理：只读 CRUD 面，破坏性动作走二次确认 |
-| 104 | m17-02-pipelines.html | 编排流水线 | /ops/pipelines | M17 运维值班 | 2 | list | I3 | 开/403/链 mock（默认） |  |  | 编排流水线触发执行与运行历史管理：触发 run、历史查询与删除 |
-| 105 | m17-03-pools.html | 资源池 | /ops/pools | M17 运维值班 | 3 | form | O2 | 开/403/链 mock（默认） |  |  | 资源池容量与调度维护：池节点、用量统计与 CRUD 管理 |
-| 106 | m17-04-interpreters.html | 解释器 | /ops/interpreters | M17 运维值班 | 4 | form | O2 | 开/403/链 mock（默认） |  |  | 解释器登记管理：零 permission 端点显式化，补齐治理自证 |
-| 107 | m17-05-device-types.html | 设备类型 | /ops/device-types | M17 运维值班 | 5 | form | O2 | 开/403/链 mock（默认） |  |  | 设备类型字典维护：零 permission 端点显式化，支撑节点与资源池分类 |
-| 108 | m17-06-chaos.html | 混沌场景 | /ops/chaos | M17 运维值班 | 6 | list | O3 | 开/403/链 mock（默认） |  |  | 混沌演练场景管理：触发注入与回滚，目标对象与注入记录跟踪 |
-| 109 | m17-07-chaos-templates.html | 故障模板 | /ops/chaos/templates | M17 运维值班 | 7 | form | O3 | 开/403/链 mock（默认） |  |  | 混沌故障模板维护：故障参数定义，供场景注入引用，无模板 404 引导新建 |
-| 110 | m17-08-diag-cases.html | 诊断用例 | /ops/diagnosis/cases | M17 运维值班 | 8 | list | O4 | 开/403/链 mock（默认） |  |  | 诊断用例管理与线索沉淀：按症状归类，线索面板辅助规则匹配 |
-| 111 | m17-09-diag-rules.html | 诊断规则 | /ops/diagnosis/rules | M17 运维值班 | 9 | form | O4 | 开/403/链 mock（默认） |  |  | 诊断规则优先级与匹配条件配置：触发自动分析，同优先级冲突 409 提示 |
-| 112 | m17-10-duty.html | 值班表 | /ops/duty | M17 运维值班 | 10 | form | O5 | 开/403/链 mock（默认） |  |  | 值班排班管理：班次安排、备份值班人与轮换周期维护 |
-| 113 | m17-11-events.html | 值班事件 | /ops/events | M17 运维值班 | 11 | list | O5 | 开/403/链 mock（默认） | ★ |  | 值班事件登记与流转：状态机 transition、一键转缺陷、Jira 限流等待提示 |
-| 114 | m17-12-retros.html | 复盘 | /ops/retros | M17 运维值班 | 12 | form | O6 | 开/403/链 mock（默认） |  |  | 值班复盘记录：改进项沉淀与关联事件回放（表归 M07 持账） |
-| 115 | m18-01-surveys.html | 问卷管理 | /surveys | M18 调研与问卷 | 1 | form | H8★ | 开/403/链 mock（默认） | ★ |  | 问卷管理（待建候选）：问卷 CRUD、字段编辑器与发布/回收状态机。 |
-| 116 | m18-02-survey-answers.html | 作答监控 | /surveys/answers | M18 调研与问卷 | 2 | list | H8★ | 开/403/链 mock（默认） |  |  | 问卷作答监控（待建候选）：作答列表、字段统计与导出。 |
-| 117 | m04-01-channels.html | 渠道配置 | /settings/notification/channels | M04 通知与投递 | 1 | form | B9 | 开/403/链 mock（默认） | ★ |  | 邮件与 Webhook 通知渠道配置：渠道 CRUD、凭据引用、启停管理，连通测试走表单向导壳。 |
-| 118 | m04-02-records.html | 投递记录 | /settings/notification/records | M04 通知与投递 | 2 | list | A3/B9 | 开/403/链 mock（默认） |  |  | 通知投递结果留痕查询：按渠道/事件/状态检索推送记录，失败记录支持重发，与消息中心互链。 |
-| 119 | m04-03-rules.html | 订阅规则 | /settings/notification/rules | M04 通知与投递 | 3 | form | A3/B10★ | 开/403/链 mock（默认） |  |  | 事件×订阅者×渠道订阅矩阵配置：定义事件分发规则、静默窗口与启用状态（规则粒度升级待裁）。 |
-| 120 | m05-01-clients.html | API 客户端 | /settings/integration/clients | M05 开放集成 | 1 | form | 待挂 FP | 开/403/链 mock（默认） | ★ |  | 开放平台 API 客户端管理：api key 签发/吊销/轮换，secret 只显一次＋遮罩，查看最近调用情况。 |
-| 121 | m05-02-webhooks.html | Webhook 订阅 | /settings/integration/webhooks | M05 开放集成 | 2 | form | 待挂 FP | 开/403/链 mock（默认） |  |  | Webhook 订阅管理：订阅事件×回调 URL×签名 secret 的配置维护，密钥遮罩并可查看投递日志。 |
-| 122 | m05-03-connectors.html | 外部连接器 | /settings/integration/connectors | M05 开放集成 | 3 | form | L5 | 开/403/链 mock（默认） |  |  | 外部系统同步连接配置（P2 起，首批 Jira 类）：类型/端点/凭据维护与测试连接，触发限流时尊重 Retry-After。 |
-| 123 | m05-04-apis.html | 实时接口 | /settings/apis | M05 开放集成 | 4 | list | B8 | 链 |  |  | openapi.json 只读导出视图：平台实时接口清单（路径/方法/模块/公开性），支持导出与复制地址。 |
-| 124 | m19-01-trace.html | 追溯矩阵 | 同域 trace tab（自 M06 迁入，T4） | M19 检索与追溯 | 1 | custom | D2/D4 | 开/403/链带筛选态 | ★ |  | 需求×用例×缺陷双向链路追溯矩阵：缺口高亮，双向跳转用例/缺陷页（rtm-matrix 承载页）。 |
-| 125 | m19-02-global-search.html | 全局检索 | 顶栏（跨项目） | M19 检索与追溯 | 2 | custom | N4★ | 开（token 有效）/403/链 |  |  | 跨项目对象统一检索入口：需求/用例/缺陷/计划一框检索（P1 顶栏占位不渲染→实体化）。 |
+| 92 | m14-06-artifacts.html | 制品库 | /exec/artifacts | M14 制品与引擎 | 6 | list | I2 | 开/403/链 mock（默认） |  |  | 制品库统一管理：分类目录与制品引用记录查询，支持下载与公开令牌访问 |
+| 93 | m14-07-artifact-tokens.html | 公开令牌 | /exec/artifacts/tokens | M14 制品与引擎 | 7 | form | I2 | 开/403/链 mock（默认） |  |  | 制品公开令牌签发与吊销：secret 只显一次并遮罩，失效 410 引导重新签发 |
+| 94 | （共页）　↳m14-01-exec-nodes | 执行机节点 | /exec/nodes | M15 执行机与调度 | 1 | list | I1 | 开/403/链 mock |  | 共页 | executor 前端包整族平入；M14/M15 共页（域册双列实数） |
+| 95 | （共页）　↳m14-02-node-installs | 节点装机 | 节点详情 installs tab | M15 执行机与调度 | 2 | list | I1 | 开/403/链 mock |  | 共页 | 合并（自 ops engine-installs）；共页 |
+| 96 | （共页）　↳m14-03-exec-agents | 机器通道 | /exec/agents | M15 执行机与调度 | 3 | list | H3 | 开/403/链 mock |  | 共页 | 合并（自 ops/agent claim-result）；共页 |
+| 97 | （共页）　↳m14-04-exec-tasks | 任务队列 | /exec/tasks | M15 执行机与调度 | 4 | list | H3 | 开/403/链 mock |  | 共页 | 合并（自 spec-performance executions claim）；共页 |
+| 98 | m16-01-mock-instances.html | 挡板实例 | /mock/instances | M16 挡板联调 | 1 | list | J1 | 开/403/链 mock（默认） | ★ |  | 挡板实例：实例 CRUD＋status/dispatched，重复启动 409（M14_INSTANCE_ALREADY_RUNNING）拦截。 |
+| 99 | m16-02-mock-rules.html | 挡板规则 | 实例详情 rules tab | M16 挡板联调 | 2 | detail | J2 | 开/403/链 mock（默认） |  |  | 挡板规则：实例详情 rules tab，规则 CRUD（{instanceId}/rules 4），匹配条件＋响应体。 |
+| 100 | m16-03-mock-package.html | 交易组 | 实例详情 package tab | M16 挡板联调 | 3 | detail | J3 | 开/403/链 mock（默认） |  |  | 交易组：实例详情 package tab，package GET＋conf GET/PUT，fail-hold：保存失败保留原配置。 |
+| 101 | m16-04-mock-runtimes.html | 运行态 | /mock/runtimes | M16 挡板联调 | 4 | monitor | J4 | 开/403/链 mock（默认） |  |  | 挡板运行态：mock-runtimes 只读监控，2s 轮询，实例/健康/最近活动快照。 |
+| 102 | m17-01-resources.html | 资源浏览器 | /ops/resources | M17 运维值班 | 1 | list | O1 | 开/403/链 mock（默认） |  |  | K8s 类集群资源受控管理：只读 CRUD 面，破坏性动作走二次确认 |
+| 103 | m17-02-pipelines.html | 编排流水线 | /ops/pipelines | M17 运维值班 | 2 | list | I3 | 开/403/链 mock（默认） |  |  | 编排流水线触发执行与运行历史管理：触发 run、历史查询与删除 |
+| 104 | m17-03-pools.html | 资源池 | /ops/pools | M17 运维值班 | 3 | form | O2 | 开/403/链 mock（默认） |  |  | 资源池容量与调度维护：池节点、用量统计与 CRUD 管理 |
+| 105 | m17-04-interpreters.html | 解释器 | /ops/interpreters | M17 运维值班 | 4 | form | O2 | 开/403/链 mock（默认） |  |  | 解释器登记管理：零 permission 端点显式化，补齐治理自证 |
+| 106 | m17-05-device-types.html | 设备类型 | /ops/device-types | M17 运维值班 | 5 | form | O2 | 开/403/链 mock（默认） |  |  | 设备类型字典维护：零 permission 端点显式化，支撑节点与资源池分类 |
+| 107 | m17-06-chaos.html | 混沌场景 | /ops/chaos | M17 运维值班 | 6 | list | O3 | 开/403/链 mock（默认） |  |  | 混沌演练场景管理：触发注入与回滚，目标对象与注入记录跟踪 |
+| 108 | m17-07-chaos-templates.html | 故障模板 | /ops/chaos/templates | M17 运维值班 | 7 | form | O3 | 开/403/链 mock（默认） |  |  | 混沌故障模板维护：故障参数定义，供场景注入引用，无模板 404 引导新建 |
+| 109 | m17-09-diag-rules.html | 诊断规则 | /ops/diagnosis/rules | M17 运维值班 | 9 | form | O4 | 开/403/链 mock（默认） |  |  | 诊断规则优先级与匹配条件配置：触发自动分析，同优先级冲突 409 提示 |
+| 110 | m17-10-duty.html | 值班表 | /ops/duty | M17 运维值班 | 10 | form | O5 | 开/403/链 mock（默认） |  |  | 值班排班管理：班次安排、备份值班人与轮换周期维护 |
+| 111 | m17-11-events.html | 值班事件 | /ops/events | M17 运维值班 | 11 | list | O5 | 开/403/链 mock（默认） | ★ |  | 值班事件登记与流转：状态机 transition、一键转缺陷、Jira 限流等待提示 |
+| 112 | m17-12-retros.html | 复盘 | /ops/retros | M17 运维值班 | 12 | form | O6 | 开/403/链 mock（默认） |  |  | 值班复盘记录：改进项沉淀与关联事件回放（表归 M07 持账） |
+| 113 | m18-01-surveys.html | 问卷管理 | /surveys | M18 调研与问卷 | 1 | form | H8★ | 开/403/链 mock（默认） | ★ |  | 问卷管理（待建候选）：问卷 CRUD、字段编辑器与发布/回收状态机。 |
+| 114 | m18-02-survey-answers.html | 作答监控 | /surveys/answers | M18 调研与问卷 | 2 | list | H8★ | 开/403/链 mock（默认） |  |  | 问卷作答监控（待建候选）：作答列表、字段统计与导出。 |
+| 115 | m04-01-channels.html | 渠道配置 | /settings/notification/channels | M04 通知与投递 | 1 | form | B9 | 开/403/链 mock（默认） | ★ |  | 邮件与 Webhook 通知渠道配置：渠道 CRUD、凭据引用、启停管理，连通测试走表单向导壳。 |
+| 116 | m04-02-records.html | 投递记录 | /settings/notification/records | M04 通知与投递 | 2 | list | A3/B9 | 开/403/链 mock（默认） |  |  | 通知投递结果留痕查询：按渠道/事件/状态检索推送记录，失败记录支持重发，与消息中心互链。 |
+| 117 | m04-03-rules.html | 订阅规则 | /settings/notification/rules | M04 通知与投递 | 3 | form | A3/B10★ | 开/403/链 mock（默认） |  |  | 事件×订阅者×渠道订阅矩阵配置：定义事件分发规则、静默窗口与启用状态（规则粒度升级待裁）。 |
+| 118 | m05-01-clients.html | API 客户端 | /settings/integration/clients | M05 开放集成 | 1 | form | 待挂 FP | 开/403/链 mock（默认） | ★ |  | 开放平台 API 客户端管理：api key 签发/吊销/轮换，secret 只显一次＋遮罩，查看最近调用情况。 |
+| 119 | m05-02-webhooks.html | Webhook 订阅 | /settings/integration/webhooks | M05 开放集成 | 2 | form | 待挂 FP | 开/403/链 mock（默认） |  |  | Webhook 订阅管理：订阅事件×回调 URL×签名 secret 的配置维护，密钥遮罩并可查看投递日志。 |
+| 120 | m05-03-connectors.html | 外部连接器 | /settings/integration/connectors | M05 开放集成 | 3 | form | L5 | 开/403/链 mock（默认） |  |  | 外部系统同步连接配置（P2 起，首批 Jira 类）：类型/端点/凭据维护与测试连接，触发限流时尊重 Retry-After。 |
+| 121 | m05-04-apis.html | 实时接口 | /settings/apis | M05 开放集成 | 4 | list | B8 | 链 |  |  | openapi.json 只读导出视图：平台实时接口清单（路径/方法/模块/公开性），支持导出与复制地址。 |
+| 122 | m19-01-trace.html | 追溯矩阵 | 同域 trace tab（自 M06 迁入，T4） | M19 检索与追溯 | 1 | custom | D2/D4 | 开/403/链带筛选态 | ★ |  | 需求×用例×缺陷双向链路追溯矩阵：缺口高亮，双向跳转用例/缺陷页（rtm-matrix 承载页）。 |
+| 123 | m19-02-global-search.html | 全局检索 | 顶栏（跨项目） | M19 检索与追溯 | 2 | custom | N4★ | 开（token 有效）/403/链 |  |  | 跨项目对象统一检索入口：需求/用例/缺陷/计划一框检索（P1 顶栏占位不渲染→实体化）。 |
 
 ## 统计
 
-- 域册 §五 行数：125（含共页挂注 5）｜物理页：120｜代表页：24
-- 版式分布：custom 18、form 34、detail 21、list 42、monitor 4、timeline 1
-- FP 状态：显式锚点 108 ｜ 聚合/衍生归口 8 ｜ 待挂 FP 4（待裁决）
+- 域册 §五 行数：123（含共页挂注 5）｜物理页：118｜代表页：24
+- 版式分布：custom 18、form 34、detail 21、list 40、monitor 4、timeline 1
+- FP 状态：显式锚点 106 ｜ 聚合/衍生归口 8 ｜ 待挂 FP 4（待裁决）
 - 待建候选页：m09-01-plans、m09-02-plans-executions、m18-01-surveys、m18-02-survey-answers
 
 本索引随 build.py 重新生成；源事实 authority＝docs/03_领域设计/00_总览与对账/页面交互总览-v1.md §2＋19 域册 §五。

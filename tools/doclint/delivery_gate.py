@@ -49,7 +49,7 @@ def main():
         "NFR": count(req, r"^\| (NFR-\d{2}) "),
         "Q": count(req, r"^\| (Q-\d{2}) "),
     }
-    expected_counts = {"FR": 19, "IR": 17, "NFR": 11, "Q": 15}
+    expected_counts = {"FR": 26, "IR": 17, "NFR": 11, "Q": 15}
     if counts != expected_counts:
         errors.append(f"requirement counts mismatch: {counts}")
 
