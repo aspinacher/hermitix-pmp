@@ -43,6 +43,8 @@ jobs:
         run: python tools/build.py
       - name: 校验原型
         run: python tools/verify_output.py
+      - name: FR 锚点完整性校验
+        run: python tools/anchor_check.py
       - name: 零漂移指纹复核
         run: python tools/zero_drift.py
 

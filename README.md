@@ -54,6 +54,7 @@ Maven 和 npm 锁文件均已入库。后端 `verify` 会校验 Java／Maven 版
 python tools/doclint/delivery_gate.py
 python product/prototypes/tools/build.py
 python product/prototypes/tools/verify_output.py
+python product/prototypes/tools/anchor_check.py
 ```
 
 BASE-04 可复探证据流水线（不依赖外部实例部分）一键顺序执行四类本地门禁（文档／原型＋零漂移指纹／前端／后端），每 gate 输出与退出码落盘 `.evidence/run-<UTC>/` 并生成 summary.md/summary.json，任一 gate 失败即阻断。bash 与 PowerShell 双入口命令逐条对齐、证据契约一致（零漂移指纹与摘要由 `product/prototypes/tools/zero_drift.py`、`scripts/evidence_summary.py` 单一实现）：
