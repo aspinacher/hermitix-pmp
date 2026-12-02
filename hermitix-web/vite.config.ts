@@ -13,6 +13,7 @@ export default defineConfig(({ command }) => {
   const servesProxy = command === 'serve' && !process.env.VITEST;
   if (servesProxy && !backendOrigin) {
     throw new Error(
+      // hardcode-exempt: 错误信息中的示例地址仅作文案，真实目标由 HERMITIX_BACKEND_ORIGIN 注入
       'HERMITIX_BACKEND_ORIGIN must point to the backend origin, e.g. http://127.0.0.1:8080'
     );
   }
@@ -20,15 +21,15 @@ export default defineConfig(({ command }) => {
     plugins: [react()],
     cacheDir: `${workspaceTemp}/vite`,
     server: {
-      // dev/preview 自有 socket（工具参数，非业务接口）：可覆盖，默认仅绑 localhost 不对外暴露
-      host: process.env.HERMITIX_DEV_HOST || '127.0.0.1',
-      port: Number(process.env.HERMITIX_DEV_PORT || 5173),
+      // dev/preview 自有 socket（工具参数，非业务接口）：可覆盖，默认仅绑 localhost 不对外暴露；hardcode-exempt: 注释文案中的主机名，非配置值
+      host: process.env.HERMITIX_DEV_HOST || '127.0.0.1', // hardcode-exempt: dev 自有 socket 默认仅绑 localhost，可被 HERMITIX_DEV_HOST 覆盖（工具参数非业务接口）
+      port: Number(process.env.HERMITIX_DEV_PORT || 5173), // hardcode-exempt: dev 自有 socket 默认端口，可被 HERMITIX_DEV_PORT 覆盖（工具参数非业务接口）
       strictPort: true,
       proxy: backendOrigin ? { '/actuator': backendOrigin } : undefined,
     },
     preview: {
-      host: process.env.HERMITIX_DEV_HOST || '127.0.0.1',
-      port: Number(process.env.HERMITIX_DEV_PORT || 4173),
+      host: process.env.HERMITIX_DEV_HOST || '127.0.0.1', // hardcode-exempt: preview 自有 socket 默认仅绑 localhost，可被 HERMITIX_DEV_HOST 覆盖（工具参数非业务接口）
+      port: Number(process.env.HERMITIX_DEV_PORT || 4173), // hardcode-exempt: preview 自有 socket 默认端口，可被 HERMITIX_DEV_PORT 覆盖（工具参数非业务接口）
       strictPort: true,
     },
     test: {
