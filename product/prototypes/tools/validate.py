@@ -89,6 +89,9 @@ def main():
         # 无参＝全区文件（动态发现，新增 spec 文件无需改任何入口）
         paths = [os.path.join(TOOLS, n) for n in sorted(os.listdir(TOOLS))
                  if re.fullmatch(r"spec_f\d+\.py", n)]
+    # 视觉优先级标注机检（P0..P3，物理页必填；判据＝page-layout-spec §4）
+    bad_pri = [p["file"] for p in PHYS.values() if p.get("pri") not in ("P0", "P1", "P2", "P3")]
+    assert not bad_pri, f"物理页 pri 缺失或非法: {bad_pri}"
     total = []
     for path in paths:
         got = validate(os.path.abspath(path))

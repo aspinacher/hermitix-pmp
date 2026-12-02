@@ -56,6 +56,10 @@ def check_overlay_hooks(file, html, errs):
 
 def check(extras):
     errs = []
+    # 0) 视觉优先级标注齐备（P0..P3 物理页必填；判据＝page-layout-spec §4 机械化规则）
+    bad_pri = [p["file"] for p in PHYS if p.get("pri") not in ("P0", "P1", "P2", "P3")]
+    if bad_pri:
+        errs.append("物理页 pri 缺失或非法 %d: %s" % (len(bad_pri), bad_pri))
     # 1) 物理页全覆盖
     miss = sorted(set(p["file"] for p in PHYS) - set(extras))
     if miss:

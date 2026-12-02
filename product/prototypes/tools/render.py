@@ -374,6 +374,9 @@ def page_html(page, e, pages, prefix="../"):
         head_tags.append('<span class="tag tag-tbd">待建候选</span>')
     head_tags.append('<span class="tag tag-dom">%s</span>' % esc(page["dom"]))
     head_tags.append('<span class="tag tag-kind">%s</span>' % page["kind"])
+    # 视觉优先级 tag（P0 主链 / P1 查询 / P2 配置纵深 / P3 条件范围；page-layout-spec §4）
+    if page.get("pri"):
+        head_tags.append('<span class="tag tag-pri pri-%s">%s</span>' % (page["pri"], page["pri"]))
     sub = extra.get("purpose") or page["note"] or ""
     aaa = page.get("aaa") or ""
     meta = "所属域 %s · 域内序号 %s ｜ 路由 %s ｜ FP %s%s ｜ 物理页 %s.html" % (
@@ -391,13 +394,16 @@ def page_html(page, e, pages, prefix="../"):
     # 唯一 Primary 归表单提交；list/detail/monitor/timeline 保持动作条首项 Primary。
     actions = actions_html(extra.get("actions"), with_primary=(page["kind"] != "form"))
     if page["file"] in NO_SHELL:
+        # NO_SHELL 页无壳无页头，但「每物理页可见 P 级标注」不变式仍保——右上角固定角标
+        pri_tag = ('<div class="no-shell-pri"><span class="tag tag-pri pri-%s">%s</span></div>'
+                   % (page["pri"], page["pri"])) if page.get("pri") else ""
         return ("<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n"
                 '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
                 "<title>%s · hermitix orbit 原型</title>\n"
                 '<link rel="stylesheet" href="%sassets/app.css">\n</head>\n'
-                '<body class="no-shell" data-demo-state="normal">\n%s\n'
+                '<body class="no-shell" data-demo-state="normal">\n%s%s\n'
                 '<script src="%sassets/app.js"></script>\n</body>\n</html>\n'
-                % (esc(page["title"]), prefix, body, prefix))
+                % (esc(page["title"]), prefix, pri_tag, body, prefix))
     crumb = ('<div class="crumb"><a href="%sindex.html">原型门户</a><i>/</i>'
              '<a href="%sindex.html#%s">%s</a><i>/</i><b>%s</b></div>'
              % (prefix, prefix, page["dom"].split()[0], esc(page["dom"]), esc(page["title"])))
@@ -540,14 +546,15 @@ def design_index_md(pages, extras):
     else:
         L.append("> FP 勾稽：全部物理页均有 FP 锚点或归口登记，无待挂缺口。\n")
     L.append("\n## 逐页规格（%d 行照录）\n" % n_rows)
-    L.append("| # | 文件 | 页面 | 路由 | 所属域 | 域内序 | 版式 | FP | A-A-A | 代表 | 共页 | 目的（EXTRA） |")
-    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    L.append("| # | 文件 | 页面 | 路由 | 所属域 | 域内序 | 版式 | 优先级 | FP | A-A-A | 代表 | 共页 | 目的（EXTRA） |")
+    L.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for i, p in enumerate(pages, 1):
         e = extras.get(p["file"]) or {}
         purpose = (e.get("purpose") or p["note"] or "").replace("|", "／")
-        L.append("| %d | %s%s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |"
+        L.append("| %d | %s%s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s | %s |"
                  % (i, p["file"] + ".html" if not p["share"] else "（共页）", "　↳" + p["share"] if p["share"] else "",
                     p["title"], p["route"].replace("|", "／"), p["dom"], p["seq"], p["kind"],
+                    p.get("pri") or ("（共页）" if p["share"] else ""),
                     p["fp"], p.get("aaa") or "开/403/链 mock（默认）",
                     "★" if p["rep"] else "", "共页" if p["share"] else "", purpose))
     L.append("\n## 统计\n")
@@ -556,6 +563,10 @@ def design_index_md(pages, extras):
     L.append("- 版式分布：%s" % "、".join(
         "%s %d" % (k, sum(1 for p in pages if p["kind"] == k and not p["share"]))
         for k in ("custom", "form", "detail", "list", "monitor", "timeline")))
+    L.append("- 优先级分布：%s（判据＝page-layout-spec §4 机械化规则；域级分层权威＝test-domain-layering-persona.md §2）"
+             % "、".join(
+                 "%s %d" % (k, sum(1 for p in pages if p.get("pri") == k))
+                 for k in ("P0", "P1", "P2", "P3")))
     L.append("- FP 状态：显式锚点 %d ｜ 聚合/衍生归口 %d ｜ 待挂 FP %d（待裁决）"
              % (sum(1 for p in pages if not p["share"] and p["fp"] not in ("待挂 FP",) and "—" not in p["fp"]),
                 sum(1 for p in pages if not p["share"] and "—" in p["fp"]),
