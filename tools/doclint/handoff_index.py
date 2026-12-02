@@ -154,8 +154,8 @@ def main():
     with open(INDEX_PATH, "w", encoding="utf-8", newline="\n") as f:
         f.write(content)
 
-    print("交接索引生成 PASS：handoffs/README.md 收录 %d 篇批次交接文档（未提交 %d 篇）。"
-          % (len(committed), len(pending)))
+    print("交接索引生成 PASS：handoffs/README.md 台账 %d 行（已入库 %d 篇＋未提交 %d 篇）。"
+          % (len(ordered), len(committed), len(pending)))
     return 0
 
 
