@@ -41,6 +41,8 @@ jobs:
           python-version: '3.13'
       - name: 生成原型
         run: python tools/build.py
+      - name: EXTRA 规格校验
+        run: python tools/validate.py
       - name: 校验原型
         run: python tools/verify_output.py
       - name: FR 锚点完整性校验

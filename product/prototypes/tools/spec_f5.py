@@ -188,7 +188,6 @@ EXTRA = {
     "m17-06-chaos": dict(
         purpose="混沌演练场景管理：稳态指标与验证假设声明、故障注入、爆炸半径与中止回滚、演练记录（FR-M20 五要素）",
         cols=[
-            ("场景ID", "chaosId", "id_chs", 110),
             ("场景名称", "name", "t_chaos", 180),
             ("目标对象", "target", "t_res", 170),
             ("稳态指标", "sli", "t_sli", 150),

@@ -4,6 +4,7 @@
 校验：键集合/列定义/池可解析/跳转目标存在/kind 与 manifest 一致/物理页全覆盖不重。
 """
 import os
+import re
 import sys
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
@@ -83,9 +84,14 @@ def validate(path):
 
 
 def main():
+    paths = sys.argv[1:]
+    if not paths:
+        # 无参＝全区文件（动态发现，新增 spec 文件无需改任何入口）
+        paths = [os.path.join(TOOLS, n) for n in sorted(os.listdir(TOOLS))
+                 if re.fullmatch(r"spec_f\d+\.py", n)]
     total = []
-    for path in sys.argv[1:]:
-        got = validate(path)
+    for path in paths:
+        got = validate(os.path.abspath(path))
         total += got
         print(f"OK {os.path.basename(path)}: {len(got)} 页 -> {got[0]}..{got[-1]}")
     dup = {x for x in total if total.count(x) > 1}

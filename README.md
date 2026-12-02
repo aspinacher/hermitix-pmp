@@ -53,6 +53,7 @@ Maven 和 npm 锁文件均已入库。后端 `verify` 会校验 Java／Maven 版
 ```bash
 python tools/doclint/delivery_gate.py
 python product/prototypes/tools/build.py
+python product/prototypes/tools/validate.py
 python product/prototypes/tools/verify_output.py
 python product/prototypes/tools/anchor_check.py
 ```
