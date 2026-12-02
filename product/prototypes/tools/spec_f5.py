@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
-"""spec_f5.py —— F5 执行与运维域 EXTRA 规格（M14 制品与引擎 7 页＋M17 运维值班 12 页）。
+"""spec_f5.py —— F5 执行与运维域 EXTRA 规格（M14 制品与引擎 6 页＋M17 运维值班 11 页）。
 
 页面/路由/动作/要点 authority＝docs/需求文档-v1.md（FR-M01～M29）＋docs/解决方案-v1.md
-（页面/路由/动作/要点＝M14/M17 两域册 §五 逐行照录，旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼）；
+（页面/路由/动作/要点＝M14/M17 两域册 §五 逐行照录，旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼；
+2026-12-01 移除 m14-05-engines 与 m17-08-diag-cases 两页：前者并入制品视图、后者需求未支撑「诊断用例」对象）；
 FR 验收口径＝需求文档同编号 FR「验收标准」列原文。
-演示数据池＝pools.py；文件清单＝manifest.py（19 个物理页，非共页）。
+演示数据池＝pools.py；文件清单＝manifest.py（17 个物理页，非共页）。
 """
 
 EXTRA = {
@@ -222,23 +223,6 @@ EXTRA = {
         actions=["新建模板", "保存", "删除"],
         banner="fault-templates CRUD；五要素：稳态预设/半径上限/中止条件/演练记录留痕；注入无模板 404 引导新建；不存在故障模板拒绝执行（FR-M20）",
         links=[("混沌场景", "m17-06-chaos")],
-    ),
-    "m17-08-diag-cases": dict(
-        purpose="诊断用例管理与线索沉淀：按症状归类，线索面板辅助规则匹配",
-        cols=[
-            ("用例ID", "caseId", ("id", "DIA", 7702), 110),
-            ("诊断名称", "name", "t_diag", 180),
-            ("状态", "status", "status_event", 100, "center"),
-            ("优先级", "prio", "prio", 80, "center"),
-            ("负责人", "owner", "user", 100),
-            ("更新时间", "updatedAt", "dt_recent", 140),
-        ],
-        actions=["新建用例", "添加线索", "导出"],
-        filters=["状态", "优先级"],
-        stats=[("诊断用例", "num_cnt"), ("待处理", "num_cnt")],
-        banner="clues 线索面板：线索只增不删，支持转诊断规则",
-        links=[("诊断规则", "m17-09-diag-rules"), ("值班事件", "m17-11-events")],
-        empty="暂无诊断用例",
     ),
     "m17-09-diag-rules": dict(
         purpose="诊断规则优先级与匹配条件配置：触发自动分析，同优先级冲突 409 提示",

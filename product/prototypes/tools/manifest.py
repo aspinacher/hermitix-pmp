@@ -35,7 +35,7 @@ def P(file, title, route, dom, seq, share=None, rep=False, space=False,
 
 
 PAGES = [
-    # ---- M01 平台壳与认证（20） ----
+    # ---- M01 平台壳与认证（22） ----
     P("m01-01-login", "登录", "/login", D01, 1, kind="custom", rep=True, fp="A1",
       aaa="403→登录页/链带 redirect", note="口令＋TOTP；来源页回跳"),
     P("m01-02-sso-callback", "单点登录", "/sso/callback", D01, 2, kind="custom", fp="A1",
@@ -160,7 +160,7 @@ PAGES = [
     P("m09-02-plans-executions", "计划执行跟踪", "/plans/executions", D09, 2, fp="G6★",
       note="执行记录＋排期/实际偏差视图＋hook 触发日志；对应 FR-M09（G6★）"),
 
-    # ---- M10 用例与规格（10） ----
+    # ---- M10 用例与规格（11） ----
     P("m10-01-cases", "用例库", "/cases", D10, 1, kind="custom", rep=True, space=True, fp="G1",
       aaa="开/403/链带 case id", note="列表＋详情抽屉；步骤 seq 结构化编辑器（case-steps 公共件）"),
     P("m10-02-case-steps", "用例步骤", "嵌入用例详情", D10, 2, kind="detail", space=True, fp="G1",
@@ -240,7 +240,7 @@ PAGES = [
     P("m13-10-purposes", "测试目的", "/perf/purposes", D13, 10, kind="form", fp="H7",
       note="test-purposes＋global-test-purposes 两级"),
 
-    # ---- M14 制品与引擎（7；与 M15 共 4 页） ----
+    # ---- M14 制品与引擎（6；与 M15 共 4 页） ----
     P("m14-01-exec-nodes", "执行机节点", "/exec/nodes", D14, 1, rep=True, fp="I1",
       note="节点列表＋register/heartbeat/online/offline/maintenance 七动作；失联徽标（WS 15s→degraded）"),
     P("m14-02-node-installs", "节点装机", "节点详情 installs tab", D14, 2, kind="detail", fp="I1",
@@ -274,7 +274,7 @@ PAGES = [
     P("m16-04-mock-runtimes", "运行态", "/mock/runtimes", D16, 4, kind="monitor", fp="J4",
       note="mock-runtimes 只读监控（2s 轮询）"),
 
-    # ---- M17 运维值班（12） ----
+    # ---- M17 运维值班（11） ----
     P("m17-01-resources", "资源浏览器", "/ops/resources", D17, 1, fp="O1",
       note="K8s 类 resources CRUD（{plural}/{name} 5 条）"),
     P("m17-02-pipelines", "编排流水线", "/ops/pipelines", D17, 2, fp="I3",

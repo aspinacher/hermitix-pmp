@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""spec_f1.py —— EXTRA 规格：F1 平台基础域（M01 平台壳与认证 20＋M02 权限与策略 5＋M03 审计 1）26 物理页。
+"""spec_f1.py —— EXTRA 规格：F1 平台基础域（M01 平台壳与认证 22＋M02 权限与策略 5＋M03 审计 1）28 物理页。
 页面清单唯一真源＝tools/manifest.py；页面事实 authority＝
 docs/需求文档-v1.md（FR-M01～M29）＋docs/解决方案-v1.md；页面/路由/动作/要点
 转录自 19 域册 §三/§五（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼，禁引为现行规格）；

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""spec_f3.py —— F3 质量工程域（M09/M10/M11/M16）23 页 EXTRA 规格。
+"""spec_f3.py —— F3 质量工程域（M09/M10/M11/M16）24 页 EXTRA 规格。
 
 页面事实 authority＝docs/需求文档-v1.md（FR-M01～M29）＋docs/解决方案-v1.md；
 页面名/路由/动作/要点/A-A-A 一律照录 19 域册 §五（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼）；
