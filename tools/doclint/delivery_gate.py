@@ -62,6 +62,40 @@ def main():
         if f"M{milestone}" not in plan:
             errors.append(f"plan: milestone M{milestone} missing")
 
+    # 交叉引用完整性：解决方案/实施计划引用的 FR/IR/NFR/Q/任务编号必须登记
+    # （FR/IR/NFR/Q 登记于需求文档表，任务登记于计划任务表）。撤销/移除记录行
+    # （含「撤销」「移除」）中出现的任务编号为自描述豁免项（如 BASE-05），
+    # 不硬编码豁免名单。登记表与引用均动态解析，文档增删自动跟随。
+    registries = {
+        "FR": set(re.findall(r"^\| (FR-M\d{2}) \|", req, re.M)),
+        "IR": set(re.findall(r"^\| (IR-\d{2}) ", req, re.M)),
+        "NFR": set(re.findall(r"^\| (NFR-\d{2}) ", req, re.M)),
+        "Q": set(re.findall(r"^\| (Q-\d{2}) ", req, re.M)),
+        "TASK": set(tasks),
+    }
+    task_token = re.compile(
+        r"\b(?:BASE|AUTH|CORE|MGMT|QA|PERF|EXEC|MOCK|SEED|DATA|REL|KNOW|OPS|OPT)-\d{2}\b")
+    revoked = set()
+    for name in ("解决方案-v1.md", "实施计划-v1.md"):
+        for line in texts.get(name, "").splitlines():
+            if "撤销" in line or "移除" in line:
+                revoked |= set(task_token.findall(line))
+    ref_patterns = {
+        "FR": re.compile(r"\bFR-M\d{2}\b"),
+        "IR": re.compile(r"\bIR-\d{2}\b"),
+        "NFR": re.compile(r"\bNFR-\d{2}\b"),
+        "Q": re.compile(r"\bQ-\d{2}\b"),
+        "TASK": task_token,
+    }
+    dangling = []
+    for name in ("解决方案-v1.md", "实施计划-v1.md"):
+        text = texts.get(name, "")
+        for kind, pattern in ref_patterns.items():
+            for rid in sorted(set(pattern.findall(text))):
+                if rid not in registries[kind] and not (kind == "TASK" and rid in revoked):
+                    dangling.append(f"{name}: {kind} 悬空引用 {rid}")
+    errors.extend(dangling)
+
     if errors:
         print("DELIVERY_GATE: FAIL")
         for error in errors:
@@ -70,7 +104,8 @@ def main():
     print(
         "DELIVERY_GATE: PASS "
         f"docs={len(texts)} FR={counts['FR']} IR={counts['IR']} "
-        f"NFR={counts['NFR']} Q={counts['Q']} tasks={len(tasks)} milestones=6"
+        f"NFR={counts['NFR']} Q={counts['Q']} tasks={len(tasks)} "
+        f"milestones=6 xref={len(dangling)}"
     )
     return 0
 

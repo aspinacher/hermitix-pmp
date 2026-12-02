@@ -45,7 +45,7 @@ Maven 和 npm 锁文件均已入库。后端 `verify` 会校验 Java／Maven 版
 ## 其他资产
 
 - `product/prototypes/`：页面结构与交互参考，不作为真实业务验收证据。
-- `tools/doclint/delivery_gate.py`：当前三件交付物的结构、计数、编号和链接门禁。
+- `tools/doclint/delivery_gate.py`：当前三件交付物的结构、计数、编号、交叉引用和链接门禁。
 - `backup/pre-rewrite-20261130-0544`：旧实现移除前的 Git 备份分支。
 
 ## 验证
