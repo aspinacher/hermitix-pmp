@@ -67,5 +67,6 @@
 | 52 | [handoffs/环境清单登记台账-v1.md](handoffs/环境清单登记台账-v1.md) | 环境清单登记台账 v1（唯一环境事实落点） | 58dd6b1 | 2026-12-03 |
 | 53 | [handoffs/环境清单登记台账-补建批.md](handoffs/环境清单登记台账-补建批.md) | 环境清单登记台账-补建批 | 58dd6b1 | 2026-12-03 |
 | 54 | [handoffs/NFR可用性目标归属与未验登记.md](handoffs/NFR可用性目标归属与未验登记.md) | NFR可用性目标归属与未验登记 | c744716 | 2026-12-03 |
+| 55 | [handoffs/handoffs层引用机检纳入D1.md](handoffs/handoffs层引用机检纳入D1.md) | 执行交接：handoffs 层引用机检纳入 dgate D1 | c442d01 | 2026-12-03 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
