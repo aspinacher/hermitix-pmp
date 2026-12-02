@@ -16,7 +16,8 @@ P(file, title, route, dom, seq, share, rep, space, kind, aaa, fp, note)
   fp    FP 勾稽锚点（旧 78 全集编号，经 FR 定义括注映射现行 FR；—（聚合/衍生/壳件）＝可归口非独立 FP；待挂 FP＝未决缺口）
   note  嵌入态/共页/持账注释
 
-去重口径：126 行 − 共页 5 行（m02-06 审计日志↔m03-01；m15-01..04 ↔ m14-01..04）＝121 物理页。
+去重口径：manifest 行数 − 共页 5 行（m02-06 审计日志↔m03-01；m15-01..04 ↔ m14-01..04）＝物理页；
+当前 127 行 − 5 ＝ 122 物理页（数字随 manifest 实算，以 build 输出为准，勿在文档硬编码持账）。
 """
 
 D01 = "M01 平台壳与认证"; D02 = "M02 权限与策略"; D03 = "M03 审计"
@@ -34,7 +35,7 @@ def P(file, title, route, dom, seq, share=None, rep=False, space=False,
 
 
 PAGES = [
-    # ---- M01 平台壳与认证（19） ----
+    # ---- M01 平台壳与认证（20） ----
     P("m01-01-login", "登录", "/login", D01, 1, kind="custom", rep=True, fp="A1",
       aaa="403→登录页/链带 redirect", note="口令＋TOTP；来源页回跳"),
     P("m01-02-sso-callback", "单点登录", "/sso/callback", D01, 2, kind="custom", fp="A1",
@@ -77,6 +78,9 @@ PAGES = [
       note="管理端 T4：PM 跨项目阶段/待审批/开放风险/最近发布；只读投影逐项目鉴权，无权限不出现不进计数"),
     P("m01-21-approvals", "我的审批", "/approvals", D01, 21, fp="FR-M28（横切新增）",
       note="管理端 T1：跨域待办审批中心（立项/变更/发布放行）；驳回必填意见，审批不替代执行证据"),
+    P("m01-22-home", "首页", "/w/home", D01, 22, kind="custom", fp="—（聚合）",
+      note="登录落地首页：persona §3 六人群矩阵主链入口定制＋跨域个人待办一屏；fail-closed 权限过滤（FR-M02）"
+           "无权限入口不出现不进计数；与 m01-19 仪表盘分工＝个人工作入口／度量汇总"),
 
     # ---- M02 权限与策略（6；审计日志共页 M03） ----
     P("m02-01-roles", "角色管理", "/settings/roles", D02, 1, fp="B2",
@@ -325,4 +329,4 @@ PAGES = [
       aaa="开（token 有效）/403/链", note="跨项目对象检索（需求/用例/缺陷/计划统一入口）；P1 占位不渲染→实体化"),
 ]
 
-assert len(PAGES) == 126, f"manifest 行数 {len(PAGES)} != 126"
+assert len(PAGES) == 127, f"manifest 行数 {len(PAGES)} != 127"

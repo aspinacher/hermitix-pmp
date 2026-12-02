@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""spec_f1.py —— EXTRA 规格：F1 平台基础域（M01 平台壳与认证 19＋M02 权限与策略 5＋M03 审计 1）25 物理页。
+"""spec_f1.py —— EXTRA 规格：F1 平台基础域（M01 平台壳与认证 20＋M02 权限与策略 5＋M03 审计 1）26 物理页。
 页面清单唯一真源＝tools/manifest.py；页面事实 authority＝
 docs/需求文档-v1.md（FR-M01～M29）＋docs/解决方案-v1.md；页面/路由/动作/要点
 转录自 19 域册 §三/§五（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼，禁引为现行规格）；
@@ -9,10 +9,10 @@ EXTRA = {
     # ---- M01 ----
     "m01-01-login": dict(purpose="口令＋TOTP 双因素登录入口；成功后回跳来源页（403→登录/链带 redirect）",
                          banner="登录失败留风控记录并计数；登出立即使服务端会话失效（FR-M01）",
-                         links=[("工作台", "m01-19-dashboard"), ("登录来源渠道", "m01-03-login-providers"), ("原型门户", "__portal__")]),
-    "m01-02-sso-callback": dict(purpose="OIDC/SSO 回调落地；校验通过后进入工作台",
+                         links=[("首页", "m01-22-home"), ("工作台", "m01-19-dashboard"), ("登录来源渠道", "m01-03-login-providers"), ("原型门户", "__portal__")]),
+    "m01-02-sso-callback": dict(purpose="OIDC/SSO 回调落地；校验通过后进入首页（登录落地页）",
                                 banner="回调校验 state、nonce、签名与账号唯一映射；校验失败不落地会话、不留痕放行（FR-M01）",
-                                links=[("工作台", "m01-19-dashboard")]),
+                                links=[("首页", "m01-22-home"), ("工作台", "m01-19-dashboard")]),
     "m01-03-login-providers": dict(
         purpose="登录来源渠道 CRUD＋连接测试（测试连通后方可启用）",
         fields=[("渠道名称", "chanName", "t_chan", "required"), ("协议类型", "proto", ["OIDC", "SAML", "LDAP", "CAS"]),
@@ -124,6 +124,13 @@ EXTRA = {
         links=[("立项", "m06-01-charter"), ("变更", "m07-05-changes"), ("发布", "m07-02-release-orders"),
                ("组合总览", "m01-20-portfolio")],
         n=10,
+    ),
+    "m01-22-home": dict(
+        purpose="登录落地首页：按 persona §3 六人群矩阵定制主链入口＋跨域个人待办一屏；fail-closed 权限过滤（FR-M02）；与 m01-19 仪表盘分工——首页＝个人工作入口，仪表盘＝度量汇总（聚合壳件）。",
+        banner="首页按权限点裁剪：无权限入口不出现、不进计数（默认拒绝，fail-closed，FR-M02）；待办计数与各域明细同源（FR-M04/M17/M28）；计划口径只读、无执行证据置灰（FR-M09）；⌘/Ctrl+K 全局检索（FR-M19）",
+        links=[("仪表盘", "m01-19-dashboard"), ("项目组合总览", "m01-20-portfolio"),
+               ("我的审批", "m01-21-approvals"), ("消息中心", "m01-09-notifications"),
+               ("全局检索", "m19-02-global-search")],
     ),
 
     # ---- M02 ----

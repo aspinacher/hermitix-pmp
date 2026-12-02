@@ -1,11 +1,12 @@
 # -*- coding: utf-8 -*-
 """verify_output.py —— 产后验收（build.py 落盘后运行）。
 证明产物可用，而非仅存在：
-  1) 121 个物理页文件＋index.html＋assets/pages-index.js＋design-index.md 齐备；
+  1) 物理页文件＋index.html＋assets/pages-index.js＋design-index.md 齐备（页数＝manifest 实算）；
   2) 每页内部链接全部可解析（pages/ 内相对 href/src）；
   3) 无外网资源依赖（属性中的 http(s) 引用＝0，离线可开）；
   4) 每页含壳要件（app.css/app.js/demo 四态/page-foot 元数据）；
-  5) pages-index.js 条目数＝121；design-index.md 行数＝126。
+  5) pages-index.js 条目数＝manifest 物理页数；design-index.md 行数＝manifest 行数。
+期望值一律由 manifest 推导（单一真源），不硬编码页数，防清单变更与文档持账漂移。
 用法：python tools/verify_output.py
 """
 import os
@@ -25,8 +26,8 @@ errs = []
 
 def main():
     files = sorted(f for f in os.listdir(PAGES) if f.endswith(".html"))
-    if len(files) != 121:
-        errs.append("pages/ 文件数 %d != 121" % len(files))
+    if len(files) != len(PHYS):
+        errs.append("pages/ 文件数 %d != manifest 物理页 %d" % (len(files), len(PHYS)))
     if set(files) != set(f + ".html" for f in PHYS):
         errs.append("pages/ 文件名与 manifest 物理页不一致")
     for req in ("index.html", "assets/pages-index.js", "assets/app.css", "assets/app.js"):
@@ -66,19 +67,20 @@ def main():
     pij = os.path.join(ROOT, "assets", "pages-index.js")
     if os.path.exists(pij):
         n = len(re.findall(r'\{"f":"', open(pij, encoding="utf-8").read()))
-        if n != 121:
-            errs.append("pages-index.js 条目 %d != 121" % n)
+        if n != len(PHYS):
+            errs.append("pages-index.js 条目 %d != manifest 物理页 %d" % (n, len(PHYS)))
     if os.path.exists(di):
         rows = len(re.findall(r"^\| \d+ \|", open(di, encoding="utf-8").read(), re.M))
-        if rows != 126:
-            errs.append("design-index.md 数据行 %d != 126" % rows)
+        if rows != len(MANIFEST_PAGES):
+            errs.append("design-index.md 数据行 %d != manifest 行数 %d" % (rows, len(MANIFEST_PAGES)))
     if errs:
         print("验收失败 %d 项：" % len(errs))
         for e in errs[:40]:
             print("  - " + e)
         sys.exit(1)
-    print("产后验收 PASS：pages/ 121/121；死链 0；外网依赖 0；壳要件齐备；"
-          "pages-index.js 121 条；design-index.md 126 行。")
+    print("产后验收 PASS：pages/ %d 个物理页与 manifest 一致；死链 0；外网依赖 0；壳要件齐备；"
+          "pages-index.js %d 条；design-index.md %d 行。"
+          % (len(PHYS), len(PHYS), len(MANIFEST_PAGES)))
 
 
 if __name__ == "__main__":

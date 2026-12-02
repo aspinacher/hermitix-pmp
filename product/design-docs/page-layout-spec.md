@@ -5,7 +5,7 @@
 | 文档版本 | v1.0 |
 | 编制日期 | 2026-12-01 |
 | 适用范围 | 原型与前端实现的全部页面；与需求文档 §2.1 组织分层、解决方案 §3.5 前端信息架构配套 |
-| 状态 | 随三件套 v1.4（2026-12-01）落盘；原型 121/121 验收通过（2026-12-01 增补 m10-11-precision：FR-M24 精准测试；m01-20-portfolio：FR-M27 组合总览；m01-21-approvals：FR-M28 我的审批；m02-04/05 fp 改锚 FR-M29，FP 待挂缺口归零） |
+| 状态 | 随三件套 v1.4（2026-12-01）落盘；原型 121/121 验收通过（2026-12-01 增补 m10-11-precision：FR-M24 精准测试；m01-20-portfolio：FR-M27 组合总览；m01-21-approvals：FR-M28 我的审批；m02-04/05 fp 改锚 FR-M29，FP 待挂缺口归零）；2026-12-02 补 m01-22-home 首页（122/122 验收通过，用户反馈直修：补登录落地首页布局） |
 
 ## 1. 双层壳组织
 
@@ -43,10 +43,10 @@
 ## 5. 通用壳要件
 
 - 每页含 `assets/app.css`、`assets/app.js`、`<title>`、`data-demo-state` 四态（空态/少量/满载/异常）、`page-foot` 元数据（原型验收由 `tools/verify_output.py` 强制）。
-- 页面文件数＝121（2026-12-01 移除 m14-05-engines 与 m17-08-diag-cases 两页：前者并入制品视图、后者需求未支撑「诊断用例」对象；2026-12-01 增补 m10-11-precision 承载 FR-M24 精准测试，以及 m01-20-portfolio（FR-M27 项目组合总览）、m01-21-approvals（FR-M28 我的审批）承载管理端两通道；`m04-01-channels` 通知渠道与 `m14-03` 机器通道均有 FR 支撑，保留）。
+- 页面文件数＝122（2026-12-01 移除 m14-05-engines 与 m17-08-diag-cases 两页：前者并入制品视图、后者需求未支撑「诊断用例」对象；2026-12-01 增补 m10-11-precision 承载 FR-M24 精准测试，以及 m01-20-portfolio（FR-M27 项目组合总览）、m01-21-approvals（FR-M28 我的审批）承载管理端两通道；2026-12-02 增补 m01-22-home 首页（登录落地首页，persona §3 六人群主链入口定制＋跨域待办聚合＋fail-closed 权限过滤，FR-M01/M02 承载，见 management-portal-design.md §8）；`m04-01-channels` 通知渠道与 `m14-03` 机器通道均有 FR 支撑，保留）。
 - 禁则：不使用外网资源依赖；不把静态原型、mock 数据当作真实业务验收（需求 §2.3 非目标第 5 条）。
 
 ## 6. 与门禁的对应
 
-- 生成：`python product/prototypes/tools/build.py`；验收：`python product/prototypes/tools/verify_output.py`（期望 121/121、pages-index 121 条、design-index 126 行）。
+- 生成：`python product/prototypes/tools/build.py`；验收：`python product/prototypes/tools/verify_output.py`（期望值由 manifest 单一真源实算，不再硬编码页数：当前 122 物理页／pages-index 122 条／design-index 127 行）。
 - `design-docs/design-index.md` 由 build 自动生成，不手改。
