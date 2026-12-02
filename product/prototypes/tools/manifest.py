@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 """页面清单 manifest —— 页面清单单一真源；build.py 据此生成全部物理页。
-现行权威＝docs/需求文档-v1.md（FR-M01～M29）与 docs/解决方案-v1.md；页面/路由/序号转录自
+现行权威＝docs/需求文档-v1.md（FR-M01～M30）与 docs/解决方案-v1.md；页面/路由/序号转录自
 19 域册 §五 页面清单（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼，禁引为现行规格）。
 fp 锚点挂 FP 勾稽编号，经 FR 定义括注映射现行 FR（如 H2→FR-M13、G6★→FR-M09）；
 横切新增 FR 无 FP 挂点（FR-M24→m10-11-precision、FR-M27→m01-20-portfolio、FR-M28→m01-21-approvals、
-FR-M29→m02-04-policy/m02-05-policy-violations，2026-12-01 补建后 29 条 FR 全部有页面承载）。
+FR-M29→m02-04-policy/m02-05-policy-violations，2026-12-01 补建后 29 条 FR 全部有页面承载；
+FR-M30→m01-19-dashboard/m01-22-home 布局自定义，2026-12-02 补锚点后 30 条 FR 全部有页面承载）。
 
 P(file, title, route, dom, seq, share, rep, space, kind, aaa, fp, note)
   file  物理页文件名（mNN-KK-slug）；share 非空＝共页挂注行（不建文件，指向物理页）

@@ -1,5 +1,6 @@
 import { Alert, Button, Card, Space, Tag, Typography } from 'antd';
 import { useState } from 'react';
+import Workspace from './layout/Workspace';
 
 type HealthState = 'idle' | 'checking' | 'up' | 'down';
 
@@ -53,6 +54,14 @@ export default function App() {
           )}
         </Space>
       </Card>
+
+      <Typography.Title level={4} style={{ marginTop: 32 }}>
+        工作台布局自定义（FR-M30）
+      </Typography.Title>
+      <Typography.Paragraph>
+        面板可拖拽换位与缩放，布局偏好按断点分别持久化；编辑态支持保存／恢复／重置。
+      </Typography.Paragraph>
+      <Workspace />
     </main>
   );
 }

@@ -49,7 +49,7 @@ def main():
         "NFR": count(req, r"^\| (NFR-\d{2}) "),
         "Q": count(req, r"^\| (Q-\d{2}) "),
     }
-    expected_counts = {"FR": 29, "IR": 17, "NFR": 11, "Q": 15}
+    expected_counts = {"FR": 30, "IR": 17, "NFR": 11, "Q": 15}
     if counts != expected_counts:
         errors.append(f"requirement counts mismatch: {counts}")
 
@@ -80,7 +80,7 @@ def main():
     plan = texts.get("实施计划-v1.md", "")
     task_pattern = r"^\| ((?:BASE|AUTH|CORE|MGMT|QA|PERF|EXEC|MOCK|SEED|DATA|REL|KNOW|OPS|OPT)-\d{2}) \|.*\| P[012] \| [^|]+ \|$"
     tasks = re.findall(task_pattern, plan, re.M)
-    if len(tasks) != 42 or len(set(tasks)) != 42:
+    if len(tasks) != 43 or len(set(tasks)) != 43:
         errors.append(f"task count/uniqueness mismatch: total={len(tasks)} unique={len(set(tasks))}")
     for milestone in range(6):
         if f"M{milestone}" not in plan:

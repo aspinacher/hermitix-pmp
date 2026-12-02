@@ -71,6 +71,7 @@
 | 骨架 | `.skeleton` | 链 mock 态（演示器） |
 | 倒计时 | `.lease-timer` | 环形进度＋剩余秒数（数据集取值池） |
 | 面包屑 | `.crumb` | 空间壳内启用 |
+| 工作台布局 | `.layout-demo` `.layout-demo-bar` `.layout-demo-grid` `.layout-demo-panel` `.layout-demo-resize` | T4 聚合页面板栅格自定义（FR-M30，契约见 page-layout-spec §7）：编辑态工具条（保存/恢复/重置）＋标题条拖拽换位＋右下缩放手柄；生产实现为 hermitix-web `Workspace` 组件，原型仅演示形态（m01-19-dashboard） |
 
 ## 4 · 状态机色规（域册照录）
 

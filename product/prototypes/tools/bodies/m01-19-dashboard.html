@@ -45,6 +45,51 @@
   </tbody>
 </table>
 
+<div class="banner" style="margin-top:12px">布局自定义（FR-M30，契约 page-layout-spec §7）：工作台面板可拖拽换位与缩放，偏好按响应式断点分别持久化；编辑态提供保存／恢复上次保存／重置默认。演示区不设主操作按钮（主操作 Primary 一页一个，见 design-style §3）；生产实现为 hermitix-web Workspace 组件，本区仅演示形态，点击不落库。</div>
+<div class="layout-demo" aria-label="工作台布局自定义演示（FR-M30）">
+  <div class="layout-demo-bar">
+    <span class="tag tag-kind">断点 lg · 12 列</span>
+    <button class="btn btn-sm">编辑布局</button>
+    <button class="btn btn-sm">保存布局</button>
+    <button class="btn btn-sm">恢复上次保存</button>
+    <button class="btn btn-sm">重置默认布局</button>
+    <span class="badge badge-warning">有未保存更改</span>
+  </div>
+  <div class="layout-demo-grid">
+    <div class="layout-demo-panel" style="grid-column: 1 / span 4; grid-row: 1 / span 2">
+      <header><b>我的待办</b><span class="dim">⠿ 拖动</span></header>
+      <p class="dim">跨域待办聚合（FR-M28/M04/M17）；骨架演示不附虚构计数。</p>
+      <p class="dim">网格 (0, 0) · 4×2</p>
+      <span class="layout-demo-resize" aria-hidden="true"></span>
+    </div>
+    <div class="layout-demo-panel" style="grid-column: 5 / span 4; grid-row: 1 / span 3">
+      <header><b>测试计划进度</b><span class="dim">⠿ 拖动</span></header>
+      <p class="dim">计划口径汇总（FR-M09）：进度来自真实执行记录，无执行证据置灰。</p>
+      <p class="dim">网格 (4, 0) · 4×3</p>
+      <span class="layout-demo-resize" aria-hidden="true"></span>
+    </div>
+    <div class="layout-demo-panel" style="grid-column: 9 / span 2; grid-row: 1 / span 2">
+      <header><b>值班告警</b><span class="dim">⠿</span></header>
+      <p class="dim">值班事件与告警（FR-M17）随 OPS-03 切片注册。</p>
+      <p class="dim">网格 (8, 0) · 2×2</p>
+      <span class="layout-demo-resize" aria-hidden="true"></span>
+    </div>
+    <div class="layout-demo-panel" style="grid-column: 1 / span 3; grid-row: 3 / span 2">
+      <header><b>最近发布</b><span class="dim">⠿</span></header>
+      <p class="dim">发布检查与验收（FR-M07）随 REL-01 切片注册。</p>
+      <p class="dim">网格 (0, 2) · 3×2</p>
+      <span class="layout-demo-resize" aria-hidden="true"></span>
+    </div>
+    <div class="layout-demo-panel" style="grid-column: 4 / span 3; grid-row: 4 / span 2">
+      <header><b>缺陷动态</b><span class="dim">⠿</span></header>
+      <p class="dim">缺陷统计与明细一致（FR-M11）随 QA-04 切片注册。</p>
+      <p class="dim">网格 (3, 3) · 3×2</p>
+      <span class="layout-demo-resize" aria-hidden="true"></span>
+    </div>
+  </div>
+  <p class="dim" style="margin-top:8px">拖拽语义：标题条按下按格步进移动（实时预览落点，松手提交）；右下手柄缩放；目标被占时按 (y,x) 序避让下推并垂直紧凑；键盘方向键等价操作。偏好按 schema 版本持久化，损坏或版本不符回落默认布局、不白屏；保存失败在页面内显式提示。</p>
+</div>
+
 <div class="drawer" id="todo-detail" hidden>
   <header><b>待办详情 · REQ-1042 需求评审意见待回复</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
   <div class="drawer-body">

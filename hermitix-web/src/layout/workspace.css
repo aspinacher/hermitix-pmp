@@ -1,0 +1,119 @@
+/* workspace.css —— 工作台布局自定义样式（FR-M30）。
+   栅格几何变量（--ws-cols/--ws-row/--ws-gap）由 Workspace.tsx 从 layout.config 注入，
+   样式层不复制几何数值。 */
+
+.ws {
+  margin-top: 28px;
+}
+
+.ws-toolbar {
+  margin-bottom: 12px;
+}
+
+.ws-error {
+  margin-bottom: 12px;
+}
+
+.ws-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--ws-cols, 12), minmax(0, 1fr));
+  grid-auto-rows: var(--ws-row, 72px);
+  gap: var(--ws-gap, 12px);
+  min-height: 240px;
+}
+
+.ws-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #dbe4f3;
+  border-radius: 10px;
+}
+
+.ws-editing .ws-panel {
+  border-style: dashed;
+  border-color: #2f6bff;
+}
+
+.ws-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #edf1f8;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.ws-editing .ws-panel-head {
+  cursor: grab;
+}
+
+.ws-editing .ws-panel-head:focus-visible {
+  outline: 2px solid #2f6bff;
+  outline-offset: -2px;
+}
+
+.ws-drag-hint {
+  color: #7a8aa5;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.ws-panel-body {
+  flex: 1;
+  min-height: 0;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.ws-panel-ph {
+  margin: 0;
+  color: #58657a;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ws-panel-coord {
+  margin: 0;
+  color: #8a97ad;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ws-resize-handle {
+  position: absolute;
+  right: 2px;
+  bottom: 2px;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+  border-right: 2px solid #2f6bff;
+  border-bottom: 2px solid #2f6bff;
+  border-bottom-right-radius: 4px;
+}
+
+.ws-drag-preview {
+  position: absolute;
+  pointer-events: none;
+  border: 2px dashed #2f6bff;
+  background: rgba(47, 107, 255, 0.08);
+  border-radius: 10px;
+  z-index: 1;
+}
+
+.ws-note {
+  margin-top: 12px;
+  color: #7a8aa5;
+  font-size: 12px;
+  line-height: 1.7;
+}

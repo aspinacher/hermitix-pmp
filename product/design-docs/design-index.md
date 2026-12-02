@@ -29,10 +29,10 @@
 | 16 | m01-16-layout.html | 布局方案 | /settings/layout | M01 平台壳与认证 | 16 | form | B6 | 开/403/链 mock（默认） |  |  | 布局方案：CRUD/activate/duplicate |
 | 17 | m01-17-menu-config.html | 菜单调优 | /settings/menu-config | M01 平台壳与认证 | 17 | form | B6 | 开/403/链 mock（默认） |  |  | 菜单树 GET·PUT·reset（reset 可回退） |
 | 18 | m01-18-topology.html | 拓扑 | /settings/topology | M01 平台壳与认证 | 18 | list | —（壳件） | 开/403/链 mock（默认） |  |  | 部署拓扑只读视图（壳件） |
-| 19 | m01-19-dashboard.html | 仪表盘 | /w/dashboard | M01 平台壳与认证 | 19 | custom | —（聚合） | 开/403/链 mock（默认） | ★ |  | 工作台仪表盘：待办/项目/告警入口卡＋计划口径汇总（无执行证据置灰，FR-M09）（聚合壳件） |
+| 19 | m01-19-dashboard.html | 仪表盘 | /w/dashboard | M01 平台壳与认证 | 19 | custom | —（聚合） | 开/403/链 mock（默认） | ★ |  | 工作台仪表盘：待办/项目/告警入口卡＋计划口径汇总（无执行证据置灰，FR-M09）＋面板布局自定义编辑态演示（FR-M30，契约 page-layout-spec §7）（聚合壳件） |
 | 20 | m01-20-portfolio.html | 项目组合总览 | /portfolio | M01 平台壳与认证 | 20 | custom | FR-M27（横切新增） | 开/403/链 mock（默认） |  |  | 项目组合总览（FR-M27，管理端 T4）：PM 视角跨项目阶段/待审批数/开放风险数/最近发布状态，只读投影逐项目鉴权，无权限项目不出现且不进计数。 |
 | 21 | m01-21-approvals.html | 我的审批 | /approvals | M01 平台壳与认证 | 21 | list | FR-M28（横切新增） | 开/403/链 mock（默认） |  |  | 我的审批（FR-M28，管理端 T1）：跨域汇总立项/变更/发布放行待审批事项，通过/驳回（必填意见）并留痕；审批不替代执行证据、不改写工具轮执行记录。 |
-| 22 | m01-22-home.html | 首页 | /w/home | M01 平台壳与认证 | 22 | custom | —（聚合） | 开/403/链 mock（默认） |  |  | 登录落地首页：按 persona §3 六人群矩阵定制主链入口＋跨域个人待办一屏；fail-closed 权限过滤（FR-M02）；与 m01-19 仪表盘分工——首页＝个人工作入口，仪表盘＝度量汇总（聚合壳件）。 |
+| 22 | m01-22-home.html | 首页 | /w/home | M01 平台壳与认证 | 22 | custom | —（聚合） | 开/403/链 mock（默认） |  |  | 登录落地首页：persona §3 六人群矩阵主链入口＋跨域个人待办一屏；fail-closed 权限过滤（FR-M02）；与 m01-19 分工——首页＝个人工作入口、仪表盘＝度量汇总；布局自定义演示见 m01-19（FR-M30）。 |
 | 23 | m02-01-roles.html | 角色管理 | /settings/roles | M02 权限与策略 | 1 | list | B2 | 开/403/链 mock（默认） |  |  | 角色 CRUD＋权限点分配（动作×范围；合并原 ProjectRoleRoutes＋rbac） |
 | 24 | m02-02-permissions.html | 权限点目录 | /settings/permissions | M02 权限与策略 | 2 | custom | B3 | 开/403/链 mock（默认） | ★ |  | 权限点目录：全量只读＋检索（按模块命名空间分组；目录真源归一） |
 | 25 | m02-03-my-permissions.html | 我的权限 | /settings/my-permissions | M02 权限与策略 | 3 | form | B3 | 开—本人/链 |  |  | 我的权限自证视图：当前账号生效权限与目录一致 |
