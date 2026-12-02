@@ -53,6 +53,30 @@ def main():
     if counts != expected_counts:
         errors.append(f"requirement counts mismatch: {counts}")
 
+    # 登记表行完整性＋Q 状态词表：FR 行 4 格／IR 行 2 格／NFR 行 3 格／Q 行 4 格且格格非空
+    # （半成品行、误并格即失败）；Q 行闭合态必须形如 `**（已确认|已取消|已收敛）（…）**：`
+    # ——三种词表＋日期括注，无该前缀＝开放态；其余 `**…**` 起头写法判漂移。
+    Q_CLOSED = re.compile(r"^\*\*(?:已确认|已取消|已收敛)（[^）]*）\*\*：\S")
+    row_shapes = {"FR": 4, "IR": 2, "NFR": 3, "Q": 4}
+    row_patterns = {
+        "FR": re.compile(r"^\| FR-M\d{2} \|"),
+        "IR": re.compile(r"^\| IR-\d{2} "),
+        "NFR": re.compile(r"^\| NFR-\d{2} \|"),
+        "Q": re.compile(r"^\| Q-\d{2} \|"),
+    }
+    for kind, shape in row_shapes.items():
+        for line in req.splitlines():
+            if not row_patterns[kind].match(line):
+                continue
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) != shape:
+                errors.append(
+                    f"需求文档 {kind} 登记行格数异常（{len(cells)}≠{shape}）: {line[:48]}")
+            elif not all(cells):
+                errors.append(f"需求文档 {kind} 登记行存在空格值: {line[:48]}")
+            if kind == "Q" and cells[1].startswith("**") and not Q_CLOSED.match(cells[1]):
+                errors.append(f"需求文档 Q 行闭合态写法漂移（词表外）: {line[:48]}")
+
     plan = texts.get("实施计划-v1.md", "")
     task_pattern = r"^\| ((?:BASE|AUTH|CORE|MGMT|QA|PERF|EXEC|MOCK|SEED|DATA|REL|KNOW|OPS|OPT)-\d{2}) \|.*\| P[012] \| [^|]+ \|$"
     tasks = re.findall(task_pattern, plan, re.M)
