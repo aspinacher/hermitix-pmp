@@ -15,6 +15,7 @@ handoffs/」只能 ls 翻找的问题。与 render.py 生成 design-index.md 同
     （首次入库提交）；取不到 git 历史的文件标「未提交」，不造占位值。
 
 用法：python tools/doclint/handoff_index.py（cwd 无关，按本文件位置锚定仓库根）。
+      python tools/doclint/handoff_index.py --check（仅校验新鲜度，不重写文件）。
 """
 
 import os
@@ -95,13 +96,13 @@ def commit_order_key(rel):
 
 PROLOGUE = """# 交接文档索引（handoffs/ 台账）
 
-> 本文件由 `python tools/doclint/handoff_index.py` 自动生成，勿手改；刷新＝重跑该命令（cwd 无关，与 handoff_numbering.py 同款结构锚定）。索引只做跨篇检索与提交对账，不替代单篇内容；单篇内部结构由 `handoff_numbering.py` 机检。
+> 本文件由 `python tools/doclint/handoff_index.py` 自动生成，勿手改；刷新＝重跑该命令（cwd 无关，与 handoff_numbering.py 同款结构锚定）。新鲜度校验＝`python tools/doclint/handoff_index.py --check`（已挂 `scripts/verify-all.sh`／`.ps1` 的 docs gate）。索引只做跨篇检索与提交对账，不替代单篇内容；单篇内部结构由 `handoff_numbering.py` 机检。
 
 ## 1. 用途与刷新纪律
 
 - 用途：按批次首次入库序给全部交接文档一本总账——文件名、主题（文档 H1）、首次提交短哈希与日期四列，支持「哪个批次写了什么、落在哪个提交」双向检索。
 - 刷新时机：每批新交接文档 `git add` 并提交后重跑一次（`python tools/doclint/handoff_index.py`）；同批多篇同时入库时表内相邻，序次按 git 报告顺序。
-- 与门禁分工：`handoff_numbering.py` 管单篇 `## N.` 1..N 连续（本索引自身同样受检）；本索引管跨篇台账，不设机检——漏刷的后果仅是索引缺行，可由任意一次刷新自愈，不产生错误事实。
+- 与门禁分工：`handoff_numbering.py` 管单篇 `## N.` 1..N 连续（本索引自身同样受检）；本索引管跨篇台账，其**新鲜度由本工具 `--check` 机检**（docs gate 第五步）——行集与 handoffs/ 文件集不一致、或已入库行仍标「未提交」，即 FAIL，处置＝重跑生成器（自愈路径唯一且明确）。
 - 表内「未提交」行＝文件已落盘但未入库，提交后重跑即转正。
 
 ## 2. 批次总表（按首次提交入库序）
@@ -125,10 +126,83 @@ def render(rows):
     return "\n".join(lines)
 
 
+ROW = re.compile(r"^\| \d+ \| \[([^\]]+)\]\(([^)]+)\) \|")
+PENDING_MARK = "未提交"
+
+
+def scan_files():
+    """handoffs/ 下批次交接文档相对路径集合（不含索引自身）。"""
+    if not os.path.isdir(HANDOFF_DIR):
+        return None
+    return set(
+        "handoffs/" + n
+        for n in os.listdir(HANDOFF_DIR)
+        if n.endswith(".md") and os.path.isfile(os.path.join(HANDOFF_DIR, n))
+        and n != INDEX_NAME
+    )
+
+
+def check():
+    """新鲜度机检：索引行集==handoffs/ 文件集，且已入库行不得仍标「未提交」。
+
+    漏刷的两种真实形态都能堵：① 新文档入库后忘重跑→缺行／多行；
+    ② 提交后忘重跑→行在但提交列仍是「未提交」。处置永远唯一：
+    重跑 `python tools/doclint/handoff_index.py`（自愈）。
+    """
+    files = scan_files()
+    if files is None:
+        print("交接索引校验 FAIL：handoffs/ 目录缺失——范围漂移")
+        return 1
+    if not os.path.isfile(INDEX_PATH):
+        print("交接索引校验 FAIL：handoffs/README.md 缺失——重跑"
+              " python tools/doclint/handoff_index.py 生成")
+        return 1
+
+    rows = {}
+    stale_pending = []
+    with open(INDEX_PATH, encoding="utf-8") as f:
+        for line in f:
+            m = ROW.match(line)
+            if not m:
+                continue
+            rel = m.group(1).strip()
+            # 行内「未提交」标记：提交列（倒数第二列）为未提交 即视为未转正
+            cols = [c.strip() for c in line.strip().strip("|").split("|")]
+            rows[rel] = cols
+
+    missing = sorted(files - set(rows))
+    extra = sorted(set(rows) - files)
+    for rel in sorted(set(rows) & files):
+        cols = rows[rel]
+        if len(cols) >= 4 and cols[-2] == PENDING_MARK and first_commit(rel) is not None:
+            stale_pending.append(rel)
+
+    violations = []
+    if missing:
+        violations.append("索引缺行 %d 篇：%s" % (len(missing), "、".join(missing)))
+    if extra:
+        violations.append("索引多行 %d 条（文件已不在 handoffs/）：%s"
+                          % (len(extra), "、".join(extra)))
+    if stale_pending:
+        violations.append("已入库但仍标「未提交」%d 篇：%s"
+                          % (len(stale_pending), "、".join(stale_pending)))
+
+    if violations:
+        print("交接索引校验 FAIL：%s" % "；".join(violations))
+        print("处置：重跑 python tools/doclint/handoff_index.py（刷新后自愈）")
+        return 1
+
+    print("交接索引校验 PASS：台账 %d 行与 handoffs/ %d 篇一致（无缺行／多行／滞留未提交标记）。"
+          % (len(rows), len(files)))
+    return 0
+
+
 def main():
     if not os.path.isdir(HANDOFF_DIR):
         print("交接索引生成 FAIL：handoffs/ 目录缺失——范围漂移")
         return 1
+    if "--check" in sys.argv[1:]:
+        return check()
 
     names = sorted(
         n for n in os.listdir(HANDOFF_DIR)

@@ -59,6 +59,7 @@ Maven 和 npm 锁文件均已入库。后端 `verify` 会校验 Java／Maven 版
 python tools/doclint/delivery_gate.py
 python tools/srclint/anti_hardcode.py
 python tools/doclint/handoff_numbering.py
+python tools/doclint/handoff_index.py --check
 python tools/doclint/dgate.py
 python product/prototypes/tools/build.py
 python product/prototypes/tools/validate.py
@@ -68,7 +69,7 @@ python product/prototypes/tools/design_audit.py
 python product/prototypes/tools/zero_drift.py
 ```
 
-BASE-04 可复探证据流水线（不依赖外部实例部分）一键顺序执行四类本地门禁（docs＝三件交付物结构门禁＋源码反硬编码＋交接编号校验＋D1 引用存在性／原型六步（生成→EXTRA 规格→产后验收→FR 锚点→设计契约机检→零漂移指纹）／前端类型测试构建／后端测试构建），每 gate 输出与退出码落盘 `.evidence/run-<UTC>/` 并生成 summary.md/summary.json，任一 gate 失败即阻断。bash 与 PowerShell 双入口命令逐条对齐、证据契约一致（零漂移指纹与摘要由 `product/prototypes/tools/zero_drift.py`、`scripts/evidence_summary.py` 单一实现）：
+BASE-04 可复探证据流水线（不依赖外部实例部分）一键顺序执行四类本地门禁（docs＝三件交付物结构门禁＋源码反硬编码＋交接编号校验＋交接索引新鲜度校验＋D1 引用存在性／原型六步（生成→EXTRA 规格→产后验收→FR 锚点→设计契约机检→零漂移指纹）／前端类型测试构建／后端测试构建），每 gate 输出与退出码落盘 `.evidence/run-<UTC>/` 并生成 summary.md/summary.json，任一 gate 失败即阻断。bash 与 PowerShell 双入口命令逐条对齐、证据契约一致（零漂移指纹与摘要由 `product/prototypes/tools/zero_drift.py`、`scripts/evidence_summary.py` 单一实现）：
 
 ```bash
 bash scripts/verify-all.sh
