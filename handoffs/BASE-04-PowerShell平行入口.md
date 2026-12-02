@@ -2,6 +2,8 @@
 
 > 日期：2026-12-02｜任务：BASE-04（续批，任务 #36）｜分支：`rewrite/from-scratch`｜起始基线：`e55ffe5`
 > 性质：工程流程交付；不宣称 BASE-04 完整就绪
+>
+> **2026-12-02 校订**：本批交付的「两入口命令逐条对齐」不变量此后仍成立——当日 prototype gate 扩展为 **build→validate→verify_output→anchor_check→zero_drift 五步**时，bash／PS 两入口与 ci.yml 三处同批同步修改（见 `handoffs/FR锚点完整性校验器-anchor-check.md`、`handoffs/FP映射登记与规格包线校验.md`），新校验逻辑未在入口复制；本文共享实现清单（zero_drift.py／evidence_summary.py）不变。
 
 ## 1. 任务目标
 

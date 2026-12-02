@@ -2,6 +2,8 @@
 
 > 日期：2026-12-02｜任务：BASE-04（续批，任务 #38）｜分支：`rewrite/from-scratch`｜起始基线：`41ddc4d`
 > 性质：工程流程交付；修正 BASE-04「本地流水线与四 job 逐条对齐」声明中的既有漂移
+>
+> **2026-12-02 校订**：本批建立的「四 job 与本地双入口逐条一致」不变量此后仍成立——当日 prototype gate 增至 **build→validate→verify_output→anchor_check→zero_drift 五步**时，ci.yml 与本地双入口三处同步修改；本文所述原型 job 两步→三步为历史记录，现行五步以上述三处现行文件为准。
 
 ## 1. 任务目标
 

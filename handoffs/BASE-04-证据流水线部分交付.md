@@ -2,6 +2,8 @@
 
 > 日期：2026-12-02｜任务：BASE-04（部分交付）｜分支：`rewrite/from-scratch`｜起始基线：`ab9fa4d`
 > 性质：工程流程交付；不宣称 BASE-04 完整就绪
+>
+> **2026-12-02 校订**：prototype gate 序列当日扩展为 **build→validate→verify_output→anchor_check→zero_drift 五步**（`validate.py` EXTRA 规格包线校验、`anchor_check.py` FR 登记表↔页面＋FP 挂点登记双向校验，均入门禁三入口＋ci.yml）。本文所列当时序列为历史记录；现行口径以 README「验证」节及 `handoffs/FR锚点完整性校验器-anchor-check.md`、`handoffs/FP映射登记与规格包线校验.md` 为准。
 
 ## 1. 任务目标
 

@@ -3,6 +3,8 @@
 > 日期：2026-12-02｜任务：Q 收敛批（呈批，任务 #35）｜分支：`rewrite/from-scratch`｜起始基线：`a2e1032`
 > 性质：**只呈批不执行**。四项 Q 的关闭属甲方决策，本包列现状证据、列甲/乙两案四维评分、列推荐结论与确认后精确改动清单；用户决策前三件套、原型规格、仓库提交均不动。
 
+> **2026-12-02 校订（当日后续批次，基线 08954cc 后）**：两处执行事实已变，用户拍板时按校订版执行——① prototype gate 命令序列现为 **build→validate→verify_output→anchor_check→zero_drift 五步**（validate 规格包线校验、anchor_check FR/FP 锚点校验当日入三入口＋ci.yml），§6 第 5 条已按此更正；② 基线计数现为 **122/122 物理页、EXTRA 键 122、design-index 127 行、零漂移 126 文件**（m01-22-home 首页批次后）。校订时刻三件套仍未改动（Q 未拍板），§6 七条改动清单本身不受影响。
+
 ## 1. 任务目标
 
 按实施计划「先决策后编码」原则，对**口径已内嵌但未正式关闭**的 Q-07／Q-10／Q-13／Q-14 编制收敛呈批包：逐项列证据、逐项评分、给出推荐，并附确认后的精确改动清单。目标是解除四条 Q 对 MGMT 分组切片、通知域切片、桌面端排期与 QA 验收口径的形式阻塞，同时不越权代裁（Q 表责任方为甲方＋产品/架构/QA）。
@@ -96,7 +98,7 @@
 2. `docs/需求文档-v1.md` §11：末行「Q-07～Q-15 仍需…」收敛为「Q-09、Q-11、Q-12、Q-15 仍需按实施计划中的最迟决策点关闭…」，并追加 2026-12-02 收敛批记录一条（四项口径＋Q-10 联动修正说明）。
 3. `product/prototypes/tools/spec_f6.py` m04-01 banner 联动修正：保留既有 FR-M04 验收句，补「外部渠道（邮件 SMTP／Webhook）外发为 P2 条件范围、逐项批准；MVP 交付渠道配置、连通测试与站内投递」。
 4. `docs/实施计划-v1.md` §6 决策表：补 Q-07／Q-10／Q-14 三行（现缺，附最迟关闭点与阻塞任务）、Q-13 行状态更新为「已收敛（口径）；GTK4／签名／提权确认后 OPT-01 排期」；文档状态行同步。
-5. 门禁复跑（验收）：`python tools/doclint/delivery_gate.py`（期望 FR=29／NFR=11／Q=15／tasks=42 不变）＋`build.py` 121/121＋`verify_output.py` PASS＋零漂移比对。
+5. 门禁复跑（验收）：`python tools/doclint/delivery_gate.py`（期望 FR=29／NFR=11／Q=15／tasks=42 不变，另 PASS 行带 xref=0）＋prototype gate 五步：`build.py`→`validate.py`→`verify_output.py`→`anchor_check.py`→`zero_drift.py`（122/122＋零漂移比对）。
 6. memory：`.workbuddy/memory/2026-12-02.md` 追加 Q 收敛批记录；`MEMORY.md` 刷新 Q 口径状态行。
 7. 提交推送 Gitee 并以 `git ls-remote` 核实。
 
