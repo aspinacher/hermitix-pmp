@@ -49,7 +49,7 @@ Maven 和 npm 锁文件均已入库。后端 `verify` 会校验 Java／Maven 版
 ## 其他资产
 
 - `product/prototypes/`：页面结构与交互参考，不作为真实业务验收证据。
-- `handoffs/`：批次交接、决策包与申请清单归档；外部输入对账见 `外部输入催办清单-v1.md`，对外催办消息按 `外部输入催办消息模板-v1.md` 套用；环境项最小规格与验收口径以 `BASE-02-外部依赖申请清单.md` 为单一真源；跨篇检索用 `handoffs/README.md` 索引（由 `tools/doclint/handoff_index.py` 生成）。
+- `handoffs/`：批次交接、决策包与申请清单归档；外部输入对账见 `外部输入催办清单-v1.md`，对外催办消息按 `外部输入催办消息模板-v1.md` 套用；环境项最小规格与验收口径以 `BASE-02-外部依赖申请清单.md` 为单一真源，环境事实（端点/账号/命名/注入方式）登记处＝`环境清单登记台账-v1.md`；跨篇检索用 `handoffs/README.md` 索引（由 `tools/doclint/handoff_index.py` 生成）。
 - `tools/doclint/delivery_gate.py`：当前三件交付物的结构、计数、编号、交叉引用和链接门禁。
 - `backup/pre-rewrite-20261130-0544`：旧实现移除前的 Git 备份分支。
 
