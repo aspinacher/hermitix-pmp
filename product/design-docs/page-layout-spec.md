@@ -24,6 +24,9 @@
 
 功能模块的指定方式：域内实体细节一律局部实现，页面通过统一关联（M19）跳转，不建跨域数据库外键。
 
+实现版式 taxonomy＝manifest `kind` 六值，与上表四模板的对应关系（判据以本表为准，`kind` 为构建实现）：
+`list`→T1（筛选＋统计＋表格＋分页，由 render 模板保证）；`detail`→T2（主信息＋页签）；`form`→表单承载的流程态页（如 m06-01 立项、m07-03 验收单的流程态以 form/custom 手搓呈现，对应 T3）；`custom`→手搓同形态页（m10-01 用例库＝T1 形态、m08-01 看板＝T1 变体、m19-01 追溯矩阵＝T4、m01-22 首页＝聚合壳）；`monitor`→只读监控（T4 子形态）；`timeline`→时间轴（审计/值班/里程碑，对应设计组件规范时间轴）。
+
 ## 3. 响应式断点
 
 | 断点 | 侧边栏 | 布局要点 |
@@ -42,7 +45,7 @@
 
 ## 5. 通用壳要件
 
-- 每页含 `assets/app.css`、`assets/app.js`、`<title>`、`data-demo-state` 四态（空态/少量/满载/异常）、`page-foot` 元数据（原型验收由 `tools/verify_output.py` 强制）。
+- 每页含 `assets/app.css`、`assets/app.js`、`<title>`、`data-demo-state` 四态（正常/加载中/403/空态，由顶栏状态演示器驱动，见 design-style.md §2）、`page-foot` 元数据（原型验收由 `tools/verify_output.py` 强制）。
 - 页面文件数＝122（2026-12-01 移除 m14-05-engines 与 m17-08-diag-cases 两页：前者并入制品视图、后者需求未支撑「诊断用例」对象；2026-12-01 增补 m10-11-precision 承载 FR-M24 精准测试，以及 m01-20-portfolio（FR-M27 项目组合总览）、m01-21-approvals（FR-M28 我的审批）承载管理端两通道；2026-12-02 增补 m01-22-home 首页（登录落地首页，persona §3 六人群主链入口定制＋跨域待办聚合＋fail-closed 权限过滤，FR-M01/M02 承载，见 management-portal-design.md §8）；`m04-01-channels` 通知渠道与 `m14-03` 机器通道均有 FR 支撑，保留）。
 - 禁则：不使用外网资源依赖；不把静态原型、mock 数据当作真实业务验收（需求 §2.3 非目标第 5 条）。
 

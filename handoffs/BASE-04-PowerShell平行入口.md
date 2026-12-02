@@ -6,6 +6,8 @@
 > **2026-12-02 校订**：本批交付的「两入口命令逐条对齐」不变量此后仍成立——当日 prototype gate 扩展为 **build→validate→verify_output→anchor_check→zero_drift 五步**时，bash／PS 两入口与 ci.yml 三处同批同步修改（见 `handoffs/FR锚点完整性校验器-anchor-check.md`、`handoffs/FP映射登记与规格包线校验.md`），新校验逻辑未在入口复制；本文共享实现清单（zero_drift.py／evidence_summary.py）不变。
 >
 > **2026-12-02 续校订**：docs gate 命令链当日再扩展为 `delivery_gate.py && anti_hardcode.py && handoff_numbering.py` 三步（源码反硬编码门禁＋交接文档章节编号机检），两入口与 ci.yml 同样三处同步；「同一命令链、逐条对齐」不变量不变，共享实现清单新增 `tools/srclint/anti_hardcode.py`、`tools/doclint/handoff_numbering.py`（两入口共用同一 Python 实现）。
+>
+> **2026-12-02 再续校订**：prototype gate 命令链当日再扩展为 build→validate→verify_output→anchor_check→**design_audit**→zero_drift 六步（设计契约机检，原型设计审计批产物），bash／PS 两入口与 ci.yml prototype job 三处同批同步；「同一命令链、逐条对齐」不变量不变，新校验逻辑为单一 Python 实现（`product/prototypes/tools/design_audit.py`），未在入口复制。审计结论见 `handoffs/原型设计审计-design-audit.md`。
 
 ## 1. 任务目标
 

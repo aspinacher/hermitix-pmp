@@ -8,6 +8,8 @@
 > **2026-12-02 续校订**：docs gate 当日在交付物校验后增第二步 `python tools/srclint/anti_hardcode.py`（源码反硬编码门禁：端口/主机/URL 字面量须带行内 `hardcode-exempt: <理由>` 标记，判据实算零硬编码清单），docs gate 现为两条命令；四类门禁类别与四 job 结构不变，「本地流水线与 ci.yml 逐条对齐」不变量仍成立（ci.yml deliverables job 同步增步，bash／PS 两入口同批修改）。本文 §2 所摘 docs gate 单命令为历史记录。
 >
 > **2026-12-02 再续校订**：docs gate 当日再增第三步 `python tools/doclint/handoff_numbering.py`（交接文档章节编号机检：`handoffs/*.md` 的 `## N.` 标题须 1..N 连续，守护交接文档纪律——断档/重复/首节非 1 判 FAIL，反例双阻断实测），docs gate 现为三步命令；四类门禁类别与四 job 结构不变。
+>
+> **2026-12-02 三续校订**：prototype gate 当日在 anchor_check 之后、zero_drift 之前增第六步 `python product/prototypes/tools/design_audit.py`（设计契约机检，原型设计审计批产物：非空间壳页侧边导航全覆盖防空孤儿页、相关页区块唯一、主操作区 Primary≤1、HTML 标签配平、title／data-page／页头域注记与 manifest 一致；反例三连阻断实测），prototype gate 现为 build→validate→verify_output→anchor_check→design_audit→zero_drift 六步；四类门禁类别与四 job 结构不变。审计结论与修复明细见 `handoffs/原型设计审计-design-audit.md`。
 
 ## 1. 任务目标
 

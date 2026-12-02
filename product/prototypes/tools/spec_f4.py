@@ -116,7 +116,7 @@ EXTRA = {
             ("是否默认", "isDefault", "yesno"),
             ("创建人", "creator", "user", "readonly"),
         ],
-        actions=["保存", "删除", "导出"],
+        actions=["删除", "导出"],
         banner="模板按适用范围配置、默认项唯一；报表页眉随模板（FR-M25）",
     ),
 
@@ -225,7 +225,7 @@ EXTRA = {
             ("结果保留天数", "retention", "num_cnt"),
             ("负责人", "owner", "user"),
         ],
-        actions=["保存", "恢复默认"],
+        actions=["恢复默认"],
         banner="全局设置档变更留痕；结果保留策略统一作用于所有执行（FR-M13）",
     ),
     "m13-08-report-templates": dict(
@@ -237,7 +237,7 @@ EXTRA = {
             ("是否默认", "isDefault", "yesno"),
             ("创建人", "creator", "user", "readonly"),
         ],
-        actions=["保存", "删除"],
+        actions=["删除"],
         banner="默认模板项唯一；模板变更不影响历史报告内容（FR-M13）",
     ),
     "m13-09-reports": dict(
@@ -264,7 +264,7 @@ EXTRA = {
             ("目标响应", "rt", "num_ms"),
             ("负责人", "owner", "user"),
         ],
-        actions=["保存", "删除"],
+        actions=["删除"],
         banner="测试目的两级管理；达标目标为场景执行验收输入（FR-M13）",
     ),
 
@@ -279,7 +279,7 @@ EXTRA = {
             ("发布状态", "state", "status_survey"),
             ("负责人", "owner", "user"),
         ],
-        actions=["保存", "发布", "回收"],
+        actions=["发布", "回收"],
         flow=["编辑中", "已发布", "已回收"],
         banner="条件范围门控（persona §4.4）：范围/角色/数据模型/验收用例先批准；未批准前不得开发或计入完成率（FR-M18）",
         links=[("作答监控", "m18-02-survey-answers")],

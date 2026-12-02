@@ -172,12 +172,12 @@ def stats_html(e):
     return "".join(out)
 
 
-def actions_html(actions):
+def actions_html(actions, with_primary=True):
     if not actions:
         return ""
     out = ['<div class="actions-bar">']
     for i, a in enumerate(actions):
-        cls = "btn btn-primary btn-sm" if i == 0 else "btn btn-sm"
+        cls = "btn btn-primary btn-sm" if (with_primary and i == 0) else "btn btn-sm"
         out.append('<button class="%s">%s</button>' % (cls, esc(a)))
     out.append("</div>")
     return "".join(out)
@@ -295,16 +295,21 @@ def _nav_link(p, cur, cls="nav-link"):
     return '<a class="%s%s" href="%s.html" title="%s">%s</a>' % (cls, act, p["file"], esc(p["route"]), esc(p["title"]))
 
 
+def _in_settings_group(p):
+    """「平台设置」族＝平台域（M01/M02/M03）的 settings 路由页；域组导航不重复收录。"""
+    return p["dom"] in SETTINGS_DOMS and p["route"].startswith("/settings")
+
+
 def side_nav(pages, cur):
     h = ['<nav class="side-nav">']
     for key, name, doms in NAV_GROUPS:
-        items = [p for p in pages if p["dom"] in doms and not p["route"].startswith("/settings")]
+        items = [p for p in pages if p["dom"] in doms and not _in_settings_group(p)]
         if not items:
             continue
         h.append('<div class="nav-group"><div class="nav-title">%s <span>%s</span></div>' % (key, name))
         h += [_nav_link(p, cur) for p in items]
         h.append("</div>")
-    st = [p for p in pages if p["dom"] in SETTINGS_DOMS and p["route"].startswith("/settings")]
+    st = [p for p in pages if _in_settings_group(p)]
     if st:
         h.append('<div class="nav-group"><div class="nav-title">平台 <span>设置</span></div>')
         h += [_nav_link(p, cur) for p in st]
@@ -316,8 +321,7 @@ def side_nav(pages, cur):
 def side_space_nav(pages, cur):
     h = ['<nav class="side-nav side-space">']
     h.append('<div class="space-head"><b>项目空间</b>'
-             '<select class="space-switch"><option>PRJ-2026-014 智慧园区一期</option>'
-             "<option>PRJ-2026-021 零售中台改造</option><option>PRJ-2026-033 金融风控平台</option></select></div>")
+             '<span class="dim">项目切换见顶栏（演示）</span></div>')
     h.append('<div class="nav-group"><div class="nav-title">空间 <span>导航</span></div>'
              '<a class="nav-link" href="m01-05-projects.html">全部项目</a>'
              '<a class="nav-link" href="m01-19-dashboard.html">工作台</a></div>')
@@ -332,15 +336,24 @@ def side_space_nav(pages, cur):
     return "".join(h)
 
 
-def topbar():
+SPACE_SWITCH_HTML = ('<select class="space-switch" title="项目切换（演示）">'
+                     "<option>PRJ-2026-014 智慧园区一期</option>"
+                     "<option>PRJ-2026-021 零售中台改造</option>"
+                     "<option>PRJ-2026-033 金融风控平台</option></select>")
+
+
+def topbar(prefix="", space=False):
     roles = "".join("<option>%s</option>" % r for r in ROLES)
     states = "".join('<option value="%s">%s</option>' % (v, t) for v, t in DEMO_STATES)
-    return ('<header class="topbar"><a class="brand" href="INDEX">hermitix<i>orbit</i></a>'
+    space_sel = SPACE_SWITCH_HTML if space else ""
+    return ('<header class="topbar"><a class="brand" href="%sindex.html">hermitix<i>orbit</i></a>'
+            '<a class="plat-mgmt" href="%spages/m01-11-system-info.html" '
+            'title="L0 平台管理面（设置域 m01-11~17／M02／M03）">平台管理</a>'
             '<input class="search-inp" id="g-search" placeholder="全局检索（Ctrl+K）：需求/用例/缺陷/计划…" readonly>'
-            '<div class="top-right"><select class="role-switch" title="角色切换（演示）">%s</select>'
+            '<div class="top-right">%s<select class="role-switch" title="角色切换（演示）">%s</select>'
             '<select class="state-switch" id="state-sw" title="页面状态演示器（A-A-A）">%s</select>'
             '<span class="user-chip" title="演示账号">张启明 ▾</span></div></header>'
-            % (roles, states))
+            % (prefix, prefix, space_sel, roles, states))
 
 
 def page_html(page, e, pages, prefix="../"):
@@ -354,6 +367,7 @@ def page_html(page, e, pages, prefix="../"):
         head_tags.append('<span class="tag tag-gap">FP 待挂</span>')
     if "待建" in (page["note"] or ""):
         head_tags.append('<span class="tag tag-tbd">待建候选</span>')
+    head_tags.append('<span class="tag tag-dom">%s</span>' % esc(page["dom"]))
     head_tags.append('<span class="tag tag-kind">%s</span>' % page["kind"])
     sub = extra.get("purpose") or page["note"] or ""
     aaa = page.get("aaa") or ""
@@ -368,7 +382,9 @@ def page_html(page, e, pages, prefix="../"):
         links_html = '<div class="page-links">相关页：%s</div>' % " ".join(
             '<a class="lk" href="%s.html">%s</a>' % (t, esc(l)) for l, t in links)
     banner = '<div class="banner">%s</div>' % esc(extra["banner"]) if extra.get("banner") else ""
-    actions = actions_html(extra.get("actions"))
+    # 主操作 Primary 纪律（design-style §3「一页一个」）：form 页的页面级动作一律次级，
+    # 唯一 Primary 归表单提交；list/detail/monitor/timeline 保持动作条首项 Primary。
+    actions = actions_html(extra.get("actions"), with_primary=(page["kind"] != "form"))
     if page["file"] in NO_SHELL:
         return ("<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n"
                 '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
@@ -387,7 +403,7 @@ def page_html(page, e, pages, prefix="../"):
     return ("<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n<meta charset=\"utf-8\">\n"
             '<meta name="viewport" content="width=device-width,initial-scale=1">\n'
             "<title>%s · hermitix orbit 原型</title>\n"
-            '<link rel="stylesheet" href="%sassets/app.css">\n</head>\n'
+            '<link rel="stylesheet" href="%sassets/app.css"></head>\n'
             '<body data-demo-state="normal" data-page="%s">\n%s\n'
             '<div class="shell"><button class="side-toggle" id="side-toggle" title="收叠侧边栏">‹</button>%s'
             '<main class="main">%s<header class="page-head"><div class="page-title"><h1>%s</h1>%s</div>'
@@ -395,7 +411,7 @@ def page_html(page, e, pages, prefix="../"):
             '<div class="page-foot">%s</div></main></div>\n'
             '<script src="%sassets/app.js"></script>\n</body>\n</html>\n'
             % (esc(page["title"]), prefix, page["file"],
-               topbar().replace("INDEX", prefix + "index.html"), side, crumb,
+               topbar(prefix, space=page["space"]), side, crumb,
                esc(page["title"]), "".join(head_tags), esc(sub), actions,
                banner, stack, links_html, meta, prefix))
 
@@ -446,7 +462,7 @@ def portal_html(pages, extras):
             '<footer class="portal-foot">页头「页面状态演示器」可切换 正常/加载中(链 mock)/403/空态，'
             "把各页 A-A-A 状态走查可视化。</footer></main>\n"
             '<script src="assets/app.js"></script>\n</body>\n</html>\n'
-            % (topbar().replace("INDEX", "index.html"), n_rows, n_share, n_phys, n_rep,
+            % (topbar(""), n_rows, n_share, n_phys, n_rep,
                "".join(rows)))
 
 

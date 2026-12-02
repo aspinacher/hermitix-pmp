@@ -23,14 +23,15 @@ EXTRA = {
         purpose="个人中心：资料/改密/双因素（TOTP）三项自助生效",
         fields=[("姓名", "name", "user"), ("账号", "account", "id_usr"), ("邮箱", "email", ["zhangqm@example.com", "limb@example.com"]),
                 ("手机", "phone", ["138****2201", "139****8877"]), ("双因素", "totp", "yesno"), ("最近登录", "lastLogin", "dt_recent")],
-        actions=["保存资料", "修改密码", "绑定 TOTP"],
+        actions=["修改密码", "绑定 TOTP"],
         banner="资料/改密/TOTP 三项自助即时生效；改密后旧服务端会话全部失效（FR-M01）"),
     "m01-05-projects": dict(purpose="项目管理：组织维度列表＋创建；非成员不见条目（条目裁剪）",
                             banner="非成员不见项目：条目与计数同时裁剪（fail-closed）（FR-M01）",
                             links=[("项目成员", "m01-07-members"), ("项目空间", "m01-06-space-shell"), ("仪表盘", "m01-19-dashboard")]),
     "m01-06-space-shell": dict(purpose="项目空间壳：二级菜单＝各业务域；面包屑＋空间切换器；非成员 403 不泄露",
                                banner="非成员 403 且不泄露空间存在性；二级菜单按权限点裁剪（FR-M02）",
-                               links=[("需求池", "m06-04-requirements"), ("项目看板", "m08-01-board"), ("用例库", "m10-01-cases")]),
+                               links=[("需求池", "m06-04-requirements"), ("项目看板", "m08-01-board"), ("用例库", "m10-01-cases"),
+                                      ("全部项目", "m01-05-projects"), ("工作台", "m01-19-dashboard")]),
     "m01-07-members": dict(
         purpose="项目成员增删＋角色分配（经 M02 权限点即时生效）",
         cols=[("成员", "name", "user", 110), ("账号", "account", "id_usr", 110), ("角色", "role", "role", 120, "center"),
@@ -62,7 +63,7 @@ EXTRA = {
         fields=[("配置分组", "group", ["系统", "安全", "通知", "存储"]), ("配置键", "key", ["system.locale", "security.token.ttl", "notify.retry.max"]),
                 ("当前值", "value", ["zh-CN", "3600s", "3"]), ("Schema 类型", "schema", ["string", "integer", "duration"]),
                 ("修改人", "modifier", "user"), ("更新时间", "updated", "dt_recent")],
-        actions=["保存", "重置", "检视 schema"], banner="配置越界被 schema 拒绝（FR-M01）"),
+        actions=["重置", "检视 schema"], banner="配置越界被 schema 拒绝（FR-M01）"),
     "m01-13-scheduler": dict(
         purpose="定时任务：列表/启停/触发（触发有执行记录）",
         cols=[("任务", "name", "t_pipe", 180), ("Cron 表达式", "cron", ["0 0 2 * * ?", "0 */5 * * * ?", "0 30 23 * * ?"], 160),
@@ -74,7 +75,7 @@ EXTRA = {
         purpose="文案键覆盖/导出（前端文案运行时覆盖）",
         fields=[("文案键", "key", ["common.action.confirm", "defect.status.pending"]), ("语言", "lang", ["简体中文", "English"]),
                 ("覆盖值", "value", ["确认", "Pending"]), ("生效范围", "scope", ["全局", "项目空间"]), ("修改人", "modifier", "user")],
-        actions=["保存", "导出", "重置默认"],
+        actions=["导出", "重置默认"],
         banner="覆盖仅前端运行时生效；重置默认可回退到内置文案（FR-M01）"),
     "m01-15-plugins": dict(purpose="插件管理：15 插件启停/详情（api/菜单/权限/前端检视）",
                            banner="插件停用时宿主仍可用（fail-closed：仅停用插件自身不可用）（FR-M01）",
@@ -91,7 +92,7 @@ EXTRA = {
         fields=[("菜单节点", "node", ["工作台", "项目空间", "资源中心", "平台管理"]), ("路由", "route", ["/w/dashboard", "/p/:spaceId"]),
                 ("可见角色", "role", "role"), ("关联权限点", "perm", ["m01_menu_read", "m02_permission_read"]),
                 ("排序", "order", ("num", 1, 99, "")), ("状态", "status", "status_generic")],
-        actions=["保存", "reset 回退"], links=[("权限点目录", "m02-02-permissions")], banner="reset 可回退（FR-M01）"),
+        actions=["reset 回退"], links=[("权限点目录", "m02-02-permissions")], banner="reset 可回退（FR-M01）"),
     "m01-18-topology": dict(
         purpose="部署拓扑只读视图（壳件）",
         cols=[("节点", "node", "t_node", 180), ("角色", "role", ["控制面", "执行面", "数据面", "网关"], 110, "center"),
@@ -101,7 +102,7 @@ EXTRA = {
                              banner="聚合壳件 fail-closed：计划口径汇总只读，无执行证据的完成态置灰不显示（FR-M09）",
                              links=[("需求池", "m06-04-requirements"), ("缺陷台账", "m11-01-defects"),
                                     ("值班事件", "m17-11-events"), ("消息中心", "m01-09-notifications"),
-                                    ("测试计划", "m09-01-plans")]),
+                                    ("测试计划", "m09-01-plans"), ("项目管理", "m01-05-projects")]),
     "m01-20-portfolio": dict(
         purpose="项目组合总览（FR-M27，管理端 T4）：PM 视角跨项目阶段/待审批数/开放风险数/最近发布状态，只读投影逐项目鉴权，无权限项目不出现且不进计数。",
         links=[("项目管理", "m01-05-projects"), ("我的审批", "m01-21-approvals"),
@@ -130,7 +131,7 @@ EXTRA = {
         banner="首页按权限点裁剪：无权限入口不出现、不进计数（默认拒绝，fail-closed，FR-M02）；待办计数与各域明细同源（FR-M04/M17/M28）；计划口径只读、无执行证据置灰（FR-M09）；⌘/Ctrl+K 全局检索（FR-M19）",
         links=[("仪表盘", "m01-19-dashboard"), ("项目组合总览", "m01-20-portfolio"),
                ("我的审批", "m01-21-approvals"), ("消息中心", "m01-09-notifications"),
-               ("全局检索", "m19-02-global-search")],
+               ("全局检索", "m19-02-global-search"), ("我的权限", "m02-03-my-permissions")],
     ),
 
     # ---- M02 ----

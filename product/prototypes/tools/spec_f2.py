@@ -13,7 +13,7 @@ EXTRA = {
                 ("客户方", "client", "t_stake"), ("合同金额（元）", "amount", ("num", 80000, 460000, "")),
                 ("计划周期", "cycle", "t_iter"), ("当前状态", "status", ["草稿", "已激活", "已归档"], "center"),
                 ("立项负责人", "owner", "user"), ("创建时间", "created", "dt_recent")],
-        actions=["提交", "激活", "编辑"], flow=["草稿", "已激活", "已归档"],
+        actions=["激活", "编辑"], flow=["草稿", "已激活", "已归档"],
         banner="A-A-A：开/403 仅立项角色/链；激活后可挂需求；非法跃迁拒绝（FR-M06）", links=[("合同里程碑", "m06-02-charter-milestones"), ("需求池", "m06-04-requirements")]),
     "m06-02-charter-milestones": dict(
         purpose="合同里程碑：时间轴＋抽屉（金额/日期最小集）；复用 M08 日程件",
@@ -101,7 +101,7 @@ EXTRA = {
         fields=[("变更单号", "changeNo", "id_chg"), ("变更类型", "type", ["配置变更", "架构变更", "数据变更", "流程变更"]),
                 ("影响范围", "scope", "t_iter"), ("状态", "status", "status_change"),
                 ("申请人", "applicant", "user"), ("申请时间", "created", "dt_recent")],
-        actions=["提交", "审批", "批退"], flow=["待审批", "已通过", "已批退", "已实施"],
+        actions=["审批", "批退"], flow=["待审批", "已通过", "已批退", "已实施"],
         banner="未审批禁归档；批退必填意见（FR-M26）", links=[("需求基线", "m06-06-requirements-baseline")]),
 
     # ---- M08 ----
@@ -143,7 +143,7 @@ EXTRA = {
         purpose="工作汇报：日报/周报填报＋汇总（可沉淀为报告/复盘输入）",
         fields=[("汇报类型", "type", ["日报", "周报"]), ("周期", "cycle", "t_iter"), ("填报人", "reporter", "user"),
                 ("工时（h）", "hours", ("num", 1, 8, "")), ("完成事项", "done", "t_task"), ("风险阻塞", "blocker", "t_risk")],
-        actions=["提交", "查看汇总"], banner="汇报可沉淀为报告/复盘输入；工时按迭代和人员汇总（FR-M08）"),
+        actions=["查看汇总"], banner="汇报可沉淀为报告/复盘输入；工时按迭代和人员汇总（FR-M08）"),
     "m08-08-iterations-progress": dict(
         purpose="迭代进度：迭代燃尽＋工时登记（合并 lifecycle 迭代工时视图）",
         cols=[("迭代", "name", "t_iter", 150), ("计划工时（h）", "planHours", ("num", 80, 400, ""), 120, "right"),

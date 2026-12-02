@@ -62,9 +62,10 @@ python product/prototypes/tools/build.py
 python product/prototypes/tools/validate.py
 python product/prototypes/tools/verify_output.py
 python product/prototypes/tools/anchor_check.py
+python product/prototypes/tools/design_audit.py
 ```
 
-BASE-04 可复探证据流水线（不依赖外部实例部分）一键顺序执行四类本地门禁（文档＋源码反硬编码＋交接编号校验／原型＋零漂移指纹／前端／后端），每 gate 输出与退出码落盘 `.evidence/run-<UTC>/` 并生成 summary.md/summary.json，任一 gate 失败即阻断。bash 与 PowerShell 双入口命令逐条对齐、证据契约一致（零漂移指纹与摘要由 `product/prototypes/tools/zero_drift.py`、`scripts/evidence_summary.py` 单一实现）：
+BASE-04 可复探证据流水线（不依赖外部实例部分）一键顺序执行四类本地门禁（文档＋源码反硬编码＋交接编号校验／原型六步（生成→EXTRA 规格→产后验收→FR 锚点→设计契约机检→零漂移指纹）／前端／后端），每 gate 输出与退出码落盘 `.evidence/run-<UTC>/` 并生成 summary.md/summary.json，任一 gate 失败即阻断。bash 与 PowerShell 双入口命令逐条对齐、证据契约一致（零漂移指纹与摘要由 `product/prototypes/tools/zero_drift.py`、`scripts/evidence_summary.py` 单一实现）：
 
 ```bash
 bash scripts/verify-all.sh

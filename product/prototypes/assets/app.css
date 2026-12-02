@@ -89,6 +89,8 @@ body.side-folded .side-toggle { left: 56px; }
 .tag-gap { color: var(--color-danger); border-color: var(--color-danger); }
 .tag-tbd { color: var(--color-warning); border-color: var(--color-warning); }
 .tag-share { color: var(--color-info); }
+.tag-dom { color: var(--text-3); }
+.plat-mgmt { font-size: var(--fs-13); color: var(--text-2); padding: 0 var(--sp-3); border-left: 1px solid var(--border); border-right: 1px solid var(--border); }
 .actions-bar { display: flex; gap: var(--sp-2); margin-top: var(--sp-3); }
 .page-links { margin: var(--sp-4) 0; font-size: var(--fs-12); color: var(--text-3); display: flex; gap: var(--sp-3); flex-wrap: wrap; }
 .page-links .lk::before { content: "🔗 "; }
