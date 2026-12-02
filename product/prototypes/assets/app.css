@@ -256,19 +256,19 @@ body.no-shell { background: linear-gradient(160deg, #eff6ff, #f1f5f9 40%); min-h
 .portal-foot { margin-top: var(--sp-4); color: var(--text-3); font-size: var(--fs-12); }
 
 /* ---------- 门户分层首页（重设计：六族×域卡＋角色入口＋折叠全量清单） ---------- */
-.portal-role h2, .fam h2 { display: flex; align-items: baseline; gap: var(--sp-2); font-size: var(--fs-16); margin: var(--sp-6) 0 var(--sp-3); color: var(--text-1); font-weight: 500; }
-.portal-role h2 em, .fam h2 em { font-style: normal; font-size: var(--fs-12); color: var(--text-3); font-weight: 400; }
-.portal-role h2 b, .fam h2 b { color: var(--color-primary); font-weight: 500; }
+.fam h2 { display: flex; align-items: baseline; gap: var(--sp-2); font-size: var(--fs-16); margin: var(--sp-6) 0 var(--sp-3); color: var(--text-1); font-weight: 500; }
+.fam h2 em { font-style: normal; font-size: var(--fs-12); color: var(--text-3); font-weight: 400; }
+.fam h2 b { color: var(--color-primary); font-weight: 500; }
 .fam h2 em { margin-left: auto; }
 .fam-layers { display: flex; flex-direction: column; gap: var(--sp-6); }
-.role-grid, .fam-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
-.role-card, .dom-card { border: 1px solid var(--border); border-radius: var(--radius-l); background: var(--bg-card); padding: var(--sp-3) var(--sp-4); box-shadow: var(--shadow-1); }
-.role-card > b, .dom-card-hd b { font-weight: 500; color: var(--text-1); font-size: var(--fs-14); }
+.fam-grid { display: grid; gap: var(--sp-3); grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.dom-card { border: 1px solid var(--border); border-radius: var(--radius-l); background: var(--bg-card); padding: var(--sp-3) var(--sp-4); box-shadow: var(--shadow-1); }
+.dom-card-hd b { font-weight: 500; color: var(--text-1); font-size: var(--fs-14); }
 .dom-card-hd { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); }
 .dom-card-hd span { font-size: var(--fs-12); color: var(--text-3); white-space: nowrap; }
-.role-links, .dom-card-links { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: var(--sp-2) 0; }
-.role-card .lk, .dom-card .lk { color: var(--color-primary); font-size: var(--fs-13); }
-.role-card .lk:hover, .dom-card .lk:hover { text-decoration: underline; }
+.dom-card-links { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: var(--sp-2) 0; }
+.dom-card .lk { color: var(--color-primary); font-size: var(--fs-13); }
+.dom-card .lk:hover { text-decoration: underline; }
 .dom-card-all { font-size: var(--fs-12); color: var(--text-3); }
 .dom-card-all:hover { color: var(--color-primary); text-decoration: underline; }
 .portal-full { margin-top: var(--sp-6); border: 1px solid var(--border); border-radius: var(--radius-l); background: var(--bg-card); }

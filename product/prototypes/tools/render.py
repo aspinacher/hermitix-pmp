@@ -31,16 +31,6 @@ SPACE_GROUPS = [
 ]
 ROLES = ["平台管理员", "项目经理", "测试工程师", "开发工程师", "运维值班", "客户验收方"]
 DEMO_STATES = [("normal", "正常"), ("loading", "加载中（链 mock）"), ("403", "403 无权限"), ("empty", "空态")]
-# 门户「按角色快速进入」主链映射：导航结构定义（设计裁诀，随 design-index 同步）；
-# 标题一律自 manifest 取，此处只登记 file 名，不写死页面标题等业务数据。
-ROLE_ENTRIES = [
-    ("平台管理员", ["m01-11-system-info", "m01-17-menu-config", "m03-01-audit"]),
-    ("项目经理", ["m01-05-projects", "m06-01-charter", "m08-01-board"]),
-    ("测试工程师", ["m10-01-cases", "m11-01-defects", "m09-01-plans"]),
-    ("开发工程师", ["m06-04-requirements", "m07-01-release-checks", "m08-05-canvas"]),
-    ("运维值班", ["m17-01-resources", "m14-01-exec-nodes", "m13-01-scenarios"]),
-    ("客户验收方", ["m01-21-approvals", "m19-01-trace", "m12-07-reports"]),
-]
 
 
 def esc(s):
@@ -427,27 +417,20 @@ def page_html(page, e, pages, prefix="../"):
 
 
 def portal_html(pages, extras):
-    """门户首页：角色快捷入口 → 六族×域卡分层 → 全量清单折叠收权（design-style 禁平铺）。
+    """门户首页：六族×域卡分层 → 全量清单折叠收权（design-style 禁平铺）。
 
     结构：
-      ① portal-role：六人群主链入口（人群定制）；
-      ② fam-layers：NAV_GROUPS 六族 × 域卡（代表页直达，全部页锚点跳折叠清单）；
-      ③ portal-full：<details> 折叠的原逐行全量表（122 行全量信息不丢失，默认收权）。
+      ① fam-layers：NAV_GROUPS 六族 × 域卡（代表页直达，全部页锚点跳折叠清单）；
+      ② portal-full：<details> 折叠的原逐行全量表（122 行全量信息不丢失，默认收权）。
     页数/代表页等一律自 pages 实算，无硬编码计数。
+    人员角色维度不进入门户：其归宿为产品首页 m01-22-home（persona §3 六人群矩阵＋
+    FR-M29 访问策略，按账号动态渲染、fail-closed），详见 handoffs/门户角色卡去留-决策分析.md。
     """
-    by_file = {p["file"]: p for p in pages}
     n_rows = len(pages)
     n_share = sum(1 for q in pages if q["share"])
     n_phys = n_rows - n_share
     n_rep = sum(1 for q in pages if q["rep"])
-    # ① 角色快捷入口
-    role_cards = []
-    for role, files in ROLE_ENTRIES:
-        links = "".join('<a class="lk lk-entry" href="pages/%s.html">%s</a>'
-                        % (f, esc(by_file[f]["title"])) for f in files if f in by_file)
-        role_cards.append('<div class="role-card"><b>%s</b><div class="role-links">%s</div></div>'
-                          % (esc(role), links))
-    # ② 分层入口：六族 × 域卡
+    # ① 分层入口：六族 × 域卡
     fam_secs = []
     for key, name, doms in NAV_GROUPS:
         dom_cards, fam_phys = [], 0
@@ -505,8 +488,6 @@ def portal_html(pages, extras):
             "首批 <b>%d</b> 代表页标「代表」。全部数据为虚构演示样例，离线可开。</p>"
             '<p class="dim">设计输入：product/design-docs/requirements-summary.md（v1）＋design-style.md（v1）；'
             "页面清单单一真源：tools/manifest.py；生成器：python tools/build.py。</p></header>"
-            '<section class="portal-role"><h2>按角色快速进入<em>六人群主链入口</em></h2>'
-            '<div class="role-grid">%s</div></section>'
             '<nav class="fam-layers" aria-label="分层入口">%s</nav>'
             '<details class="portal-full"><summary>全量页面清单 · %d 行（点开展开，Ctrl+F 可检索）</summary>'
             '<table class="tbl portal-tbl"><thead><tr><th>文件</th><th>页面</th><th>路由</th><th>所属域</th>'
@@ -523,7 +504,7 @@ def portal_html(pages, extras):
             "</script>\n"
             '<script src="assets/app.js"></script>\n</body>\n</html>\n'
             % (topbar(""), n_rows, n_share, n_phys, n_rep,
-               "".join(role_cards), "".join(fam_secs), n_rows, "".join(rows)))
+               "".join(fam_secs), n_rows, "".join(rows)))
 
 
 def pages_index_js(pages):
