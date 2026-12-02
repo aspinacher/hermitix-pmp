@@ -31,6 +31,8 @@ export default defineConfig(({ command }) => {
       host: process.env.HERMITIX_DEV_HOST || '127.0.0.1', // hardcode-exempt: preview 自有 socket 默认仅绑 localhost，可被 HERMITIX_DEV_HOST 覆盖（工具参数非业务接口）
       port: Number(process.env.HERMITIX_DEV_PORT || 4173), // hardcode-exempt: preview 自有 socket 默认端口，可被 HERMITIX_DEV_PORT 覆盖（工具参数非业务接口）
       strictPort: true,
+      // 与 server 同口径：preview（生产构建本地验证）同样只走代理，禁直连绝对地址
+      proxy: backendOrigin ? { '/actuator': backendOrigin } : undefined,
     },
     test: {
       environment: 'jsdom',
