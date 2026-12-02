@@ -31,6 +31,8 @@ jobs:
         run: python tools/srclint/anti_hardcode.py
       - name: 交接文档章节编号校验
         run: python tools/doclint/handoff_numbering.py
+      - name: D-gate 文档结构校验
+        run: python tools/doclint/dgate.py
 
   prototype:
     name: 原型生成与验收

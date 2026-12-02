@@ -58,6 +58,7 @@ Maven 和 npm 锁文件均已入库。后端 `verify` 会校验 Java／Maven 版
 python tools/doclint/delivery_gate.py
 python tools/srclint/anti_hardcode.py
 python tools/doclint/handoff_numbering.py
+python tools/doclint/dgate.py
 python product/prototypes/tools/build.py
 python product/prototypes/tools/validate.py
 python product/prototypes/tools/verify_output.py

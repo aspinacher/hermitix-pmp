@@ -85,7 +85,7 @@ function Write-Summary {
 }
 
 Write-Host "证据流水线启动：$RunId"
-Invoke-Gate 'docs' 'python tools/doclint/delivery_gate.py && python tools/srclint/anti_hardcode.py && python tools/doclint/handoff_numbering.py'
+Invoke-Gate 'docs' 'python tools/doclint/delivery_gate.py && python tools/srclint/anti_hardcode.py && python tools/doclint/handoff_numbering.py && python tools/doclint/dgate.py'
 Invoke-Gate 'prototype' 'python product/prototypes/tools/build.py && python product/prototypes/tools/validate.py && python product/prototypes/tools/verify_output.py && python product/prototypes/tools/anchor_check.py && python product/prototypes/tools/design_audit.py && python product/prototypes/tools/zero_drift.py'
 Invoke-Gate 'frontend' 'cd hermitix-web && npm ci --no-audit --no-fund && npm run verify'
 Invoke-Gate 'backend' 'cd hermitix-orbit && mvnw clean verify --no-transfer-progress'

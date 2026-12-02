@@ -16,7 +16,9 @@ EXTRA = ['README.md', 'WORKSPACE.md']
 # .task-memory 是 git 忽略的机器本地目录，CI 上根本不存在；若纳入校验，CI 必然全量误报断链。
 NON_REPO_REF_PREFIXES = ('.task-memory/',)
 FIVE = ['技术栈版本串', 'JDK25', '五连', 'Flyway 单史', 'Maven']
-BARE_PAT = re.compile(r'(?<![A-Za-z0-9_`])m(?:[01][0-9]|[1-9]|1[0-5])(?![0-9_`])')
+# 旧编号裸前缀：mNN（m01~m09/m1~m9/m10~m15）单独指称才判；后随数字/字母/连字符/下划线/反引号
+# 均不放行误判——现行原型页码形态为 mNN-KK-slug（如 m01-19），其中的 mNN 是页码不是旧裸前缀。
+BARE_PAT = re.compile(r'(?<![A-Za-z0-9_`])m(?:[01][0-9]|[1-9]|1[0-5])(?![0-9A-Za-z_`-])')
 
 
 def repo_rel(p):
@@ -28,6 +30,15 @@ def exists_in_repo(rel_path):
     """按仓库根解析相对路径并判断是否存在；绝对路径按原样判断。"""
     p = Path(rel_path)
     return (p if p.is_absolute() else REPO_ROOT / p).exists()
+
+
+def resolve_ref(base_dir, tok):
+    """引用解析：base-relative 优先，失败回退仓库根解析（docs/ 内引用 handoffs/、product/ 等
+    仓库其他目录时的正确基准；两段都失败才判断链）。"""
+    cand = os.path.normpath(os.path.join(base_dir, tok))
+    if exists_in_repo(cand):
+        return cand
+    return os.path.normpath(os.path.join(REPO_ROOT, tok))
 
 
 def is_prov(tok):
@@ -64,7 +75,7 @@ def main():
             if is_prov(tok):
                 prov += 1; continue
             base = os.path.dirname(f)
-            cand = os.path.normpath(os.path.join(base, tok))
+            cand = resolve_ref(base, tok)
             if not exists_in_repo(cand):
                 broken.append((f, tok))
         # D1b: markdown links [text](target.md)（fix-links 转换产物；与反引号指称并存期双形态计数）
@@ -74,7 +85,7 @@ def main():
             linkrefs += 1
             if is_prov(tok):
                 prov += 1; continue
-            cand = os.path.normpath(os.path.join(base, tok))
+            cand = resolve_ref(base, tok)
             if not exists_in_repo(cand):
                 broken.append((f, tok))
         # D5 satellite regulation re-statement (keywords present AND no citation marker)

@@ -37,7 +37,8 @@ STARTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 gate_docs() {
   python tools/doclint/delivery_gate.py &&
   python tools/srclint/anti_hardcode.py &&
-  python tools/doclint/handoff_numbering.py
+  python tools/doclint/handoff_numbering.py &&
+  python tools/doclint/dgate.py
 }
 
 gate_prototype() {
