@@ -22,7 +22,7 @@ EXTRA = {
             ("启用状态", "status", "status_generic", "required"),
         ],
         actions=["新建渠道", "编辑", "删除", "连通测试"],
-        banner="连通测试通过后方可启用；渠道失败返回稳定错误码；重投幂等（FR-M04）",
+        banner="连通测试通过后方可启用；渠道失败返回稳定错误码；重投幂等（FR-M04）。外部渠道（邮件 SMTP／Webhook）外发为 P2 条件范围、逐项批准；MVP 交付渠道配置、连通测试与站内投递",
         links=[("投递记录", "m04-02-records"), ("订阅规则", "m04-03-rules"), ("消息中心", "m01-09-notifications")],
     ),
     "m04-02-records": dict(
