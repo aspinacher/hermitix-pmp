@@ -48,7 +48,7 @@ export default function App() {
               type="error"
               showIcon
               title="后端健康检查失败"
-              description="请确认后端已在 8080 端口启动，且 HERMITIX_TMP_DIR 指向可写工作目录。"
+              description="请确认后端已启动（dev 代理目标由 HERMITIX_BACKEND_ORIGIN 指定），且 HERMITIX_TMP_DIR 指向可写工作目录。"
             />
           )}
         </Space>

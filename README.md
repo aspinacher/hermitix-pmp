@@ -33,14 +33,18 @@ source scripts/dev-env.sh
 ./scripts/mvnw clean verify
 (cd hermitix-web && npm ci && npm run verify)
 
-# 后端：http://127.0.0.1:8080/actuator/health
-./scripts/run-backend.sh
+# 后端：监听端口由 HERMITIX_PORT 注入，无代码兜底默认；运行脚本缺此变量显式失败
+HERMITIX_PORT=8080 ./scripts/run-backend.sh
+# 端点：http://127.0.0.1:${HERMITIX_PORT}/actuator/health
 
-# 前端开发服务：http://127.0.0.1:5173
-(cd hermitix-web && npm run dev)
+# 前端开发服务：dev/preview 自有 socket 默认 127.0.0.1:5173，可用 HERMITIX_DEV_HOST/HERMITIX_DEV_PORT 覆盖；
+# 代理目标由 HERMITIX_BACKEND_ORIGIN 注入（如 http://127.0.0.1:8080），缺失即显式失败；vitest 不经代理无此要求
+HERMITIX_BACKEND_ORIGIN=http://127.0.0.1:8080 npm run dev
 ```
 
 Maven 和 npm 锁文件均已入库。后端 `verify` 会校验 Java／Maven 版本、`HERMITIX_TMP_DIR` 和依赖完整性；缺少显式临时目录时构建或启动会失败，不回落系统临时目录。后端必须通过运行脚本或显式 `-Djava.io.tmpdir=<工作区目录>` 启动，不能直接依赖 JVM 的系统默认临时目录。
+
+反硬编码口径：后端监听端口（`HERMITIX_PORT`）与前端 dev/preview 代理目标（`HERMITIX_BACKEND_ORIGIN`）均无代码兜底默认——缺失时启动脚本显式失败，不猜值；测试端口由测试夹具隔离（`server.port=0`），不进入应用默认配置。dev socket 主机／端口属工具自有参数，可覆盖且仅绑 localhost。
 
 ## 其他资产
 
