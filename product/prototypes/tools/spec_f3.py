@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""spec_f3.py —— F3 质量工程域（M09/M10/M11/M16）24 页 EXTRA 规格。
+"""spec_f3.py —— M09 测试计划／M10 用例与规格／M11 缺陷／M16 挡板联调域 24 页 EXTRA 规格（文件分卷按域组织；六族归属见 render.py NAV_GROUPS，该四域归 F3 测试工程族）。
 
 页面事实 authority＝docs/需求文档-v1.md（FR-M01～M29）＋docs/解决方案-v1.md；
 页面名/路由/动作/要点/A-A-A 一律照录 19 域册 §五（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼）；

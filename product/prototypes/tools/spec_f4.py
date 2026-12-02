@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""spec_f4.py —— EXTRA 规格：F4 性能与数据域（M12 数据与知识 8 页＋M13 性能场景 10 页＋M18 调研与问卷 2 页）。
+"""spec_f4.py —— EXTRA 规格：M12 数据与知识 8 页＋M13 性能场景 10 页＋M18 调研与问卷 2 页（文件分卷按域组织；六族归属见 render.py NAV_GROUPS：M13/M18 归 F3 测试工程族、M12 归 F4 数据与知识族）。
 页面清单唯一真源＝tools/manifest.py；页面事实 authority＝docs/需求文档-v1.md（FR-M01～M29）＋docs/解决方案-v1.md
 （页面/路由/动作/要点/A-A-A 转录自 M12/M13/M18 三域册 §五，旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼）；
 FR 验收口径＝需求文档同编号 FR「验收标准」列原文。"""
