@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # verify-all.sh —— BASE-04 可复探证据流水线（不依赖外部实例部分）
 #
-# 顺序执行四类本地门禁：docs（三件交付物校验＋源码反硬编码）／原型生成＋产后验收＋零漂移指纹／前端类型测试构建／后端测试构建。
+# 顺序执行四类本地门禁：docs（三件交付物校验＋源码反硬编码＋交接编号校验）／原型生成＋产后验收＋零漂移指纹／前端类型测试构建／后端测试构建。
 # 每个 gate 的完整输出与退出码落盘 .evidence/run-<UTC>/<gate>.log，并生成 summary.md/summary.json。
 # 任一 gate 失败即整体阻断（退出码 1）：无证据状态不能标完成，反例必须能阻断。
 #
@@ -36,7 +36,8 @@ STARTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 gate_docs() {
   python tools/doclint/delivery_gate.py &&
-  python tools/srclint/anti_hardcode.py
+  python tools/srclint/anti_hardcode.py &&
+  python tools/doclint/handoff_numbering.py
 }
 
 gate_prototype() {
