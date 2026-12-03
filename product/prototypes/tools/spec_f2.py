@@ -1,5 +1,7 @@
 # -*- coding: utf-8 -*-
-"""spec_f2.py —— EXTRA 规格：F2 交付生命周期域（M06 需求与设计 9＋M07 发布与验收 5＋M08 计划与协作 10）24 物理页。
+"""spec_f2.py —— EXTRA 规格：交付生命周期域（M06 需求与设计 9＋M07 发布与验收 5＋M08 计划与协作 10）24 物理页。
+2026-12-03 用户修正：交付生命周期不占门户首屏（F 族层废弃），经侧边栏平级模块组与全量清单访问；
+呈现层模块归属见 render.py _module_defs／_sidebar_module_defs（域名即模块名）。
 页面清单唯一真源＝tools/manifest.py；页面事实 authority＝
 docs/需求文档-v1.md（FR-M01～M29）＋docs/解决方案-v1.md；页面/路由/动作/要点
 转录自 19 域册 §三/§五（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼，禁引为现行规格）；

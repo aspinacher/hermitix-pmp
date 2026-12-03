@@ -274,6 +274,7 @@ body.no-shell { background: linear-gradient(160deg, #eff6ff, #f1f5f9 40%); min-h
 .dom-card-hd b { font-weight: 500; color: var(--text-1); font-size: var(--fs-14); }
 .dom-card-hd { display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-2); }
 .dom-card-hd span { font-size: var(--fs-12); color: var(--text-3); white-space: nowrap; }
+.dom-card-hd .card-kind { font-style: normal; font-size: var(--fs-12); color: var(--color-primary); background: var(--color-primary-50); border-radius: var(--radius-s); padding: 0 var(--sp-1); }
 .dom-card-links { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-3); margin: var(--sp-2) 0; }
 .dom-card .lk { color: var(--color-primary); font-size: var(--fs-13); }
 .dom-card .lk:hover { text-decoration: underline; }

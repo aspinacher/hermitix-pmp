@@ -14,32 +14,17 @@ TOOLS = os.path.dirname(os.path.abspath(__file__))
 BODIES = os.path.join(TOOLS, "bodies")
 
 NO_SHELL = {"m01-01-login", "m01-02-sso-callback"}
-NAV_GROUPS = [
-    ("F1", "平台基础", ["M01 平台壳与认证", "M02 权限与策略", "M03 审计"]),
-    ("F2", "交付生命周期", ["M06 需求与设计", "M07 发布与验收", "M08 计划与协作"]),
-    # F3 测试工程：测试域按测试类型聚族（test-domain-layering-persona：执行与分析域按测试类型分化），
-    # 域序即类型序——测试管理→功能测试→缺陷跟踪→性能测试→集成联调→用研与验收；不横跨他族。
-    ("F3", "测试工程", ["M09 测试计划", "M10 用例与规格", "M11 缺陷",
-                    "M13 性能场景", "M16 挡板联调", "M18 调研与问卷"]),
-    ("F4", "数据与知识", ["M12 数据与知识"]),
-    ("F5", "执行与运维", ["M14 制品与引擎", "M15 执行机与调度", "M17 运维值班"]),
-    ("F6", "集成与横切", ["M04 通知与投递", "M05 开放集成", "M19 检索与追溯"]),
-]
 SETTINGS_DOMS = {"M01 平台壳与认证", "M02 权限与策略", "M03 审计"}
-SPACE_GROUPS = [
-    ("项目协作", ["M01 平台壳与认证"]), ("需求与设计", ["M06 需求与设计"]),
-    ("发布与验收", ["M07 发布与验收"]), ("计划与协作", ["M08 计划与协作"]),
-    # 空间导航测试块按测试类型合并（2026-12-03 用户裁诀「类型升格」后由 _space_test_groups 细分类型子组）：
-    # 组名「测试工程」触发类型子组渲染，doms 仅为覆盖性断言对照用。
-    ("测试工程", ["M10 用例与规格", "M11 缺陷"]),
-    ("数据与知识", ["M12 数据与知识"]),
-]
 
-# F3「测试工程」按测试类型聚卡（2026-12-03 用户裁诀：类型升格为域卡，对应解法「按测试类型建 Maven 模块」的导航形态）。
-# manifest 域结构与页级归属不动——m10-06/07/08/11 仍属 M10 域、m17-06/07 仍属 M17 域；本重组只发生在
-# 门户族卡／侧边栏／空间导航呈现层，追溯矩阵与验收口径不变（test-domain-layering-persona §2 域级分层权威不动）。
-F3_DOMS = ["M09 测试计划", "M10 用例与规格", "M11 缺陷",
-           "M13 性能场景", "M16 挡板联调", "M18 调研与问卷"]
+# ============ 呈现层平级能力模块模型（2026-12-03 用户连续修正后） ============
+# 门户首屏与侧边栏均为「平级能力模块」：七类测试类型（功能/自动化/前端/安全/精准/性能/混沌）
+# 与挡板联调、运维值班、监控、制品、执行机与调度等支撑能力平级；
+# 「测试工程／支撑与联调／数据与知识／执行与运维／集成与横切」族名与 F1–F6 族层一律废弃；
+# 交付生命周期（M06 需求与设计／M07 发布与验收／M08 计划与协作）与测试管理（M09 测试计划／
+# M11 缺陷）不占门户首屏，经侧边栏与全量清单访问。
+# manifest 域结构与页级归属不动——m10-06/07/08/11 仍属 M10 域、m13-06 仍属 M13、m14-02/06/07
+# 仍属 M14、m17-06/07 仍属 M17；本重组只发生在门户/侧边栏/空间导航呈现层，追溯矩阵与验收口径
+# 不变（test-domain-layering-persona §2 域级分层权威不动）。
 # M10 域内 L3 专业纵深规格页 → 测试类型（m10 域内「同域规格 tab」模式不变，门户层显性化为类型卡）
 SPEC_TYPE_PAGES = {
     "m10-06-spec-automation": "自动化测试",
@@ -47,41 +32,92 @@ SPEC_TYPE_PAGES = {
     "m10-08-spec-security": "安全测试",
     "m10-11-precision": "精准测试",
 }
-# 混沌工程两页自 F5 运维值班移入 F3 测试工程（域归 M17 不变）
+# 混沌工程两页自运维值班域析出为测试类型卡（域归 M17 不变）
 CHAOS_TYPE_PAGES = {"m17-06-chaos", "m17-07-chaos-templates"}
+# 监控拓扑自 M13 性能场景析出为平级模块「监控」（域归 M13 不变）
+MONITOR_PAGES = {"m13-06-monitor"}
+# 制品＝制品库＋公开令牌＋节点装机（引擎安装包属制品的一种，2026-12-03 用户明示；域归 M14 不变）
+ARTIFACT_PAGES = {"m14-02-node-installs", "m14-06-artifacts", "m14-07-artifact-tokens"}
+# 不占门户首屏的域（交付生命周期＋测试管理）：侧边栏与全量清单承载
+OFF_PORTAL_DOMS = ["M06 需求与设计", "M07 发布与验收", "M08 计划与协作",
+                   "M09 测试计划", "M11 缺陷"]
+# 平台能力域（侧边栏序中置于交付/测试管理域模块之后、平台设置组之前）
+PLATFORM_DOMS = {"M01 平台壳与认证", "M02 权限与策略", "M03 审计",
+                 "M04 通知与投递", "M05 开放集成", "M19 检索与追溯"}
+# 空间导航（项目空间侧边栏）平级模块：交付协作块＋（测试类型组，见 _space_test_groups）＋造数与数据
+SPACE_LEAD_MODULES = [
+    ("项目协作", ["M01 平台壳与认证"]), ("需求与设计", ["M06 需求与设计"]),
+    ("发布与验收", ["M07 发布与验收"]), ("计划与协作", ["M08 计划与协作"]),
+]
+SPACE_TAIL_MODULES = [("造数与数据", ["M12 数据与知识"])]
 
 
 def _dom_pages(pages, dom):
     return [p for p in pages if p["dom"] == dom]
 
 
-def _f3_type_groups(pages):
-    """F3 测试工程按测试类型分卡（类型即模块；覆盖性断言防页漏收/重收）。"""
-    typed = {}
-    functional = []
-    for p in _dom_pages(pages, "M10 用例与规格"):
-        t = SPEC_TYPE_PAGES.get(p["file"])
-        if t is None:
-            functional.append(p)
-        else:
-            typed.setdefault(t, []).append(p)
-    groups = [
-        ("测试管理", _dom_pages(pages, "M09 测试计划") + _dom_pages(pages, "M11 缺陷")),
-        ("功能测试", functional),
+def _dom_phys(pages, dom):
+    """域内物理页（共页挂注行不建图，不计模块页数）。"""
+    return [p for p in pages if p["dom"] == dom and not p["share"]]
+
+
+def _spec_type_pages(pages, tname):
+    return [p for p in pages if SPEC_TYPE_PAGES.get(p["file"]) == tname]
+
+
+def _module_defs(pages):
+    """平级能力模块定义（门户首屏序＝侧边栏前缀序）。
+
+    返回 [(模块名, [物理页], 锚定域, 是否测试类型)]。覆盖性断言：全部物理页＝模块收录
+    ＋不占首屏域收录，且无跨模块重复收录（防页漏收/重收）。
+    """
+    m13 = _dom_phys(pages, "M13 性能场景")
+    m17 = _dom_phys(pages, "M17 运维值班")
+    m14 = _dom_phys(pages, "M14 制品与引擎")
+    mods = [
+        ("功能测试", [p for p in _dom_phys(pages, "M10 用例与规格")
+                     if p["file"] not in SPEC_TYPE_PAGES], "M10 用例与规格", True),
+        ("自动化测试", _spec_type_pages(pages, "自动化测试"), "M10 用例与规格", True),
+        ("前端测试", _spec_type_pages(pages, "前端测试"), "M10 用例与规格", True),
+        ("安全测试", _spec_type_pages(pages, "安全测试"), "M10 用例与规格", True),
+        ("精准测试", _spec_type_pages(pages, "精准测试"), "M10 用例与规格", True),
+        ("性能测试", [p for p in m13 if p["file"] not in MONITOR_PAGES], "M13 性能场景", True),
+        ("混沌工程", [p for p in _dom_phys(pages, "M17 运维值班")
+                     if p["file"] in CHAOS_TYPE_PAGES], "M17 运维值班", True),
+        ("挡板联调", _dom_phys(pages, "M16 挡板联调"), "M16 挡板联调", False),
+        ("运维值班", [p for p in m17 if p["file"] not in CHAOS_TYPE_PAGES], "M17 运维值班", False),
+        ("监控", [p for p in m13 if p["file"] in MONITOR_PAGES], "M13 性能场景", False),
+        ("制品", [p for p in m14 if p["file"] in ARTIFACT_PAGES], "M14 制品与引擎", False),
+        ("执行机与调度", [p for p in m14 if p["file"] not in ARTIFACT_PAGES], "M14 制品与引擎", False),
+        ("调研与问卷", _dom_phys(pages, "M18 调研与问卷"), "M18 调研与问卷", False),
+        ("造数与数据", _dom_phys(pages, "M12 数据与知识"), "M12 数据与知识", False),
+        ("平台壳与认证", _dom_phys(pages, "M01 平台壳与认证"), "M01 平台壳与认证", False),
+        ("权限与策略", _dom_phys(pages, "M02 权限与策略"), "M02 权限与策略", False),
+        ("审计", _dom_phys(pages, "M03 审计"), "M03 审计", False),
+        ("通知与投递", _dom_phys(pages, "M04 通知与投递"), "M04 通知与投递", False),
+        ("开放集成", _dom_phys(pages, "M05 开放集成"), "M05 开放集成", False),
+        ("检索与追溯", _dom_phys(pages, "M19 检索与追溯"), "M19 检索与追溯", False),
     ]
-    groups += [(t, typed.get(t, [])) for t in ("自动化测试", "前端测试", "安全测试", "精准测试")]
-    groups.append(("性能测试", _dom_pages(pages, "M13 性能场景")))
-    groups.append(("混沌工程", [p for p in pages if p["file"] in CHAOS_TYPE_PAGES]))
-    groups.append(("支撑与联调", _dom_pages(pages, "M16 挡板联调") + _dom_pages(pages, "M18 调研与问卷")))
-    covered = sorted(p["file"] for _, ps in groups for p in ps)
-    expect = sorted(p["file"] for p in pages
-                    if p["dom"] in F3_DOMS or p["file"] in CHAOS_TYPE_PAGES)
-    assert covered == expect, "F3 类型卡覆盖性校验失败：%s vs %s" % (covered, expect)
-    return [(name, ps) for name, ps in groups if ps]
+    covered = sorted(p["file"] for _, ps, _, _ in mods for p in ps)
+    off = sorted(p["file"] for p in pages if not p["share"] and p["dom"] in OFF_PORTAL_DOMS)
+    expect = sorted(p["file"] for p in pages if not p["share"])
+    assert sorted(covered + off) == expect, "平级模块覆盖性校验失败：有页漏收或重收"
+    assert len(covered) == len(set(covered)), "平级模块重复收录校验失败"
+    return [(n, ps, d, t) for n, ps, d, t in mods if ps]
+
+
+def _sidebar_module_defs(pages):
+    """侧边栏平级模块序＝门户模块序，交付/测试管理域模块（M06–M09/M11，域名即模块名）
+    插在平台能力域模块之前（测试工作优先于平台配置的导航取向）。"""
+    mods = _module_defs(pages)
+    extra = [(dom.split(" ", 1)[1], _dom_phys(pages, dom), dom, False) for dom in OFF_PORTAL_DOMS]
+    extra = [m for m in extra if m[1]]
+    idx = next((i for i, m in enumerate(mods) if m[2] in PLATFORM_DOMS), len(mods))
+    return mods[:idx] + extra + mods[idx:]
 
 
 def _space_test_groups(pages):
-    """空间导航测试块按测试类型分子组（仅收录 space=True 页）。"""
+    """空间导航测试块按测试类型分组（仅收录 space=True 页；呈现为平级空间模块组）。"""
     typed = {}
     functional = []
     for p in _dom_pages(pages, "M10 用例与规格"):
@@ -372,24 +408,13 @@ def _in_settings_group(p):
 
 
 def side_nav(pages, cur):
+    """侧边栏＝平级能力模块组（无 F 族层）＋平台设置组；覆盖性由 _sidebar_module_defs 断言保证。"""
     h = ['<nav class="side-nav">']
-    for key, name, doms in NAV_GROUPS:
-        if key == "F3":
-            # F3 测试工程：按测试类型分子组（类型即模块；覆盖性断言见 _f3_type_groups）
-            h.append('<div class="nav-group"><div class="nav-title">%s <span>%s</span></div>' % (key, name))
-            for tname, ps in _f3_type_groups(pages):
-                items = [p for p in ps if not _in_settings_group(p)]
-                if not items:
-                    continue
-                h.append('<div class="nav-sub">%s</div>' % tname)
-                h += [_nav_link(p, cur) for p in items]
-            h.append("</div>")
-            continue
-        items = [p for p in pages if p["dom"] in doms and not _in_settings_group(p)
-                 and p["file"] not in CHAOS_TYPE_PAGES]
+    for name, ps, _dom, _kind in _sidebar_module_defs(pages):
+        items = [p for p in ps if not _in_settings_group(p)]
         if not items:
             continue
-        h.append('<div class="nav-group"><div class="nav-title">%s <span>%s</span></div>' % (key, name))
+        h.append('<div class="nav-group"><div class="nav-title">%s</div>' % esc(name))
         h += [_nav_link(p, cur) for p in items]
         h.append("</div>")
     st = [p for p in pages if _in_settings_group(p)]
@@ -402,25 +427,31 @@ def side_nav(pages, cur):
 
 
 def side_space_nav(pages, cur):
+    """空间二级菜单＝平级空间模块组：项目协作/需求与设计/发布与验收/计划与协作 →
+    测试类型组（功能/自动化/前端/安全/精准/缺陷跟踪）→ 造数与数据（无族层、无「测试工程」组名）。"""
     h = ['<nav class="side-nav side-space">']
     h.append('<div class="space-head"><b>项目空间</b>'
              '<span class="dim">项目切换见顶栏（演示）</span></div>')
     h.append('<div class="nav-group"><div class="nav-title">空间 <span>导航</span></div>'
              '<a class="nav-link" href="m01-05-projects.html">全部项目</a>'
              '<a class="nav-link" href="m01-19-dashboard.html">工作台</a></div>')
-    for name, doms in SPACE_GROUPS:
-        if name == "测试工程":
-            # 测试工程组内按测试类型分子组（2026-12-03 类型升格；覆盖性断言见 _space_test_groups）
-            h.append('<div class="nav-group"><div class="nav-title">测试工程</div>')
-            for tname, ps in _space_test_groups(pages):
-                h.append('<div class="nav-sub">%s</div>' % tname)
-                h += [_nav_link(p, cur) for p in ps]
-            h.append("</div>")
-            continue
+    for name, doms in SPACE_LEAD_MODULES:
         items = [p for p in pages if p["space"] and p["dom"] in doms]
         if not items:
             continue
-        h.append('<div class="nav-group"><div class="nav-title">%s</div>' % name)
+        h.append('<div class="nav-group"><div class="nav-title">%s</div>' % esc(name))
+        h += [_nav_link(p, cur) for p in items]
+        h.append("</div>")
+    # 测试类型平级分组（覆盖性断言见 _space_test_groups；M09 无 space 页，测试计划经全量侧边导航）
+    for tname, ps in _space_test_groups(pages):
+        h.append('<div class="nav-group"><div class="nav-title">%s</div>' % esc(tname))
+        h += [_nav_link(p, cur) for p in ps]
+        h.append("</div>")
+    for name, doms in SPACE_TAIL_MODULES:
+        items = [p for p in pages if p["space"] and p["dom"] in doms]
+        if not items:
+            continue
+        h.append('<div class="nav-group"><div class="nav-title">%s</div>' % esc(name))
         h += [_nav_link(p, cur) for p in items]
         h.append("</div>")
     h.append("</nav>")
@@ -514,12 +545,15 @@ def page_html(page, e, pages, prefix="../"):
 
 
 def portal_html(pages, extras):
-    """门户首页：六族×域卡分层 → 全量清单折叠收权（design-style 禁平铺）。
+    """门户首页：平级能力模块卡（无 F 族层）＋ 全量清单折叠收权（design-style 禁平铺）。
 
     结构：
-      ① fam-layers：NAV_GROUPS 六族 × 域卡（代表页直达，全部页锚点跳折叠清单）；
-      ② portal-full：<details> 折叠的原逐行全量表（122 行全量信息不丢失，默认收权）。
-    页数/代表页等一律自 pages 实算，无硬编码计数。
+      ① fam-layers：单一「能力模块」grid——七类测试类型卡（功能/自动化/前端/安全/精准/性能/混沌，
+        卡头标记「测试类型」）与挡板联调、运维值班、监控、制品、执行机与调度、调研与问卷、
+        造数与数据及平台能力（平台壳与认证/权限与策略/审计/通知与投递/开放集成/检索与追溯）
+        共 20 模块平级；交付生命周期（M06/M07/M08）与测试管理（M09/M11）不占首屏；
+      ② portal-full：<details> 折叠的原逐行全量表（127 行全量信息不丢失，默认收权）。
+    模块/页数/代表页一律自 pages 实算（_module_defs 覆盖性断言），无硬编码计数。
     人员角色维度不进入门户：其归宿为产品首页 m01-22-home（persona §3 六人群矩阵＋
     FR-M29 访问策略，按账号动态渲染、fail-closed），详见 handoffs/门户角色卡去留-决策分析.md。
     """
@@ -527,45 +561,29 @@ def portal_html(pages, extras):
     n_share = sum(1 for q in pages if q["share"])
     n_phys = n_rows - n_share
     n_rep = sum(1 for q in pages if q["rep"])
-    # ① 分层入口：六族 × 域卡（F3 测试工程按测试类型聚卡，见 _f3_type_groups）
-    fam_secs = []
-    for key, name, doms in NAV_GROUPS:
-        dom_cards, fam_phys = [], 0
-        if key == "F3":
-            for tname, ps in _f3_type_groups(pages):
-                phys = [p for p in ps if not p["share"]]
-                if not phys:
-                    continue
-                fam_phys += len(phys)
-                reps = [p for p in phys if p["rep"]][:3]
-                links = "".join('<a class="lk lk-entry" href="pages/%s.html">%s</a>'
-                                % (p["file"], esc(p["title"])) for p in reps)
-                dom_cards.append('<div class="dom-card"><div class="dom-card-hd"><b>%s</b><span>%d 页</span></div>'
-                                 '<div class="dom-card-links">%s</div>'
-                                 '<a class="dom-card-all" href="#dom-%s">全部 %d 页 ↓</a></div>'
-                                 % (esc(tname), len(phys), links, phys[0]["dom"].split()[0], len(phys)))
-            fam_secs.append('<section class="fam" id="fam-%s"><h2><b>%s</b> %s<em>%d 页</em></h2>'
-                            '<div class="fam-grid">%s</div></section>'
-                            % (key, key, esc(name), fam_phys, "".join(dom_cards)))
-            continue
-        for dom in doms:
-            dphys = [p for p in pages if p["dom"] == dom and not p["share"]
-                     and p["file"] not in CHAOS_TYPE_PAGES]
-            if not dphys:
-                continue
-            fam_phys += len(dphys)
-            reps = [p for p in dphys if p["rep"]][:3]
-            links = "".join('<a class="lk lk-entry" href="pages/%s.html">%s</a>'
-                            % (p["file"], esc(p["title"])) for p in reps)
-            dom_cards.append('<div class="dom-card"><div class="dom-card-hd"><b>%s</b><span>%d 页</span></div>'
-                             '<div class="dom-card-links">%s</div>'
-                             '<a class="dom-card-all" href="#dom-%s">全部 %d 页 ↓</a></div>'
-                             % (esc(dom), len(dphys), links, dom.split()[0], len(dphys)))
-        if not dom_cards:
-            continue
-        fam_secs.append('<section class="fam" id="fam-%s"><h2><b>%s</b> %s<em>%d 页</em></h2>'
-                        '<div class="fam-grid">%s</div></section>'
-                        % (key, key, esc(name), fam_phys, "".join(dom_cards)))
+    n_off = sum(1 for q in pages if not q["share"] and q["dom"] in OFF_PORTAL_DOMS)
+    # ① 分层入口：平级能力模块卡（F1–F6 族层与「测试工程/支撑与联调/数据与知识/执行与运维/
+    #    集成与横切」族名废弃；manifest 域不动，仅门户/侧边栏/空间导航呈现层重组）
+    mods = _module_defs(pages)
+    n_mod_pages = sum(len(ps) for _, ps, _, _ in mods)
+    dom_cards = []
+    for name, ps, dom, is_type in mods:
+        reps = [p for p in ps if p["rep"]][:3]
+        links = "".join('<a class="lk lk-entry" href="pages/%s.html">%s</a>'
+                        % (p["file"], esc(p["title"])) for p in reps)
+        kind = '<em class="card-kind">测试类型</em>' if is_type else ""
+        dom_cards.append(
+            '<div class="dom-card"><div class="dom-card-hd">%s<b>%s</b><span>%d 页</span></div>'
+            '<div class="dom-card-links">%s</div>'
+            '<a class="dom-card-all" href="#dom-%s">全部 %d 页 ↓</a></div>'
+            % (kind, esc(name), len(ps), links, dom.split()[0], len(ps)))
+    fam_secs = ['<section class="fam" id="fam-modules"><h2>能力模块<em>%d 模块 · %d 物理页</em></h2>'
+                '<div class="fam-grid">%s</div>'
+                '<p class="dim">平级呈现：七类测试类型与挡板联调、运维值班、监控、制品、执行机与调度'
+                '等能力同级；交付生命周期与测试管理（M06～M09、M11，共 %d 页）不占首屏，'
+                '经左侧导航或底部全量清单直达；平台设置（/settings 路由页）经顶栏「平台管理」进入。'
+                '页面的域归属以 manifest 为单一真源，本首屏只重组呈现层。</p></section>'
+                % (len(mods), n_mod_pages, "".join(dom_cards), n_off)]
     # ③ 全量清单（降权折叠）：逐行表照搬，域分组行加锚点供 ② 的「全部 N 页」跳转
     rows = []
     cur = None
@@ -603,7 +621,7 @@ def portal_html(pages, extras):
             "首批 <b>%d</b> 代表页标「代表」。全部数据为虚构演示样例，离线可开。</p>"
             '<p class="dim">设计输入：product/design-docs/requirements-summary.md（v1）＋design-style.md（v1）；'
             "页面清单单一真源：tools/manifest.py；生成器：python tools/build.py。</p></header>"
-            '<nav class="fam-layers" aria-label="分层入口">%s</nav>'
+            '<nav class="fam-layers" aria-label="能力模块">%s</nav>'
             '<details class="portal-full"><summary>全量页面清单 · %d 行（点开展开，Ctrl+F 可检索）</summary>'
             '<table class="tbl portal-tbl"><thead><tr><th>文件</th><th>页面</th><th>路由</th><th>所属域</th>'
             "<th>版式</th><th>FP 锚点</th><th>标记</th></tr></thead><tbody>%s</tbody></table></details>"
