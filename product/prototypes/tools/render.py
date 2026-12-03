@@ -29,11 +29,77 @@ SETTINGS_DOMS = {"M01 平台壳与认证", "M02 权限与策略", "M03 审计"}
 SPACE_GROUPS = [
     ("项目协作", ["M01 平台壳与认证"]), ("需求与设计", ["M06 需求与设计"]),
     ("发布与验收", ["M07 发布与验收"]), ("计划与协作", ["M08 计划与协作"]),
-    # 空间导航测试块按测试类型合并（与 NAV_GROUPS F3「测试工程」同口径）：
-    # M09 无 space 页（测试计划在门户族卡承载，不进空间二级菜单）；组内序即类型序（功能→缺陷）。
+    # 空间导航测试块按测试类型合并（2026-12-03 用户裁诀「类型升格」后由 _space_test_groups 细分类型子组）：
+    # 组名「测试工程」触发类型子组渲染，doms 仅为覆盖性断言对照用。
     ("测试工程", ["M10 用例与规格", "M11 缺陷"]),
     ("数据与知识", ["M12 数据与知识"]),
 ]
+
+# F3「测试工程」按测试类型聚卡（2026-12-03 用户裁诀：类型升格为域卡，对应解法「按测试类型建 Maven 模块」的导航形态）。
+# manifest 域结构与页级归属不动——m10-06/07/08/11 仍属 M10 域、m17-06/07 仍属 M17 域；本重组只发生在
+# 门户族卡／侧边栏／空间导航呈现层，追溯矩阵与验收口径不变（test-domain-layering-persona §2 域级分层权威不动）。
+F3_DOMS = ["M09 测试计划", "M10 用例与规格", "M11 缺陷",
+           "M13 性能场景", "M16 挡板联调", "M18 调研与问卷"]
+# M10 域内 L3 专业纵深规格页 → 测试类型（m10 域内「同域规格 tab」模式不变，门户层显性化为类型卡）
+SPEC_TYPE_PAGES = {
+    "m10-06-spec-automation": "自动化测试",
+    "m10-07-spec-frontend": "前端测试",
+    "m10-08-spec-security": "安全测试",
+    "m10-11-precision": "精准测试",
+}
+# 混沌工程两页自 F5 运维值班移入 F3 测试工程（域归 M17 不变）
+CHAOS_TYPE_PAGES = {"m17-06-chaos", "m17-07-chaos-templates"}
+
+
+def _dom_pages(pages, dom):
+    return [p for p in pages if p["dom"] == dom]
+
+
+def _f3_type_groups(pages):
+    """F3 测试工程按测试类型分卡（类型即模块；覆盖性断言防页漏收/重收）。"""
+    typed = {}
+    functional = []
+    for p in _dom_pages(pages, "M10 用例与规格"):
+        t = SPEC_TYPE_PAGES.get(p["file"])
+        if t is None:
+            functional.append(p)
+        else:
+            typed.setdefault(t, []).append(p)
+    groups = [
+        ("测试管理", _dom_pages(pages, "M09 测试计划") + _dom_pages(pages, "M11 缺陷")),
+        ("功能测试", functional),
+    ]
+    groups += [(t, typed.get(t, [])) for t in ("自动化测试", "前端测试", "安全测试", "精准测试")]
+    groups.append(("性能测试", _dom_pages(pages, "M13 性能场景")))
+    groups.append(("混沌工程", [p for p in pages if p["file"] in CHAOS_TYPE_PAGES]))
+    groups.append(("支撑与联调", _dom_pages(pages, "M16 挡板联调") + _dom_pages(pages, "M18 调研与问卷")))
+    covered = sorted(p["file"] for _, ps in groups for p in ps)
+    expect = sorted(p["file"] for p in pages
+                    if p["dom"] in F3_DOMS or p["file"] in CHAOS_TYPE_PAGES)
+    assert covered == expect, "F3 类型卡覆盖性校验失败：%s vs %s" % (covered, expect)
+    return [(name, ps) for name, ps in groups if ps]
+
+
+def _space_test_groups(pages):
+    """空间导航测试块按测试类型分子组（仅收录 space=True 页）。"""
+    typed = {}
+    functional = []
+    for p in _dom_pages(pages, "M10 用例与规格"):
+        if not p["space"]:
+            continue
+        t = SPEC_TYPE_PAGES.get(p["file"])
+        if t is None:
+            functional.append(p)
+        else:
+            typed.setdefault(t, []).append(p)
+    groups = [("功能测试", functional)]
+    groups += [(t, typed.get(t, [])) for t in ("自动化测试", "前端测试", "安全测试", "精准测试")]
+    groups.append(("缺陷跟踪", [p for p in _dom_pages(pages, "M11 缺陷") if p["space"]]))
+    covered = sorted(p["file"] for _, ps in groups for p in ps)
+    expect = sorted(p["file"] for p in pages
+                    if p["space"] and p["dom"] in ("M10 用例与规格", "M11 缺陷"))
+    assert covered == expect, "空间导航测试块覆盖性校验失败：%s vs %s" % (covered, expect)
+    return [(name, ps) for name, ps in groups if ps]
 ROLES = ["平台管理员", "项目经理", "测试工程师", "开发工程师", "运维值班", "客户验收方"]
 DEMO_STATES = [("normal", "正常"), ("loading", "加载中（链 mock）"), ("403", "403 无权限"), ("empty", "空态")]
 
@@ -308,7 +374,19 @@ def _in_settings_group(p):
 def side_nav(pages, cur):
     h = ['<nav class="side-nav">']
     for key, name, doms in NAV_GROUPS:
-        items = [p for p in pages if p["dom"] in doms and not _in_settings_group(p)]
+        if key == "F3":
+            # F3 测试工程：按测试类型分子组（类型即模块；覆盖性断言见 _f3_type_groups）
+            h.append('<div class="nav-group"><div class="nav-title">%s <span>%s</span></div>' % (key, name))
+            for tname, ps in _f3_type_groups(pages):
+                items = [p for p in ps if not _in_settings_group(p)]
+                if not items:
+                    continue
+                h.append('<div class="nav-sub">%s</div>' % tname)
+                h += [_nav_link(p, cur) for p in items]
+            h.append("</div>")
+            continue
+        items = [p for p in pages if p["dom"] in doms and not _in_settings_group(p)
+                 and p["file"] not in CHAOS_TYPE_PAGES]
         if not items:
             continue
         h.append('<div class="nav-group"><div class="nav-title">%s <span>%s</span></div>' % (key, name))
@@ -331,6 +409,14 @@ def side_space_nav(pages, cur):
              '<a class="nav-link" href="m01-05-projects.html">全部项目</a>'
              '<a class="nav-link" href="m01-19-dashboard.html">工作台</a></div>')
     for name, doms in SPACE_GROUPS:
+        if name == "测试工程":
+            # 测试工程组内按测试类型分子组（2026-12-03 类型升格；覆盖性断言见 _space_test_groups）
+            h.append('<div class="nav-group"><div class="nav-title">测试工程</div>')
+            for tname, ps in _space_test_groups(pages):
+                h.append('<div class="nav-sub">%s</div>' % tname)
+                h += [_nav_link(p, cur) for p in ps]
+            h.append("</div>")
+            continue
         items = [p for p in pages if p["space"] and p["dom"] in doms]
         if not items:
             continue
@@ -441,12 +527,30 @@ def portal_html(pages, extras):
     n_share = sum(1 for q in pages if q["share"])
     n_phys = n_rows - n_share
     n_rep = sum(1 for q in pages if q["rep"])
-    # ① 分层入口：六族 × 域卡
+    # ① 分层入口：六族 × 域卡（F3 测试工程按测试类型聚卡，见 _f3_type_groups）
     fam_secs = []
     for key, name, doms in NAV_GROUPS:
         dom_cards, fam_phys = [], 0
+        if key == "F3":
+            for tname, ps in _f3_type_groups(pages):
+                phys = [p for p in ps if not p["share"]]
+                if not phys:
+                    continue
+                fam_phys += len(phys)
+                reps = [p for p in phys if p["rep"]][:3]
+                links = "".join('<a class="lk lk-entry" href="pages/%s.html">%s</a>'
+                                % (p["file"], esc(p["title"])) for p in reps)
+                dom_cards.append('<div class="dom-card"><div class="dom-card-hd"><b>%s</b><span>%d 页</span></div>'
+                                 '<div class="dom-card-links">%s</div>'
+                                 '<a class="dom-card-all" href="#dom-%s">全部 %d 页 ↓</a></div>'
+                                 % (esc(tname), len(phys), links, phys[0]["dom"].split()[0], len(phys)))
+            fam_secs.append('<section class="fam" id="fam-%s"><h2><b>%s</b> %s<em>%d 页</em></h2>'
+                            '<div class="fam-grid">%s</div></section>'
+                            % (key, key, esc(name), fam_phys, "".join(dom_cards)))
+            continue
         for dom in doms:
-            dphys = [p for p in pages if p["dom"] == dom and not p["share"]]
+            dphys = [p for p in pages if p["dom"] == dom and not p["share"]
+                     and p["file"] not in CHAOS_TYPE_PAGES]
             if not dphys:
                 continue
             fam_phys += len(dphys)

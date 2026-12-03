@@ -65,6 +65,7 @@ body.side-folded .side-toggle { left: 56px; }
 .nav-group { margin-bottom: var(--sp-3); }
 .nav-title { font-size: var(--fs-12); color: var(--text-3); padding: var(--sp-1) var(--sp-4); }
 .nav-title span { color: var(--text-2); font-weight: 600; }
+.nav-sub { font-size: var(--fs-12); color: var(--text-2); font-weight: 600; padding: var(--sp-1) var(--sp-4) 0 var(--sp-6); }
 .nav-link {
   display: block; padding: 7px var(--sp-4); font-size: var(--fs-13); color: var(--text-2);
   border-left: 3px solid transparent; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
