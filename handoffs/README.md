@@ -74,6 +74,7 @@
 | 59 | [handoffs/README全面对读与CI第三入口补挂.md](handoffs/README全面对读与CI第三入口补挂.md) | 执行交接：README 全面对读、解法完整性复查与 CI 第三入口补挂 | 49ad99e | 2026-12-03 |
 | 60 | [handoffs/BASE任务状态与批次交付对读.md](handoffs/BASE任务状态与批次交付对读.md) | 执行交接：BASE 任务状态字段与批次档案实际交付对读 | 39ff4fd | 2026-12-03 |
 | 61 | [handoffs/BASE-02全文通读-外部依赖对读.md](handoffs/BASE-02全文通读-外部依赖对读.md) | BASE-02 全文通读与外部依赖三件套对读 | d5e66e0 | 2026-12-03 |
-| 62 | [handoffs/消息模板与催办清单BASE-02措辞对读.md](handoffs/消息模板与催办清单BASE-02措辞对读.md) | 消息模板与催办清单 BASE-02 措辞对读（§5 改后同步批） | 未提交 | - |
+| 62 | [handoffs/消息模板与催办清单BASE-02措辞对读.md](handoffs/消息模板与催办清单BASE-02措辞对读.md) | 消息模板与催办清单 BASE-02 措辞对读（§5 改后同步批） | ed6411d | 2026-12-03 |
+| 63 | [handoffs/工程模块通读与dgate-D1扩层.md](handoffs/工程模块通读与dgate-D1扩层.md) | 工程模块文档通读与 dgate D1 扩层（product/design-docs＋归档入口） | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。

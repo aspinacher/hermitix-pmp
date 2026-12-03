@@ -13,6 +13,13 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 DOCS = REPO_ROOT / 'docs'
 EXTRA = ['README.md', 'WORKSPACE.md']
 HANDOFFS = 'handoffs'
+# product/design-docs 现行设计文档（design-index／layering-persona 等 6 份）：同为现行规格载体，
+# 纳入 D1/D1b 引用存在性检查（此前盲区：docs/handoffs 外的既有引用指向方无断链机检）。
+PRODUCT = REPO_ROOT / 'product/design-docs'
+# 归档入口说明件：纳入 D1/D1b 检查范围（其 .md 引用一律按出处型叙述豁免存在性——
+# 入口的指针职责是「说明归档原因与恢复方式」，不承担现行规格指针，且归档区禁改禁增，
+# 引用的已删旧档（如 docs/重构过程档案-v2.md，随 e1390e4 基线重建移除）不可通过改文件消除）
+ARCHIVE_ENTRIES = ('_doc-archive-2026-11-25/README.md', '_doc-archive-2026-11-27/README.md')
 # 非仓库内引用的目录前缀：文档把它当「过程档案出处」引用（文件名指称），不做存在性校验。
 # .task-memory 是 git 忽略的机器本地目录，CI 上根本不存在；若纳入校验，CI 必然全量误报断链。
 NON_REPO_REF_PREFIXES = ('.task-memory/',)
@@ -66,6 +73,13 @@ def iter_md():
             if f.endswith('.md'): yield repo_rel(os.path.join(dp, f))
     for e in EXTRA:
         if (REPO_ROOT / e).exists(): yield e
+    # 归档入口说明件（见 ARCHIVE_ENTRIES 注释：D1 覆盖、引用按出处型豁免）
+    for e in ARCHIVE_ENTRIES:
+        if (REPO_ROOT / e).exists(): yield e
+    # product/design-docs 设计文档（D1/D1b 覆盖；D2-D8 为 docs/handoffs 专属规则不适用本层）
+    if PRODUCT.is_dir():
+        for f in sorted(PRODUCT.glob('*.md')):
+            yield repo_rel(f)
     # handoffs 层：D1 引用存在性机检（编号机检由 handoff_numbering.py 负责，D2-D8 为 docs 专属不适用）
     for f in sorted((REPO_ROOT / HANDOFFS).glob('*.md')):
         yield repo_rel(f)
@@ -88,6 +102,9 @@ def main():
             # PROV whitelist: 非仓库内目录前缀、裸文件名（同名或件名指称）、glob 片段、示意/命令文本
             if is_prov(tok):
                 prov += 1; continue
+            # 归档入口说明件：.md 引用为归档内溯源叙述（含已删旧档指针），按出处型豁免
+            if f in ARCHIVE_ENTRIES:
+                prov += 1; continue
             # 上下文示例词豁免（行级）：反向测试实录/手法备忘中引用的不存在文件（反例文件名）。
             # 行级而非前后 80 字符窗口：窗口会把后行示例词提前用于本 token（误豁免），
             # 也会被远处标题里的宽词命中；行级=只判 token 所在句。
@@ -106,6 +123,9 @@ def main():
             tok = m.group(2).strip()
             linkrefs += 1
             if is_prov(tok):
+                prov += 1; continue
+            # 归档入口说明件：.md 链接为归档内溯源叙述（含已删旧档指针），按出处型豁免
+            if f in ARCHIVE_ENTRIES:
                 prov += 1; continue
             ls = t.rfind('\n', 0, m.start()) + 1
             le = t.find('\n', m.end())
@@ -129,8 +149,9 @@ def main():
                     d6.append((f, '_doc-archive as spec?'))
         # D8 old-numbering bare prefix (no-underscore prose type) without registration
         rel = f
-        # README/WORKSPACE/handoffs 层不受 docs 专属 D8 规则约束
-        if rel in EXTRA or rel.startswith('handoffs/'): continue
+        # README/WORKSPACE/handoffs/product 层不受 docs 专属 D8 规则约束
+        # （product 层 mNN 为 manifest 页码代号，小写无下划线，与 docs 旧编号命名不同构，属误报源）
+        if rel in EXTRA or rel in ARCHIVE_ENTRIES or rel.startswith(('handoffs/', 'product/design-docs/')): continue
         registered = ('编号映射' in t
                        or ('80_施工溯源' in rel) or ('00_索引导读' in rel and '命名' in os.path.basename(f)))
         r3ctx = re.search(r'R3\s*(快照|期|期两位|历史)|施工期口径|旧前缀|旧两位', t)

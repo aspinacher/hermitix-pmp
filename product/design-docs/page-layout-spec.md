@@ -70,7 +70,7 @@
 ## 6. 与门禁的对应
 
 - 生成：`python product/prototypes/tools/build.py`；验收：`python product/prototypes/tools/verify_output.py`（期望值由 manifest 单一真源实算，不再硬编码页数：当前 122 物理页／pages-index 122 条／design-index 127 行）。
-- `design-docs/design-index.md` 由 build 自动生成，不手改。
+- `design-index.md` 由 build 自动生成，不手改。
 
 ## 7. 工作台布局自定义（FR-M30）
 
