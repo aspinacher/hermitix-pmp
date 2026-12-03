@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 """validate.py —— EXTRA 规格文件单文件校验器（worker 自检＋主理人验收用）。
 用法：python tools/validate.py spec_f3.py [spec_f4.py ...]
-校验：键集合/列定义/池可解析/跳转目标存在/kind 与 manifest 一致/物理页全覆盖不重。
+校验：键集合/列定义/池可解析/跳转目标存在/kind 与 manifest 一致/物理页全覆盖不重；
+      视觉优先级 pri 合法性＋§4.1 规则级联机检（pri_rules，判据＝page-layout-spec §4.1 文档原文）。
 """
 import os
 import re
@@ -10,6 +11,7 @@ import sys
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TOOLS)
 import pools  # noqa: E402
+import pri_rules  # noqa: E402
 from manifest import PAGES  # noqa: E402
 
 ALLOWED = {"purpose", "cols", "actions", "filters", "links", "n", "flow", "fields",
@@ -92,6 +94,9 @@ def main():
     # 视觉优先级标注机检（P0..P3，物理页必填；判据＝page-layout-spec §4）
     bad_pri = [p["file"] for p in PHYS.values() if p.get("pri") not in ("P0", "P1", "P2", "P3")]
     assert not bad_pri, f"物理页 pri 缺失或非法: {bad_pri}"
+    # §4.1 机械化规则机检（逐页 pri 必须可由规则级联解释；判据＝spec 文档原文，单一实现＝pri_rules）
+    n, order, dist = pri_rules.check()
+    print(f"视觉优先级规则机检 PASS：{n} 物理页全部有 §4.1 规则出处（级联 {order}）；分布 {dist} 与声明一致")
     total = []
     for path in paths:
         got = validate(os.path.abspath(path))
