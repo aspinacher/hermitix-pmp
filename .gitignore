@@ -33,3 +33,5 @@ __pycache__/
 tools/requirements/
 product/design-docs/requirements-traceability.json
 product/design-docs/requirements-traceability-report.json
+# App Publishing 应用标记文件（内部产物，勿入库）
+.wbapp_*.genie
