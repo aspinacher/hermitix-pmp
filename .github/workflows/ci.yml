@@ -31,6 +31,8 @@ jobs:
         run: python tools/srclint/anti_hardcode.py
       - name: 交接文档章节编号校验
         run: python tools/doclint/handoff_numbering.py
+      - name: 交接索引新鲜度校验
+        run: python tools/doclint/handoff_index.py --check
       - name: D-gate 文档结构校验
         run: python tools/doclint/dgate.py
 
