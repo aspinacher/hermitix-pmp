@@ -28,3 +28,8 @@ __pycache__/
 .env.*
 !.env.example
 .evidence/
+
+# 旧基线溯源产物（永不提交，2026-11-30 备份批）
+tools/requirements/
+product/design-docs/requirements-traceability.json
+product/design-docs/requirements-traceability-report.json
