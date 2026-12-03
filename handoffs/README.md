@@ -78,5 +78,6 @@
 | 63 | [handoffs/工程模块通读与dgate-D1扩层.md](handoffs/工程模块通读与dgate-D1扩层.md) | 工程模块文档通读与 dgate D1 扩层（product/design-docs＋归档入口） | f3d524d | 2026-12-03 |
 | 64 | [handoffs/工程模块技术基线核查-零drift.md](handoffs/工程模块技术基线核查-零drift.md) | 工程模块与技术基线核查（零 drift 留痕） | c001d62 | 2026-12-03 |
 | 65 | [handoffs/原型P级分层权威抽查-全可机检.md](handoffs/原型P级分层权威抽查-全可机检.md) | 原型 P 级分层权威抽查与 §4.1 全可机检化 | b199435 | 2026-12-03 |
+| 66 | [handoffs/测试域Maven模块化重构方案.md](handoffs/测试域Maven模块化重构方案.md) | 测试域 Maven 模块化重构方案（按测试类型独立 jar，不拆服务） | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
