@@ -118,6 +118,14 @@ def main():
             for rid in sorted(set(pattern.findall(text))):
                 if rid not in registries[kind] and not (kind == "TASK" and rid in revoked):
                     dangling.append(f"{name}: {kind} 悬空引用 {rid}")
+    # 文档边界守卫（2026-12-05 文档体系重构 M8）：解法不得持页面级布局数值/模板细则——
+    # 那些属设计层（page-layout-spec / design-style），出现即判混杂回潮。
+    PAGE_MARKERS = ("220px", "64px", "T1 列表查询", "T2 详情＋页签", "T3 流程状态推进",
+                    "T4 多来源聚合", "抽屉式导航", "图标栏", "统计卡", "筛选区")
+    sol_text = texts.get("解决方案-v1.md", "")
+    for mk in PAGE_MARKERS:
+        if mk in sol_text:
+            errors.append("解决方案-v1.md: 持页面级细则「%s」（应驻 page-layout-spec，解法只留指针）" % mk)
     errors.extend(dangling)
 
     if errors:

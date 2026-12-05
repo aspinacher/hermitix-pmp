@@ -88,7 +88,7 @@ def iter_md():
 def main():
     files = list(iter_md())
     broken, prov, linkrefs = [], 0, 0
-    d2, d3, d4, d5, d6, d8 = [], [], [], [], [], []
+    d2, d3, d4, d5, d6, d8, d9 = [], [], [], [], [], [], []
     book_re = re.compile(r'^\d{2}_[\u4e00-\u9fa5]{4}$')
     grp_re = re.compile(r'^\d{2}_(F\d_)?[\u4e00-\u9fa5]{2,8}$')
     dom_re = re.compile(r'^M\d{2}_[\u4e00-\u9fa5]{2,8}$')
@@ -135,6 +135,12 @@ def main():
             cand = resolve_ref(base, tok)
             if not exists_in_repo(cand):
                 broken.append((f, tok))
+        # D9: 设计文档头职责声明（product/design-docs 现行规格件；README＝矩阵本身、
+        # design-index＝生成物、requirements-summary＝史料，三者豁免）
+        if f.startswith('product/design-docs/') and os.path.basename(f) not in (
+                'README.md', 'design-index.md', 'requirements-summary.md'):
+            if '职责矩阵见' not in t:
+                d9.append((f, '缺头职责声明（应指 product/design-docs/README.md 职责矩阵）'))
         # D5 satellite regulation re-statement (keywords present AND no citation marker)
         if re.match(r'^docs/(?!02_)', f) and re.search(r'压测-|挡板-|造数-', os.path.basename(f)):
             hits = [k for k in FIVE if k in t]
@@ -189,7 +195,8 @@ def main():
     print('D5 violations=%d' % len(d5)); [print('  D5', x) for x in d5]
     print('D6 suspects=%d' % len(d6)); [print('  D6', x) for x in d6]
     print('D8 bare-prefix=%d' % len(d8)); [print('  D8', x) for x in d8[:40]]
-    ok = not broken and not d2 and not d3 and not d5 and not d6 and not d8
+    print('D9 design-head=%d' % len(d9)); [print('  D9', x) for x in d9]
+    ok = not broken and not d2 and not d3 and not d5 and not d6 and not d8 and not d9
     print('GATE:', 'PASS' if ok else 'FAIL')
     sys.exit(0 if ok else 1)
 
