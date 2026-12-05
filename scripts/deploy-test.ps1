@@ -1,6 +1,6 @@
 ﻿# deploy-test.ps1 —— 服务端部署测试入口（PowerShell，Windows 本机发起）
 # hardcode-exempt: 测试机地址与部署目录来自 AGENTS.md 横切硬规则 #11 指定的唯一测试机（root@10.110.120.10），非业务硬编码
-# 用法：powershell -NoProfile -File scripts\deploy-test.ps1（镜像默认保留复用，无参数）
+# 用法：powershell -NoProfile -File scripts\deploy-test.ps1 [--prune]（--prune＝清理历史 deploy 镜像，仅保留最近 HERMITIX_DEPLOY_KEEP〔默认 3〕个＋smoke-*）
 # 断言：/actuator/health 必须返回 HTTP 200 且 status=UP，否则 exit 1 并落证据（反例阻断）
 $ErrorActionPreference = "Stop"
 
@@ -8,6 +8,9 @@ $RepoRoot = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $Host_ = if ($env:HERMITIX_TEST_HOST) { $env:HERMITIX_TEST_HOST } else { "root@10.110.120.10" }
 $RemoteDir = if ($env:HERMITIX_TEST_DIR) { $env:HERMITIX_TEST_DIR } else { "/data/hermitix-deploy" }
 $Port = if ($env:HERMITIX_DEPLOY_PORT) { $env:HERMITIX_DEPLOY_PORT } else { "18080" }  # hardcode-exempt: 冒烟映射端口可由环境变量覆盖，默认值仅本机回环映射用
+$Prune = 0
+foreach ($a in $args) { if ($a -eq "--prune") { $Prune = 1 } }
+$Keep = if ($env:HERMITIX_DEPLOY_KEEP) { $env:HERMITIX_DEPLOY_KEEP } else { "3" }  # hardcode-exempt: 镜像保留数为工具自有策略参数（默认 3 个最近 deploy 镜像），HERMITIX_DEPLOY_KEEP 可覆盖
 $Tag = "hermitix-app:deploy-" + (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
 $RunId = "deploy-" + (Get-Date).ToUniversalTime().ToString("yyyyMMddTHHmmssZ")
 $Ev = Join-Path $RepoRoot (".evidence/" + $RunId)
@@ -48,4 +51,9 @@ if (-not $Ok) {
 "deploy-test: PASS health=200 status=UP tag=$Tag" | Tee-Object -FilePath (Join-Path $Ev "result.txt") | Out-Null
 ssh -o BatchMode=yes $Host_ "docker rm -f $Container >/dev/null 2>&1"
 ssh -o BatchMode=yes $Host_ "docker image inspect $Tag --format {{.Id}}" 2>&1 | Out-File -FilePath (Join-Path $Ev "result.txt") -Append -Encoding utf8
+if ($Prune -eq 1) {
+    Write-Output "deploy-test: 清理历史 deploy 镜像（保留最近 $Keep 个＋smoke-*）..."
+    # tag 名含 UTC 时间戳，字典序＝构建序； CreatedAt 对同镜像 ID 多 tag 同时刻不可靠（2026-12-05 实测）
+    ssh -o BatchMode=yes $Host_ "docker images hermitix-app --format '{{.Tag}}' | grep '^deploy-' | sort -r | tail -n +$($Keep + 1) | xargs -r -n1 docker rmi >/dev/null 2>&1; docker images hermitix-app --format '{{.Tag}}' | sort" 2>&1 | Tee-Object -FilePath (Join-Path $Ev "prune.log") | Out-Null
+}
 Write-Output "deploy-test: 证据落 .evidence/$RunId/（镜像 $Tag 保留复用）"

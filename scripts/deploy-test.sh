@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 # deploy-test.sh —— 服务端部署测试入口（bash）
 # hardcode-exempt: 测试机地址与部署目录来自 AGENTS.md 横切硬规则 #11 指定的唯一测试机（root@10.110.120.10），非业务硬编码
-# 用法：HERMITIX_TEST_HOST=root@10.110.120.10 ./scripts/deploy-test.sh [--keep]
+# 用法：HERMITIX_TEST_HOST=root@10.110.120.10 ./scripts/deploy-test.sh [--prune]
+#   --prune  冒烟通过后清理历史 hermitix-app:deploy-* 镜像，仅保留最近
+#            HERMITIX_DEPLOY_KEEP（默认 3）个＋smoke-*；默认不清理（复用优先）
 #   --keep  冒烟结束后保留镜像（默认保留）与部署目录；不加也默认保留，容器必清理
 # 断言：/actuator/health 必须返回 HTTP 200 且 status=UP，否则 exit 1 并落证据（反例阻断）
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 HOST="${HERMITIX_TEST_HOST:-root@10.110.120.10}"
+PRUNE=0
+for a in "$@"; do [ "$a" = "--prune" ] && PRUNE=1; done
+KEEP="${HERMITIX_DEPLOY_KEEP:-3}"  # hardcode-exempt: 镜像保留数为工具自有策略参数（默认 3 个最近 deploy 镜像），HERMITIX_DEPLOY_KEEP 可覆盖
 REMOTE_DIR="${HERMITIX_TEST_DIR:-/data/hermitix-deploy}"
 PORT="${HERMITIX_DEPLOY_PORT:-18080}"  # hardcode-exempt: 冒烟映射端口可由环境变量覆盖，默认值仅本机回环映射用
 TAG="hermitix-app:deploy-$(date -u +%Y%m%dT%H%M%SZ)"
@@ -58,4 +63,9 @@ fi
 echo "deploy-test: PASS health=200 status=UP tag=$TAG" | tee "$EV/result.txt"
 ssh -o BatchMode=yes "$HOST" "docker rm -f $CONTAINER >/dev/null 2>&1" || true
 ssh -o BatchMode=yes "$HOST" "docker image inspect $TAG --format {{.Id}}" >> "$EV/result.txt" 2>/dev/null || true
+if [ "$PRUNE" = "1" ]; then
+  echo "deploy-test: 清理历史 deploy 镜像（保留最近 $KEEP 个＋smoke-*）..."
+  # tag 名含 UTC 时间戳，字典序＝构建序； CreatedAt 对同镜像 ID 多 tag 同时刻不可靠（2026-12-05 实测）
+  ssh -o BatchMode=yes "$HOST" "docker images hermitix-app --format '{{.Tag}}' | grep '^deploy-' | sort -r | tail -n +$((KEEP + 1)) | xargs -r -n1 docker rmi >/dev/null 2>&1; docker images hermitix-app --format '{{.Tag}}' | sort" | tee "$EV/prune.log"
+fi
 echo "deploy-test: 证据落 .evidence/$RUN_ID/（镜像 $TAG 保留复用）"
