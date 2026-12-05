@@ -89,4 +89,10 @@ printf 'JAVA_HOME=%s\nMAVEN_HOME=%s\nHERMITIX_TMP_DIR=%s\n' \
 "$JAVA_HOME/bin/java" -version
 "$MAVEN_HOME/bin/mvn" -version
 node --version
-npm --version
+# npm 不在 PATH 时降级：本仓前端以 bundled node 直跑 tsc/vitest/vite（未 npm ci），
+# npm 仅在使用包管理器时需要——缺失不阻塞工具链初始化（2026-12-05 check-env FAIL 定位后修复）。
+if command -v npm >/dev/null 2>&1; then
+  npm --version
+else
+  printf 'npm: not on PATH (degraded, frontend uses bundled node directly)\n' >&2
+fi
