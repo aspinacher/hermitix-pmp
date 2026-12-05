@@ -195,7 +195,7 @@ EXTRA = {
               ("检查项", "checks", "num_cnt", 90, "right"), ("状态", "status", "status_generic", 110, "center"),
               ("负责人", "owner", "user", 100)],
         actions=["编辑计划", "添加检查项"],
-        banner="阶段检查项完成以实际记录为准；无证据不得显示已完成（FR-M08/FR-M09）"),
+        banner="演示口径：阶段检查项勾选态呈现；证据口径真源＝需求 FR-M08/M09 验收点（不在此复述）"),
     "m08-10-board-share": dict(
         purpose="分享：匿名分享链接（短效可撤令牌，同构 M12 文档令牌）",
         fields=[("分享主题", "subject", "t_iter"), ("令牌", "token", ["shr_9f3a…c2", "shr_71be…0a"]),

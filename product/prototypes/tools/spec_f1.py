@@ -13,7 +13,7 @@ EXTRA = {
                          banner="演示口径：双因素登录与失败/回跳行为；规则真源＝需求 FR-M01 验收点（不在此复述）",
                          links=[("首页", "m01-22-home"), ("工作台", "m01-19-dashboard"), ("登录来源渠道", "m01-03-login-providers"), ("原型门户", "__portal__")]),
     "m01-02-sso-callback": dict(purpose="OIDC/SSO 回调落地；校验通过后进入首页（登录落地页）",
-                                banner="回调校验 state、nonce、签名与账号唯一映射；校验失败不落地会话、不留痕放行（FR-M01）",
+                                banner="演示口径：OIDC 回调落地与失败处置呈现；校验规则真源＝需求 FR-M01 验收点（不在此复述）",
                                 links=[("首页", "m01-22-home"), ("工作台", "m01-19-dashboard")]),
     "m01-03-login-providers": dict(
         links=[["单点登录回调", "m01-02-sso-callback"], ["系统配置", "m01-12-system-config"]],
@@ -176,7 +176,7 @@ EXTRA = {
         banner="演示口径：角色分配与自证视图；生效时效规则真源＝需求 FR-M02 验收点（不在此复述）",
         links=[("权限点目录", "m02-02-permissions"), ("我的权限", "m02-03-my-permissions")]),
     "m02-02-permissions": dict(purpose="权限点目录：全量只读＋检索（按模块命名空间分组；目录真源归一）",
-                               banner="目录为单一真源：与「我的权限」一致；无权限时路由/按钮/接口/导出均拒绝（FR-M02）",
+                               banner="演示口径：权限点目录树与「我的权限」自证入口；目录一致性与拒绝规则真源＝需求 FR-M02 验收点（不在此复述）",
                                links=[("角色管理", "m02-01-roles"), ("我的权限", "m02-03-my-permissions"),
                                       ("访问策略", "m02-04-policy"), ("违例留痕", "m02-05-policy-violations")]),
     "m02-03-my-permissions": dict(
