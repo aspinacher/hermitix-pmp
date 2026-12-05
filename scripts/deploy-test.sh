@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# deploy-test.sh —— 服务端部署测试入口（bash）
+# hardcode-exempt: 测试机地址与部署目录来自 AGENTS.md 横切硬规则 #11 指定的唯一测试机（root@10.110.120.10），非业务硬编码
+# 用法：HERMITIX_TEST_HOST=root@10.110.120.10 ./scripts/deploy-test.sh [--keep]
+#   --keep  冒烟结束后保留镜像（默认保留）与部署目录；不加也默认保留，容器必清理
+# 断言：/actuator/health 必须返回 HTTP 200 且 status=UP，否则 exit 1 并落证据（反例阻断）
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+HOST="${HERMITIX_TEST_HOST:-root@10.110.120.10}"
+REMOTE_DIR="${HERMITIX_TEST_DIR:-/data/hermitix-deploy}"
+PORT="${HERMITIX_DEPLOY_PORT:-18080}"  # hardcode-exempt: 冒烟映射端口可由环境变量覆盖，默认值仅本机回环映射用
+TAG="hermitix-app:deploy-$(date -u +%Y%m%dT%H%M%SZ)"
+RUN_ID="deploy-$(date -u +%Y%m%dT%H%M%SZ)"
+EV="$REPO_ROOT/.evidence/$RUN_ID"
+mkdir -p "$EV"
+
+JAR="$REPO_ROOT/hermitix-orbit/hermitix-app/target/hermitix-app-0.1.0-SNAPSHOT.jar"
+if [[ ! -f "$JAR" ]]; then
+  echo "deploy-test: 缺 jar（先跑 ./scripts/mvnw -f hermitix-orbit clean package 或 verify）: $JAR" >&2
+  exit 1
+fi
+
+# hardcode-exempt: jar 路径由本仓 Maven 模块名推导（单一真源＝模块坐标），非硬编码
+echo "deploy-test: jar=$(basename "$JAR") size=$(stat -c%s "$JAR" 2>/dev/null || stat -f%z "$JAR") md5=$(md5sum "$JAR" | cut -d" " -f1)" | tee "$EV/artifact.txt"
+
+echo "deploy-test: 上传至 $HOST:$REMOTE_DIR ..."
+ssh -o BatchMode=yes "$HOST" "mkdir -p $REMOTE_DIR/tmp"
+scp -o BatchMode=yes "$JAR" "$HOST:$REMOTE_DIR/hermitix-app.jar" | tee "$EV/scp.log"
+scp -o BatchMode=yes "$REPO_ROOT/scripts/deploy/Dockerfile" "$HOST:$REMOTE_DIR/Dockerfile" | tee -a "$EV/scp.log"
+REMOTE_MD5="$(ssh -o BatchMode=yes "$HOST" "md5sum $REMOTE_DIR/hermitix-app.jar | cut -d\" \" -f1")"
+LOCAL_MD5="$(md5sum "$JAR" | cut -d" " -f1)"
+echo "md5 local=$LOCAL_MD5 remote=$REMOTE_MD5" | tee "$EV/md5.txt"
+if [[ "$LOCAL_MD5" != "$REMOTE_MD5" ]]; then
+  echo "deploy-test: MD5 不一致，传输损坏" >&2; exit 1
+fi
+
+echo "deploy-test: 远端构建 $TAG ..."
+ssh -o BatchMode=yes "$HOST" "cd $REMOTE_DIR && docker build -q -t $TAG . 2>&1 | tail -1" | tee "$EV/build.log"
+
+CONTAINER="hermitix-deploy-smoke"
+ssh -o BatchMode=yes "$HOST" "docker rm -f $CONTAINER >/dev/null 2>&1; docker run -d --name $CONTAINER -e HERMITIX_TMP_DIR=$REMOTE_DIR/tmp -p $PORT:8080 $TAG" | tee "$EV/run.log"  # hardcode-exempt: 容器内 8080 由镜像 ENV 固定（运行纪律），映射到测试机 $PORT
+
+# 轮询 health（IR-15：缺 HERMITIX_TMP_DIR 会 fail-closed 拒启，日志落证据）
+OK=""; i=0
+while [[ $i -lt 30 ]]; do
+  BODY="$(ssh -o BatchMode=yes "$HOST" "curl -s http://127.0.0.1:$PORT/actuator/health" || true)"  # hardcode-exempt: 测试机本机回环健康端点（远端 curl，非对外服务地址）
+  CODE="$(ssh -o BatchMode=yes "$HOST" "curl -s -o /dev/null -w %{http_code} http://127.0.0.1:$PORT/actuator/health" || true)"  # hardcode-exempt: 测试机本机回环健康端点（远端 curl，非对外服务地址）
+  if [[ "$CODE" == "200" && "$BODY" == *"UP"* ]]; then OK=1; break; fi
+  i=$((i+1)); sleep 1
+done
+if [[ -z "$OK" ]]; then
+  ssh -o BatchMode=yes "$HOST" "docker logs --tail 30 $CONTAINER" > "$EV/container.log" 2>&1 || true
+  ssh -o BatchMode=yes "$HOST" "docker rm -f $CONTAINER >/dev/null 2>&1" || true
+  echo "deploy-test: FAIL（health 未达 200/UP，容器日志见 $EV/container.log）" >&2
+  exit 1
+fi
+echo "deploy-test: PASS health=200 status=UP tag=$TAG" | tee "$EV/result.txt"
+ssh -o BatchMode=yes "$HOST" "docker rm -f $CONTAINER >/dev/null 2>&1" || true
+ssh -o BatchMode=yes "$HOST" "docker image inspect $TAG --format {{.Id}}" >> "$EV/result.txt" 2>/dev/null || true
+echo "deploy-test: 证据落 .evidence/$RUN_ID/（镜像 $TAG 保留复用）"

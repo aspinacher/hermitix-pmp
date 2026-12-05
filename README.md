@@ -107,3 +107,16 @@ python tools/doclint/dgate.py
 python tools/doclint/standards_audit.py
 python tools/doclint/requirement_quality.py
 ```
+
+## 服务端部署测试（AGENTS 横切硬规则 #11：一律用指定测试机 root@10.110.120.10）
+
+```bash
+# bash 入口（git-bash）
+./scripts/deploy-test.sh
+# PowerShell 入口
+powershell -NoProfile -File scripts/deploy-test.ps1
+# 可选环境变量：HERMITIX_TEST_HOST / HERMITIX_TEST_DIR / HERMITIX_DEPLOY_PORT
+# 断言：/actuator/health 必须 200 且 status=UP，否则 exit 1 并落 .evidence/deploy-<UTC>/（反例阻断）
+# 前置：本地已构建 hermitix-orbit（jar 在 hermitix-app/target/）；测试机需 SSH 免信＋Docker＋registry 可达
+# 注意：容器必须注入 HERMITIX_TMP_DIR（IR-15 fail-closed，脚本已自动处理）
+```
