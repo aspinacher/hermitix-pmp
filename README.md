@@ -87,3 +87,23 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts\verify-all.ps1
 ```
 
 当前工程验证只覆盖骨架、健康检查、依赖锁、前端静态交互与本地四门禁＋原型零漂移，不代表认证、数据库、部署、浏览器端到端或安全验收已通过；MySQL 真库数据验收、契约对面、CI 平台与浏览器流水线属 BASE-02/Q-12 依赖范围，完整证据门禁仍属于 BASE-04。
+
+## 文档集结构（GB/T 8567-2006，2026-12-05 分类分存）
+
+- `docs/00_文档索引/`：文档集符合性矩阵（16 件标准文档的落位与状态真源）
+- `docs/01_需求文档/`：软件需求规格说明（GB/T 9385-2008 编制口径）
+- `docs/02_方案文档/`：解决方案（结构设计说明）、实施计划（软件开发计划）、测试计划、配置管理计划、质量保证计划、详细设计说明、数据库设计说明
+- `docs/06_交付成果/`：用户手册（功能章随切片交付补充）
+- `product/design-docs/`：原型设计文档（界面设计说明层，职责矩阵见该目录 README）
+- `handoffs/`：批次交接链（治理件）
+
+文档验证命令（docs gate 八步，双入口同构）：
+```bash
+python tools/doclint/delivery_gate.py
+python tools/srclint/anti_hardcode.py
+python tools/doclint/handoff_numbering.py
+python tools/doclint/handoff_index.py --check
+python tools/doclint/dgate.py
+python tools/doclint/standards_audit.py
+python tools/doclint/requirement_quality.py
+```
