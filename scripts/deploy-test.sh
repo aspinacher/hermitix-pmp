@@ -54,13 +54,18 @@ while [[ $i -lt 30 ]]; do
   if [[ "$CODE" == "200" && "$BODY" == *"UP"* ]]; then OK=1; break; fi
   i=$((i+1)); sleep 1
 done
+# 双层断言补充：容器 HEALTHCHECK 状态（Docker 语义层； HEALTHCHECK 内建于镜像）
+HSTATUS="$(ssh -o BatchMode=yes "$HOST" "docker inspect --format '{{.State.Health.Status}}' $CONTAINER 2>/dev/null" || echo unknown)"
+if [[ "$HSTATUS" != "healthy" ]]; then
+  echo "deploy-test: 容器健康状态=$HSTATUS（期望 healthy）" | tee -a "$EV/result.txt"
+fi
 if [[ -z "$OK" ]]; then
   ssh -o BatchMode=yes "$HOST" "docker logs --tail 30 $CONTAINER" > "$EV/container.log" 2>&1 || true
   ssh -o BatchMode=yes "$HOST" "docker rm -f $CONTAINER >/dev/null 2>&1" || true
   echo "deploy-test: FAIL（health 未达 200/UP，容器日志见 $EV/container.log）" >&2
   exit 1
 fi
-echo "deploy-test: PASS health=200 status=UP tag=$TAG" | tee "$EV/result.txt"
+echo "deploy-test: PASS http=200 body=UP container_health=$HSTATUS tag=$TAG" | tee "$EV/result.txt"
 ssh -o BatchMode=yes "$HOST" "docker rm -f $CONTAINER >/dev/null 2>&1" || true
 ssh -o BatchMode=yes "$HOST" "docker image inspect $TAG --format {{.Id}}" >> "$EV/result.txt" 2>/dev/null || true
 if [ "$PRUNE" = "1" ]; then

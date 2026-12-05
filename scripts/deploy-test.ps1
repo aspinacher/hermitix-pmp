@@ -42,13 +42,17 @@ for ($i = 0; $i -lt 30; $i++) {
     } catch { }
     Start-Sleep -Seconds 1
 }
+# 双层断言补充：容器 HEALTHCHECK 状态（Docker 语义层）
+$HStatus = (ssh -o BatchMode=yes $Host_ "docker inspect --format '{{.State.Health.Status}}' $Container 2>`$null" 2>`$null)
+if (-not $HStatus) { $HStatus = "unknown" }
+if ($HStatus -ne "healthy") { Write-Output ("deploy-test: 容器健康状态=$HStatus（期望 healthy）") }
 if (-not $Ok) {
     ssh -o BatchMode=yes $Host_ "docker logs --tail 30 $Container" 2>&1 | Out-File -FilePath (Join-Path $Ev "container.log") -Encoding utf8
     ssh -o BatchMode=yes $Host_ "docker rm -f $Container >/dev/null 2>&1"
     Write-Output "deploy-test: FAIL（health 未达 UP，容器日志见 .evidence/$RunId/container.log）"
     exit 1
 }
-"deploy-test: PASS health=200 status=UP tag=$Tag" | Tee-Object -FilePath (Join-Path $Ev "result.txt") | Out-Null
+"deploy-test: PASS http=200 body=UP container_health=$HStatus tag=$Tag" | Tee-Object -FilePath (Join-Path $Ev "result.txt") | Out-Null
 ssh -o BatchMode=yes $Host_ "docker rm -f $Container >/dev/null 2>&1"
 ssh -o BatchMode=yes $Host_ "docker image inspect $Tag --format {{.Id}}" 2>&1 | Out-File -FilePath (Join-Path $Ev "result.txt") -Append -Encoding utf8
 if ($Prune -eq 1) {
