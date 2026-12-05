@@ -39,5 +39,5 @@
 1. 本方案**不建环境**（Q-12：环境清单由甲方 T0 定，项目侧不擅自建）；
 2. 不填台账任何一行（台账全部「待填」，禁示例值预填）；
 3. 测试机 `10.110.120.10` 当前**网络不可达**（2026-12-05 18:20 起，ping 100% 丢包＋ssh 超时，故障呈报见 `handoffs/外部阻塞呈报-测试机网络不可达.md`）——本方案不依赖其在线，机器恢复后也不自动执行，须经 T0 评审；
-4. compose 模板经结构化自检（services/volumes 定义、无制表符、9+ required 变量、ports 仅回环×2、.env 已被 .gitignore 排除）——YAML 深度解析待 CI 或测试机 docker compose config 补验（工具链缺 PyYAML/js-yaml，如实登记）。
+4. compose 模板经**深度解析**（2026-12-06 补：bundled python pip 装 PyYAML 6.0.4 至 `.tmp/pylibs` 隔离后真解析）：YAML PASS；结构断言——services=[kafka,mysql]、9 个 required 变量全部 `${VAR:?required}` 形态、两服务 ports 均仅绑 127.0.0.1、healthcheck 均内建、volumes=[hermitix-mysql-data, hermitix-kafka-data] 命名固定；`.env` 已被 .gitignore 排除。同法解析 `.github/workflows/ci.yml`：YAML PASS、4 jobs 28 steps（20 个 run）、15 条门禁命令与本地双入口逐项一致、env 含 PYTHONUTF8。**`docker compose config` 的运行时级解析仍待测试机恢复后补（语法层已验证）**。
 
