@@ -16,12 +16,16 @@ EXTRA = {
                                 banner="回调校验 state、nonce、签名与账号唯一映射；校验失败不落地会话、不留痕放行（FR-M01）",
                                 links=[("首页", "m01-22-home"), ("工作台", "m01-19-dashboard")]),
     "m01-03-login-providers": dict(
+        links=[["单点登录回调", "m01-02-sso-callback"], ["系统配置", "m01-12-system-config"]],
+    
         purpose="登录来源渠道 CRUD＋连接测试（测试连通后方可启用）",
         fields=[("渠道名称", "chanName", "t_chan", "required"), ("协议类型", "proto", ["OIDC", "SAML", "LDAP", "CAS"]),
                 ("客户端 ID", "clientId", "id_usr"), ("回调地址", "callback", ["https://orbit.example.com/sso/callback"]),
                 ("连接状态", "status", "status_generic"), ("创建时间", "created", "dt_recent")],
         actions=["新建渠道", "编辑", "删除", "连接测试"], banner="渠道测试连通后方可启用（FR-M01）"),
     "m01-04-profile": dict(
+        links=[["登录来源", "m01-03-login-providers"], ["项目管理", "m01-05-projects"]],
+    
         purpose="个人中心：资料/改密/双因素（TOTP）三项自助生效",
         fields=[("姓名", "name", "user"), ("账号", "account", "id_usr"), ("邮箱", "email", ["zhangqm@example.com", "limb@example.com"]),
                 ("手机", "phone", ["138****2201", "139****8877"]), ("双因素", "totp", "yesno"), ("最近登录", "lastLogin", "dt_recent")],
@@ -35,13 +39,17 @@ EXTRA = {
                                links=[("需求池", "m06-04-requirements"), ("项目看板", "m08-01-board"), ("用例库", "m10-01-cases"),
                                       ("全部项目", "m01-05-projects"), ("工作台", "m01-19-dashboard")]),
     "m01-07-members": dict(
+        stats=[["成员总数", "num_cnt"], ["管理员", "role"], ["待激活", "num_cnt"]],
+    
         purpose="项目成员增删＋角色分配（经 M02 权限点即时生效）",
         cols=[("成员", "name", "user", 110), ("账号", "account", "id_usr", 110), ("角色", "role", "role", 120, "center"),
               ("加入时间", "joined", "dt_recent", 160), ("状态", "status", "status_generic", 100, "center")],
-        actions=["添加成员", "分配角色", "移出"], filters=["角色", "状态"],
+        actions=["添加成员", "分配角色", "移出"], filters=["角色"],
         banner="角色分配经 M02 权限点即时生效；移出后该成员空间访问即拒（fail-closed）（FR-M02）",
         links=[("角色管理", "m02-01-roles"), ("权限点目录", "m02-02-permissions")]),
     "m01-08-iterations": dict(
+        stats=[["迭代总数", "num_cnt"], ["进行中", "num_cnt"], ["已完成", "num_cnt"]],
+    
         purpose="迭代 CRUD（业务归 M08 登录面）；空间内迭代建档",
         cols=[("迭代", "name", "t_iter", 160), ("开始", "start", "dt_wide", 110), ("结束", "end", "dt_wide", 110),
               ("状态", "status", "status_generic", 100, "center"), ("进度", "progress", "num_pct", 90, "right"), ("负责人", "owner", "user", 100)],
@@ -51,9 +59,15 @@ EXTRA = {
     "m01-09-notifications": dict(purpose="消息中心：站内消息＋投递记录合并（me_message＋M03 投递记录）",
                                  banner="已读与未读计数一致；渠道失败返回稳定错误码；重投幂等（FR-M04）",
                                  links=[("渠道配置", "m04-01-channels"), ("订阅规则", "m04-03-rules"), ("投递记录", "m04-02-records")]),
-    "m01-10-upload": dict(purpose="上传通用组件：统一附件契约（file_key）；token 失效 404",
+    "m01-10-upload": dict(
+        links=[["项目管理", "m01-05-projects"], ["制品库", "m14-06-artifacts"]],
+    purpose="上传通用组件：统一附件契约（file_key）；token 失效 404",
                           banner="附件令牌失效返回 404；全模块上传走统一附件契约 file_key（FR-M01）"),
     "m01-11-system-info": dict(
+        stats=[["服务节点", "num_cnt"], ["在线", "num_cnt"], ["构建版本", "id_ver"]],
+        filters=["环境"],
+        links=[["定时任务", "m01-13-scheduler"], ["拓扑", "m01-18-topology"]],
+    
         purpose="系统信息：版本/健康/引擎与 DB 状态（壳件只读）",
         cols=[("检查项", "item", ["服务版本", "JVM 运行时", "数据库连接", "执行引擎", "插件数量", "许可证状态"], 160),
               ("当前值", "value", ["v2.4.1", "OpenJDK 25.0.1", "MySQL 8.0.40 · 正常", "JMeter 5.6.3 · 就绪", "15", "企业版 · 有效"], 260),
@@ -61,12 +75,16 @@ EXTRA = {
         actions=["刷新", "导出诊断信息"],
         banner="只读壳件：仅观测版本/健康/引擎与 DB 状态，不承载写操作（FR-M01）"),
     "m01-12-system-config": dict(
+        links=[("系统信息", "m01-11-system-info"), ("文案覆盖", "m01-14-text-overrides")],
         purpose="系统配置读写＋schema 检视（越界被 schema 拒绝）",
         fields=[("配置分组", "group", ["系统", "安全", "通知", "存储"]), ("配置键", "key", ["system.locale", "security.token.ttl", "notify.retry.max"]),
                 ("当前值", "value", ["zh-CN", "3600s", "3"]), ("Schema 类型", "schema", ["string", "integer", "duration"]),
                 ("修改人", "modifier", "user"), ("更新时间", "updated", "dt_recent")],
         actions=["重置", "检视 schema"], banner="配置越界被 schema 拒绝（FR-M01）"),
     "m01-13-scheduler": dict(
+        stats=[["任务总数", "num_cnt"], ["启用", "num_cnt"], ["今日执行", "num_cnt"]],
+        links=[["系统配置", "m01-12-system-config"], ["任务队列", "m14-04-exec-tasks"]],
+    
         purpose="定时任务：列表/启停/触发（触发有执行记录）",
         cols=[("任务", "name", "t_pipe", 180), ("Cron 表达式", "cron", ["0 0 2 * * ?", "0 */5 * * * ?", "0 30 23 * * ?"], 160),
               ("状态", "status", "status_generic", 100, "center"), ("上次执行", "lastRun", "dt_recent", 150),
@@ -74,6 +92,8 @@ EXTRA = {
         actions=["新建任务", "启停", "立即触发"], filters=["状态"],
         banner="启停与立即触发均留执行记录；触发失败可按同一任务重试（FR-M01）"),
     "m01-14-text-overrides": dict(
+        links=[["系统配置", "m01-12-system-config"], ["菜单调优", "m01-17-menu-config"]],
+    
         purpose="文案键覆盖/导出（前端文案运行时覆盖）",
         fields=[("文案键", "key", ["common.action.confirm", "defect.status.pending"]), ("语言", "lang", ["简体中文", "English"]),
                 ("覆盖值", "value", ["确认", "Pending"]), ("生效范围", "scope", ["全局", "项目空间"]), ("修改人", "modifier", "user")],
@@ -83,6 +103,8 @@ EXTRA = {
                            banner="插件停用时宿主仍可用（fail-closed：仅停用插件自身不可用）（FR-M01）",
                            links=[("菜单调优", "m01-17-menu-config"), ("权限点目录", "m02-02-permissions")]),
     "m01-16-layout": dict(
+        links=[["工作台", "m01-19-dashboard"], ["菜单调优", "m01-17-menu-config"]],
+    
         purpose="布局方案：CRUD/activate/duplicate",
         fields=[("方案名称", "name", ["默认双栏", "测试工作台", "管理控制台"]), ("适用角色", "role", "role"),
                 ("布局类型", "type", ["双栏", "三栏", "看板优先"]), ("状态", "status", "status_generic"),
@@ -96,6 +118,10 @@ EXTRA = {
                 ("排序", "order", ("num", 1, 99, "")), ("状态", "status", "status_generic")],
         actions=["reset 回退"], links=[("权限点目录", "m02-02-permissions")], banner="reset 可回退（FR-M01）"),
     "m01-18-topology": dict(
+        stats=[["节点", "num_cnt"], ["在线", "num_cnt"], ["失联", "num_cnt"]],
+        filters=["状态"],
+        links=[["执行机节点", "m14-01-exec-nodes"], ["监控拓扑", "m13-06-monitor"]],
+    
         purpose="部署拓扑只读视图（壳件）",
         cols=[("节点", "node", "t_node", 180), ("角色", "role", ["控制面", "执行面", "数据面", "网关"], 110, "center"),
               ("环境", "env", "env", 110, "center"), ("地址", "addr", "ip", 150), ("状态", "status", "status_generic", 100, "center")],
@@ -111,6 +137,8 @@ EXTRA = {
                ("追溯矩阵", "m19-01-trace"), ("工作台", "m01-19-dashboard")],
     ),
     "m01-21-approvals": dict(
+        stats=[["待审批", "num_cnt"], ["已通过", "num_cnt"], ["已驳回", "num_cnt"]],
+    
         purpose="我的审批（FR-M28，管理端 T1）：跨域汇总立项/变更/发布放行待审批事项，通过/驳回（必填意见）并留痕；审批不替代执行证据、不改写工具轮执行记录。",
         cols=[
             ("审批ID", "apvNo", ("id", "APV", 8801), 110, "center"),
@@ -122,7 +150,7 @@ EXTRA = {
             ("状态", "status", "status_generic", 100, "center"),
         ],
         actions=["通过", "驳回（必填意见）", "查看详情"],
-        filters=["审批类型", "状态"],
+        filters=["审批类型"],
         banner="驳回必填意见；审批留痕可追；审批放行不替代执行证据、不改写工具轮执行记录（FR-M28）",
         links=[("立项", "m06-01-charter"), ("变更", "m07-05-changes"), ("发布", "m07-02-release-orders"),
                ("组合总览", "m01-20-portfolio")],
@@ -138,11 +166,13 @@ EXTRA = {
 
     # ---- M02 ----
     "m02-01-roles": dict(
+        stats=[["角色总数", "num_cnt"], ["内置角色", "num_cnt"], ["自定义角色", "num_cnt"]],
+    
         purpose="角色 CRUD＋权限点分配（动作×范围；合并原 ProjectRoleRoutes＋rbac）",
         cols=[("角色", "name", "role", 150), ("权限点数", "permCount", "num_cnt", 100, "right"),
               ("成员数", "memberCount", "num_cnt", 100, "right"), ("作用范围", "scope", ["全局", "项目", "空间"], 110, "center"),
               ("状态", "status", "status_generic", 100, "center"), ("更新时间", "updated", "dt_recent", 160)],
-        actions=["新建角色", "分配权限点", "删除"], filters=["作用范围", "状态"],
+        actions=["新建角色", "分配权限点", "删除"], filters=["作用范围"],
         banner="授权变更按批准时效生效；分配结果与「我的权限」自证视图一致（FR-M02）",
         links=[("权限点目录", "m02-02-permissions"), ("我的权限", "m02-03-my-permissions")]),
     "m02-02-permissions": dict(purpose="权限点目录：全量只读＋检索（按模块命名空间分组；目录真源归一）",
@@ -150,17 +180,24 @@ EXTRA = {
                                links=[("角色管理", "m02-01-roles"), ("我的权限", "m02-03-my-permissions"),
                                       ("访问策略", "m02-04-policy"), ("违例留痕", "m02-05-policy-violations")]),
     "m02-03-my-permissions": dict(
+        links=[["角色管理", "m02-01-roles"], ["权限点目录", "m02-02-permissions"]],
+    
         purpose="我的权限自证视图：当前账号生效权限与目录一致",
         fields=[("账号", "account", "id_usr"), ("当前角色", "role", "role"), ("生效权限点数", "count", "num_cnt"),
                 ("权限真源", "source", ["M02 权限点目录（单一真源）"]), ("自证时间", "verified", "dt_recent")],
         actions=["刷新自证", "导出"], banner="数据面＝M01 u_self_permission_read（页归 M02、端点在 M01）；目录与我的权限一致（FR-M02）"),
     "m02-04-policy": dict(
+        links=[["违例留痕", "m02-05-policy-violations"], ["权限点目录", "m02-02-permissions"]],
+    
         purpose="策略档/规则 CRUD（pm_policy_*：时间窗口/IP 段/频次限制；FR-M29 横切新增）",
         fields=[("策略档名称", "name", ["工作时间窗口", "办公网 IP 段", "登录频次限制"]), ("规则类型", "type", ["时间窗口", "IP 段", "频次限制", "角色排除"]),
                 ("作用范围", "scope", ["全局", "项目", "模块"]), ("效果", "effect", ["允许", "拒绝", "二次认证"]),
                 ("状态", "status", "status_generic"), ("更新时间", "updated", "dt_recent")],
         actions=["新建策略", "编辑", "启用/停用"]),
     "m02-05-policy-violations": dict(
+        stats=[["违例总数", "num_cnt"], ["今日", "num_cnt"], ["已处置", "num_cnt"]],
+        links=[["访问策略", "m02-04-policy"], ["审计日志", "m03-01-audit"]],
+    
         purpose="违例留痕查询（策略命中记录；FR-M29 横切新增）",
         cols=[("记录编号", "no", "id_res", 130), ("策略档", "policy", ["工作时间窗口", "办公网 IP 段", "登录频次限制"], 160),
               ("主体", "subject", "user", 100), ("动作", "action", "http", 90, "center"),
@@ -169,6 +206,9 @@ EXTRA = {
 
     # ---- M03 ----
     "m03-01-audit": dict(
+        stats=[["审计总数", "num_cnt"], ["今日", "num_cnt"], ["高风险", "num_cnt"]],
+        links=[["违例留痕", "m02-05-policy-violations"], ["登录来源", "m01-03-login-providers"]],
+    
         purpose="审计日志：请求级留痕（username/module/action/uri/ip/success/duration）查询＋导出",
         cols=[("时间", "time", "dt_recent", 160), ("用户", "user", "user", 100), ("模块", "module", "module", 140),
               ("动作", "action", "http", 80, "center"), ("路径", "uri", ["/api/v1/orders", "/api/v1/requirements", "/api/v1/cases", "/api/v1/defects"], 200),

@@ -91,11 +91,25 @@ SPACE_PHASE_GROUPS = [
     ("P5", "⑤ 缺陷跟踪", ["m11-01-defects", "m11-02-defect-flow", "m11-03-defect-convert",
                         "m11-04-defect-links", "m11-05-defect-stats", "m11-06-defect-categories",
                         "m11-07-defect-legacy"]),
+    ("P5", "⑤ 测试计划", ["m09-01-plans", "m09-02-plans-executions"]),
+    ("P5", "⑤ 性能测试", ["m13-01-scenarios", "m13-02-thread-groups", "m13-03-exec-plan",
+                        "m13-04-scenes", "m13-05-executions", "m13-07-settings",
+                        "m13-08-report-templates", "m13-09-reports", "m13-10-purposes"]),
+    ("P5", "⑤ 混沌工程", ["m17-06-chaos", "m17-07-chaos-templates"]),
+    ("P5", "⑤ Mock 服务", ["m16-01-mock-instances", "m16-02-mock-rules", "m16-03-mock-package",
+                         "m16-04-mock-runtimes"]),
+    ("P5", "⑤ 监控拓扑", ["m13-06-monitor"]),
+    ("P5", "⑤ 任务调度", ["m14-01-exec-nodes", "m14-03-exec-agents", "m14-04-exec-tasks"]),
+    ("P5", "⑤ 运维值班", ["m17-01-resources", "m17-02-pipelines", "m17-03-pools",
+                        "m17-04-interpreters", "m17-05-device-types", "m17-09-diag-rules",
+                        "m17-10-duty"]),
     ("P5", "⑤ 测试数据", ["m12-01-datasets", "m12-02-dataset-claims"]),
     ("P6", "⑥ 发布与验收", ["m07-01-release-checks", "m07-02-release-orders", "m07-03-acceptance"]),
-    ("P7", "⑦ 复盘与沉淀", ["m12-06-knowledge"]),
+    ("P6", "⑥ 制品仓库", ["m14-02-node-installs", "m14-06-artifacts", "m14-07-artifact-tokens"]),
+    ("P7", "⑦ 复盘与沉淀", ["m12-06-knowledge", "m17-12-retros"]),
     ("ALWAYS", "全程支撑", ["m01-08-iterations", "m12-03-docs", "m12-04-doc-versions",
-                          "m12-05-doc-share", "m12-07-reports", "m12-08-report-templates"]),
+                          "m12-05-doc-share", "m12-07-reports", "m12-08-report-templates",
+                          "m17-11-events", "m19-01-trace"]),
 ]
 # 侧边栏模块改名表（2026-12-05 用户令：能力模块名优先四字/五字中文）：域名后缀过短或过长的显式改名为四字
 DOM_MODULE_NAMES = {"M11 缺陷": "缺陷跟踪"}
@@ -461,15 +475,21 @@ def _in_settings_group(p):
 
 
 def side_nav(pages, cur):
-    """侧边栏＝平级能力模块组（无 F 族层）＋平台设置组；覆盖性由 _sidebar_module_defs 断言保证。"""
+    """平台层侧边栏＝平台能力模块组＋平台设置组；渐进披露（2026-12-05 晚定稿）：
+    默认只展开当前页所属模块，其余折叠为单行标题（点击展开）——治理对象已收敛为
+    平台域（M01/M02/M03/M04/M05＋全局检索），业务页全部挂空间壳（manifest space=True）。"""
     h = ['<nav class="side-nav">']
     for name, ps, _dom, _kind in _sidebar_module_defs(pages):
-        items = [p for p in ps if not _in_settings_group(p)]
+        # 平台侧边栏只收「非 space 页」——业务页全部挂空间壳后，含 space 页的组在此为空被跳过
+        # （业务内容经空间壳阶段导航可达，不在平台侧边栏留死链）
+        items = [p for p in ps if not p["space"] and not _in_settings_group(p)]
         if not items:
             continue
-        h.append('<div class="nav-group"><div class="nav-title">%s</div>' % esc(name))
-        h += [_nav_link(p, cur) for p in items]
-        h.append("</div>")
+        expanded = any(p["file"] == cur for p in items)
+        h.append('<div class="nav-group"><div class="nav-title" title="点击展开/收起本模块">%s</div>'
+                 '<div class="nav-links"%s>%s</div></div>'
+                 % (esc(name), "" if expanded else " hidden",
+                    "".join(_nav_link(p, cur) for p in items)))
     st = [p for p in pages if _in_settings_group(p)]
     if st:
         h.append('<div class="nav-group"><div class="nav-title">平台 <span>设置</span></div>')
@@ -479,32 +499,52 @@ def side_nav(pages, cur):
     return "".join(h)
 
 
+def _page_phase(file):
+    """页→主阶段（SPACE_PHASE_GROUPS 反查；ALWAYS 返回 'ALWAYS'）。"""
+    for pid, _name, files in SPACE_PHASE_GROUPS:
+        if file in files:
+            return pid
+    return None
+
+
 def side_space_nav(pages, cur):
-    """空间二级菜单＝阶段聚焦（2026-12-05）：nav-group 带 data-phase，阶段切换器（app.js）
-    按阶段过滤显示；空间导航组与全程组恒显；页级阶段映射＝SPACE_PHASE_GROUPS（覆盖性断言），
-    规则与交互契约见 product/design-docs/phase-aware-navigation-spec.md。"""
+    """空间二级菜单＝阶段聚焦＋渐进披露（2026-12-05 晚定稿）：默认只展开**当前页所属阶段**，
+    其余阶段折叠为单行标题（点击标题/切换器展开）——不再一次堆叠全部组；空间导航组与全程组
+    恒显；页级阶段映射＝SPACE_PHASE_GROUPS（覆盖性断言）；契约见 phase-aware-navigation-spec.md §4。"""
     by_file = {p["file"]: p for p in pages}
     covered = sorted(f for _, _, files in SPACE_PHASE_GROUPS for f in files)
     expect = sorted(p["file"] for p in pages if p["space"])
     assert covered == expect, "空间阶段映射覆盖性校验失败：有页漏收或重收（%s vs %s）" % (covered, expect)
+    cur_phase = _page_phase(cur) or "P5"
+    # 当前页属全程组时无对应阶段选项，切换器落「全部阶段」，仍只展开全程组
+    sel_phase = cur_phase if cur_phase in dict(SPACE_PHASES) else "all"
     h = ['<nav class="side-nav side-space">']
     h.append('<div class="space-head"><b>项目空间</b>'
              '<span class="dim">项目切换见顶栏（演示）</span></div>')
     opts = "".join('<option value="%s">%s</option>' % (pid, esc(name)) for pid, name in SPACE_PHASES)
-    h.append('<div class="nav-group"><div class="nav-title">空间 <span>导航</span></div>'
-             '<select class="phase-switch" id="phase-sw" title="当前阶段（演示）：聚焦该阶段关注面，'
-             '全部阶段视图与全局检索始终可达">'
+    h.append('<div class="nav-group nav-always"><div class="nav-title">空间 <span>导航</span></div>'
+             '<select class="phase-switch" id="phase-sw" title="当前阶段（演示）：聚焦该阶段关注面；'
+             '点击阶段标题也可展开；全部阶段视图与全局检索始终可达">'
              '<option value="all">全部阶段</option>%s</select>'
              '<a class="nav-link" href="m01-05-projects.html">全部项目</a>'
              '<a class="nav-link" href="m01-19-dashboard.html">工作台</a></div>' % opts)
+    # 默认选中当前阶段（select 的 selected 属性按 sel_phase 打；全程页落 all）
+    if sel_phase != "all":
+        h[-1] = h[-1].replace(
+            '<option value="%s">%s</option>' % (sel_phase, dict(SPACE_PHASES)[sel_phase]),
+            '<option value="%s" selected>%s</option>' % (sel_phase, dict(SPACE_PHASES)[sel_phase]))
     for pid, name, files in SPACE_PHASE_GROUPS:
         items = [by_file[f] for f in files if f in by_file]
         if not items:
             continue
         attr = ' data-phase="%s"' % pid
-        h.append('<div class="nav-group"%s><div class="nav-title">%s</div>' % (attr, esc(name)))
-        h += [_nav_link(p, cur) for p in items]
-        h.append("</div>")
+        if pid == "ALWAYS":
+            attr = ' data-phase="always"'
+        expanded = (pid == cur_phase or pid == "ALWAYS")
+        h.append('<div class="nav-group"%s><div class="nav-title" title="点击展开/收起本阶段">%s</div>'
+                 '<div class="nav-links"%s>%s</div></div>'
+                 % (attr, esc(name), "" if expanded else " hidden",
+                    "".join(_nav_link(p, cur) for p in items)))
     h.append("</nav>")
     return "".join(h)
 

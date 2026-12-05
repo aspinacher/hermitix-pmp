@@ -64,6 +64,11 @@ body.side-folded .side .space-head { display: none; }
 body.side-folded .side-toggle { left: 56px; }
 .nav-group { margin-bottom: var(--sp-3); }
 .nav-group[hidden] { display: none; }
+.side-nav .nav-title { cursor: pointer; user-select: none; }
+.side-nav .nav-title:hover { color: var(--text-2); }
+.side-nav .nav-title::after { content: " ▾"; color: var(--text-3); font-size: 10px; }
+.nav-offphase > .nav-title::after { content: " ▾（他阶段页面·当前页在此组）"; color: var(--warning); font-size: var(--fs-12); margin-left: 6px; }
+.nav-group[hidden] { display: none; }
 .nav-offphase > .nav-title::after { content: "（他阶段页面·当前页在此组）"; color: var(--warning); font-size: var(--fs-12); margin-left: 6px; }
 .nav-title { font-size: var(--fs-12); color: var(--text-3); padding: var(--sp-1) var(--sp-4); }
 .nav-title span { color: var(--text-2); font-weight: 600; }

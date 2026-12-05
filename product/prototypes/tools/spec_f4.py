@@ -110,6 +110,8 @@ EXTRA = {
         links=[("报告模板", "m12-08-report-templates")],
     ),
     "m12-08-report-templates": dict(
+        links=[["报告中心", "m12-07-reports"], ["测试报告", "m13-09-reports"]],
+    
         purpose="报告模板 CRUD：模板名称、适用范围与报表页眉配置。",
         fields=[
             ("模板名称", "tplName", "t_tpl", "required"),
@@ -176,6 +178,8 @@ EXTRA = {
         banner="计划步骤保存后为可重复触发单元；执行以计划版本为准（FR-M13）",
     ),
     "m13-04-scenes": dict(
+        stats=[["场景编排", "num_cnt"], ["启用", "num_cnt"], ["草稿", "num_cnt"]],
+    
         purpose="场景编排视图：perf-scenes 场景组合与 group-pressures 组压测配比编排。",
         cols=[
             ("编排编号", "sceneId", "id_scn", 110),
@@ -208,6 +212,8 @@ EXTRA = {
         links=[("测试报告", "m13-09-reports"), ("监控拓扑", "m13-06-monitor")],
     ),
     "m13-06-monitor": dict(
+        stats=[["在线节点", "num_cnt"], ["TPS", "num_tps"], ["错误率", "num_pct"]],
+    
         purpose="压测监控拓扑只读视图：拓扑节点、环境与问卷数据同页呈现。",
         cols=[
             ("拓扑节点", "node", "t_node", None, "left"),
@@ -220,6 +226,8 @@ EXTRA = {
         links=[("执行记录", "m13-05-executions"), ("问卷管理", "m18-01-surveys")],
     ),
     "m13-07-settings": dict(
+        links=[["场景库", "m13-01-scenarios"], ["执行计划", "m13-03-exec-plan"]],
+    
         purpose="压测全局设置档：默认环境、采样间隔与结果保留策略配置。",
         fields=[
             ("设置档名称", "name", "t_pool", "required"),
@@ -232,6 +240,8 @@ EXTRA = {
         banner="全局设置档变更留痕；结果保留策略统一作用于所有执行（FR-M13）",
     ),
     "m13-08-report-templates": dict(
+        links=[["测试报告", "m13-09-reports"], ["报告模板", "m12-08-report-templates"]],
+    
         purpose="性能报告模板 CRUD：模板名称、报告类型与默认模板设置。",
         fields=[
             ("模板名称", "tplName", "t_tpl", "required"),
@@ -244,6 +254,8 @@ EXTRA = {
         banner="默认模板项唯一；模板变更不影响历史报告内容（FR-M13）",
     ),
     "m13-09-reports": dict(
+        stats=[["报告总数", "num_cnt"], ["正式", "num_cnt"], ["草稿", "num_cnt"]],
+    
         purpose="性能测试报告列表与导出，未验章标识禁默认通过色（未验不假绿）。",
         cols=[
             ("报告编号", "reportId", "id_rpt", 110),
@@ -259,6 +271,8 @@ EXTRA = {
         links=[("报告模板", "m13-08-report-templates"), ("执行记录", "m13-05-executions")],
     ),
     "m13-10-purposes": dict(
+        links=[["场景库", "m13-01-scenarios"], ["测试报告", "m13-09-reports"]],
+    
         purpose="测试目的两级管理：全局测试目的与场景级测试目的及达标目标。",
         fields=[
             ("目的名称", "name", "t_scn", "required"),

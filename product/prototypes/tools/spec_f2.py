@@ -25,6 +25,9 @@ EXTRA = {
         actions=["新建里程碑", "编辑"], links=[("日程", "m08-03-schedule")],
         banner="里程碑金额/日期为最小集；与日程同源、变更留痕（FR-M06）"),
     "m06-03-charter-stakeholders": dict(
+        stats=[["干系人", "num_cnt"], ["甲方", "org"], ["内部", "num_cnt"]],
+        links=[["立项单", "m06-01-charter"], ["合同里程碑", "m06-02-charter-milestones"]],
+    
         purpose="干系人：影响度标签列表＋模板导入（可被后续通知/验收引用）",
         cols=[("干系人", "name", "t_stake", 200), ("角色", "role", "role", 120, "center"),
               ("影响度", "impact", ["高", "中", "低"], 100, "center"), ("联系渠道", "channel", "t_chan", 140),
@@ -42,6 +45,8 @@ EXTRA = {
         links=[("追溯矩阵", "m19-01-trace"), ("需求基线", "m06-06-requirements-baseline"), ("需求评审", "m06-05-requirements-review")],
         banner="驳回流转必填意见（fail-closed）；被基线/用例/缺陷引用时禁删（FR-M06）；A-A-A：开/403/链带需求 id"),
     "m06-05-requirements-review": dict(
+        links=[["需求池", "m06-04-requirements"], ["评审意见", "m06-09-review-comments"]],
+    
         purpose="需求评审：评审记录＋结论（驳回必填意见）",
         tabs=["评审记录", "结论", "操作日志"],
         cols=[("评审轮次", "round", "num_cnt", 100, "right"), ("评审人", "reviewer", "user", 110),
@@ -56,12 +61,17 @@ EXTRA = {
               ("操作人", "operator", "user", 100)],
         actions=["创建基线", "发起变更单"], banner="基线后修改留痕、可对比；变更单入口 fail-closed；基线快照只读（FR-M06）", links=[("变更单", "m07-05-changes")]),
     "m06-07-design-reviews": dict(
+        stats=[["评审总数", "num_cnt"], ["进行中", "num_cnt"], ["已定稿", "num_cnt"]],
+        links=[["设计基线", "m06-08-design-baseline"], ["评审意见", "m06-09-review-comments"]],
+    
         purpose="设计评审：评审单＋意见抽屉；驳回无意见→前端拦截",
         cols=[("评审单号", "reviewNo", ["DRV-2026-101", "DRV-2026-102", "DRV-2026-103"], 140),
               ("评审对象", "object", "t_doc", 240), ("评审类型", "type", ["设计评审", "技术评审", "安全评审"], 120, "center"),
               ("状态", "status", "status_case", 110, "center"), ("负责人", "owner", "user", 100), ("评审时间", "time", "dt_recent", 150)],
-        actions=["发起评审", "意见抽屉", "导出"], filters=["状态", "类型"], banner="驳回无意见→前端拦截（FR-M06）"),
+        actions=["发起评审", "意见抽屉", "导出"], filters=["状态"], banner="驳回无意见→前端拦截（FR-M06）"),
     "m06-08-design-baseline": dict(
+        links=[["设计评审", "m06-07-design-reviews"], ["需求基线", "m06-06-requirements-baseline"]],
+    
         purpose="DSN 域基线状态机（PENDING→APPROVED）＋409 禁改",
         tabs=["基线状态机", "变更差异", "操作日志"],
         cols=[("基线编号", "baselineNo", "id_ver", 130), ("关联设计", "design", "t_doc", 220),
@@ -69,6 +79,8 @@ EXTRA = {
               ("基线时间", "time", "dt_recent", 160), ("操作人", "operator", "user", 100)],
         actions=["提交基线", "审核"], flow=["PENDING", "APPROVED", "REJECTED"], banner="基线后 409 禁改；已基线对象驳回按规则处理（FR-M06）"),
     "m06-09-review-comments": dict(
+        links=[["设计评审", "m06-07-design-reviews"], ["需求评审", "m06-05-requirements-review"]],
+    
         purpose="评审意见：只增不删＋resolved 标记（嵌入评审详情的原型独立深链页）",
         tabs=["意见列表", "已解决"],
         cols=[("意见编号", "no", "id_ver", 120), ("提出人", "author", "user", 100),
@@ -81,22 +93,26 @@ EXTRA = {
                                   links=[("发布单", "m07-02-release-orders"), ("验收单", "m07-03-acceptance")],
                                   banner="检查项未全部确认 → 放行按钮禁用；未通过检查禁发布、验收项未全过禁完成、签收后只读（FR-M07）"),
     "m07-02-release-orders": dict(
+        stats=[["发布单", "num_cnt"], ["已放行", "num_cnt"], ["已回滚", "num_cnt"]],
+    
         purpose="发布单：状态机＋遗留缺陷清单挂入（消费 M11）",
         cols=[("发布单号", "orderNo", "id_rel", 130), ("版本", "version", ["v2.4.1", "v2.5.0-rc1", "v2.3.7"], 130, "center"),
               ("环境", "env", "env", 110, "center"), ("状态", "status", "status_release", 110, "center"),
               ("遗留缺陷", "leftover", "num_cnt", 100, "right"), ("放行人", "operator", "user", 100), ("放行时间", "time", "dt_recent", 150)],
-        actions=["创建发布单", "放行", "驳回"], filters=["状态", "环境"],
+        actions=["创建发布单", "放行", "驳回"], filters=["状态"],
         links=[("发布检查单", "m07-01-release-checks"), ("遗留清单", "m11-07-defect-legacy")],
         banner="未过检查单禁止 finalize（门禁）；未通过检查禁发布、签收后只读（FR-M07）", flow=["检查中", "已放行", "待验收", "已驳回"]),
     "m07-03-acceptance": dict(purpose="验收单：N:M 挂需求＋逐项签收；客户方角色专用视图（登录只见本页）",
                               links=[("验收相关需求", "m06-04-requirements")], banner="外部干系人角色视图：权限裁剪由 M02 权限点兜底；验收项未全过禁完成、客户签收后只读（FR-M07）"),
     "m07-04-risks": dict(
+        stats=[["开放风险", "num_cnt"], ["高优先级", "prio"], ["已升级", "num_cnt"]],
+    
         purpose="风险台账：登记＋升级流（升级为值班事件走 M17）",
         cols=[("风险编号", "riskNo", ["RSK-2026-08", "RSK-2026-11", "RSK-2026-15"], 130),
               ("描述", "title", "t_risk", 240), ("等级", "severity", "severity", 100, "center"),
               ("状态", "status", ["开放", "升级", "关闭"], 100, "center"), ("责任人", "owner", "user", 100),
               ("升级事件", "eventNo", "id_evt", 130)],
-        actions=["登记风险", "升级", "关闭"], filters=["等级", "状态"],
+        actions=["登记风险", "升级", "关闭"], filters=["等级"],
         links=[("值班事件", "m17-11-events")], banner="风险可升级为值班事件（M07→M17 走事件，J7）；未审批变更禁归档、重复事件幂等（FR-M26）"),
     "m07-05-changes": dict(
         purpose="变更单：变更登记＋批退必填意见；未审批禁归档",
@@ -122,6 +138,9 @@ EXTRA = {
                             banner="日程与里程碑/会议同源；会议可关联纪要、改期留痕（FR-M08）",
                             links=[("合同里程碑", "m06-02-charter-milestones"), ("会议与纪要", "m08-06-meetings")]),
     "m08-04-notes": dict(
+        stats=[["便签", "num_cnt"], ["今日", "num_cnt"], ["归档", "num_cnt"]],
+        links=[["项目看板", "m08-01-board"], ["画布", "m08-05-canvas"]],
+    
         purpose="便签与收纳盒：便签墙＋盒子分组（pm_note，可归类检索）",
         cols=[("便签", "content", "t_note", 240), ("分组", "group", ["迭代 3.2", "个人", "团队"], 130),
               ("颜色", "color", ["黄", "蓝", "绿", "紫"], 90, "center"), ("创建人", "creator", "user", 100),
@@ -129,11 +148,17 @@ EXTRA = {
         actions=["新建便签", "收纳", "搜索"], filters=["分组"],
         banner="便签与盒子分组仅项目内可见；可归类检索（FR-M08）"),
     "m08-05-canvas": dict(
+        stats=[["白板块", "num_cnt"], ["今日", "num_cnt"], ["归档", "num_cnt"]],
+        filters=["白板状态"],
+        links=[["便签与收纳盒", "m08-04-notes"], ["项目看板", "m08-01-board"]],
+    
         purpose="画布：白板只读留存【范围待确认】",
         cols=[("画布", "name", "t_doc", 220), ("最后编辑人", "editor", "user", 110),
               ("最后编辑", "edited", "dt_recent", 160), ("版本", "version", "id_ver", 110), ("状态", "status", ["已留存", "归档"], 100, "center")],
         actions=["查看", "导出"], banner="白板只读留存【范围待确认】；画布内容不承载执行事实（FR-M08）"),
     "m08-06-meetings": dict(
+        links=[["工作汇报", "m08-07-daily"], ["项目看板", "m08-01-board"]],
+    
         purpose="会议与纪要：会议＋纪要（会议可关联纪要）",
         fields=[("会议主题", "subject", "t_meeting"), ("时间", "time", "dt_recent"),
                 ("地点", "place", ["会议室 A-301", "线上 · 腾讯会议", "会议室 B-102"]),
@@ -142,11 +167,15 @@ EXTRA = {
         actions=["预约会议", "关联纪要", "取消"],
         banner="会议可关联纪要；取消留痕且通知参会人（FR-M08）"),
     "m08-07-daily": dict(
+        links=[["会议与纪要", "m08-06-meetings"], ["迭代进度", "m08-08-iterations-progress"]],
+    
         purpose="工作汇报：日报/周报填报＋汇总（可沉淀为报告/复盘输入）",
         fields=[("汇报类型", "type", ["日报", "周报"]), ("周期", "cycle", "t_iter"), ("填报人", "reporter", "user"),
                 ("工时（h）", "hours", ("num", 1, 8, "")), ("完成事项", "done", "t_task"), ("风险阻塞", "blocker", "t_risk")],
         actions=["查看汇总"], banner="汇报可沉淀为报告/复盘输入；工时按迭代和人员汇总（FR-M08）"),
     "m08-08-iterations-progress": dict(
+        filters=["迭代状态"],
+    
         purpose="迭代进度：迭代燃尽＋工时登记（合并 lifecycle 迭代工时视图）",
         cols=[("迭代", "name", "t_iter", 150), ("计划工时（h）", "planHours", ("num", 80, 400, ""), 120, "right"),
               ("实际工时（h）", "actualHours", ("num", 60, 420, ""), 120, "right"), ("完成率", "doneRate", "num_pct", 90, "right"),
@@ -156,6 +185,10 @@ EXTRA = {
         links=[("迭代管理", "m01-08-iterations"), ("计划与阶段", "m08-09-plan-phases")],
         banner="进度按统一口径汇总、与实际记录一致（FR-M08）"),
     "m08-09-plan-phases": dict(
+        stats=[["阶段", "num_cnt"], ["进行中", "num_cnt"], ["已完成", "num_cnt"]],
+        filters=["阶段状态"],
+        links=[["迭代进度", "m08-08-iterations-progress"], ["项目看板", "m08-01-board"]],
+    
         purpose="计划与阶段：阶段计划＋检查项",
         cols=[("阶段", "phase", ["需求", "设计", "开发", "测试", "发布"], 110, "center"),
               ("计划开始", "start", "dt_wide", 120), ("计划结束", "end", "dt_wide", 120),

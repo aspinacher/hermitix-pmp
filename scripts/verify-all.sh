@@ -48,6 +48,7 @@ gate_prototype() {
   python product/prototypes/tools/verify_output.py &&
   python product/prototypes/tools/anchor_check.py &&
   python product/prototypes/tools/design_audit.py &&
+  python product/prototypes/tools/page_quality.py &&
   python product/prototypes/tools/zero_drift.py
 }
 

@@ -49,6 +49,8 @@ EXTRA = {
         n=10,
     ),
     "m04-03-rules": dict(
+        links=[["通知渠道", "m04-01-channels"], ["投递记录", "m04-02-records"]],
+    
         purpose="事件×订阅者×渠道订阅矩阵配置：定义事件分发规则、静默窗口与启用状态（规则粒度升级待裁）。",
         fields=[
             ("规则名称", "ruleName", "t_whk", "required"),
@@ -78,6 +80,8 @@ EXTRA = {
         links=[("实时接口", "m05-04-apis")],
     ),
     "m05-02-webhooks": dict(
+        links=[["API 客户端", "m05-01-clients"], ["投递记录", "m04-02-records"]],
+    
         purpose="Webhook 订阅管理：订阅事件×回调 URL×签名 secret 的配置维护，密钥遮罩并可查看投递日志。",
         fields=[
             ("订阅名称", "subName", "t_whk", "required"),
@@ -91,6 +95,8 @@ EXTRA = {
         banner="签名 secret 只显示一次并遮罩存储；上游 5xx/超时返回 502 时前端呈现失败提示；签名失败拒绝、重放幂等（FR-M05）。",
     ),
     "m05-03-connectors": dict(
+        links=[["实时接口", "m05-04-apis"], ["缺陷台账", "m11-01-defects"]],
+    
         purpose="外部系统同步连接配置（P2 起，首批 Jira 类）：类型/端点/凭据维护与测试连接，触发限流时尊重 Retry-After。",
         fields=[
             ("连接器名称", "connName", ["Jira-主线", "Jira-测试", "Confluence-知识库"], "required"),
@@ -105,6 +111,8 @@ EXTRA = {
         banner="首批接入 Jira 类外部系统（P2 条件范围）；触发 429 限流时前端展示「尊重 Retry-After」等待提示；外部不可达有降级记录且不丢失内部业务事实（FR-M05）。",
     ),
     "m05-04-apis": dict(
+        links=[["API 客户端", "m05-01-clients"], ["Webhook 订阅", "m05-02-webhooks"]],
+    
         purpose="openapi.json 只读导出视图：平台实时接口清单（路径/方法/模块/公开性），支持导出与复制地址。",
         cols=[
             ("接口路径", "path", ["/api/v1/open/orders", "/api/v1/open/projects", "/api/v1/open/requirements", "/api/v1/open/defects", "/api/v1/open/cases", "/api/v1/open/datasets", "/api/v1/open/reports", "/api/v1/open/nodes"], 360, "left"),

@@ -32,42 +32,57 @@
     });
   }
 
-  /* ---------- 空间阶段切换（演示过滤，2026-12-05） ---------- */
+  /* ---------- 阶段/模块渐进披露（2026-12-05 晚定稿：默认只展开当前阶段/模块） ---------- */
+  function linksOf(group) { return $(".nav-links", group); }
+  /* 1) 标题点击＝手风琴展开/收起（阶段组与平台模块组通用） */
+  $$(".side-nav .nav-title").forEach(function (title) {
+    title.addEventListener("click", function () {
+      var group = title.closest(".nav-group");
+      var links = linksOf(group);
+      if (!links) { return; }
+      links.hidden = !links.hidden;
+      /* 空间阶段组：标题联动同步切换器（展开的阶段＝选中阶段） */
+      var sw = $("#phase-sw");
+      if (sw && group.hasAttribute("data-phase")) {
+        var gp = group.getAttribute("data-phase");
+        if (gp !== "always" && !links.hidden) { sw.value = gp; firePhase(sw); }
+      }
+    });
+  });
+  /* 2) 阶段切换器：只展开选中阶段（其余折叠），当前页所在组强制可见 */
+  function firePhase(sw) {
+    var ph = sw.value;
+    var nav = sw.closest(".side-space");
+    $$(".nav-group[data-phase] .nav-links", nav).forEach(function (links) {
+      var gp = links.closest(".nav-group").getAttribute("data-phase");
+      links.hidden = !(ph === "all" || gp === ph || gp === "always");
+    });
+    var act = $(".nav-link.active", nav);
+    if (act) {
+      var grp = act.closest(".nav-group");
+      var glinks = linksOf(grp);
+      if (glinks && grp.hasAttribute("data-phase") && glinks.hidden) {
+        glinks.hidden = false;
+        grp.classList.add("nav-offphase");
+      }
+    }
+    var note = $("#phase-note");
+    if (!note) {
+      note = document.createElement("div");
+      note.id = "phase-note";
+      note.className = "banner";
+      var head = $(".page-head");
+      if (head) { head.parentNode.insertBefore(note, head.nextSibling); }
+    }
+    var label = sw.options[sw.selectedIndex].text;
+    note.textContent = ph === "all"
+      ? "阶段视图：全部阶段（全量能力展开；默认）。"
+      : "阶段视图：" + label + "——已聚焦该阶段关注面；其他阶段点左侧标题即可展开，或切回「全部阶段」；无权限面板不渲染。";
+  }
   var phaseSw = $("#phase-sw");
   if (phaseSw) {
-    phaseSw.addEventListener("change", function () {
-      var ph = phaseSw.value;
-      var nav = phaseSw.closest(".side-space");
-      $(".nav-group[data-phase]", nav).forEach(function (g) {
-        var gp = g.getAttribute("data-phase");
-        g.hidden = !(ph === "all" || gp === ph || gp === "always");
-        g.classList.remove("nav-offphase");
-      });
-      /* 当前页所在组强制可见（防迷路）：他阶段页面加 nav-offphase 注记 */
-      var act = $(".nav-link.active", nav);
-      if (act) {
-        var grp = act.closest(".nav-group");
-        if (grp && grp.hasAttribute("data-phase") && grp.hidden) {
-          grp.hidden = false;
-          grp.classList.add("nav-offphase");
-        }
-      }
-      /* 演示注记（同 role-note 模式） */
-      var note = $("#phase-note");
-      if (!note) {
-        note = document.createElement("div");
-        note.id = "phase-note";
-        note.className = "banner";
-        var head = $(".page-head");
-        if (head) { head.parentNode.insertBefore(note, head.nextSibling); }
-      }
-      var label = phaseSw.options[phaseSw.selectedIndex].text;
-      note.textContent = ph === "all"
-        ? "阶段视图：全部阶段（全量能力可见；默认）。"
-        : "阶段视图：" + label + "——聚焦该阶段关注面；其他阶段内容切回「全部阶段」或全局检索（Ctrl+K）可达；无权限面板不渲染。";
-    });
+    phaseSw.addEventListener("change", function () { firePhase(this); });
   }
-
   /* ---------- 侧边栏收叠 ---------- */
   var toggle = $("#side-toggle");
   if (toggle) {

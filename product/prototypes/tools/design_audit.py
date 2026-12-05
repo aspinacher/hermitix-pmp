@@ -4,8 +4,9 @@
 覆盖现有四步门禁（build/validate/verify_output/anchor_check/zero_drift）未强制、
 但书面契约明确的不变量——全部判据由 manifest 单一真源推导，不硬编码页数：
 
-  1) 导航完整性：非空间壳页侧边导航须覆盖全部物理页（防空孤儿页，审计批修复的
-     m04-01..03／m05-01..04 类回归——settings 路由页被域组过滤后无组收录）；
+  1) 导航完整性（2026-12-05 晚双壳架构起改为分壳判据）：平台壳页（space=False）侧边导航
+     须覆盖全部非 space 物理页；空间壳页（space=True）阶段导航须覆盖全部 space 物理页；
+     跨壳可达由每页 brand→index.html（门户全量清单 127 行）保证，另立 brand 链接存在性判据；
   2) 相关页区块唯一：模板 page-links 与自定义 body 不重复渲染（审计批修复 6 页）；
   3) 主操作纪律：主操作区（page-head 动作条＋db-normal 视图，去 drawer/modal 与
      其它演示态）Primary 按钮 ≤1（design-style §3「一页一个」；form 页归表单提交）；
@@ -32,6 +33,8 @@ from manifest import PAGES as MANIFEST_PAGES  # noqa: E402
 
 PHYS = [p for p in MANIFEST_PAGES if not p["share"]]
 PHYS_SET = set(p["file"] for p in PHYS)
+SPACE_SET = set(p["file"] for p in PHYS if p["space"])
+PLATFORM_SET = PHYS_SET - SPACE_SET
 NO_SHELL = {"m01-01-login", "m01-02-sso-callback"}
 VOID_TAGS = {"meta", "link", "input", "br", "img", "hr", "source", "col"}
 OVERLAY_CLASSES = ("drawer", "modal")
@@ -119,14 +122,18 @@ def audit_page(p, errs):
         errs.append("%s: 相关页区块重复 %d 处" % (f, html.count('class="page-links"')))
     if 'class="tag tag-dom"' not in html:
         errs.append("%s: 页头缺所属域注记（tag-dom）" % f)
-    if p["space"]:
-        return
-    nav_m = re.search(r'<nav class="side-nav">(.*?)</nav>', html, re.S)
+    # 品牌链接→门户全量清单（跨壳可达的兜底路径）
+    if not re.search(r'href="(\.\./)?index\.html"', html):
+        errs.append("%s: 缺品牌链接（无法回到门户全量清单）" % f)
+    nav_pat = (r'<nav class="side-nav side-space">(.*?)</nav>' if p["space"]
+               else r'<nav class="side-nav">(.*?)</nav>')
+    nav_m = re.search(nav_pat, html, re.S)
     if not nav_m:
         errs.append("%s: 缺侧边导航" % f)
         return
     nav_set = set(h[:-5] for h in re.findall(r'href="([^"]+)"', nav_m.group(1)) if h.endswith(".html"))
-    missing = PHYS_SET - nav_set
+    expect_set = SPACE_SET if p["space"] else PLATFORM_SET
+    missing = expect_set - nav_set
     if missing:
         errs.append("%s: 侧边导航缺 %d 页：%s" % (f, len(missing), sorted(missing)[:6]))
     np = primary_count(html)
@@ -143,8 +150,9 @@ def main():
         for e in errs[:40]:
             print("  - " + e)
         sys.exit(1)
-    print("设计契约校验 PASS：%d 物理页导航全覆盖（无孤儿）；相关页区块唯一；"
-          "主操作区 Primary≤1；HTML 配平；title／data-page／域注记与 manifest 一致。" % len(PHYS))
+    print("设计契约校验 PASS：%d 物理页分壳导航全覆盖（平台壳 %d 页／空间壳 %d 页，无孤儿）；"
+          "品牌链接回门户；相关页区块唯一；主操作区 Primary≤1；HTML 配平；"
+          "title／data-page／域注记与 manifest 一致。" % (len(PHYS), len(PLATFORM_SET), len(SPACE_SET)))
 
 
 if __name__ == "__main__":

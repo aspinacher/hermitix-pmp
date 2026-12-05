@@ -15,6 +15,8 @@ EXTRA = {
 
     # ================= M09 测试计划（2） =================
     "m09-01-plans": dict(
+        links=[["计划执行跟踪", "m09-02-plans-executions"], ["用例库", "m10-01-cases"]],
+    
         purpose="测试计划制订页：计划 CRUD＋范围挂载（用例/迭代）＋状态机（草稿→激活→归档），承载 plan 读写面。",
         fields=[
             ("计划名称", "planName", "t_plan", "required"),
@@ -31,6 +33,8 @@ EXTRA = {
         n=8,
     ),
     "m09-02-plans-executions": dict(
+        links=[["测试计划", "m09-01-plans"], ["执行记录", "m13-05-executions"]],
+    
         purpose="计划执行跟踪页：执行记录＋排期/实际偏差视图＋hook 触发日志，执行完成事件供报告中心与看板消费。",
         cols=[
             ("执行编号", "execNo", "id_pln", 100, "center"),
@@ -60,6 +64,8 @@ EXTRA = {
         banner="被引用用例禁删；历史版本可回溯、执行记录反查版本（FR-M10）；打开/403/链带 case id",
     ),
     "m10-02-case-steps": dict(
+        links=[["用例库", "m10-01-cases"], ["规格总览", "m10-09-specs-overview"]],
+    
         purpose="用例步骤嵌入用例详情：步骤序＋预期＋前置，重复 seq 前端拦截；编辑器为跨模块公共件。",
         tabs=["步骤列表", "前置条件", "预期结果"],
         cols=[
@@ -76,6 +82,8 @@ EXTRA = {
         n=10,
     ),
     "m10-03-case-review": dict(
+        links=[["用例库", "m10-01-cases"], ["用例版本", "m10-04-case-versions"]],
+    
         purpose="用例评审 tab：DRAFT→IN_REVIEW→PASS/REJECT 全流转，评审结论驱动用例状态（新增升格页）。",
         tabs=["评审记录", "评审结论"],
         cols=[
@@ -93,6 +101,8 @@ EXTRA = {
         n=8,
     ),
     "m10-04-case-versions": dict(
+        links=[["用例库", "m10-01-cases"], ["用例评审", "m10-03-case-review"]],
+    
         purpose="用例版本 tab：版本 diff＋恢复留痕，diff 视图公共件同源渲染（同 M12 文档版本）。",
         tabs=["版本列表", "差异对比", "恢复留痕"],
         cols=[
@@ -126,6 +136,8 @@ EXTRA = {
         n=8,
     ),
     "m10-06-spec-automation": dict(
+        links=[["规格总览", "m10-09-specs-overview"], ["执行记录", "m13-05-executions"]],
+    
         purpose="自动化规格 tab：框架/仓库路径/入口表单＋脚本上传（file_key），execution_kind 机器规格后端裁定；触发方式（手动/定时/事件）与 flaky 识别隔离、重试策略留痕（FR-M21）。",
         tabs=["自动化配置", "脚本附件"],
         cols=[
@@ -144,6 +156,8 @@ EXTRA = {
         n=8,
     ),
     "m10-07-spec-frontend": dict(
+        links=[["规格总览", "m10-09-specs-overview"], ["精准测试", "m10-11-precision"]],
+    
         purpose="前端规格 tab：浏览器/页面路径/视口三要素表单，合并自 spec-frontend 插件页。",
         tabs=["前端配置", "视口预览"],
         cols=[
@@ -159,6 +173,8 @@ EXTRA = {
         n=8,
     ),
     "m10-08-spec-security": dict(
+        links=[["规格总览", "m10-09-specs-overview"], ["缺陷台账", "m11-01-defects"]],
+    
         purpose="安全规格 tab：风险等级/检查项/依据标准，合并自 spec-security 插件页；执行证据附件管理与结果可追溯（FR-M23）。",
         tabs=["安全检查项", "依据标准"],
         cols=[
@@ -175,6 +191,9 @@ EXTRA = {
         n=8,
     ),
     "m10-09-specs-overview": dict(
+        stats=[["规格总数", "num_cnt"], ["自动化", "num_cnt"], ["前端", "num_cnt"]],
+        links=[["用例库", "m10-01-cases"], ["批量进出", "m10-10-cases-batch"]],
+    
         purpose="规格总览：自动化/前端/安全三类规格跨用例汇总视图，按 kind 筛选，聚合 G2/G3/G4。",
         cols=[
             ("规格编号", "specNo", ("id", "SPC", 9911), 100, "center"),
@@ -190,6 +209,8 @@ EXTRA = {
         n=10,
     ),
     "m10-10-cases-batch": dict(
+        links=[["用例库", "m10-01-cases"], ["规格总览", "m10-09-specs-overview"]],
+    
         purpose="用例批量进出向导：模板下载＋导入导出＋失败行报告，用例页公共入口（G1 衍生）。",
         fields=[
             ("选择模板", "template", "t_tpl", "required"),
@@ -247,6 +268,8 @@ EXTRA = {
         n=12,
     ),
     "m11-02-defect-flow": dict(
+        links=[["缺陷台账", "m11-01-defects"], ["一键转缺陷", "m11-03-defect-convert"]],
+    
         purpose="缺陷流转：详情内流转条，流转＋驳回必填意见＋附件，非法跃迁 409（M10_STATE_ILLEGAL）拦截。",
         tabs=["流转记录", "驳回意见", "附件证据"],
         cols=[
@@ -268,6 +291,8 @@ EXTRA = {
         banner="转单抽屉为跨模块公共件（M11 登记，M15 值班事件页同款挂载）；转换保留来源线索（FR-M11）",
     ),
     "m11-04-defect-links": dict(
+        links=[["缺陷台账", "m11-01-defects"], ["追溯矩阵", "m19-01-trace"]],
+    
         purpose="缺陷关联：详情关联面板，挂需求/用例/发布单，双向互见；跨模块目标禁 DB FK、应用层校验＋孤儿扫描。",
         tabs=["已挂需求", "已挂用例", "已挂发布单"],
         cols=[
@@ -284,6 +309,8 @@ EXTRA = {
         n=8,
     ),
     "m11-05-defect-stats": dict(
+        links=[["缺陷台账", "m11-01-defects"], ["类型配置", "m11-06-defect-categories"]],
+    
         purpose="缺陷统计：按状态/类型/严重度图表（复用报告域图表件，M12/M14 同源）。",
         cols=[
             ("缺陷类型", "category", "t_cat", 110, "center"),
@@ -300,6 +327,8 @@ EXTRA = {
         n=8,
     ),
     "m11-06-defect-categories": dict(
+        links=[["缺陷统计", "m11-05-defect-stats"], ["缺陷台账", "m11-01-defects"]],
+    
         purpose="缺陷类型配置：类型 CRUD（defect_category），名称唯一（uk_名称），台账筛选值来源。",
         fields=[
             ("类型名称", "name", "t_cat", "required"),
@@ -313,6 +342,8 @@ EXTRA = {
         n=6,
     ),
     "m11-07-defect-legacy": dict(
+        stats=[["遗留缺陷", "num_cnt"], ["严重", "severity"], ["待验证", "num_cnt"]],
+    
         purpose="遗留清单：某发布版本未关闭缺陷聚合，发布单挂入视图（M1 衍生），随发布单归档。",
         cols=[
             ("发布版本", "releaseNo", "id_rel", 110, "center"),
@@ -332,6 +363,8 @@ EXTRA = {
 
     # ================= M16 挡板联调（4） =================
     "m16-01-mock-instances": dict(
+        stats=[["实例总数", "num_cnt"], ["运行中", "num_cnt"], ["离线", "num_cnt"]],
+    
         purpose="挡板实例：实例 CRUD＋status/dispatched，重复启动 409（M14_INSTANCE_ALREADY_RUNNING）拦截。",
         cols=[
             ("实例编号", "instanceNo", "id_mok", 110, "center"),
@@ -350,6 +383,8 @@ EXTRA = {
         n=10,
     ),
     "m16-02-mock-rules": dict(
+        links=[["挡板实例", "m16-01-mock-instances"], ["交易组", "m16-03-mock-package"]],
+    
         purpose="挡板规则：实例详情 rules tab，规则 CRUD（{instanceId}/rules 4），匹配条件＋响应体。",
         tabs=["规则列表", "匹配条件", "响应体"],
         cols=[
@@ -366,6 +401,8 @@ EXTRA = {
         n=8,
     ),
     "m16-03-mock-package": dict(
+        links=[["挡板实例", "m16-01-mock-instances"], ["挡板规则", "m16-02-mock-rules"]],
+    
         purpose="交易组：实例详情 package tab，package GET＋conf GET/PUT，fail-hold：保存失败保留原配置。",
         tabs=["交易组配置", "配置操作记录"],
         cols=[
@@ -383,6 +420,7 @@ EXTRA = {
     ),
     "m16-04-mock-runtimes": dict(
         purpose="挡板运行态：mock-runtimes 只读监控，2s 轮询，实例/健康/最近活动快照。",
+        links=[("挡板实例", "m16-01-mock-instances"), ("挡板规则", "m16-02-mock-rules")],
         cols=[
             ("实例编号", "instanceNo", "id_mok", 110, "center"),
             ("实例名称", "name", "t_res", None, "left"),

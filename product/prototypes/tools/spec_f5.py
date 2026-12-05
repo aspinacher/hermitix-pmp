@@ -49,6 +49,8 @@ EXTRA = {
         links=[("执行机节点", "m14-01-exec-nodes")],
     ),
     "m14-03-exec-agents": dict(
+        stats=[["在线通道", "num_cnt"], ["任务队列", "num_cnt"], ["失联", "num_cnt"]],
+    
         purpose="机器指令通道只读监控：指令下发与回执 claim/result 双列对账，缺失回执高亮待追",
         cols=[
             ("指令ID", "cmdId", "id_tsk", 120),
@@ -116,6 +118,8 @@ EXTRA = {
 
     # ================= M17 运维值班（12 页，/ops 顶层） =================
     "m17-01-resources": dict(
+        stats=[["资源总数", "num_cnt"], ["在线", "num_cnt"], ["维护中", "num_cnt"]],
+    
         purpose="K8s 类集群资源受控管理：只读 CRUD 面，破坏性动作走二次确认",
         cols=[
             ("资源ID", "resId", "id_res", 110),
