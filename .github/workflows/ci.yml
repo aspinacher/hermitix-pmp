@@ -11,6 +11,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  PYTHONUTF8: '1'
   HERMITIX_TMP_DIR: ${{ github.workspace }}/.tmp
   MAVEN_USER_HOME: ${{ github.workspace }}/.tmp/maven
   MAVEN_OPTS: -Djava.io.tmpdir=${{ github.workspace }}/.tmp/java
@@ -35,6 +36,10 @@ jobs:
         run: python tools/doclint/handoff_index.py --check
       - name: D-gate 文档结构校验
         run: python tools/doclint/dgate.py
+      - name: 行业规范分节核对（GB/T 8567/9385/DDD）
+        run: python tools/doclint/standards_audit.py
+      - name: 需求条文质量机检（GB/T 9385 无歧义/可验证）
+        run: python tools/doclint/requirement_quality.py
 
   prototype:
     name: 原型生成与验收
@@ -57,6 +62,10 @@ jobs:
         run: python tools/anchor_check.py
       - name: 设计契约机检（导航全覆盖/相关页唯一/主操作纪律/HTML 配平）
         run: python tools/design_audit.py
+      - name: 页面完备度底线（四模板必检项逐页）
+        run: python tools/page_quality.py
+      - name: 原型语义机检（A-A-A 四态/403 不泄露/空态引导/mock 标注）
+        run: python tools/semantic_audit.py
       - name: 零漂移指纹复核
         run: python tools/zero_drift.py
 
