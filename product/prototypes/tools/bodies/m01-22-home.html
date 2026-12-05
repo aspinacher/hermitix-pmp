@@ -18,29 +18,30 @@
 
 <table class="tbl" style="margin-top:12px">
   <thead>
-    <tr><th>演示角色<em>role</em></th><th>频率<em>freq</em></th><th>主链入口（P0 前置，定制最短路径）<em>entry</em></th><th>定制依据<em>basis</em></th></tr>
+    <tr><th>演示角色<em>role</em></th><th>频率<em>freq</em></th><th>主链入口（P0 前置，定制最短路径）<em>entry</em></th><th>定制依据<em>basis</em></th><th>默认阶段建议<em>phase</em></th></tr>
   </thead>
   <tbody>
     <tr><td>平台管理员</td><td><span class="badge badge-info">每日</span></td>
       <td><a class="lk" href="m01-20-portfolio.html">项目组合总览</a><a class="lk" href="m01-21-approvals.html">我的审批</a><a class="lk" href="m02-02-permissions.html">权限点目录</a><a class="lk" href="m01-11-system-info.html">系统信息</a></td>
-      <td>汇总只读、逐项目鉴权；无权限项目不进计数（FR-M27/M02）</td></tr>
+      <td>汇总只读、逐项目鉴权；无权限项目不进计数（FR-M27/M02）</td><td><span class="badge badge-info" title="persona 决定默认阶段，不锁定；用户可在空间导航切换器改">① 立项与启动</span></td></tr>
     <tr><td>项目经理</td><td><span class="badge badge-info">每日</span></td>
       <td><a class="lk" href="m06-01-charter.html">立项单</a><a class="lk" href="m01-20-portfolio.html">项目组合总览</a><a class="lk" href="m08-09-plan-phases.html">计划与阶段</a><a class="lk" href="m07-01-release-checks.html">发布检查单</a></td>
-      <td>管理轮门禁推进：任一未过停留当前态，禁止跳门禁（FR-M06/M07）</td></tr>
+      <td>管理轮门禁推进：任一未过停留当前态，禁止跳门禁（FR-M06/M07）</td><td><span class="badge badge-info" title="persona 决定默认阶段，不锁定；用户可在空间导航切换器改">④ 计划与协作</span></td></tr>
     <tr><td>测试工程师</td><td><span class="badge badge-danger">高频</span></td>
       <td><a class="lk" href="m10-01-cases.html">用例库</a><a class="lk" href="m11-01-defects.html">缺陷台账</a><a class="lk" href="m09-01-plans.html">测试计划</a><a class="lk" href="m10-11-precision.html">精准覆盖</a></td>
-      <td>效率与清晰：批量向导与行内一键转缺陷前置（persona §4.1）</td></tr>
+      <td>效率与清晰：批量向导与行内一键转缺陷前置（persona §4.1）</td><td><span class="badge badge-info" title="persona 决定默认阶段，不锁定；用户可在空间导航切换器改">⑤ 执行与测试</span></td></tr>
     <tr><td>开发工程师</td><td><span class="badge badge-info">每日</span></td>
       <td><a class="lk" href="m11-01-defects.html">缺陷台账</a><a class="lk" href="m06-04-requirements.html">需求池</a><a class="lk" href="m01-08-iterations.html">迭代管理</a><a class="lk" href="m11-03-defect-convert.html">一键转缺陷</a></td>
-      <td>双向关联：缺陷关闭留验证记录（FR-M11 关闭口径）</td></tr>
+      <td>双向关联：缺陷关闭留验证记录（FR-M11 关闭口径）</td><td><span class="badge badge-info" title="persona 决定默认阶段，不锁定；用户可在空间导航切换器改">⑤ 执行与测试</span></td></tr>
     <tr><td>运维值班</td><td><span class="badge badge-warning">应急</span></td>
       <td><a class="lk" href="m17-11-events.html">值班事件</a><a class="lk" href="m17-06-chaos.html">混沌场景</a><a class="lk" href="m14-01-exec-nodes.html">执行机节点</a><a class="lk" href="m17-12-retros.html">复盘</a></td>
-      <td>爆炸半径与中止回滚一键可达（persona §4.3 运维值班）</td></tr>
+      <td>爆炸半径与中止回滚一键可达（persona §4.3 运维值班）</td><td><span class="badge badge-info" title="persona 决定默认阶段，不锁定；用户可在空间导航切换器改">⑤ 执行与测试</span></td></tr>
     <tr><td>客户验收方</td><td><span class="badge badge-info">版本级</span></td>
       <td><a class="lk" href="m07-03-acceptance.html">验收单</a><a class="lk" href="m19-01-trace.html">追溯矩阵</a><a class="lk" href="m07-02-release-orders.html">发布单</a></td>
-      <td>签收后只读；矩阵导出与页面同源（FR-M07/M19）</td></tr>
+      <td>签收后只读；矩阵导出与页面同源（FR-M07/M19）</td><td><span class="badge badge-info" title="persona 决定默认阶段，不锁定；用户可在空间导航切换器改">⑥ 发布与验收</span></td></tr>
   </tbody>
 </table>
+<p class="dim" style="margin-top:8px">默认阶段建议＝persona 决定打开空间时的默认聚焦阶段（规格 phase-aware-navigation-spec.md §4.3）：不锁定，用户可在空间侧边栏「当前阶段（演示）」切换器随时改；角色切换器与阶段切换器正交。</p>
 <p class="dim" style="margin-top:8px">测试域专业纵深人群（测试开发／性能／前端／安全／横切变更响应）按 persona §4.3 分化，经门户平级模块（测试类型卡）与侧边栏模块组进入（2026-12-04 平级能力模块模型，manifest 域归属不动）：<a class="lk" href="m10-06-spec-automation.html">自动化规格</a>、<a class="lk" href="m10-07-spec-frontend.html">前端规格</a>、<a class="lk" href="m10-08-spec-security.html">安全规格</a>、<a class="lk" href="m13-01-scenarios.html">性能场景</a>、<a class="lk" href="m10-11-precision.html">精准覆盖映射</a>。</p>
 
 <div class="banner" style="margin-top:12px">计划口径汇总只读（FR-M09）：进度来自真实执行记录，无执行证据的「已完成」置灰、不进率值；首页不重算，明细见<a class="lk" href="m09-02-plans-executions.html">计划执行跟踪</a>与<a class="lk" href="m01-19-dashboard.html">仪表盘</a>汇总表。</div>
