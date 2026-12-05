@@ -22,7 +22,7 @@
 探针复用 dgate 既有解析逻辑（`is_prov`/`resolve_ref`/`exists_in_repo`，import 门禁本体而非复制）扫 handoffs/ 55 篇（README 索引在内）247 个 `.md` 引用：**7 个 broken，定性为 2 真实悬空＋5 误报形态**：
 
 - 真实悬空×2：指向 `product/design-docs/design-index.md` 的生成物引用漏 `product/` 前缀（写作 protos cwd 相对短路径）——两篇历史文档从 handoffs/ 视角断链；
-- 误报形态×5：`xxx/design-index.md`（方法论示例占位）、`docs/03_领域设计/…页面交互总览-v1.md`（废弃路径省略示意）、`handoffs/zz-tmp-probe.md`（反向测试反例文件名）、`git checkout -- docs/xxx.md` 与 `git checkout -- docs/需求文档-v1.md`（反例手法备忘中的命令文本）。
+- 误报形态×5：`xxx/design-index.md`（方法论示例占位）、`docs/03_领域设计/…页面交互总览-v1.md`（废弃路径省略示意）、`handoffs/zz-tmp-probe.md`（反向测试反例文件名）、`git checkout -- docs/xxx.md` 与 `git checkout -- docs/01_需求文档/需求文档-v1.md`（反例手法备忘中的命令文本）。
 
 这正是 NFR 批人工审计（43 路径核验零悬空）的盲区——人审只核「完整路径可解析」，对示意/命令文本形态无判定框架。
 

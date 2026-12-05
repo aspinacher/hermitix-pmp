@@ -2,12 +2,12 @@
 
 ## 1. 任务目标
 
-用 manifest `pri` 页级优先级（单一真源）× 实施计划 43 个最小交付任务做一致性对账，回答三个问题：① 每个任务承载哪些页、页级 P 分布如何；② 35 个 P0 页是否都有任务承载（主链无孤儿）；③ 需求有、页面有但任务无的缺口在哪。对账结论沉淀为 `docs/实施计划-v1.md` §3.6。
+用 manifest `pri` 页级优先级（单一真源）× 实施计划 43 个最小交付任务做一致性对账，回答三个问题：① 每个任务承载哪些页、页级 P 分布如何；② 35 个 P0 页是否都有任务承载（主链无孤儿）；③ 需求有、页面有但任务无的缺口在哪。对账结论沉淀为 `docs/02_方案文档/实施计划-v1.md` §3.6。
 
 ## 2. 完成范围
 
 - 对账口径与规则固化：FP 码直连＋人工裁定（壳件／聚合／衍生／条件包／数据层共载体逐页归位，ADJUDICATE 15 页＋QA-02 共载体 5 页）。
-- `docs/实施计划-v1.md` 新增 §3.6（含 3.6.1 任务×页级 P 分布矩阵 43 行、3.6.2 P0 页逐页归属 35 行、3.6.3 人工裁注六条、3.6.4 发现与处置 F1/F2/F3）。
+- `docs/02_方案文档/实施计划-v1.md` 新增 §3.6（含 3.6.1 任务×页级 P 分布矩阵 43 行、3.6.2 P0 页逐页归属 35 行、3.6.3 人工裁注六条、3.6.4 发现与处置 F1/F2/F3）。
 - 版本头 v1.5→v1.7（顺带修正头部与变更记录的既有错位），变更记录追加 v1.7 行。
 - 一次性对账脚本 `.tmp/xref_pri_tasks.py`（gitignored，不入库；规则已全部沉淀进 §3.6，复探时按同口径重写即可）。
 
@@ -41,7 +41,7 @@
 
 ## 7. 后续接手所需上下文
 
-- 权威文件：`docs/实施计划-v1.md` §3.6（本批唯一改动）、`product/prototypes/tools/manifest.py` `pri` 字段（页级 P 单一真源）、`product/design-docs/test-domain-layering-persona.md` §2（域级分层权威，追溯冲突以 layering 为准）。
+- 权威文件：`docs/02_方案文档/实施计划-v1.md` §3.6（本批唯一改动）、`product/prototypes/tools/manifest.py` `pri` 字段（页级 P 单一真源）、`product/design-docs/test-domain-layering-persona.md` §2（域级分层权威，追溯冲突以 layering 为准）。
 - 对账数据来源：manifest PAGES 非 share 条目 122 物理页 × TASKS 43 清单；FP 码抽取须剥 `FR-` 前缀；QA-02 为数据层共载体（m09-02/m13-05/m14-04/m16-04/m18-02）。
 - 提交链路：本批提交于 `8681359` 之后（P0–P3 甲案执行），提交前 `git status` 须排除 `tools/requirements/` 与两件 `requirements-traceability*.json`（旧基线未提交产物，永不提交）。
 - 证据目录：`.evidence/run-20261202T180818Z`（全量 PASS，summary.md/summary.json）。

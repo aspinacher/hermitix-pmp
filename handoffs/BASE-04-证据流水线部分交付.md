@@ -24,13 +24,13 @@
   4. `backend`——`./mvnw clean verify --no-transfer-progress`（JDK 25 经 dev-env.sh 解析）。
 - 证据落盘 `.evidence/run-<UTC戳>/`：每 gate 完整日志＋退出码、`summary.md`（含判定/起止时间/提交 SHA/逐 gate 结果表/边界声明）、`summary.json`（机读）；`.evidence/` 已加入 `.gitignore`。
 - 阻断语义：任一 gate 失败立即停止后续 gate，退出码 1，FAIL 证据照样落盘（不静默、不续跑）。
-- 文档同步：`README.md` 验证节补流水线入口与边界；`docs/实施计划-v1.md` BASE-04 状态行改「进行中（部分交付）」＋2026-12-02 复核记录（三件任务表计数未动）。
+- 文档同步：`README.md` 验证节补流水线入口与边界；`docs/02_方案文档/实施计划-v1.md` BASE-04 状态行改「进行中（部分交付）」＋2026-12-02 复核记录（三件任务表计数未动）。
 
 ## 3. 关键改动与决策
 
 1. **命令与 CI 四 job 逐条对齐**：不发明第二套口径——CI job 是权威门禁定义，本地流水线是其可复探副本；CI 平台裁定（Q-12）后同一 commands 可直接搬入流水线定义。
 2. **零漂移指纹并入 prototype gate**：把此前临时执行的「两次重建指纹比对」固化为门禁步骤（本机 `find -exec`/`xargs` 报 environment too large，一律 Python hashlib）。
-3. **反例阻断实测**（验收核心）：临时删除 `docs/需求文档-v1.md` 的 FR-M29 行→docs 门禁 FAIL→流水线退出码 1 且 `.evidence/run-20261201T182039Z/` FAIL 证据落盘→`git checkout` 恢复后复跑全 PASS。反例与正例证据目录均留存于本机 `.evidence/`（ gitignore，不占库）。
+3. **反例阻断实测**（验收核心）：临时删除 `docs/01_需求文档/需求文档-v1.md` 的 FR-M29 行→docs 门禁 FAIL→流水线退出码 1 且 `.evidence/run-20261201T182039Z/` FAIL 证据落盘→`git checkout` 恢复后复跑全 PASS。反例与正例证据目录均留存于本机 `.evidence/`（ gitignore，不占库）。
 4. **工具链经 dev-env.sh 单一入口**：JDK 25/Maven/临时目录解析复用既有隔离环境，缺失即失败，不回落系统默认——与临时目录硬约束一致。
 5. **不新增公共契约/抽象**：纯 bash 编排＋Python 标准库，无新依赖、无配置文件、无新工具模块。
 

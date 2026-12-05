@@ -7,7 +7,7 @@
 
 事实来源（照录，不发明产品事实）：
   - 页面清单唯一真源＝tools/manifest.py；页面/路由/动作/要点/A-A-A 权威口径＝
-    docs/需求文档-v1.md（FR-M01～M29）＋docs/解决方案-v1.md（域册原文存档 backup/docs-legacy-20261130/，仅作来源提炼）；
+    docs/01_需求文档/需求文档-v1.md（FR-M01～M29）＋docs/02_方案文档/解决方案-v1.md（域册原文存档 backup/docs-legacy-20261130/，仅作来源提炼）；
   - 表列推导：域册 §二 对象关键属性＋§三 表清单（原型补齐，中文列名专业化）；
   - 演示数据池：tools/pools.py（POOLS 池名或 ("id",前缀,起始)/("dt",d0,d1)/("num",lo,hi,unit) 形态，不发明新池）。
 """

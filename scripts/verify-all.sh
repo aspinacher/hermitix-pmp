@@ -40,7 +40,8 @@ gate_docs() {
   python tools/doclint/handoff_numbering.py &&
   python tools/doclint/handoff_index.py --check &&
   python tools/doclint/dgate.py &&
-  python tools/doclint/standards_audit.py
+  python tools/doclint/standards_audit.py &&
+  python tools/doclint/requirement_quality.py
 }
 
 gate_prototype() {

@@ -7,9 +7,9 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 DOCS = REPO / "docs"
 EXPECTED = {
-    "需求文档-v1.md": ["## 1. 项目背景与目标", "## 5. 功能需求", "## 7. 非功能需求", "## 9. 验收标准", "## 10. 待确认问题"],
-    "解决方案-v1.md": ["## 1. 需求拆解与方案响应", "## 3. 总体设计", "## 4. 关键流程与边界", "## 5. 关键技术决策与取舍"],
-    "实施计划-v1.md": ["## 2. 阶段与里程碑", "## 3. 最小可交付任务拆解", "## 4. 时间安排与责任分工", "## 7. 风险应对"],
+    "01_需求文档/需求文档-v1.md": ["## 1. 项目背景与目标", "## 5. 功能需求", "## 7. 非功能需求", "## 9. 验收标准", "## 10. 待确认问题"],
+    "02_方案文档/解决方案-v1.md": ["## 1. 需求拆解与方案响应", "## 3. 总体设计", "## 4. 关键流程与边界", "## 5. 关键技术决策与取舍"],
+    "02_方案文档/实施计划-v1.md": ["## 2. 阶段与里程碑", "## 3. 最小可交付任务拆解", "## 4. 时间安排与责任分工", "## 7. 风险应对"],
 }
 
 
@@ -19,7 +19,7 @@ def count(text, pattern):
 
 def main():
     errors = []
-    actual = {path.name for path in DOCS.glob("*.md")}
+    actual = {path.relative_to(DOCS).as_posix() for path in DOCS.glob("**/*.md")}
     if actual != set(EXPECTED):
         errors.append(f"docs files mismatch: {sorted(actual)}")
     texts = {}
@@ -42,7 +42,7 @@ def main():
             if not (path.parent / target).resolve().is_file():
                 errors.append(f"{name}: broken link {target}")
 
-    req = texts.get("需求文档-v1.md", "")
+    req = texts.get("01_需求文档/需求文档-v1.md", "")
     counts = {
         "FR": count(req, r"^\| (FR-M\d{2}) \|"),
         "IR": count(req, r"^\| (IR-\d{2}) "),
@@ -77,7 +77,7 @@ def main():
             if kind == "Q" and cells[1].startswith("**") and not Q_CLOSED.match(cells[1]):
                 errors.append(f"需求文档 Q 行闭合态写法漂移（词表外）: {line[:48]}")
 
-    plan = texts.get("实施计划-v1.md", "")
+    plan = texts.get("02_方案文档/实施计划-v1.md", "")
     task_pattern = r"^\| ((?:BASE|AUTH|CORE|MGMT|QA|PERF|EXEC|MOCK|SEED|DATA|REL|KNOW|OPS|OPT)-\d{2}) \|.*\| P[012] \| [^|]+ \|$"
     tasks = re.findall(task_pattern, plan, re.M)
     if len(tasks) != 43 or len(set(tasks)) != 43:

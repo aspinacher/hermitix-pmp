@@ -6,9 +6,9 @@
 
 | 文档 | 用途 |
 |---|---|
-| `docs/需求文档-v1.md` | 项目目标、范围、角色、功能与非功能需求、验收标准、待确认问题 |
-| `docs/解决方案-v1.md` | 总体架构、核心模块、关键流程、主要约束、技术决策与方案取舍 |
-| `docs/实施计划-v1.md` | 阶段、最小交付任务、里程碑、相对排期、责任、依赖与风险应对 |
+| `docs/01_需求文档/需求文档-v1.md` | 项目目标、范围、角色、功能与非功能需求、验收标准、待确认问题 |
+| `docs/02_方案文档/解决方案-v1.md` | 总体架构、核心模块、关键流程、主要约束、技术决策与方案取舍 |
+| `docs/02_方案文档/实施计划-v1.md` | 阶段、最小交付任务、里程碑、相对排期、责任、依赖与风险应对 |
 
 三件文档均为评审稿；Q 表已全部关闭或取消（2026-12-03），剩余事项为按节点承接事实输入（Q-11 数值 W16 前给定、Q-12 环境 T0 定清单、Q-15 资源评审后转日历），实施准入以各任务 DoR 与任务表依赖为准，不得把旧文档中的历史状态当作新系统事实。外部输入催办载体见 `handoffs/外部输入催办清单-v1.md`（环境规格与验收口径引用 `handoffs/BASE-02-外部依赖申请清单.md`，不复制）。
 
@@ -66,6 +66,7 @@ python tools/doclint/handoff_numbering.py
 python tools/doclint/handoff_index.py --check
 python tools/doclint/dgate.py
 python tools/doclint/standards_audit.py
+python tools/doclint/requirement_quality.py
 python product/prototypes/tools/build.py
 python product/prototypes/tools/validate.py
 python product/prototypes/tools/verify_output.py

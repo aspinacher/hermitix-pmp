@@ -11,7 +11,7 @@
 
 - hermitix-orbit：pom.xml／两 Maven 模块的 Java 源码与测试／application.yml；
 - hermitix-web：package.json 依赖版本；
-- 对照源：`docs/需求文档-v1.md` NFR-01、`docs/解决方案-v1.md` §3.3 与 D1、`docs/实施计划-v1.md` §BASE-03 行与任务表。
+- 对照源：`docs/01_需求文档/需求文档-v1.md` NFR-01、`docs/02_方案文档/解决方案-v1.md` §3.3 与 D1、`docs/02_方案文档/实施计划-v1.md` §BASE-03 行与任务表。
 
 ## 3. 关键改动与决策
 

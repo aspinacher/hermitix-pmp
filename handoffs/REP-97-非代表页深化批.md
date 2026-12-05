@@ -5,7 +5,7 @@
 
 ## 1. 任务目标
 
-承接 REP-24（首批 24 代表页），对 manifest 中 rep=False 的 97 个非代表页完成同等口径深化：每页 EXTRA 文本至少锚定其所属现行 FR（`docs/需求文档-v1.md` 验收口径）或其 FP 勾稽编号，消灭「双无锚点」页。方法：EXTRA 既有结构内补/改 banner（既有验收口径补 FR 标签；无 banner 页按同域 FR 验收标准列原文新增）。
+承接 REP-24（首批 24 代表页），对 manifest 中 rep=False 的 97 个非代表页完成同等口径深化：每页 EXTRA 文本至少锚定其所属现行 FR（`docs/01_需求文档/需求文档-v1.md` 验收口径）或其 FP 勾稽编号，消灭「双无锚点」页。方法：EXTRA 既有结构内补/改 banner（既有验收口径补 FR 标签；无 banner 页按同域 FR 验收标准列原文新增）。
 
 ## 2. 完成范围
 
@@ -53,6 +53,6 @@
 ## 7. 后续接手所需上下文
 
 - 单一真源与规格文件：`product/prototypes/tools/manifest.py`＋`spec_f1.py`～`spec_f6.py`；NO_SHELL＝{m01-01-login, m01-02-sso-callback}。
-- 锚点审计脚本口径：FP→FR 映射自 `docs/需求文档-v1.md` FR 表括注展开（含区间）；跨 FR 锚定以 FR 归属为准。
+- 锚点审计脚本口径：FP→FR 映射自 `docs/01_需求文档/需求文档-v1.md` FR 表括注展开（含区间）；跨 FR 锚定以 FR 归属为准。
 - 验收命令四条见 §4；临时目录硬约束＝显式 `HERMITIX_TMP_DIR=D:/workspace/hermitix-pmp/.tmp`。
 - 本批与 REP-24 合计：121/121 物理页全部有验收口径锚点，原型口径层工作可视为收口；下一阶段重心应转向 BASE-02 外部落实与 BASE-04 证据流水线。

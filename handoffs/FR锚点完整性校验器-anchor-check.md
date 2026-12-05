@@ -23,7 +23,7 @@
 
 | 决策点 | 结论 | 理由 |
 | --- | --- | --- |
-| 判据来源 | 登记表自 `docs/需求文档-v1.md` FR 表行（`^\|\s*FR-M(\d+)\s*\|`）解析；页数自 manifest 实算 | 反硬编码纪律：文档增删 FR、增删页均自动跟随，无期望值可漂 |
+| 判据来源 | 登记表自 `docs/01_需求文档/需求文档-v1.md` FR 表行（`^\|\s*FR-M(\d+)\s*\|`）解析；页数自 manifest 实算 | 反硬编码纪律：文档增删 FR、增删页均自动跟随，无期望值可漂 |
 | 锚点来源 | 每页＝EXTRA 全部嵌套字符串值＋manifest note/fp＋custom body 文本 | 覆盖 REP 两批实际落点（banner/purpose/fields/cols/actions/filters/links/stats/empty/body） |
 | 链式写法 | `FR-M21/FR-M22/FR-M23` 展开为三条；`FR-M09（G6★` 正常截取 | 锚点源实际存在两种写法；编号统一补零两位归一 |
 | 共页挂注行 | note/fp 引用纳入「登记」检查，**不**纳入覆盖/无锚点检查 | 共页非物理页，不承载页面；但其引用仍须是真实 FR |

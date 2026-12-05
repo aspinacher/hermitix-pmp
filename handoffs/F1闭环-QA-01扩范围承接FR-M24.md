@@ -6,7 +6,7 @@
 
 ## 2. 完成范围
 
-- `docs/实施计划-v1.md`：§3.4 QA-01 任务行扩范围；§3.6 对账输出、3.6.1 矩阵行、3.6.4 F1 条目同步；版本头 v1.7→v1.8；变更记录追加 v1.8 行。
+- `docs/02_方案文档/实施计划-v1.md`：§3.4 QA-01 任务行扩范围；§3.6 对账输出、3.6.1 矩阵行、3.6.4 F1 条目同步；版本头 v1.7→v1.8；变更记录追加 v1.8 行。
 - 对账脚本 `.tmp/xref_pri_tasks.py` ADJUDICATE 归位表同步 m10-11-precision→QA-01（gitignored 一次性工具，随附说明）。
 - 需求文档／解决方案不动（FR-M24 已在需求文档登记且含验收口径，甲案不涉 FR 层变更）。
 
@@ -37,7 +37,7 @@
 
 ## 7. 后续接手所需上下文
 
-- 权威文件：`docs/实施计划-v1.md`（§3.4 QA-01 行＋§3.6，本次唯一改动）、`product/prototypes/tools/manifest.py` `pri` 字段（页级 P 单一真源）。
+- 权威文件：`docs/02_方案文档/实施计划-v1.md`（§3.4 QA-01 行＋§3.6，本次唯一改动）、`product/prototypes/tools/manifest.py` `pri` 字段（页级 P 单一真源）。
 - F1 决策链：对账发现（v1.7 §3.6.4）→ 三案呈批（甲 40／丙 37／乙 30）→ 用户「继续」确认甲 → 本批闭环（v1.8）。
 - 证据目录：`.evidence/run-20261202T181544Z`（全量 PASS，summary.md/summary.json）。
 - 提交链路：本批提交于 `c91090f` 之后；提交前 `git status` 须排除 `tools/requirements/` 与两件 `requirements-traceability*.json`（旧基线未提交产物，永不提交）。

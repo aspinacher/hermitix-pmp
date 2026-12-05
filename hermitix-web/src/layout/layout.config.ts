@@ -2,7 +2,7 @@
  * layout.config.ts —— 工作台布局自定义（FR-M30 / CORE-07）几何配置单一真源。
  *
  * 反硬编码纪律说明：断点阈值与列数为「设计契约固定值」——其口径由
- * docs/解决方案-v1.md §3.5 响应式断点与 product/design-docs/page-layout-spec.md
+ * docs/02_方案文档/解决方案-v1.md §3.5 响应式断点与 product/design-docs/page-layout-spec.md
  * 锁定，属前端呈现层工程参数，不是业务字典、种子数据或用户数据；集中本模块
  * 单一维护，组件与测试一律从本模块推导，禁止分散复制数值。
  * 与反硬编码禁止项（接口地址/端口/URL/业务阈值/字典/列表/用户数据）无涉：
