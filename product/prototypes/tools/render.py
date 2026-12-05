@@ -16,12 +16,17 @@ BODIES = os.path.join(TOOLS, "bodies")
 NO_SHELL = {"m01-01-login", "m01-02-sso-callback"}
 SETTINGS_DOMS = {"M01 平台壳与认证", "M02 权限与策略", "M03 审计"}
 
-# ============ 呈现层平级能力模块模型（2026-12-03 用户连续修正后） ============
+# ============ 呈现层平级能力模块模型（2026-12-03 用户连续修正；2026-12-05 二次修正） ============
 # 门户首屏与侧边栏均为「平级能力模块」：七类测试类型（功能/自动化/前端/安全/精准/性能/混沌）
-# 与挡板联调、运维值班、监控、制品、执行机与调度等支撑能力平级；
+# 与挡板联调、监控拓扑、制品仓库、调研与问卷、造数与数据及平台能力（平台管理/权限与策略/
+# 审计日志/通知与投递/开放集成/检索与追溯）平级；
+# 2026-12-05 用户修正两条：① 运维值班自门户首屏移除（域与页不动，经侧边栏与全量清单访问）；
+# ② 执行调度（原执行机与调度）只是测试类型的功能点，不再作门户平级卡，同走侧边栏与全量清单。
 # 「测试工程／支撑与联调／数据与知识／执行与运维／集成与横切」族名与 F1–F6 族层一律废弃；
 # 交付生命周期（M06 需求与设计／M07 发布与验收／M08 计划与协作）与测试管理（M09 测试计划／
 # M11 缺陷）不占门户首屏，经侧边栏与全量清单访问。
+# 模块命名纪律（2026-12-05 用户令）：能力模块名优先四字或五字中文（功能测试/自动化测试/挡板联调/
+# 监控拓扑/制品仓库/执行调度/缺陷跟踪等），二三字旧名（监控/制品/审计/缺陷）随之改名。
 # manifest 域结构与页级归属不动——m10-06/07/08/11 仍属 M10 域、m13-06 仍属 M13、m14-02/06/07
 # 仍属 M14、m17-06/07 仍属 M17；本重组只发生在门户/侧边栏/空间导航呈现层，追溯矩阵与验收口径
 # 不变（test-domain-layering-persona §2 域级分层权威不动）。
@@ -50,6 +55,8 @@ SPACE_LEAD_MODULES = [
     ("发布与验收", ["M07 发布与验收"]), ("计划与协作", ["M08 计划与协作"]),
 ]
 SPACE_TAIL_MODULES = [("造数与数据", ["M12 数据与知识"])]
+# 侧边栏模块改名表（2026-12-05 用户令：能力模块名优先四字/五字中文）：域名后缀过短或过长的显式改名为四字
+DOM_MODULE_NAMES = {"M11 缺陷": "缺陷跟踪"}
 
 
 def _dom_pages(pages, dom):
@@ -65,11 +72,23 @@ def _spec_type_pages(pages, tname):
     return [p for p in pages if SPEC_TYPE_PAGES.get(p["file"]) == tname]
 
 
+def _off_portal_modules(pages):
+    """不占门户首屏的析出模块（2026-12-05 用户修正）：运维值班自门户移除；执行调度
+    （原执行机与调度）只是测试类型的功能点，降为侧边栏模块——域与物理页不动，经侧边栏
+    与全量清单访问。返回 [(模块名, [物理页], 锚定域)]。"""
+    m17 = _dom_phys(pages, "M17 运维值班")
+    m14 = _dom_phys(pages, "M14 制品与引擎")
+    return [
+        ("运维值班", [p for p in m17 if p["file"] not in CHAOS_TYPE_PAGES], "M17 运维值班"),
+        ("执行调度", [p for p in m14 if p["file"] not in ARTIFACT_PAGES], "M14 制品与引擎"),
+    ]
+
+
 def _module_defs(pages):
     """平级能力模块定义（门户首屏序＝侧边栏前缀序）。
 
     返回 [(模块名, [物理页], 锚定域, 是否测试类型)]。覆盖性断言：全部物理页＝模块收录
-    ＋不占首屏域收录，且无跨模块重复收录（防页漏收/重收）。
+    ＋不占首屏域收录＋不占首屏析出模块收录，且无跨模块重复收录（防页漏收/重收）。
     """
     m13 = _dom_phys(pages, "M13 性能场景")
     m17 = _dom_phys(pages, "M17 运维值班")
@@ -82,35 +101,38 @@ def _module_defs(pages):
         ("安全测试", _spec_type_pages(pages, "安全测试"), "M10 用例与规格", True),
         ("精准测试", _spec_type_pages(pages, "精准测试"), "M10 用例与规格", True),
         ("性能测试", [p for p in m13 if p["file"] not in MONITOR_PAGES], "M13 性能场景", True),
-        ("混沌工程", [p for p in _dom_phys(pages, "M17 运维值班")
-                     if p["file"] in CHAOS_TYPE_PAGES], "M17 运维值班", True),
+        ("混沌工程", [p for p in m17 if p["file"] in CHAOS_TYPE_PAGES], "M17 运维值班", True),
         ("挡板联调", _dom_phys(pages, "M16 挡板联调"), "M16 挡板联调", False),
-        ("运维值班", [p for p in m17 if p["file"] not in CHAOS_TYPE_PAGES], "M17 运维值班", False),
-        ("监控", [p for p in m13 if p["file"] in MONITOR_PAGES], "M13 性能场景", False),
-        ("制品", [p for p in m14 if p["file"] in ARTIFACT_PAGES], "M14 制品与引擎", False),
-        ("执行机与调度", [p for p in m14 if p["file"] not in ARTIFACT_PAGES], "M14 制品与引擎", False),
+        ("监控拓扑", [p for p in m13 if p["file"] in MONITOR_PAGES], "M13 性能场景", False),
+        ("制品仓库", [p for p in m14 if p["file"] in ARTIFACT_PAGES], "M14 制品与引擎", False),
         ("调研与问卷", _dom_phys(pages, "M18 调研与问卷"), "M18 调研与问卷", False),
         ("造数与数据", _dom_phys(pages, "M12 数据与知识"), "M12 数据与知识", False),
-        ("平台壳与认证", _dom_phys(pages, "M01 平台壳与认证"), "M01 平台壳与认证", False),
+        ("平台管理", _dom_phys(pages, "M01 平台壳与认证"), "M01 平台壳与认证", False),
         ("权限与策略", _dom_phys(pages, "M02 权限与策略"), "M02 权限与策略", False),
-        ("审计", _dom_phys(pages, "M03 审计"), "M03 审计", False),
+        ("审计日志", _dom_phys(pages, "M03 审计"), "M03 审计", False),
         ("通知与投递", _dom_phys(pages, "M04 通知与投递"), "M04 通知与投递", False),
         ("开放集成", _dom_phys(pages, "M05 开放集成"), "M05 开放集成", False),
         ("检索与追溯", _dom_phys(pages, "M19 检索与追溯"), "M19 检索与追溯", False),
     ]
     covered = sorted(p["file"] for _, ps, _, _ in mods for p in ps)
     off = sorted(p["file"] for p in pages if not p["share"] and p["dom"] in OFF_PORTAL_DOMS)
+    offm = sorted(p["file"] for _, ps, _ in _off_portal_modules(pages) for p in ps)
     expect = sorted(p["file"] for p in pages if not p["share"])
-    assert sorted(covered + off) == expect, "平级模块覆盖性校验失败：有页漏收或重收"
+    assert sorted(covered + off + offm) == expect, "平级模块覆盖性校验失败：有页漏收或重收"
     assert len(covered) == len(set(covered)), "平级模块重复收录校验失败"
+    assert len(offm) == len(set(offm)), "不占首屏析出模块重复收录校验失败"
+    assert not set(offm) & set(covered) and not set(offm) & set(off), "析出模块与在屏模块交叠"
     return [(n, ps, d, t) for n, ps, d, t in mods if ps]
 
 
 def _sidebar_module_defs(pages):
-    """侧边栏平级模块序＝门户模块序，交付/测试管理域模块（M06–M09/M11，域名即模块名）
+    """侧边栏平级模块序＝门户模块序，交付/测试管理域模块（M06–M09/M11，域名即模块名，
+    M11 显式改名「缺陷跟踪」与空间导航一致）与不占首屏析出模块（运维值班/执行调度）
     插在平台能力域模块之前（测试工作优先于平台配置的导航取向）。"""
     mods = _module_defs(pages)
-    extra = [(dom.split(" ", 1)[1], _dom_phys(pages, dom), dom, False) for dom in OFF_PORTAL_DOMS]
+    extra = [(DOM_MODULE_NAMES.get(dom, dom.split(" ", 1)[1]), _dom_phys(pages, dom), dom, False)
+             for dom in OFF_PORTAL_DOMS]
+    extra += [(n, ps, d, False) for n, ps, d in _off_portal_modules(pages)]
     extra = [m for m in extra if m[1]]
     idx = next((i for i, m in enumerate(mods) if m[2] in PLATFORM_DOMS), len(mods))
     return mods[:idx] + extra + mods[idx:]
@@ -549,9 +571,11 @@ def portal_html(pages, extras):
 
     结构：
       ① fam-layers：单一「能力模块」grid——七类测试类型卡（功能/自动化/前端/安全/精准/性能/混沌，
-        卡头标记「测试类型」）与挡板联调、运维值班、监控、制品、执行机与调度、调研与问卷、
-        造数与数据及平台能力（平台壳与认证/权限与策略/审计/通知与投递/开放集成/检索与追溯）
-        共 20 模块平级；交付生命周期（M06/M07/M08）与测试管理（M09/M11）不占首屏；
+        卡头标记「测试类型」）与挡板联调、监控拓扑、制品仓库、调研与问卷、造数与数据及平台能力
+        （平台管理/权限与策略/审计日志/通知与投递/开放集成/检索与追溯）共 18 模块平级；
+        运维值班与执行调度不占首屏（2026-12-05 用户修正：运维值班移除、执行调度降为测试类型的
+        功能点），经侧边栏与全量清单直达；交付生命周期（M06/M07/M08）与测试管理（M09/M11）
+        同样不占首屏；
       ② portal-full：<details> 折叠的原逐行全量表（127 行全量信息不丢失，默认收权）。
     模块/页数/代表页一律自 pages 实算（_module_defs 覆盖性断言），无硬编码计数。
     人员角色维度不进入门户：其归宿为产品首页 m01-22-home（persona §3 六人群矩阵＋
@@ -562,6 +586,7 @@ def portal_html(pages, extras):
     n_phys = n_rows - n_share
     n_rep = sum(1 for q in pages if q["rep"])
     n_off = sum(1 for q in pages if not q["share"] and q["dom"] in OFF_PORTAL_DOMS)
+    n_off += sum(len(ps) for _, ps, _ in _off_portal_modules(pages))
     # ① 分层入口：平级能力模块卡（F1–F6 族层与「测试工程/支撑与联调/数据与知识/执行与运维/
     #    集成与横切」族名废弃；manifest 域不动，仅门户/侧边栏/空间导航呈现层重组）
     mods = _module_defs(pages)
@@ -579,9 +604,10 @@ def portal_html(pages, extras):
             % (kind, esc(name), len(ps), links, dom.split()[0], len(ps)))
     fam_secs = ['<section class="fam" id="fam-modules"><h2>能力模块<em>%d 模块 · %d 物理页</em></h2>'
                 '<div class="fam-grid">%s</div>'
-                '<p class="dim">平级呈现：七类测试类型与挡板联调、运维值班、监控、制品、执行机与调度'
-                '等能力同级；交付生命周期与测试管理（M06～M09、M11，共 %d 页）不占首屏，'
-                '经左侧导航或底部全量清单直达；平台设置（/settings 路由页）经顶栏「平台管理」进入。'
+                '<p class="dim">平级呈现：七类测试类型与挡板联调、监控拓扑、制品仓库、调研与问卷、'
+                '造数与数据及平台能力同级；运维值班与执行调度不占首屏（执行调度是测试类型的功能点，'
+                '非独立能力卡）；连同交付生命周期与测试管理（M06～M09、M11）共 %d 页不占首屏，'
+                '均经左侧导航或底部全量清单直达；平台设置（/settings 路由页）经顶栏「平台管理」进入。'
                 '页面的域归属以 manifest 为单一真源，本首屏只重组呈现层。</p></section>'
                 % (len(mods), n_mod_pages, "".join(dom_cards), n_off)]
     # ③ 全量清单（降权折叠）：逐行表照搬，域分组行加锚点供 ② 的「全部 N 页」跳转
