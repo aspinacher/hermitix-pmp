@@ -1,0 +1,8 @@
+[mysqld]
+# 口径来源：需求 NFR-04（性能最小链 2×2 真机小压）与解法 §6（MySQL 8＋MyBatis XML）；
+# 具体数值以 T0 评审给定为准（Q-11：NFR 数值未给定前登记未验，不假绿）。
+max_connections = 200
+innodb_buffer_pool_size = 1G
+innodb_flush_log_at_trx_commit = 1
+binlog_format = ROW
+binlog_row_image = FULL
