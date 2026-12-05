@@ -101,5 +101,6 @@
 | 86 | [handoffs/文档分段审核批.md](handoffs/文档分段审核批.md) | 文档分段审核报告——对照 GB/T 8567-2006／GB/T 9385-2008／DDD | e6e154a | 2026-12-05 |
 | 87 | [handoffs/M7完整版-EXTRA文案去重批.md](handoffs/M7完整版-EXTRA文案去重批.md) | M7 完整版——EXTRA 文案与需求验收点重复清零批 | 8e50ac4 | 2026-12-05 |
 | 88 | [handoffs/跨文档语义重复清零与persona默认阶段落地批.md](handoffs/跨文档语义重复清零与persona默认阶段落地批.md) | 跨文档语义重复清零＋persona 默认阶段落地批 | 777ae3c | 2026-12-05 |
+| 89 | [handoffs/文档目录命名合规批.md](handoffs/文档目录命名合规批.md) | 文档目录命名合规批（AGENTS 横切硬规则 #10） | b4885a5 | 2026-12-05 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
