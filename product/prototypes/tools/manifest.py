@@ -183,8 +183,8 @@ PAGES = [
       note="三类规格跨用例汇总视图（按 kind 筛选）", pri="P1"),
     P("m10-10-cases-batch", "批量进出", "用例页导入导出向导", D10, 10, kind="form", space=True, fp="—（G1 衍生）",
       note="模板下载＋失败行报告", pri="P1"),
-    P("m10-11-precision", "精准测试覆盖映射", "/cases/precision", D10, 11, space=True, fp="FR-M24（横切新增）",
-      note="用例↔代码覆盖双向映射＋变更影响推荐最小集＋采纳结果；无映射数据 fail-closed 不虚构推荐", pri="P2"),
+    P("m10-11-precision", "精准测试覆盖映射", "/cases/precision", D10, 11, space=True, kind="custom", fp="FR-M24（横切新增）",
+      note="用例↔代码覆盖双向映射＋变更影响推荐最小集＋采纳结果；无映射数据 fail-closed 不虚构推荐；双 tab（覆盖映射/推荐最小集）自定义 body，交互契约见 product/design-docs/m10-11-precision-interaction-spec.md", pri="P2"),
 
     # ---- M11 缺陷（7） ----
     P("m11-01-defects", "缺陷台账", "/defects", D11, 1, rep=True, space=True, fp="L1",

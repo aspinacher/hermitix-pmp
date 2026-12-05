@@ -1,0 +1,58 @@
+<p class="page-sub">精准测试覆盖映射（FR-M24）：用例↔代码覆盖双向映射＋变更影响推荐最小集＋采纳留痕；无映射数据 fail-closed 不虚构推荐。本页表格/统计/理由均为示例数据（mock），真实规则见 m10-11-precision-interaction-spec.md §7。</p>
+<div class="detail-shell"><div class="tabs">
+<button class="tab active" data-tab="0">覆盖映射</button><button class="tab" data-tab="1">推荐最小集</button>
+</div>
+<div class="tab-pane" data-pane="0">
+<div class="stats"><div class="stat"><b>覆盖模块</b><span>18</span></div><div class="stat"><b>已映射用例</b><span>126</span></div><div class="stat"><b>关联变更</b><span>7</span></div><div class="stat"><b>未映射影响点</b><span>3</span></div></div>
+<div class="filters"><label class="fl"><span>关联变更</span><select><option>全部</option><option>CHG-2026-12-088</option><option>CHG-2026-12-086</option><option>CHG-2026-12-080</option></select></label><label class="fl"><span>采纳结果</span><select><option>全部</option><option>已采纳</option><option>已驳回</option><option>待处理</option></select></label><button class="btn btn-sm">查询</button><button class="btn btn-ghost btn-sm">重置</button></div>
+<table class="tbl"><thead><tr><th>用例编号</th><th>用例名称</th><th>覆盖模块</th><th>覆盖基线</th><th>关联变更</th><th>推荐用例数</th><th>映射/采纳状态</th></tr></thead><tbody>
+<tr><td>UC-10428</td><td>下单优惠券叠加校验</td><td>order-coupon</td><td>BL-2026-114</td><td>CHG-2026-12-088</td><td class="ta-c">6</td><td><span class="badge badge-info">已映射</span> <span class="badge badge-success">已采纳</span></td></tr>
+<tr><td>UC-10431</td><td>购物车价格精度回归</td><td>cart-price</td><td>BL-2026-090</td><td>CHG-2026-12-088</td><td class="ta-c">4</td><td><span class="badge badge-warning">基线过期</span> <button class="btn btn-sm">重新映射</button></td></tr>
+<tr><td>UC-10436</td><td>支付路由降级演练</td><td>pay-route</td><td>BL-2026-102</td><td>CHG-2026-12-086</td><td class="ta-c">9</td><td><span class="badge badge-info">已映射</span> <span class="badge badge-danger">未映射影响点</span></td></tr>
+<tr><td>UC-10440</td><td>库存扣减并发锁</td><td>stock-lock</td><td>BL-2026-118</td><td>CHG-2026-12-080</td><td class="ta-c">12</td><td><span class="badge badge-info">已映射</span> <span class="badge badge-warning">已驳回</span></td></tr>
+</tbody></table>
+<div class="pager"><span class="pg on">1</span><span class="pg">2</span><span class="pg">3</span><span class="pg-dot">…</span><span class="pg-note">共 126 条</span></div>
+<p class="dim">列契约＝spec_f3.py EXTRA 七列；行级状态语义（已映射/基线过期/未映射）与反向追溯抽屉见交互规格 §3.2/§5.2。行点击演示：打开映射明细抽屉（含「模块→用例」反向追溯）。</p>
+<div class="actions-bar"><button class="btn btn-sm" data-drawer-open="map-detail">演示：行详情抽屉（含反向追溯）</button></div>
+</div>
+<div class="tab-pane" data-pane="1" hidden>
+<div class="flow" role="list"><div class="flow-step done">草稿</div><div class="flow-arrow">›</div><div class="flow-step active">已生成</div><div class="flow-arrow">›</div><div class="flow-step todo">已采纳</div><div class="flow-arrow">›</div><div class="flow-step todo">已驳回</div><div class="flow-arrow">›</div><div class="flow-step todo">已过期</div></div>
+<p class="dim">推荐集状态机五态与迁移约束见交互规格 §3.1；点击步骤为只读演示（app.js flow 行为），不写状态。</p>
+<div class="fam-grid">
+<div class="dom-card"><div class="dom-card-hd"><em class="card-kind">推荐集</em><b>RS-2026-12-088-A</b><span>已生成</span></div><div class="dom-card-links"><a class="lk lk-entry" href="m10-01-cases.html">影响用例 6</a><button class="btn btn-sm" data-drawer-open="reason-drawer">查看推荐理由</button></div><div class="dom-card-links"><button class="btn btn-sm">标记采纳</button><button class="btn btn-sm">标记驳回</button></div></div>
+<div class="dom-card"><div class="dom-card-hd"><em class="card-kind">推荐集</em><b>RS-2026-12-086-B</b><span>已采纳</span></div><div class="dom-card-links"><a class="lk lk-entry" href="m10-01-cases.html">影响用例 4</a><button class="btn btn-sm" data-drawer-open="reason-drawer">查看推荐理由</button></div><div class="dom-card-links"><span class="badge badge-success">采纳留痕：张启明 · 12-05 10:12</span></div></div>
+<div class="dom-card"><div class="dom-card-hd"><em class="card-kind">推荐集</em><b>RS-2026-12-080-C</b><span>已驳回</span></div><div class="dom-card-links"><a class="lk lk-entry" href="m10-01-cases.html">影响用例 9</a><button class="btn btn-sm" data-drawer-open="reason-drawer">查看推荐理由</button></div><div class="dom-card-links"><span class="badge badge-warning">驳回意见：本轮不发版，理由见抽屉</span></div></div>
+<div class="dom-card"><div class="dom-card-hd"><em class="card-kind">推荐集</em><b>RS-2026-11-30-D</b><span>已过期</span></div><div class="dom-card-links"><a class="lk lk-entry" href="m10-01-cases.html">影响用例 5</a><button class="btn btn-sm">按新变更重新生成</button></div><div class="dom-card-links"><span class="badge badge-info">关联变更已被 CHG-2026-12-088 取代</span></div></div>
+</div>
+<div class="banner"><b>漏测归因（示例）</b>：新增变更未映射 2 ｜ 映射基线过期 1 ｜ 人工驳回 1 —— <button class="btn btn-sm" data-drawer-open="reason-drawer">查看明细</button>；计数与明细一致方可归因（FR-M24 验收点 3）。</div>
+<div class="banner"><b>fail-closed 演示</b>：无映射数据时不生成推荐、不返回空推荐集冒充成功。<button class="btn btn-sm" data-modal-open="no-map-modal" style="margin-left:8px">演示：无映射时点「生成推荐集」</button></div>
+</div>
+</div>
+<div class="drawer" id="map-detail" hidden>
+<header><b>映射明细 · UC-10428《下单优惠券叠加校验》</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+<div class="drawer-body">
+<p class="dim">示例数据（mock）。正向：用例→覆盖模块；反向：模块→用例列表（双向追溯，FR-M24 验收点 1）。</p>
+<table class="tbl"><thead><tr><th>方向</th><th>对象</th><th>依据</th></tr></thead><tbody>
+<tr><td>正向</td><td>order-coupon（BL-2026-114）</td><td>覆盖行 3/3</td></tr>
+<tr><td>反向</td><td>UC-10431、UC-10436（同模块用例）</td><td>模块→用例</td></tr>
+<tr><td>关联变更</td><td>CHG-2026-12-088</td><td><a class="lk" href="m08-01-board.html">看板上下文</a></td></tr>
+</tbody></table>
+</div>
+<footer><a class="btn btn-sm" href="m10-01-cases.html">前往用例池</a><a class="btn btn-sm" href="m19-01-trace.html">关联层追溯</a><button class="btn btn-sm" data-close>关闭</button></footer>
+</div>
+<div class="drawer" id="reason-drawer" hidden>
+<header><b>推荐理由 · RS-2026-12-088-A</b><button class="btn btn-ghost btn-sm" data-close>✕</button></header>
+<div class="drawer-body">
+<p class="dim">示例数据（mock）；结构化理由＝变更点→影响用例→依据→风险分（可解释，FR-M24 验收点 2）；超长理由实现期按交互规格 §4「抽屉内滚动＋展开全文」处理。</p>
+<div class="tl-item"><div class="tl-axis"></div><div class="tl-card"><b>变更点</b><time>CHG-2026-12-088</time><p>order-coupon 模块新增「优惠券叠加上限」分支（commit a91f3c2）。</p></div></div>
+<div class="tl-item"><div class="tl-axis"></div><div class="tl-card"><b>影响用例</b><time>6 条</time><p>UC-10428/10431/10436/10440…（<a class="lk" href="m10-01-cases.html">链接到用例池</a>查看）。</p></div></div>
+<div class="tl-item"><div class="tl-axis"></div><div class="tl-card"><b>依据</b><time>覆盖映射</time><p>以上用例在基线 BL-2026-114 中覆盖 order-coupon 全部变更行。</p></div></div>
+<div class="tl-item"><div class="tl-axis"></div><div class="tl-card"><b>风险分</b><time>高</time><p>涉及金额计算，漏测将直接影响下单正确性。</p></div></div>
+</div>
+<footer><button class="btn btn-primary btn-sm">标记采纳</button><button class="btn btn-sm">标记驳回</button><button class="btn btn-sm" data-close>关闭</button></footer>
+</div>
+<div class="modal fail-closed" id="no-map-modal" hidden>
+<header>无映射数据，不生成推荐<button class="btn btn-ghost btn-sm modal-x" data-close>✕</button></header>
+<div class="modal-body">当前项目空间尚无「用例↔代码覆盖」映射记录。按 fail-closed 口径，系统不生成推荐集，也不返回空推荐集冒充成功（FR-M24 验收点 4）。<br>本对话框无关闭叉、点遮罩不关闭：须显式选择「去建立映射」或「知道了」。</div>
+<footer><a class="btn btn-primary btn-sm" href="m10-01-cases.html">去建立映射</a><button class="btn btn-ghost btn-sm" data-close>知道了</button></footer>
+</div>

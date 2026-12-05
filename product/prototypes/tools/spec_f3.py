@@ -206,6 +206,9 @@ EXTRA = {
     "m10-11-precision": dict(
         purpose="精准测试覆盖映射（FR-M24 横切新增）：用例↔代码覆盖双向映射，按变更影响向各执行域推荐最小用例集并记录采纳结果；无映射数据不生成推荐。",
         tabs=["覆盖映射", "推荐最小集"],
+        flow=["草稿", "已生成", "已采纳", "已驳回", "已过期"],
+        stats=[("覆盖模块", "num_cnt"), ("已映射用例", "num_cnt"), ("推荐集大小", "num_cnt"), ("采纳率", "num_pct")],
+        empty="暂无映射数据——无映射数据不生成推荐（fail-closed）",
         cols=[
             ("用例编号", "caseNo", "id_case", 110, "center"),
             ("用例名称", "caseName", "t_case", None, "left"),
