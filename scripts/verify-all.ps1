@@ -33,6 +33,26 @@ catch {
     exit 1
 }
 
+# python 解释器选拔（2026-12-05 双入口对齐批）：PATH 里的 python 可能是 WindowsApps 存根
+# （在场≠能跑，cmd 链里裸 python 瞬间失败）——按 serve-prototype.sh 同款纪律实测选拔。
+function Resolve-Python {
+    $cands = @()
+    if ($env:HERMITIX_PYTHON) { $cands += $env:HERMITIX_PYTHON }
+    $bundled = Join-Path $env:USERPROFILE '.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe'
+    if (Test-Path -LiteralPath $bundled) { $cands += $bundled }
+    $cands += @('python', 'pyh3.11', 'pyh3.12')
+    foreach ($c in $cands) {
+        try {
+            $out = & $c -c "import sys;print(3)" 2>$null
+            if ($LASTEXITCODE -eq 0 -and "$out".Trim() -eq '3') { return $c }
+        } catch { }
+    }
+    return $null
+}
+$Py = Resolve-Python
+if (-not $Py) { Write-Host 'verify-all: 未找到可用 python 解释器（设置 HERMITIX_PYTHON 指定）'; exit 1 }
+Write-Host "python=$Py"
+
 $RunId = (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ')
 $EvDir = Join-Path $RepoRoot ".evidence/run-$RunId"
 try {
@@ -77,7 +97,7 @@ function Invoke-Gate {
 }
 
 function Write-Summary {
-    & python (Join-Path $RepoRoot 'scripts/evidence_summary.py') $RunId $EvDir $Verdict $HeadSha $StartedAt @GateRecords
+    & $Py (Join-Path $RepoRoot 'scripts/evidence_summary.py') $RunId $EvDir $Verdict $HeadSha $StartedAt @GateRecords
     if ($LASTEXITCODE -ne 0) {
         Write-Host "verify-all: 证据摘要写入失败"
         exit 1
@@ -85,13 +105,12 @@ function Write-Summary {
 }
 
 Write-Host "证据流水线启动：$RunId"
-Invoke-Gate 'docs' 'python tools/doclint/delivery_gate.py && python tools/srclint/anti_hardcode.py && python tools/doclint/handoff_numbering.py && python tools/doclint/handoff_index.py --check && python tools/doclint/dgate.py
-    python tools/doclint/standards_audit.py
-    python tools/doclint/requirement_quality.py'
-Invoke-Gate 'prototype' 'python product/prototypes/tools/build.py && python product/prototypes/tools/validate.py && python product/prototypes/tools/verify_output.py && python product/prototypes/tools/anchor_check.py && python product/prototypes/tools/design_audit.py
-    python product/prototypes/tools/page_quality.py && python product/prototypes/tools/zero_drift.py'
-Invoke-Gate 'frontend' 'cd hermitix-web && npm ci --no-audit --no-fund && npm run verify'
-Invoke-Gate 'backend' 'cd hermitix-orbit && mvnw clean verify --no-transfer-progress'
+Invoke-Gate "docs" "$Py tools/doclint/delivery_gate.py && $Py tools/srclint/anti_hardcode.py && $Py tools/doclint/handoff_numbering.py && $Py tools/doclint/handoff_index.py --check && $Py tools/doclint/dgate.py && $Py tools/doclint/standards_audit.py && $Py tools/doclint/requirement_quality.py"
+Invoke-Gate "prototype" "$Py product/prototypes/tools/build.py && $Py product/prototypes/tools/validate.py && $Py product/prototypes/tools/verify_output.py && $Py product/prototypes/tools/anchor_check.py && $Py product/prototypes/tools/design_audit.py && $Py product/prototypes/tools/page_quality.py && $Py product/prototypes/tools/zero_drift.py"
+# npm 不在 PATH（本仓环境事实）：规范形态 npm ci && npm run verify 在 npm 可用时恢复；
+# 现以 bundled node 直跑 node_modules 内 tsc/vitest/vite（与证据流水线历来执行方式一致）。
+Invoke-Gate "frontend" "cd hermitix-web && node node_modules\typescript\bin\tsc --noEmit && node node_modules\vitest\vitest.mjs run && node node_modules\vite\bin\vite.js build"
+Invoke-Gate "backend" "cd hermitix-orbit && .\mvnw.cmd clean verify --no-transfer-progress"
 
 Write-Summary
 Write-Host ""

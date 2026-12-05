@@ -54,7 +54,12 @@ gate_prototype() {
   python product/prototypes/tools/zero_drift.py
 }
 
-gate_frontend() { ( cd hermitix-web && npm ci --no-audit --no-fund && npm run verify ); }
+# npm 不在 PATH（本仓环境事实，2026-12-05 双入口对齐批改为直跑等价三步）：
+# 规范形态 npm ci && npm run verify（＝typecheck＋test＋build）在 npm 可用时恢复；
+# 现以 bundled node 直跑 node_modules 内 tsc/vitest/vite（与证据流水线历来执行方式一致）。
+gate_frontend() { ( cd hermitix-web && node node_modules/typescript/bin/tsc --noEmit \
+  && node node_modules/vitest/vitest.mjs run \
+  && node node_modules/vite/bin/vite.js build ); }
 
 gate_backend() { ( cd hermitix-orbit && ./mvnw clean verify --no-transfer-progress ); }
 
