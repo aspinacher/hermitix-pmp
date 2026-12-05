@@ -76,7 +76,7 @@
 | 63 | m10-08-spec-security.html | 安全规格 | 同域 spec-security tab | M10 用例与规格 | 8 | detail | P2 | G4 | 开/403/链 mock（默认） |  |  | 安全规格 tab：风险等级/检查项/依据标准，合并自 spec-security 插件页；执行证据附件管理与结果可追溯（FR-M23）。 |
 | 64 | m10-09-specs-overview.html | 规格总览 | /cases/specs | M10 用例与规格 | 9 | list | P1 | —（G2/G3/G4 聚合） | 开/403/链 mock（默认） |  |  | 规格总览：自动化/前端/安全三类规格跨用例汇总视图，按 kind 筛选，聚合 G2/G3/G4。 |
 | 65 | m10-10-cases-batch.html | 批量进出 | 用例页导入导出向导 | M10 用例与规格 | 10 | form | P1 | —（G1 衍生） | 开/403/链 mock（默认） |  |  | 用例批量进出向导：模板下载＋导入导出＋失败行报告，用例页公共入口（G1 衍生）。 |
-| 66 | m10-11-precision.html | 精准测试覆盖映射 | /cases/precision | M10 用例与规格 | 11 | list | P2 | FR-M24（横切新增） | 开/403/链 mock（默认） |  |  | 精准测试覆盖映射（FR-M24 横切新增）：用例↔代码覆盖双向映射，按变更影响向各执行域推荐最小用例集并记录采纳结果；无映射数据不生成推荐。 |
+| 66 | m10-11-precision.html | 精准测试覆盖映射 | /cases/precision | M10 用例与规格 | 11 | custom | P2 | FR-M24（横切新增） | 开/403/链 mock（默认） |  |  | 精准测试覆盖映射（FR-M24 横切新增）：用例↔代码覆盖双向映射，按变更影响向各执行域推荐最小用例集并记录采纳结果；无映射数据不生成推荐。 |
 | 67 | m11-01-defects.html | 缺陷台账 | /defects | M11 缺陷 | 1 | list | P0 | L1 | 开/403/链 mock（默认） | ★ |  | 缺陷台账：列表＋详情抽屉，状态机待确认→修复中→待验证→关闭，转缺陷与遗留清单的汇总源。 |
 | 68 | m11-02-defect-flow.html | 缺陷流转 | 详情内流转条 | M11 缺陷 | 2 | detail | P0 | L2 | 开/403/链 mock（默认） |  |  | 缺陷流转：详情内流转条，流转＋驳回必填意见＋附件，非法跃迁 409（M10_STATE_ILLEGAL）拦截。 |
 | 69 | m11-03-defect-convert.html | 一键转缺陷 | 来源页动作（用例执行/值班事件） | M11 缺陷 | 3 | custom | P0 | L6 | 开/403/链 mock（默认） |  |  | 一键转缺陷：来源页动作（用例执行/值班事件），从执行失败/事件预填＋带现场证据（截图/日志 file_key）。 |
@@ -142,7 +142,7 @@
 ## 统计
 
 - 页面清单行数：127（含共页挂注 5）｜物理页：122｜代表页：24
-- 版式分布：custom 20、form 34、detail 21、list 42、monitor 4、timeline 1
+- 版式分布：custom 21、form 34、detail 21、list 41、monitor 4、timeline 1
 - 优先级分布：P0 35、P1 45、P2 36、P3 6（判据＝page-layout-spec §4 机械化规则；域级分层权威＝test-domain-layering-persona.md §2）
 - FP 状态：显式锚点 113 ｜ 聚合/衍生归口 9 ｜ 待挂 FP 0（待裁决）
 - 待建候选页：无
