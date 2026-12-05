@@ -11,9 +11,9 @@ if ! source "$REPO_ROOT/scripts/dev-env.sh" >/dev/null; then
 fi
 
 for required in \
-  "docs/01_需求文档/需求文档-v1.md" \
-  "docs/02_方案文档/解决方案-v1.md" \
-  "docs/02_方案文档/实施计划-v1.md" \
+  "docs/需求文档/需求文档-v1.md" \
+  "docs/方案文档/解决方案-v1.md" \
+  "docs/方案文档/实施计划-v1.md" \
   "hermitix-orbit/pom.xml" \
   "hermitix-orbit/lockfile.json" \
   "hermitix-web/package.json" \

@@ -11,7 +11,7 @@
 - `product/prototypes/tools/bodies/m01-22-home.html`（新建）：首页 custom body——persona §3 六人群主链入口定制表（平台管理员／项目经理／测试工程师／开发工程师／运维值班／客户验收方，定制依据引 §4 分层原则＋专业纵深人群经域导航进入）＋跨域个人待办聚合表（5 行＋抽屉 `home-todo`）＋fail-closed 反例演示＋FR-M09 计划口径 banner＋Ctrl+K 检索提示。
 - `product/prototypes/tools/build.py`：docstring 与「校验通过」打印的硬编码 121/123 改为 manifest 实算。
 - `product/prototypes/tools/verify_output.py`：三处硬编码期望（121 文件／121 索引条／126 design-index 行）全部改为由 manifest 推导（`len(PHYS)`／`len(MANIFEST_PAGES)`），消除「清单变更须手改门禁」漂移面；docstring 同步。
-- 文档同步：`product/design-docs/page-layout-spec.md`（状态行、文件数 121→122、门禁期望表述）、`management-portal-design.md`（§8 现有管理向页面 122 页口径＋新增条目、§10 裁定记录第 5 条）、`docs/02_方案文档/实施计划-v1.md` 2026-12-02 复核记录续记。
+- 文档同步：`product/design-docs/page-layout-spec.md`（状态行、文件数 121→122、门禁期望表述）、`management-portal-design.md`（§8 现有管理向页面 122 页口径＋新增条目、§10 裁定记录第 5 条）、`docs/方案文档/实施计划-v1.md` 2026-12-02 复核记录续记。
 - 全量重建产物：122 个物理页＋index.html＋pages-index.js（122 条）＋design-index.md（127 行，头部口径自动实算）。
 
 ## 3. 关键改动与决策

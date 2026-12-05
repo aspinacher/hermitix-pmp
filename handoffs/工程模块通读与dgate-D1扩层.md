@@ -21,7 +21,7 @@
 |---|---|---|---|
 | ① | dgate.py | `ARCHIVE_ENTRIES`＋`PRODUCT` 纳入 iter_md；D1/D1b 双循环加归档入口出处型豁免；D8 豁免扩展至 `product/design-docs/` | 两载体均为现行/入口级文档，此前引用断链无机检。反向实测：豁免前 11-27 README 引用的重构过程档案-v2 档必判 broken（exists_in_repo=False 且 is_prov=False），证明机检真实覆盖而非空转；归档区禁改禁增，该引用属「归档内溯源叙述」按出处型豁免（与 is_prov 既有精神同构：说明性指针不承担现行规格职责） |
 | ② | dgate.py D8 | product 层（mNN manifest 页码代号）显式 continue | 实测误报 7 条（management-portal-design 的 m06/m07/m08 等小写页码代号被旧编号正则命中）；D2-D8 本为 docs 目录结构专属，product 扁平文件不适用 |
-| ③ | requirements-summary.md §头 authority | 4 处死链（旧 19 域/78 FP/120 页体系 authority，四件均不在归档树、git 历史可溯）改为：现行 authority＝`docs/01_需求文档/需求文档-v1.md`（30 FR）＋manifest/`design-index.md`（122 页）＋`docs/02_方案文档/解决方案-v1.md`；旧 authority 以批号文字溯源（2026-11-25 归档，见 `_doc-archive-2026-11-25/README.md`），旧数字持账为 Stage-2 史料 | 该文档系原型 Stage-2 现行输入（§6 续记至 2026-12-01 FR-M29 裁决闭环，被 handoffs 与 design 链引用），不能整体归档；死链不可留，但删除溯源会丢失 authority 演进证据，故改「现行指针＋归档批号溯源」双行结构 |
+| ③ | requirements-summary.md §头 authority | 4 处死链（旧 19 域/78 FP/120 页体系 authority，四件均不在归档树、git 历史可溯）改为：现行 authority＝`docs/需求文档/需求文档-v1.md`（30 FR）＋manifest/`design-index.md`（122 页）＋`docs/方案文档/解决方案-v1.md`；旧 authority 以批号文字溯源（2026-11-25 归档，见 `_doc-archive-2026-11-25/README.md`），旧数字持账为 Stage-2 史料 | 该文档系原型 Stage-2 现行输入（§6 续记至 2026-12-01 FR-M29 裁决闭环，被 handoffs 与 design 链引用），不能整体归档；死链不可留，但删除溯源会丢失 authority 演进证据，故改「现行指针＋归档批号溯源」双行结构 |
 | ④ | requirements-summary.md §6 | 「78 FP 全集（[功能点口径说明-v1.md](../..) §1）」死链改纯文字＋归档注＋现行口径指针 | 同 ③ |
 | ⑤ | page-layout-spec.md | design-docs/ 前缀写法→design-index.md（同目录直引） | 笔误型真实断链：自身在 design-docs 目录内多写一级前缀，base-relative 与仓库根双解析均失败 |
 

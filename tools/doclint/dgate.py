@@ -89,7 +89,9 @@ def main():
     files = list(iter_md())
     broken, prov, linkrefs = [], 0, 0
     d2, d3, d4, d5, d6, d8, d9 = [], [], [], [], [], [], []
-    book_re = re.compile(r'^\d{2}_[\u4e00-\u9fa5]{4}$')
+    # 2026-12-05 按 AGENTS.md 横切硬规则 #10：文档目录名一律中文四字
+    # （docs/需求文档/、docs/方案文档/、docs/文档索引/、docs/交付成果/），用户宪法优先于仓库旧命名约定
+    book_re = re.compile(r'^[\u4e00-\u9fa5]{4}$')
     grp_re = re.compile(r'^\d{2}_(F\d_)?[\u4e00-\u9fa5]{2,8}$')
     dom_re = re.compile(r'^M\d{2}_[\u4e00-\u9fa5]{2,8}$')
     for f in files:

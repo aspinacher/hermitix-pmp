@@ -2,7 +2,7 @@
 """anchor_check.py —— 原型 FR 锚点完整性校验：需求文档登记表 ↔ 原型页面双向对齐。
 
 守护 REP-24/REP-97 两批人工收口结论的机器等价物，堵四类漂移（判据全部由
-docs/01_需求文档/需求文档-v1.md 与 tools/manifest.py 实算，零硬编码）：
+docs/需求文档/需求文档-v1.md 与 tools/manifest.py 实算，零硬编码）：
   1) EXTRA 孤儿键 = 0：删页遗留死配置。build.py 只强制「物理页被 EXTRA 全覆盖」，
      反向孤儿键不拦（m17-08-diag-cases 即该类缺陷，靠人工盘点才发现）。
   2) 孤儿 custom body = 0：tools/bodies/*.html 全部归属物理页。
@@ -34,7 +34,7 @@ def find_repo_root(start):
 
 
 REPO_ROOT = find_repo_root(__file__)
-DOC_REQ = os.path.join(REPO_ROOT, "docs", "01_需求文档", "需求文档-v1.md")
+DOC_REQ = os.path.join(REPO_ROOT, "docs", "需求文档", "需求文档-v1.md")
 TOOLS = os.path.join(REPO_ROOT, "product", "prototypes", "tools")
 BODIES = os.path.join(TOOLS, "bodies")
 sys.path.insert(0, TOOLS)

@@ -16,7 +16,7 @@ import re
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-REQ = os.path.join(REPO, "docs", "01_需求文档", "需求文档-v1.md")
+REQ = os.path.join(REPO, "docs", "需求文档", "需求文档-v1.md")
 
 # A1 模糊词（9385「无歧义」的经典反例类）
 VAGUE = ("某些", "适当", "尽量", "尽可能", "如果可能", "若干", "通常", "一般地", "大部分",

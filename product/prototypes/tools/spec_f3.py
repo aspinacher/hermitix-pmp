@@ -4,7 +4,7 @@
 （功能测试＋自动化/前端/安全/精准规格页）、M16→「挡板联调」与测试类型平级；M09/M11（测试管理）
 不占门户首屏，经侧边栏平级模块组与全量清单访问。
 
-页面事实 authority＝docs/01_需求文档/需求文档-v1.md（FR-M01～M29）＋docs/02_方案文档/解决方案-v1.md；
+页面事实 authority＝docs/需求文档/需求文档-v1.md（FR-M01～M29）＋docs/方案文档/解决方案-v1.md；
 页面名/路由/动作/要点/A-A-A 一律照录 19 域册 §五（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼）；
 FR 验收口径＝需求文档同编号 FR「验收标准」列原文。
 池引用仅限 product/prototypes/tools/pools.py 之 POOLS 池名或

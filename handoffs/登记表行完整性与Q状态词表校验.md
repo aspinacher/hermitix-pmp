@@ -44,5 +44,5 @@
 ## 7. 后续接手所需上下文
 
 - 检查逻辑位于 `tools/doclint/delivery_gate.py` 计数校验之后的「登记表行完整性」段，`row_shapes`／`Q_CLOSED` 两个常量即全部判据；
-- 反例手法：需求文档行内文本替换（不动行数，避开计数检查）→ gate FAIL → `git checkout -- docs/01_需求文档/需求文档-v1.md` 恢复（文档直读无 pyc 陷阱）；
+- 反例手法：需求文档行内文本替换（不动行数，避开计数检查）→ gate FAIL → `git checkout -- docs/需求文档/需求文档-v1.md` 恢复（文档直读无 pyc 陷阱）；
 - 未来新增 FR/IR/NFR/Q 行时：形状不对会被拦；Q 新行开放态直接写问题即可，闭合时必须 `**已收敛（YYYY-MM-DD）**：` 起头。

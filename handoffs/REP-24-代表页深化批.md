@@ -6,7 +6,7 @@
 ## 1. 任务目标
 
 对 manifest 中 `rep=True` 的 24 个首批代表页逐页深化，锚定两条依据：
-① `docs/01_需求文档/需求文档-v1.md` 同域 FR「验收标准」列原文（不发明产品事实）；
+① `docs/需求文档/需求文档-v1.md` 同域 FR「验收标准」列原文（不发明产品事实）；
 ② `product/design-docs/test-domain-layering-persona.md` §3 人群矩阵＋§4 逐域定制（高频人群吃效率清晰、低频深决策吃证据可控、横切吃解释归因）。
 约束：每处增补可溯源；不新增物理页、不动 render/manifest 结构与门禁期望值；EXTRA 沿用既有结构；过 build＋verify 双门禁与零漂移复核。
 
@@ -42,7 +42,7 @@
 | m19-01-trace | M19/FR-M19 | banner「双向关联一致；矩阵可导出且与页面同源；无权限内容不出现在结果与计数中」（persona §4.1 T4） |
 
 同步清理（同类缺陷防蔓延）：
-- `spec_f1..f6` 六个 docstring 中废弃 authority 路径 `docs/03_领域设计/…页面交互总览-v1.md` 全部改为现行口径（docs/01_需求文档/需求文档-v1.md＋docs/02_方案文档/解决方案-v1.md＋旧基线存档仅作提炼）；
+- `spec_f1..f6` 六个 docstring 中废弃 authority 路径 `docs/03_领域设计/…页面交互总览-v1.md` 全部改为现行口径（docs/需求文档/需求文档-v1.md＋docs/方案文档/解决方案-v1.md＋旧基线存档仅作提炼）；
 - `render.py` design-index 尾部、`manifest.py` docstring「FR-M01～M28」→M29（FR-M29 补建后陈旧）。
 
 ## 3. 关键改动与决策
@@ -78,5 +78,5 @@
 
 - 单一真源：`product/prototypes/tools/manifest.py`（126 行＝121 物理页＋5 共页挂注）；EXTRA 规格＝`spec_f1.py`～`spec_f6.py`；NO_SHELL＝{m01-01-login, m01-02-sso-callback}。
 - 生成物：`product/prototypes/pages/*.html`、`index.html`、`assets/pages-index.js`、`product/design-docs/design-index.md`（自动生成勿手改）。
-- 深化锚点引用源：`docs/01_需求文档/需求文档-v1.md` FR 验收列＋`product/design-docs/test-domain-layering-persona.md` §3/§4；旧基线仅存档 `backup/docs-legacy-20261130/` 禁引为现行规格。
+- 深化锚点引用源：`docs/需求文档/需求文档-v1.md` FR 验收列＋`product/design-docs/test-domain-layering-persona.md` §3/§4；旧基线仅存档 `backup/docs-legacy-20261130/` 禁引为现行规格。
 - 验收命令四条见 §4；临时目录硬约束＝必须显式传 `HERMITIX_TMP_DIR=D:/workspace/hermitix-pmp/.tmp`。

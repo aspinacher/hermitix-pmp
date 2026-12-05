@@ -23,7 +23,7 @@
 ## 4. 验证方式及结果
 
 - 正跑：`DELIVERY_GATE: PASS docs=3 FR=29 IR=17 NFR=11 Q=15 tasks=42 milestones=6 xref=0`（BASE-05 撤销豁免生效，零悬空）；
-- 反例阻断：向 `docs/02_方案文档/解决方案-v1.md` 尾部注入 `FR-M99` 与 `QA-99` → `FAIL`，两条明细（FR 悬空引用 FR-M99／TASK 悬空引用 QA-99），exit 1；`git checkout` 恢复后复跑 PASS（exit 0）；
+- 反例阻断：向 `docs/方案文档/解决方案-v1.md` 尾部注入 `FR-M99` 与 `QA-99` → `FAIL`，两条明细（FR 悬空引用 FR-M99／TASK 悬空引用 QA-99），exit 1；`git checkout` 恢复后复跑 PASS（exit 0）；
 - 双入口全量四门禁 PASS：bash `run-20261202T012948Z`、PS `run-20261202T013025Z`；
 - PASS 行新增 `xref=0` 字段：`evidence_summary.py` 按 argv 传递 gate 结果、不解析 stdout，兼容无影响；四 job 命令集复验不变（docs gate 仍为单条命令）。
 

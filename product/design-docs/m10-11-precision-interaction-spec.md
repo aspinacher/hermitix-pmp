@@ -8,7 +8,7 @@
 | 页面 | `m10-11-precision`（精准测试覆盖映射） |
 | 路由 | `/p/:spaceId/cases/precision`（项目空间页，manifest space=True） |
 | 需求锚点 | FR-M24 精准测试（横切新增）；验收点＝映射双向追溯／推荐集可解释／漏测可归因／无映射数据不得虚构推荐 |
-| 上位权威 | `docs/01_需求文档/需求文档-v1.md`（FR-M24）／`docs/02_方案文档/解决方案-v1.md` §3.4（三通道：跨类型只读投影经 api DTO）／`product/design-docs/test-domain-layering-persona.md` §4.3（精准定制） |
+| 上位权威 | `docs/需求文档/需求文档-v1.md`（FR-M24）／`docs/方案文档/解决方案-v1.md` §3.4（三通道：跨类型只读投影经 api DTO）／`product/design-docs/test-domain-layering-persona.md` §4.3（精准定制） |
 | 数据性质 | **本页全部表格行、统计数值、筛选项、推荐理由文案均为示例数据（mock）**；下文 §7 逐条列真实规则清单 |
 | 原型实现 | `product/prototypes/tools/bodies/m10-11-precision.html`（自定义 body，kind=custom）＋EXTRA 契约（`spec_f3.py`） |
 

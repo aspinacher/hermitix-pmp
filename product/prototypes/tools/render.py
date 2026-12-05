@@ -790,5 +790,5 @@ def design_index_md(pages, extras):
                 sum(1 for p in pages if not p["share"] and "—" in p["fp"]),
                 sum(1 for p in pages if not p["share"] and p["fp"] == "待挂 FP")))
     L.append("- 待建候选页：%s" % ("、".join(p["file"] for p in pages if "待建" in (p["note"] or "")) or "无"))
-    L.append("\n本索引随 build.py 重新生成；源事实 authority＝docs/01_需求文档/需求文档-v1.md（FR-M01～M29）＋docs/02_方案文档/解决方案-v1.md；页面/路由/序号转录自 19 域册 §五 页面清单（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼）。\n")
+    L.append("\n本索引随 build.py 重新生成；源事实 authority＝docs/需求文档/需求文档-v1.md（FR-M01～M29）＋docs/方案文档/解决方案-v1.md；页面/路由/序号转录自 19 域册 §五 页面清单（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼）。\n")
     return "\n".join(L)

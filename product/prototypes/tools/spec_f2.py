@@ -3,7 +3,7 @@
 2026-12-03 用户修正：交付生命周期不占门户首屏（F 族层废弃），经侧边栏平级模块组与全量清单访问；
 呈现层模块归属见 render.py _module_defs／_sidebar_module_defs（域名即模块名）。
 页面清单唯一真源＝tools/manifest.py；页面事实 authority＝
-docs/01_需求文档/需求文档-v1.md（FR-M01～M29）＋docs/02_方案文档/解决方案-v1.md；页面/路由/动作/要点
+docs/需求文档/需求文档-v1.md（FR-M01～M29）＋docs/方案文档/解决方案-v1.md；页面/路由/动作/要点
 转录自 19 域册 §三/§五（旧基线存档 backup/docs-legacy-20261130/，仅作来源提炼，禁引为现行规格）；
 FR 验收口径＝需求文档同编号 FR「验收标准」列原文。custom 页（body 由主理人自制）只给 purpose＋可选 links/banner。"""
 
