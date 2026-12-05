@@ -61,7 +61,7 @@ EXTRA = {
             ("一键转缺陷", "m11-03-defect-convert"),
             ("批量进出向导", "m10-10-cases-batch"),
         ],
-        banner="被引用用例禁删；历史版本可回溯、执行记录反查版本（FR-M10）；打开/403/链带 case id",
+        banner="禁删与版本回溯规则真源＝需求 FR-M10 验收点（不在此复述）；打开/403/链带 case id",
     ),
     "m10-02-case-steps": dict(
         links=[["用例库", "m10-01-cases"], ["规格总览", "m10-09-specs-overview"]],
@@ -152,7 +152,7 @@ EXTRA = {
             ("机器规格", "execKind", "t_engine", 100, "center"),
         ],
         actions=["保存配置", "上传脚本", "移出脚本", "标记 flaky 隔离", "配置重试策略"],
-        banner="execution_kind 唯一机器规格由后端裁定；同 kind 二次提交 upsert（UI 提示「已存在将更新」）；连续失败用例可标记隔离，重试策略可配置且留痕",
+        banner="execution_kind 唯一机器规格由后端裁定；同 kind 二次提交 upsert（UI 提示「已存在将更新」）；隔离与重试规则真源＝需求 FR-M21 验收点（不在此复述）",
         n=8,
     ),
     "m10-07-spec-frontend": dict(
@@ -205,7 +205,7 @@ EXTRA = {
         ],
         actions=["查看详情", "导出规格清单"],
         filters=["规格类型", "所属用例", "状态"],
-        banner="三类规格共用同一登记口径：规格版本可反查、执行记录自持且结果与证据可追溯（FR-M21/FR-M22/FR-M23）",
+        banner="三类规格共用同一登记口径；反查与证据追溯规则真源＝需求 FR-M21/M22/M23 验收点（不在此复述）",
         n=10,
     ),
     "m10-10-cases-batch": dict(
@@ -264,7 +264,7 @@ EXTRA = {
         stats=[("缺陷总数", "num_cnt"), ("未关闭", "num_cnt"), ("待验证", "num_cnt")],
         links=[("类型配置", "m11-06-defect-categories"), ("缺陷统计", "m11-05-defect-stats"),
                ("缺陷流转", "m11-02-defect-flow")],
-        banner="关闭须留验证记录；分类统计与明细一致；行内一键转缺陷入口前置（FR-M11）",
+        banner="行内一键转缺陷入口前置（演示主操作）；关闭留痕与统计一致性规则真源＝需求 FR-M11 验收点（不在此复述）",
         n=12,
     ),
     "m11-02-defect-flow": dict(
@@ -323,7 +323,7 @@ EXTRA = {
         actions=["导出统计报表", "切换维度"],
         filters=["状态", "严重度", "时间范围"],
         stats=[("缺陷总数", "num_cnt"), ("未关闭", "num_cnt"), ("严重缺陷", "num_cnt")],
-        banner="分类统计与明细一致；图表复用报告域公共件（M12/M14 同源）（FR-M11）",
+        banner="图表复用报告域公共件（M12/M14 同源）；统计一致性规则真源＝需求 FR-M11 验收点（不在此复述）",
         n=8,
     ),
     "m11-06-defect-categories": dict(

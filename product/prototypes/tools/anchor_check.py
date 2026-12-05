@@ -34,7 +34,7 @@ def find_repo_root(start):
 
 
 REPO_ROOT = find_repo_root(__file__)
-DOC_REQ = os.path.join(REPO_ROOT, "docs", "需求文档-v1.md")
+DOC_REQ = os.path.join(REPO_ROOT, "docs", "01_需求文档", "需求文档-v1.md")
 TOOLS = os.path.join(REPO_ROOT, "product", "prototypes", "tools")
 BODIES = os.path.join(TOOLS, "bodies")
 sys.path.insert(0, TOOLS)

@@ -77,7 +77,7 @@ EXTRA = {
         cols=[("基线编号", "baselineNo", "id_ver", 130), ("关联设计", "design", "t_doc", 220),
               ("状态", "status", ["PENDING", "APPROVED", "REJECTED"], 120, "center"),
               ("基线时间", "time", "dt_recent", 160), ("操作人", "operator", "user", 100)],
-        actions=["提交基线", "审核"], flow=["PENDING", "APPROVED", "REJECTED"], banner="基线后 409 禁改；已基线对象驳回按规则处理（FR-M06）"),
+        actions=["提交基线", "审核"], flow=["PENDING", "APPROVED", "REJECTED"], banner="演示口径：PENDING→APPROVED 状态机与 409 呈现；驳回规则真源＝需求 FR-M06 验收点（不在此复述）"),
     "m06-09-review-comments": dict(
         links=[["设计评审", "m06-07-design-reviews"], ["需求评审", "m06-05-requirements-review"]],
     
@@ -91,7 +91,7 @@ EXTRA = {
     # ---- M07 ----
     "m07-01-release-checks": dict(purpose="发布检查单：逐项确认＋放行动作；未全勾禁放行（门禁件）",
                                   links=[("发布单", "m07-02-release-orders"), ("验收单", "m07-03-acceptance")],
-                                  banner="检查项未全部确认 → 放行按钮禁用；未通过检查禁发布、验收项未全过禁完成、签收后只读（FR-M07）"),
+                                  banner="演示口径：未全勾时放行禁用呈现；门禁规则真源＝需求 FR-M07 验收点（不在此复述）"),
     "m07-02-release-orders": dict(
         stats=[["发布单", "num_cnt"], ["已放行", "num_cnt"], ["已回滚", "num_cnt"]],
     
@@ -101,9 +101,9 @@ EXTRA = {
               ("遗留缺陷", "leftover", "num_cnt", 100, "right"), ("放行人", "operator", "user", 100), ("放行时间", "time", "dt_recent", 150)],
         actions=["创建发布单", "放行", "驳回"], filters=["状态"],
         links=[("发布检查单", "m07-01-release-checks"), ("遗留清单", "m11-07-defect-legacy")],
-        banner="未过检查单禁止 finalize（门禁）；未通过检查禁发布、签收后只读（FR-M07）", flow=["检查中", "已放行", "待验收", "已驳回"]),
+        banner="演示口径：finalize 门禁按钮态；规则真源＝需求 FR-M07 验收点（不在此复述）", flow=["检查中", "已放行", "待验收", "已驳回"]),
     "m07-03-acceptance": dict(purpose="验收单：N:M 挂需求＋逐项签收；客户方角色专用视图（登录只见本页）",
-                              links=[("验收相关需求", "m06-04-requirements")], banner="外部干系人角色视图：权限裁剪由 M02 权限点兜底；验收项未全过禁完成、客户签收后只读（FR-M07）"),
+                              links=[("验收相关需求", "m06-04-requirements")], banner="外部干系人角色视图：权限裁剪由 M02 权限点兜底；完成/只读规则真源＝需求 FR-M07 验收点（不在此复述）"),
     "m07-04-risks": dict(
         stats=[["开放风险", "num_cnt"], ["高优先级", "prio"], ["已升级", "num_cnt"]],
     
@@ -113,7 +113,7 @@ EXTRA = {
               ("状态", "status", ["开放", "升级", "关闭"], 100, "center"), ("责任人", "owner", "user", 100),
               ("升级事件", "eventNo", "id_evt", 130)],
         actions=["登记风险", "升级", "关闭"], filters=["等级"],
-        links=[("值班事件", "m17-11-events")], banner="风险可升级为值班事件（M07→M17 走事件，J7）；未审批变更禁归档、重复事件幂等（FR-M26）"),
+        links=[("值班事件", "m17-11-events")], banner="演示口径：升级走事件链路（J7）；归档与幂等规则真源＝需求 FR-M26 验收点（不在此复述）"),
     "m07-05-changes": dict(
         purpose="变更单：变更登记＋批退必填意见；未审批禁归档",
         fields=[("变更单号", "changeNo", "id_chg"), ("变更类型", "type", ["配置变更", "架构变更", "数据变更", "流程变更"]),
@@ -124,7 +124,7 @@ EXTRA = {
 
     # ---- M08 ----
     "m08-01-board": dict(purpose="项目看板：阶段列＋卡片拖拽＋泳道（自定义阶段/归档）",
-                         banner="非法看板导入拒绝；卡片进度按统一口径汇总、与实际记录一致（FR-M08）",
+                         banner="演示口径：拖拽与导入呈现；拒绝边界与汇总规则真源＝需求 FR-M08 验收点（不在此复述）",
                          links=[("卡片详情", "m08-02-board-card"), ("日程", "m08-03-schedule"),
                                 ("迭代进度", "m08-08-iterations-progress")]),
     "m08-02-board-card": dict(
@@ -172,7 +172,7 @@ EXTRA = {
         purpose="工作汇报：日报/周报填报＋汇总（可沉淀为报告/复盘输入）",
         fields=[("汇报类型", "type", ["日报", "周报"]), ("周期", "cycle", "t_iter"), ("填报人", "reporter", "user"),
                 ("工时（h）", "hours", ("num", 1, 8, "")), ("完成事项", "done", "t_task"), ("风险阻塞", "blocker", "t_risk")],
-        actions=["查看汇总"], banner="汇报可沉淀为报告/复盘输入；工时按迭代和人员汇总（FR-M08）"),
+        actions=["查看汇总"], banner="演示口径：日报/周报填报与沉淀入口；汇总规则真源＝需求 FR-M08 验收点（不在此复述）"),
     "m08-08-iterations-progress": dict(
         filters=["迭代状态"],
     
@@ -183,7 +183,7 @@ EXTRA = {
               ("状态", "status", "status_generic", 100, "center")],
         actions=["登记工时", "导出"], stats=[("总计划工时", ("num", 800, 1600, "h")), ("总实际工时", ("num", 700, 1500, "h"))],
         links=[("迭代管理", "m01-08-iterations"), ("计划与阶段", "m08-09-plan-phases")],
-        banner="进度按统一口径汇总、与实际记录一致（FR-M08）"),
+        banner="演示口径：燃尽与工时呈现；汇总规则真源＝需求 FR-M08 验收点（不在此复述）"),
     "m08-09-plan-phases": dict(
         stats=[["阶段", "num_cnt"], ["进行中", "num_cnt"], ["已完成", "num_cnt"]],
         filters=["阶段状态"],

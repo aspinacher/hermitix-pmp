@@ -12,7 +12,7 @@ EXTRA = {
     "m12-01-datasets": dict(
         purpose="CSV/Excel 数据集登记与取值池管理：claim/release 领取释放，lease 租约过期倒计时。",
         links=[("取值记录", "m12-02-dataset-claims"), ("报告中心", "m12-07-reports")],
-        banner="数据集支持 CSV/Excel 登记；lease 租约唯一、可释放，取值池耗尽返回 409 M11_POOL_EXHAUSTED；数据行可追脚本与取用记录（FR-M12）",
+        banner="数据集 CSV/Excel 登记演示；租约与耗尽/追溯规则真源＝需求 FR-M12 验收点（不在此复述）",
     ),
     "m12-02-dataset-claims": dict(
         purpose="取值池租约台账，记录谁、何时、领取了哪种数据集，lease 到期自动释放。",
@@ -27,7 +27,7 @@ EXTRA = {
         actions=["领取", "释放", "导出"],
         filters=["数据集", "领取人", "状态"],
         stats=[("当前租约", "num_cnt"), ("今日领取", "num_cnt")],
-        banner="lease 租约唯一且到期自动回收；取值池耗尽返回 409 M11_POOL_EXHAUSTED；取值租约可释放、耗尽拒绝（FR-M12）",
+        banner="租约台账与倒计时演示；耗尽拒绝规则真源＝需求 FR-M12 验收点（不在此复述）",
         empty="暂无租约记录",
         links=[("测试数据集", "m12-01-datasets")],
     ),
@@ -91,7 +91,7 @@ EXTRA = {
         actions=["新建", "编辑", "点赞"],
         filters=["作者"],
         stats=[("条目总数", "num_cnt")],
-        banner="经验条目来源关联必填；无权限不可检索（FR-M25）",
+        banner="演示口径：条目编辑与点赞；来源必填与检索权限规则真源＝需求 FR-M25 验收点（不在此复述）",
         links=[("报告中心", "m12-07-reports")],
     ),
     "m12-07-reports": dict(
@@ -106,7 +106,7 @@ EXTRA = {
         actions=["生成报告", "导出"],
         filters=["所属项目", "模板"],
         stats=[("报告总数", "num_cnt"), ("本月生成", "num_cnt")],
-        banner="报告汇聚与外部 hook 重放幂等；用例结果归入报告详情（FR-M25）",
+        banner="演示口径：报告列表与挂接；hook 幂等规则真源＝需求 FR-M25 验收点（不在此复述）",
         links=[("报告模板", "m12-08-report-templates")],
     ),
     "m12-08-report-templates": dict(
@@ -145,7 +145,7 @@ EXTRA = {
             ("执行记录", "m13-05-executions"),
             ("压测监控", "m13-06-monitor"),
         ],
-        banner="校验失败脚本禁生效；编排可重复触发；报告只能由真实执行记录生成（FR-M13）",
+        banner="演示口径：场景详情与步骤预览；生效边界与报告来源规则真源＝需求 FR-M13 验收点（不在此复述）",
     ),
     "m13-02-thread-groups": dict(
         purpose="场景线程模型配置：线程数、Ramp-Up 与循环次数等线程组参数。",
@@ -207,7 +207,7 @@ EXTRA = {
         actions=["触发执行", "查看报告", "导出"],
         filters=["执行状态", "关联场景"],
         stats=[("执行总数", "num_cnt"), ("今日执行", "num_cnt")],
-        banner="执行进度消费 M13 回流事件 m12.execution.progressed；失败可重跑；监控与执行记录一致（FR-M13）",
+        banner="演示口径：进度条消费回流事件；失败重跑与一致性规则真源＝需求 FR-M13 验收点（不在此复述）",
         empty="暂无执行记录",
         links=[("测试报告", "m13-09-reports"), ("监控拓扑", "m13-06-monitor")],
     ),
@@ -267,7 +267,7 @@ EXTRA = {
         ],
         actions=["导出", "查看详情"],
         filters=["验章状态", "关联场景"],
-        banner="「未验不假绿」：未验章标识禁默认通过色；报告只能由真实执行记录生成（FR-M13）",
+        banner="「未验不假绿」配色演示；报告来源规则真源＝需求 FR-M13 验收点（不在此复述）",
         links=[("报告模板", "m13-08-report-templates"), ("执行记录", "m13-05-executions")],
     ),
     "m13-10-purposes": dict(
@@ -298,7 +298,7 @@ EXTRA = {
         ],
         actions=["发布", "回收"],
         flow=["编辑中", "已发布", "已回收"],
-        banner="条件范围门控（persona §4.4）：范围/角色/数据模型/验收用例先批准；未批准前不得开发或计入完成率（FR-M18）",
+        banner="条件范围门控（persona §4.4）；批准前置规则真源＝需求 FR-M18 验收点（不在此复述）",
         links=[("作答监控", "m18-02-survey-answers")],
     ),
     "m18-02-survey-answers": dict(

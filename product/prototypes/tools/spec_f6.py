@@ -26,7 +26,7 @@ EXTRA = {
             ("启用状态", "status", "status_generic", "required"),
         ],
         actions=["新建渠道", "编辑", "删除", "连通测试"],
-        banner="连通测试通过后方可启用；渠道失败返回稳定错误码；重投幂等（FR-M04）。外部渠道（邮件 SMTP／Webhook）外发为 P2 条件范围、逐项批准；MVP 交付渠道配置、连通测试与站内投递",
+        banner="演示口径：渠道连通测试表单向导；启用边界与 P2 条件范围见需求 FR-M04 及 Q-10 裁定（不在此复述验收点）；MVP 交付渠道配置、连通测试与站内投递",
         links=[("投递记录", "m04-02-records"), ("订阅规则", "m04-03-rules"), ("消息中心", "m01-09-notifications")],
     ),
     "m04-02-records": dict(
@@ -45,7 +45,7 @@ EXTRA = {
         links=[("消息中心", "m01-09-notifications")],
         stats=[("今日投递", "num_cnt"), ("失败待重发", "num_cnt")],
         empty="暂无投递记录",
-        banner="投递状态与消息中心已读未读计数一致；渠道失败返回稳定错误码、重发幂等（FR-M04）",
+        banner="演示口径：投递记录检索与重发入口；一致性规则真源＝需求 FR-M04 验收点（不在此复述）",
         n=10,
     ),
     "m04-03-rules": dict(
@@ -61,7 +61,7 @@ EXTRA = {
             ("启用状态", "status", "status_generic", "required"),
         ],
         actions=["新建规则", "编辑矩阵", "删除"],
-        banner="订阅规则仅向匹配接收人投递；静默窗口与启用状态即时生效（FR-M04）",
+        banner="演示口径：事件×订阅者×渠道矩阵；匹配投递规则真源＝需求 FR-M04 验收点（不在此复述）",
     ),
     # ---- M05 开放集成（4 页；域册 §五：api key 签发/吊销/最近调用／事件×URL×签名 secret＋投递日志／外部同步连接（P2 起）／openapi.json 只读导出） ----
     "m05-01-clients": dict(
@@ -108,7 +108,7 @@ EXTRA = {
             ("启用状态", "status", "status_generic", "required"),
         ],
         actions=["新建连接", "测试连接", "删除"],
-        banner="首批接入 Jira 类外部系统（P2 条件范围）；触发 429 限流时前端展示「尊重 Retry-After」等待提示；外部不可达有降级记录且不丢失内部业务事实（FR-M05）。",
+        banner="演示口径：429 限流等待提示与连接测试；降级与事实保留规则真源＝需求 FR-M05 验收点（不在此复述）；首批接入 Jira 类外部系统（P2 条件范围）",
     ),
     "m05-04-apis": dict(
         links=[["API 客户端", "m05-01-clients"], ["Webhook 订阅", "m05-02-webhooks"]],
@@ -131,12 +131,12 @@ EXTRA = {
     # ---- M19 检索与追溯（2 页；kind=custom：rtm-matrix 承载页＋顶栏全局检索，只给 purpose/links/banner） ----
     "m19-01-trace": dict(
         purpose="需求×用例×缺陷双向链路追溯矩阵：缺口高亮，双向跳转用例/缺陷页（rtm-matrix 承载页）。",
-        banner="双向关联一致；矩阵可导出且与页面同源；无权限内容不出现在结果与计数中（FR-M19）",
+        banner="演示口径：缺口高亮与双向跳转；导出同源与权限过滤规则真源＝需求 FR-M19 验收点（不在此复述）",
         links=[("需求池", "m06-04-requirements"), ("用例库", "m10-01-cases"), ("缺陷台账", "m11-01-defects")],
     ),
     "m19-02-global-search": dict(
         purpose="跨项目对象统一检索入口：需求/用例/缺陷/计划一框检索（P1 顶栏占位不渲染→实体化）。",
-        banner="关键词可定位原文；检索结果无权限内容不出现、不进计数（FR-M19）",
+        banner="演示口径：一框检索与定位；权限过滤规则真源＝需求 FR-M19 验收点（不在此复述）",
         links=[("需求池", "m06-04-requirements"), ("用例库", "m10-01-cases"), ("缺陷台账", "m11-01-defects")],
     ),
 }

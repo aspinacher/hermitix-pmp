@@ -10,7 +10,7 @@ FR 验收口径＝需求文档同编号 FR「验收标准」列原文。custom �
 EXTRA = {
     # ---- M01 ----
     "m01-01-login": dict(purpose="口令＋TOTP 双因素登录入口；成功后回跳来源页（403→登录/链带 redirect）",
-                         banner="登录失败留风控记录并计数；登出立即使服务端会话失效（FR-M01）",
+                         banner="演示口径：双因素登录与失败/回跳行为；规则真源＝需求 FR-M01 验收点（不在此复述）",
                          links=[("首页", "m01-22-home"), ("工作台", "m01-19-dashboard"), ("登录来源渠道", "m01-03-login-providers"), ("原型门户", "__portal__")]),
     "m01-02-sso-callback": dict(purpose="OIDC/SSO 回调落地；校验通过后进入首页（登录落地页）",
                                 banner="回调校验 state、nonce、签名与账号唯一映射；校验失败不落地会话、不留痕放行（FR-M01）",
@@ -54,15 +54,15 @@ EXTRA = {
         cols=[("迭代", "name", "t_iter", 160), ("开始", "start", "dt_wide", 110), ("结束", "end", "dt_wide", 110),
               ("状态", "status", "status_generic", 100, "center"), ("进度", "progress", "num_pct", 90, "right"), ("负责人", "owner", "user", 100)],
         actions=["新建迭代", "编辑", "归档"], filters=["状态"],
-        banner="迭代进度按统一口径汇总、与实际记录一致（FR-M08）",
+        banner="演示口径：迭代建档与进度呈现；汇总规则真源＝需求 FR-M08 验收点（不在此复述）",
         links=[("迭代进度", "m08-08-iterations-progress"), ("计划与阶段", "m08-09-plan-phases")]),
     "m01-09-notifications": dict(purpose="消息中心：站内消息＋投递记录合并（me_message＋M03 投递记录）",
-                                 banner="已读与未读计数一致；渠道失败返回稳定错误码；重投幂等（FR-M04）",
+                                 banner="演示口径：消息中心与投递结果互链；计数/重投规则真源＝需求 FR-M04 验收点（不在此复述）",
                                  links=[("渠道配置", "m04-01-channels"), ("订阅规则", "m04-03-rules"), ("投递记录", "m04-02-records")]),
     "m01-10-upload": dict(
         links=[["项目管理", "m01-05-projects"], ["制品库", "m14-06-artifacts"]],
     purpose="上传通用组件：统一附件契约（file_key）；token 失效 404",
-                          banner="附件令牌失效返回 404；全模块上传走统一附件契约 file_key（FR-M01）"),
+                          banner="演示口径：统一上传组件走 file_key 契约；令牌失效行为真源＝需求 FR-M01 验收点（不在此复述）"),
     "m01-11-system-info": dict(
         stats=[["服务节点", "num_cnt"], ["在线", "num_cnt"], ["构建版本", "id_ver"]],
         filters=["环境"],
@@ -100,7 +100,7 @@ EXTRA = {
         actions=["导出", "重置默认"],
         banner="覆盖仅前端运行时生效；重置默认可回退到内置文案（FR-M01）"),
     "m01-15-plugins": dict(purpose="插件管理：15 插件启停/详情（api/菜单/权限/前端检视）",
-                           banner="插件停用时宿主仍可用（fail-closed：仅停用插件自身不可用）（FR-M01）",
+                           banner="演示口径：停用后的 fail-closed 呈现；宿主可用性规则真源＝需求 FR-M01 验收点（不在此复述）",
                            links=[("菜单调优", "m01-17-menu-config"), ("权限点目录", "m02-02-permissions")]),
     "m01-16-layout": dict(
         links=[["工作台", "m01-19-dashboard"], ["菜单调优", "m01-17-menu-config"]],
@@ -132,7 +132,7 @@ EXTRA = {
                                     ("值班事件", "m17-11-events"), ("消息中心", "m01-09-notifications"),
                                     ("测试计划", "m09-01-plans"), ("项目管理", "m01-05-projects")]),
     "m01-20-portfolio": dict(
-        purpose="项目组合总览（FR-M27，管理端 T4）：PM 视角跨项目阶段/待审批数/开放风险数/最近发布状态，只读投影逐项目鉴权，无权限项目不出现且不进计数。",
+        purpose="项目组合总览（管理端 T4）：PM 视角跨项目阶段/待审批数/开放风险数/最近发布状态；承载 FR-M27，投影与鉴权规则以需求验收点为准（不在此复述）",
         links=[("项目管理", "m01-05-projects"), ("我的审批", "m01-21-approvals"),
                ("追溯矩阵", "m19-01-trace"), ("工作台", "m01-19-dashboard")],
     ),
@@ -173,7 +173,7 @@ EXTRA = {
               ("成员数", "memberCount", "num_cnt", 100, "right"), ("作用范围", "scope", ["全局", "项目", "空间"], 110, "center"),
               ("状态", "status", "status_generic", 100, "center"), ("更新时间", "updated", "dt_recent", 160)],
         actions=["新建角色", "分配权限点", "删除"], filters=["作用范围"],
-        banner="授权变更按批准时效生效；分配结果与「我的权限」自证视图一致（FR-M02）",
+        banner="演示口径：角色分配与自证视图；生效时效规则真源＝需求 FR-M02 验收点（不在此复述）",
         links=[("权限点目录", "m02-02-permissions"), ("我的权限", "m02-03-my-permissions")]),
     "m02-02-permissions": dict(purpose="权限点目录：全量只读＋检索（按模块命名空间分组；目录真源归一）",
                                banner="目录为单一真源：与「我的权限」一致；无权限时路由/按钮/接口/导出均拒绝（FR-M02）",
@@ -185,7 +185,7 @@ EXTRA = {
         purpose="我的权限自证视图：当前账号生效权限与目录一致",
         fields=[("账号", "account", "id_usr"), ("当前角色", "role", "role"), ("生效权限点数", "count", "num_cnt"),
                 ("权限真源", "source", ["M02 权限点目录（单一真源）"]), ("自证时间", "verified", "dt_recent")],
-        actions=["刷新自证", "导出"], banner="数据面＝M01 u_self_permission_read（页归 M02、端点在 M01）；目录与我的权限一致（FR-M02）"),
+        actions=["刷新自证", "导出"], banner="数据面＝M01 u_self_permission_read（页归 M02、端点在 M01）；一致性规则真源＝需求 FR-M02 验收点（不在此复述）"),
     "m02-04-policy": dict(
         links=[["违例留痕", "m02-05-policy-violations"], ["权限点目录", "m02-02-permissions"]],
     
@@ -214,5 +214,5 @@ EXTRA = {
               ("动作", "action", "http", 80, "center"), ("路径", "uri", ["/api/v1/orders", "/api/v1/requirements", "/api/v1/cases", "/api/v1/defects"], 200),
               ("来源 IP", "ip", "ip", 140), ("结果", "result", ["成功", "失败"], 90, "center"), ("耗时", "cost", "dur", 100, "right")],
         actions=["查询", "导出", "清理（合法范围）"], filters=["模块", "用户", "结果"],
-        banner="自旧「权限与审计」析出（T2）；M02/M03 共页（本页物理归 M03 建图）；非法清理范围拒绝，审计与事件投递不混写（FR-M03）"),
+        banner="自旧「权限与审计」析出（T2）；M02/M03 共页（本页物理归 M03 建图）；清理边界与分轨规则真源＝需求 FR-M03 验收点（不在此复述）"),
 }

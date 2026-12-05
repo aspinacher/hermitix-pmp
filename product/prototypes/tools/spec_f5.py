@@ -30,7 +30,7 @@ EXTRA = {
         filters=["状态", "资源池", "环境"],
         stats=[("在线节点", "num_cnt"), ("失联降级", "num_cnt"), ("维护中", "num_cnt")],
         links=[("任务队列", "m14-04-exec-tasks"), ("节点装机", "m14-02-node-installs"), ("指令回执", "m14-03-exec-agents")],
-        banner="WS 15s 未心跳判失联（degraded）；lease 45s 到期自动回收，倒计时环＋重连引导；未就绪节点拒接任务（FR-M15）",
+        banner="演示口径：心跳/租约倒计时环呈现；失联判据与拒载规则真源＝需求 FR-M15 验收点（不在此复述）",
         n=10,
     ),
     "m14-02-node-installs": dict(
@@ -80,7 +80,7 @@ EXTRA = {
         filters=["任务状态", "执行节点", "优先级"],
         stats=[("排队中", "num_cnt"), ("执行中", "num_cnt"), ("已回队列", "num_cnt")],
         flow=["排队中", "执行中", "成功", "失败", "已回队列"],
-        banner="失败任务自动回队列重派；claim/progress/report 幂等，乱序回执不覆盖较新状态；引擎未就绪即领取→409 M13_ENGINE_NOT_READY（不假绿）（FR-M15）",
+        banner="演示口径：队列三动作与失败重派提示；幂等/乱序与 409 规则真源＝需求 FR-M15 验收点（不在此复述）",
         links=[("执行机节点", "m14-01-exec-nodes"), ("资源池", "m17-03-pools")],
     ),
     "m14-06-artifacts": dict(
@@ -96,7 +96,7 @@ EXTRA = {
         actions=["上传制品", "编辑分类", "下载", "删除"],
         filters=["制品分类", "启用状态", "所属环境"],
         stats=[("制品总数", "num_cnt"), ("引用次数", "num_cnt")],
-        banner="token 失效 410（M13_ARTIFACT_TOKEN_GONE）→ 下载页转「重新签发」引导；非法类型和超限拒绝；制品元数据、校验值和实际文件一致（FR-M14）",
+        banner="演示口径：token 失效 410 引导重新签发；校验一致性规则真源＝需求 FR-M14 验收点（不在此复述）",
         links=[("公开令牌", "m14-07-artifact-tokens"), ("节点装机", "m14-02-node-installs")],
     ),
     "m14-07-artifact-tokens": dict(
@@ -210,7 +210,7 @@ EXTRA = {
         actions=["触发注入", "一键中止回滚", "新建场景", "导出演练记录"],
         filters=["启用状态", "爆炸半径"],
         stats=[("混沌场景", "num_cnt"), ("已注入", "num_cnt"), ("已回滚", "num_cnt")],
-        banner="五要素：稳态指标/验证假设/爆炸半径/中止回滚/演练记录；稳态指标与验证假设未声明拒绝执行；注入无对应故障模板→404，引导新建模板后重试",
+        banner="五要素列呈现演示；未声明拒绝与 404 引导规则真源＝需求 FR-M20 验收点（不在此复述）",
         links=[("故障模板", "m17-07-chaos-templates"), ("资源浏览器", "m17-01-resources")],
         empty="暂无混沌场景",
     ),
@@ -229,7 +229,7 @@ EXTRA = {
             ("创建人", "creator", "user", "readonly"),
         ],
         actions=["新建模板", "删除"],
-        banner="fault-templates CRUD；五要素：稳态预设/半径上限/中止条件/演练记录留痕；注入无模板 404 引导新建；不存在故障模板拒绝执行（FR-M20）",
+        banner="fault-templates CRUD 演示；拒绝执行与 404 引导规则真源＝需求 FR-M20 验收点（不在此复述）",
         links=[("混沌场景", "m17-06-chaos")],
     ),
     "m17-09-diag-rules": dict(
@@ -275,7 +275,7 @@ EXTRA = {
         filters=["状态", "优先级", "投递状态"],
         stats=[("待处理", "num_cnt"), ("处理中", "num_cnt"), ("已解决", "num_cnt")],
         flow=["待处理", "处理中", "已解决", "已关闭"],
-        banner="事件可分派和升级（升级走 M17 值班链路）；Jira 同步 429 尊重 Retry-After；告警触达显示投递状态徽标；重复事件幂等（FR-M17）",
+        banner="演示口径：状态机流转与徽标呈现；升级/429/幂等规则真源＝需求 FR-M17 验收点（不在此复述）",
         links=[("值班表", "m17-10-duty"), ("复盘", "m17-12-retros"), ("风险台账", "m07-04-risks")],
         n=10,
     ),
@@ -291,7 +291,7 @@ EXTRA = {
             ("复盘结论", "summary", "t_note", "optional"),
         ],
         actions=["新建复盘", "删除"],
-        banner="复盘表归 M07、页在 M17（表页错位持账）；复盘可关联发布、缺陷与事件（FR-M07）",
+        banner="复盘表归 M07、页在 M17（表页错位持账）；关联口径真源＝需求 FR-M07 验收点（不在此复述）",
         links=[("值班事件", "m17-11-events")],
     ),
 }
