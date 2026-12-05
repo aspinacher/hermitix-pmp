@@ -39,7 +39,8 @@ gate_docs() {
   python tools/srclint/anti_hardcode.py &&
   python tools/doclint/handoff_numbering.py &&
   python tools/doclint/handoff_index.py --check &&
-  python tools/doclint/dgate.py
+  python tools/doclint/dgate.py &&
+  python tools/doclint/standards_audit.py
 }
 
 gate_prototype() {
