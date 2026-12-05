@@ -66,6 +66,7 @@
 ## 5. 通用壳要件
 
 - 每页含 `assets/app.css`、`assets/app.js`、`<title>`、`data-demo-state` 四态（正常/加载中/403/空态，由顶栏状态演示器驱动，见 design-style.md §2）、`page-foot` 元数据（原型验收由 `tools/verify_output.py` 强制）。
+- **壳外页例外**（2026-12-05 复审补入）：`m01-01-login`／`m01-02-sso-callback` 两页无顶栏与状态演示器（壳要件清单见 §1 L0 说明），四态块与 page-foot 不适用；其验收项＝title 格式＋结构化内容块＋pri 角标（与 `page_quality.py` NO_SHELL 豁免口径一致）。
 - 页面文件数＝122（2026-12-01 移除 m14-05-engines 与 m17-08-diag-cases 两页：前者并入制品视图、后者需求未支撑「诊断用例」对象；2026-12-01 增补 m10-11-precision 承载 FR-M24 精准测试，以及 m01-20-portfolio（FR-M27 项目组合总览）、m01-21-approvals（FR-M28 我的审批）承载管理端两通道；2026-12-02 增补 m01-22-home 首页（登录落地首页，persona §3 六人群主链入口定制＋跨域待办聚合＋fail-closed 权限过滤，FR-M01/M02 承载，见 management-portal-design.md §8）；`m04-01-channels` 通知渠道与 `m14-03` 机器通道均有 FR 支撑，保留）。
 - 禁则：不使用外网资源依赖；不把静态原型、mock 数据当作真实业务验收（需求 §2.3 非目标第 5 条）。
 
