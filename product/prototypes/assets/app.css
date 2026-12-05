@@ -39,7 +39,7 @@ button { font: inherit; cursor: pointer; }
   background: var(--bg-page); color: var(--text-3); font-size: var(--fs-13); cursor: pointer;
 }
 .top-right { margin-left: auto; display: flex; align-items: center; gap: var(--sp-2); }
-.top-right select, .space-switch, .role-switch, .state-switch {
+.top-right select, .space-switch, .role-switch, .state-switch, .phase-switch {
   height: 32px; border: 1px solid var(--border); border-radius: var(--radius-m);
   background: var(--bg-card); color: var(--text-2); font-size: var(--fs-12); padding: 0 var(--sp-2);
 }
@@ -63,6 +63,8 @@ body.side-folded .side .space-head { display: none; }
 }
 body.side-folded .side-toggle { left: 56px; }
 .nav-group { margin-bottom: var(--sp-3); }
+.nav-group[hidden] { display: none; }
+.nav-offphase > .nav-title::after { content: "（他阶段页面·当前页在此组）"; color: var(--warning); font-size: var(--fs-12); margin-left: 6px; }
 .nav-title { font-size: var(--fs-12); color: var(--text-3); padding: var(--sp-1) var(--sp-4); }
 .nav-title span { color: var(--text-2); font-weight: 600; }
 .nav-sub { font-size: var(--fs-12); color: var(--text-2); font-weight: 600; padding: var(--sp-1) var(--sp-4) 0 var(--sp-6); }

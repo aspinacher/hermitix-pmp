@@ -32,6 +32,42 @@
     });
   }
 
+  /* ---------- 空间阶段切换（演示过滤，2026-12-05） ---------- */
+  var phaseSw = $("#phase-sw");
+  if (phaseSw) {
+    phaseSw.addEventListener("change", function () {
+      var ph = phaseSw.value;
+      var nav = phaseSw.closest(".side-space");
+      $(".nav-group[data-phase]", nav).forEach(function (g) {
+        var gp = g.getAttribute("data-phase");
+        g.hidden = !(ph === "all" || gp === ph || gp === "always");
+        g.classList.remove("nav-offphase");
+      });
+      /* 当前页所在组强制可见（防迷路）：他阶段页面加 nav-offphase 注记 */
+      var act = $(".nav-link.active", nav);
+      if (act) {
+        var grp = act.closest(".nav-group");
+        if (grp && grp.hasAttribute("data-phase") && grp.hidden) {
+          grp.hidden = false;
+          grp.classList.add("nav-offphase");
+        }
+      }
+      /* 演示注记（同 role-note 模式） */
+      var note = $("#phase-note");
+      if (!note) {
+        note = document.createElement("div");
+        note.id = "phase-note";
+        note.className = "banner";
+        var head = $(".page-head");
+        if (head) { head.parentNode.insertBefore(note, head.nextSibling); }
+      }
+      var label = phaseSw.options[phaseSw.selectedIndex].text;
+      note.textContent = ph === "all"
+        ? "阶段视图：全部阶段（全量能力可见；默认）。"
+        : "阶段视图：" + label + "——聚焦该阶段关注面；其他阶段内容切回「全部阶段」或全局检索（Ctrl+K）可达；无权限面板不渲染。";
+    });
+  }
+
   /* ---------- 侧边栏收叠 ---------- */
   var toggle = $("#side-toggle");
   if (toggle) {

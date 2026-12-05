@@ -49,12 +49,50 @@ OFF_PORTAL_DOMS = ["M06 需求与设计", "M07 发布与验收", "M08 计划与�
 # 平台能力域（侧边栏序中置于交付/测试管理域模块之后、平台设置组之前）
 PLATFORM_DOMS = {"M01 平台壳与认证", "M02 权限与策略", "M03 审计",
                  "M04 通知与投递", "M05 开放集成", "M19 检索与追溯"}
-# 空间导航（项目空间侧边栏）平级模块：交付协作块＋（测试类型组，见 _space_test_groups）＋造数与数据
-SPACE_LEAD_MODULES = [
-    ("项目协作", ["M01 平台壳与认证"]), ("需求与设计", ["M06 需求与设计"]),
-    ("发布与验收", ["M07 发布与验收"]), ("计划与协作", ["M08 计划与协作"]),
+# ============ 阶段感知导航（2026-12-05 用户反馈「菜单堆叠、无阶段维度」） ============
+# 空间二级菜单从「平铺模块组」改为「阶段聚焦」：每个 nav-group 带 data-phase 标记，
+# 阶段切换器（见 app.js，与角色切换器同款演示模式）按阶段过滤显示；空间导航组与全程组恒显。
+# 阶段＝管理轮主链工作阶段（需求 §4.1 推导），与交付分期（需求 §2.2）、测试域分层
+# （test-domain-layering-persona §2）正交；页级阶段映射与覆盖性断言见 SPACE_PHASE_GROUPS，
+# 规则与交互契约见 product/design-docs/phase-aware-navigation-spec.md。
+SPACE_PHASES = [
+    ("P1", "① 立项与启动"),
+    ("P2", "② 需求与基线"),
+    ("P3", "③ 设计评审"),
+    ("P4", "④ 计划与协作"),
+    ("P5", "⑤ 执行与测试"),
+    ("P6", "⑥ 发布与验收"),
+    ("P7", "⑦ 复盘与沉淀"),
 ]
-SPACE_TAIL_MODULES = [("造数与数据", ["M12 数据与知识"])]
+# 阶段→页面组（阶段, 组名, [file...]）；P5 按测试类型拆组保留平级类型卡（2026-12-03 用户修正口径）；
+# ALWAYS＝全程支撑组（跨阶段可见）。覆盖性：全部 space 物理页＝＝各组页并不重不漏（断言见 side_space_nav）。
+SPACE_PHASE_GROUPS = [
+    ("P1", "① 立项与启动", ["m01-06-space-shell", "m01-07-members", "m06-01-charter",
+                          "m06-02-charter-milestones", "m06-03-charter-stakeholders"]),
+    ("P2", "② 需求与基线", ["m06-04-requirements", "m06-05-requirements-review",
+                          "m06-06-requirements-baseline"]),
+    ("P3", "③ 设计评审", ["m06-07-design-reviews", "m06-08-design-baseline",
+                        "m06-09-review-comments"]),
+    ("P4", "④ 计划与协作", ["m08-01-board", "m08-02-board-card", "m08-03-schedule", "m08-04-notes",
+                          "m08-05-canvas", "m08-06-meetings", "m08-07-daily",
+                          "m08-08-iterations-progress", "m08-09-plan-phases", "m08-10-board-share",
+                          "m07-04-risks", "m07-05-changes"]),
+    ("P5", "⑤ 功能测试", ["m10-01-cases", "m10-02-case-steps", "m10-03-case-review",
+                        "m10-04-case-versions", "m10-05-case-coverage", "m10-09-specs-overview",
+                        "m10-10-cases-batch"]),
+    ("P5", "⑤ 自动化测试", ["m10-06-spec-automation"]),
+    ("P5", "⑤ 前端测试", ["m10-07-spec-frontend"]),
+    ("P5", "⑤ 安全测试", ["m10-08-spec-security"]),
+    ("P5", "⑤ 精准测试", ["m10-11-precision"]),
+    ("P5", "⑤ 缺陷跟踪", ["m11-01-defects", "m11-02-defect-flow", "m11-03-defect-convert",
+                        "m11-04-defect-links", "m11-05-defect-stats", "m11-06-defect-categories",
+                        "m11-07-defect-legacy"]),
+    ("P5", "⑤ 造数与数据", ["m12-01-datasets", "m12-02-dataset-claims"]),
+    ("P6", "⑥ 发布与验收", ["m07-01-release-checks", "m07-02-release-orders", "m07-03-acceptance"]),
+    ("P7", "⑦ 复盘与沉淀", ["m12-06-knowledge"]),
+    ("ALWAYS", "全程支撑", ["m01-08-iterations", "m12-03-docs", "m12-04-doc-versions",
+                          "m12-05-doc-share", "m12-07-reports", "m12-08-report-templates"]),
+]
 # 侧边栏模块改名表（2026-12-05 用户令：能力模块名优先四字/五字中文）：域名后缀过短或过长的显式改名为四字
 DOM_MODULE_NAMES = {"M11 缺陷": "缺陷跟踪"}
 
@@ -138,26 +176,6 @@ def _sidebar_module_defs(pages):
     return mods[:idx] + extra + mods[idx:]
 
 
-def _space_test_groups(pages):
-    """空间导航测试块按测试类型分组（仅收录 space=True 页；呈现为平级空间模块组）。"""
-    typed = {}
-    functional = []
-    for p in _dom_pages(pages, "M10 用例与规格"):
-        if not p["space"]:
-            continue
-        t = SPEC_TYPE_PAGES.get(p["file"])
-        if t is None:
-            functional.append(p)
-        else:
-            typed.setdefault(t, []).append(p)
-    groups = [("功能测试", functional)]
-    groups += [(t, typed.get(t, [])) for t in ("自动化测试", "前端测试", "安全测试", "精准测试")]
-    groups.append(("缺陷跟踪", [p for p in _dom_pages(pages, "M11 缺陷") if p["space"]]))
-    covered = sorted(p["file"] for _, ps in groups for p in ps)
-    expect = sorted(p["file"] for p in pages
-                    if p["space"] and p["dom"] in ("M10 用例与规格", "M11 缺陷"))
-    assert covered == expect, "空间导航测试块覆盖性校验失败：%s vs %s" % (covered, expect)
-    return [(name, ps) for name, ps in groups if ps]
 ROLES = ["平台管理员", "项目经理", "测试工程师", "开发工程师", "运维值班", "客户验收方"]
 DEMO_STATES = [("normal", "正常"), ("loading", "加载中（链 mock）"), ("403", "403 无权限"), ("empty", "空态")]
 
@@ -449,31 +467,29 @@ def side_nav(pages, cur):
 
 
 def side_space_nav(pages, cur):
-    """空间二级菜单＝平级空间模块组：项目协作/需求与设计/发布与验收/计划与协作 →
-    测试类型组（功能/自动化/前端/安全/精准/缺陷跟踪）→ 造数与数据（无族层、无「测试工程」组名）。"""
+    """空间二级菜单＝阶段聚焦（2026-12-05）：nav-group 带 data-phase，阶段切换器（app.js）
+    按阶段过滤显示；空间导航组与全程组恒显；页级阶段映射＝SPACE_PHASE_GROUPS（覆盖性断言），
+    规则与交互契约见 product/design-docs/phase-aware-navigation-spec.md。"""
+    by_file = {p["file"]: p for p in pages}
+    covered = sorted(f for _, _, files in SPACE_PHASE_GROUPS for f in files)
+    expect = sorted(p["file"] for p in pages if p["space"])
+    assert covered == expect, "空间阶段映射覆盖性校验失败：有页漏收或重收（%s vs %s）" % (covered, expect)
     h = ['<nav class="side-nav side-space">']
     h.append('<div class="space-head"><b>项目空间</b>'
              '<span class="dim">项目切换见顶栏（演示）</span></div>')
+    opts = "".join('<option value="%s">%s</option>' % (pid, esc(name)) for pid, name in SPACE_PHASES)
     h.append('<div class="nav-group"><div class="nav-title">空间 <span>导航</span></div>'
+             '<select class="phase-switch" id="phase-sw" title="当前阶段（演示）：聚焦该阶段关注面，'
+             '全部阶段视图与全局检索始终可达">'
+             '<option value="all">全部阶段</option>%s</select>'
              '<a class="nav-link" href="m01-05-projects.html">全部项目</a>'
-             '<a class="nav-link" href="m01-19-dashboard.html">工作台</a></div>')
-    for name, doms in SPACE_LEAD_MODULES:
-        items = [p for p in pages if p["space"] and p["dom"] in doms]
+             '<a class="nav-link" href="m01-19-dashboard.html">工作台</a></div>' % opts)
+    for pid, name, files in SPACE_PHASE_GROUPS:
+        items = [by_file[f] for f in files if f in by_file]
         if not items:
             continue
-        h.append('<div class="nav-group"><div class="nav-title">%s</div>' % esc(name))
-        h += [_nav_link(p, cur) for p in items]
-        h.append("</div>")
-    # 测试类型平级分组（覆盖性断言见 _space_test_groups；M09 无 space 页，测试计划经全量侧边导航）
-    for tname, ps in _space_test_groups(pages):
-        h.append('<div class="nav-group"><div class="nav-title">%s</div>' % esc(tname))
-        h += [_nav_link(p, cur) for p in ps]
-        h.append("</div>")
-    for name, doms in SPACE_TAIL_MODULES:
-        items = [p for p in pages if p["space"] and p["dom"] in doms]
-        if not items:
-            continue
-        h.append('<div class="nav-group"><div class="nav-title">%s</div>' % esc(name))
+        attr = ' data-phase="%s"' % pid
+        h.append('<div class="nav-group"%s><div class="nav-title">%s</div>' % (attr, esc(name)))
         h += [_nav_link(p, cur) for p in items]
         h.append("</div>")
     h.append("</nav>")
