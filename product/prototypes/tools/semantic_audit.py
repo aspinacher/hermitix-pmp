@@ -114,12 +114,23 @@ def main():
                     miss = [v for v in vals if v not in BADGE_EXPLICIT]
                     if miss:
                         errors.append("%s S8 %s 状态值无 badge 色: %s" % (name, pool, miss))
+        # S9 增量/总量池分离（2026-12-06 增补）：增量语义标签（今日/本周/本月/新增/在线/
+        # 生成）不得与总量语义标签（总数/当前）共用同一个小值池 num_cnt——治「本周新增 173
+        # > 场景总数 62」类语义互斥；增量配 num_add 专用池（恒 < 总量）。
+        # 白名单：监控/API 类跨量纲搭配（在线节点＋TPS＋错误率、客户端数＋今日调用）合规。
+        stats = e.get("stats") or []
+        inc_labels = [lbl for lbl, p in stats if p == "num_cnt" and
+                      any(k in lbl for k in ("新增", "今日", "本周", "本月", "生成"))]
+        tot_labels = [lbl for lbl, p in stats if p == "num_cnt" and
+                      any(k in lbl for k in ("总数", "当前"))]
+        if inc_labels and tot_labels:
+            errors.append("%s S9 增量 %s 与总量 %s 共 num_cnt 池（增量应配 num_add）" % (name, inc_labels, tot_labels))
     for e in errors:
         print("  " + e)
     if errors:
         print("SEMANTIC_AUDIT: FAIL %d 处" % len(errors))
         return 1
-    print("SEMANTIC_AUDIT: PASS（四态齐全／403 不泄露／空态有引导／加载是骨架／mock 标注全覆盖／枚举配对／筛选落池／状态着色）")
+    print("SEMANTIC_AUDIT: PASS（四态／403／空态／骨架／mock 标注／枚举配对／筛选落池／状态着色／增量总量池分离）")
     return 0
 
 

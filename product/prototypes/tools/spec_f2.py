@@ -138,7 +138,7 @@ EXTRA = {
                             banner="日程与里程碑/会议同源；会议可关联纪要、改期留痕（FR-M08）",
                             links=[("合同里程碑", "m06-02-charter-milestones"), ("会议与纪要", "m08-06-meetings")]),
     "m08-04-notes": dict(
-        stats=[["便签", "num_cnt"], ["今日", "num_cnt"], ["归档", "num_cnt"]],
+        stats=[["便签", "num_cnt"], ["今日", "num_add"], ["归档", "num_cnt"]],
         links=[["项目看板", "m08-01-board"], ["画布", "m08-05-canvas"]],
     
         purpose="便签与收纳盒：便签墙＋盒子分组（pm_note，可归类检索）",
@@ -148,7 +148,7 @@ EXTRA = {
         actions=["新建便签", "收纳", "搜索"], filters=["分组"],
         banner="便签与盒子分组仅项目内可见；可归类检索（FR-M08）"),
     "m08-05-canvas": dict(
-        stats=[["白板块", "num_cnt"], ["今日", "num_cnt"], ["归档", "num_cnt"]],
+        stats=[["白板块", "num_cnt"], ["今日", "num_add"], ["归档", "num_cnt"]],
         filters=[("白板状态", "status_kanban")],
         links=[["便签与收纳盒", "m08-04-notes"], ["项目看板", "m08-01-board"]],
     

@@ -28,7 +28,7 @@ EXTRA = {
         ],
         actions=["注册节点", "心跳上报", "节点上线", "节点下线", "转维护"],
         filters=["状态", "资源池", ("环境", "env")],
-        stats=[("在线节点", "num_cnt"), ("失联降级", "num_cnt"), ("维护中", "num_cnt")],
+        stats=[("在线节点", "num_cnt"), ("失联降级", "num_add"), ("维护中", "num_add")],
         links=[("任务队列", "m14-04-exec-tasks"), ("节点装机", "m14-02-node-installs"), ("指令回执", "m14-03-exec-agents")],
         banner="演示口径：心跳/租约倒计时环呈现；失联判据与拒载规则真源＝需求 FR-M15 验收点（不在此复述）",
         n=10,
@@ -118,7 +118,7 @@ EXTRA = {
 
     # ================= M17 运维值班（12 页，/ops 顶层） =================
     "m17-01-resources": dict(
-        stats=[["资源总数", "num_cnt"], ["在线", "num_cnt"], ["维护中", "num_cnt"]],
+        stats=[["资源总数", "num_cnt"], ["在线", "num_add"], ["维护中", "num_add"]],
     
         purpose="K8s 类集群资源受控管理：只读 CRUD 面，破坏性动作走二次确认",
         cols=[
@@ -146,7 +146,7 @@ EXTRA = {
         ],
         actions=["触发运行", "查看历史", "删除记录"],
         filters=[("运行状态", "status_pipeline"), "负责人"],
-        stats=[("流水线", "num_cnt"), ("今日运行", "num_cnt"), ("失败", "num_cnt")],
+        stats=[("流水线", "num_cnt"), ("今日运行", "num_add"), ("失败", "num_add")],
         banner="触发 run 后轮询 runs 历史（GET）；DELETE 走二次确认；编排动作留痕可追（FR-M17）",
         links=[("资源浏览器", "m17-01-resources"), ("资源池", "m17-03-pools")],
     ),

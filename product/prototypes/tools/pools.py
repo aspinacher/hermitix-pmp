@@ -115,7 +115,9 @@ POOLS = {
     "id_relchk": ("id", "RCHK", 1114), "id_acc": ("id", "ACC", 1215), "id_usr": ("id", "USR", 1316),
     "id_ord": ("id", "ORD", 1417), "id_share": ("id", "SHR", 1518), "id_ver": ("id", "VER", 1619),
     "dt_recent": ("dt", 20, 27), "dt_today": ("dt", 27, 27), "dt_wide": ("dt", 1, 27),
-    "num_cnt": ("num", 3, 260, ""), "num_pct": ("num", 12, 99, "%"), "num_ms": ("num", 40, 3200, "ms"),
+    "num_cnt": ("num", 3, 260, ""), "num_pct": ("num", 12, 99, "%"),
+    # 2026-12-06 增补：增量专用池（今日/本周新增/在线等小数值，恒小于总量卡 num_cnt——治「本周新增 173 > 场景总数 62」类语义互斥矛盾）
+    "num_add": ("num", 3, 18, ""), "num_ms": ("num", 40, 3200, "ms"),
     "num_sec": ("num", 8, 59, "s"), "num_mb": ("num", 1, 860, "MB"), "num_tps": ("num", 80, 1800, "TPS"),
     "lease": ("num", 5, 45, "s"),
 }

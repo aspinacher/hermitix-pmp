@@ -82,7 +82,7 @@ EXTRA = {
                 ("修改人", "modifier", "user"), ("更新时间", "updated", "dt_recent")],
         actions=["重置", "检视 schema"], banner="配置越界被 schema 拒绝（FR-M01）"),
     "m01-13-scheduler": dict(
-        stats=[["任务总数", "num_cnt"], ["启用", "num_cnt"], ["今日执行", "num_cnt"]],
+        stats=[["任务总数", "num_cnt"], ["启用", "num_add"], ["今日执行", "num_add"]],
         links=[["系统配置", "m01-12-system-config"], ["任务队列", "m14-04-exec-tasks"]],
     
         purpose="定时任务：列表/启停/触发（触发有执行记录）",
@@ -118,7 +118,7 @@ EXTRA = {
                 ("排序", "order", ("num", 1, 99, "")), ("状态", "status", "status_generic")],
         actions=["reset 回退"], links=[("权限点目录", "m02-02-permissions")], banner="reset 可回退（FR-M01）"),
     "m01-18-topology": dict(
-        stats=[["节点", "num_cnt"], ["在线", "num_cnt"], ["失联", "num_cnt"]],
+        stats=[["节点", "num_cnt"], ["在线", "num_add"], ["失联", "num_cnt"]],
         filters=["状态"],
         links=[["执行机节点", "m14-01-exec-nodes"], ["监控拓扑", "m13-06-monitor"]],
     
@@ -195,7 +195,7 @@ EXTRA = {
                 ("状态", "status", "status_generic"), ("更新时间", "updated", "dt_recent")],
         actions=["新建策略", "编辑", "启用/停用"]),
     "m02-05-policy-violations": dict(
-        stats=[["违例总数", "num_cnt"], ["今日", "num_cnt"], ["已处置", "num_cnt"]],
+        stats=[["违例总数", "num_cnt"], ["今日", "num_add"], ["已处置", "num_add"]],
         links=[["访问策略", "m02-04-policy"], ["审计日志", "m03-01-audit"]],
     
         purpose="违例留痕查询（策略命中记录；FR-M29 横切新增）",
@@ -206,7 +206,7 @@ EXTRA = {
 
     # ---- M03 ----
     "m03-01-audit": dict(
-        stats=[["审计总数", "num_cnt"], ["今日", "num_cnt"], ["高风险", "num_cnt"]],
+        stats=[["审计总数", "num_cnt"], ["今日", "num_add"], ["高风险", "num_add"]],
         links=[["违例留痕", "m02-05-policy-violations"], ["登录来源", "m01-03-login-providers"]],
     
         purpose="审计日志：请求级留痕（username/module/action/uri/ip/success/duration）查询＋导出",
