@@ -324,13 +324,19 @@ def filters_html(e):
     cols = e.get("cols") or []
     out = ['<div class="filters">']
     for f in fl:
-        pool = next((c[2] for c in cols if c[0] == f), "user")
+        # 支持 (标签, 池) 元组：标签当中文筛选项显示、池显式指定（禁回落 user 人名池——
+        # 2026-12-06 m01-11「环境」筛选出现人名的根因）；纯字符串则按旧惯例从 cols 找同名列池。
+        if isinstance(f, (tuple, list)) and len(f) == 2:
+            label, pool = f[0], f[1]
+        else:
+            label = f
+            pool = next((c[2] for c in cols if c[0] == f), "user")
         try:
             vals = [sample(pool, i, 0) for i in range(4)]
         except Exception:
             vals = []
         out.append('<label class="fl"><span>%s</span><select><option>全部</option>%s</select></label>'
-                   % (esc(f), "".join("<option>%s</option>" % esc(v) for v in vals)))
+                   % (esc(label), "".join("<option>%s</option>" % esc(v) for v in vals)))
     out.append('<button class="btn btn-sm">查询</button><button class="btn btn-ghost btn-sm">重置</button></div>')
     return "".join(out)
 
@@ -341,7 +347,10 @@ def stats_html(e):
         return ""
     out = ['<div class="stats">']
     for i, (label, pool) in enumerate(st):
-        out.append('<div class="stat"><b>%s</b><span>%s</span></div>' % (esc(label), esc(sample(pool, i * 3 + 1, 2))))
+        # 2026-12-06 修复：stats DOM 语义颠倒了 46 页（规范＝<b>值</b><span>标签</span>，css .stat b
+        # 为大字号数字、.stat span 为小标签；此前渲染成 <b>标签</b><span>值</span>——大字号显示中文标签、
+        # 数字缩成小字，且各 stat 全同池同 seed 造成「在线 173 > 节点 62」式互斥矛盾）
+        out.append('<div class="stat"><b>%s</b><span>%s</span></div>' % (esc(sample(pool, i * 3 + 1, 2)), esc(label)))
     out.append("</div>")
     return "".join(out)
 

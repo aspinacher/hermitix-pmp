@@ -73,10 +73,17 @@ def validate(path):
             assert tabs and isinstance(tabs, list) and all(isinstance(t, str) for t in tabs), \
                 f"{name}/{file}: detail 缺 tabs（list[str]）"
             assert e.get("cols"), f"{name}/{file}: detail 缺 cols"
-        for key in ("actions", "filters"):
-            if key in e:
-                assert isinstance(e[key], list) and all(isinstance(x, str) for x in e[key]), \
-                    f"{name}/{file}: {key} 必须 list[str]"
+        if "actions" in e:
+            assert isinstance(e["actions"], list) and all(isinstance(x, str) for x in e["actions"]), \
+                f"{name}/{file}: actions 必须 list[str]"
+        if "filters" in e:
+            # filters 支持 list[str]（旧惯例：标签＝cols 列名）或 list[(标签, 池)]（2026-12-06 增补：
+            # 显式指定数据池，禁「环境」类筛选项回落 user 人名池）
+            def _flt_ok(x):
+                return isinstance(x, str) or (isinstance(x, (list, tuple)) and len(x) == 2
+                                             and all(isinstance(y, str) for y in x))
+            assert isinstance(e["filters"], list) and all(_flt_ok(x) for x in e["filters"]), \
+                f"{name}/{file}: filters 必须 list[str] 或 list[(标签, 池)]"
         for lk in e.get("links", []):
             assert isinstance(lk, (list, tuple)) and len(lk) == 2, f"{name}/{file}: links 项 {lk}"
             assert lk[1] in PHYS or lk[1] == "__portal__", f"{name}/{file}: 跳转目标不存在 {lk}"

@@ -64,8 +64,8 @@ EXTRA = {
     purpose="上传通用组件：统一附件契约（file_key）；token 失效 404",
                           banner="演示口径：统一上传组件走 file_key 契约；令牌失效行为真源＝需求 FR-M01 验收点（不在此复述）"),
     "m01-11-system-info": dict(
-        stats=[["服务节点", "num_cnt"], ["在线", "num_cnt"], ["构建版本", "id_ver"]],
-        filters=["环境"],
+        stats=[["服务节点", "num_cnt"], ["在线率", "num_pct"], ["构建版本", "id_ver"]],
+        filters=[("环境", "env")],
         links=[["定时任务", "m01-13-scheduler"], ["拓扑", "m01-18-topology"]],
     
         purpose="系统信息：版本/健康/引擎与 DB 状态（壳件只读）",
