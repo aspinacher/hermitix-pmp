@@ -676,6 +676,10 @@ def portal_html(pages, extras):
     mods = _module_defs(pages)
     n_mod_pages = sum(len(ps) for _, ps, _, _ in mods)
     dom_cards = []
+    # 裸卡断言（2026-12-06 整改后固化）：每个门户平级模块至少一个代表页进入卡片链接区，
+    # 否则用户看到「有标题无入口」的空卡（REP-97 收口线的机器等价物）。
+    for _n, _ps, _d, _k in mods:
+        assert any(p.get("rep") for p in _ps), "裸卡：模块 %s 无代表页（rep）" % _n
     for name, ps, dom, is_type in mods:
         reps = [p for p in ps if p["rep"]][:3]
         links = "".join('<a class="lk lk-entry" href="pages/%s.html">%s</a>'
