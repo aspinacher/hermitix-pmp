@@ -124,6 +124,9 @@ powershell -NoProfile -File scripts\deploy-prototype.ps1   # PowerShell 入口
 # 观览入口（#15 验收标准）：http://10.110.120.10/hermitix-pmp/ （HTTP 200＋内容正确）
 # 三方向选型板：http://10.110.120.10/hermitix-pmp/directions.html
 # 纪律：禁 Compress-Archive（反斜杠假成功）；解压后必须在线验证；机器不可达 fail-fast
+
+# 共用容器健康自检（#15 验收的最小复跑，CI/交接前跑一次）
+./scripts/hub-check.sh
 ```
 
 ## 服务端部署测试（AGENTS 横切硬规则 #11：一律用指定测试机 root@10.110.120.10）
