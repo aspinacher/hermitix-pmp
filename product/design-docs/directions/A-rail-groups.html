@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>方向A · 六分区控制台骨架（双栏 rail＋分组面板）</title>
+<style>
+:root{--pri:#2563eb;--t1:#0f172a;--t2:#475569;--t3:#94a3b8;--bd:#e2e8f0;--bg:#f8fafc;--card:#fff;--pri50:#eff6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--t1);background:var(--bg)}
+.top{display:flex;align-items:center;gap:16px;height:56px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10}
+.top b{font-size:15px}.top .sp{flex:1}.srch{width:340px;height:32px;border:1px solid var(--bd);border-radius:6px;padding:0 12px;font-size:12px;color:var(--t3)}
+.wrap{display:flex;min-height:calc(100vh - 56px)}
+.rail{width:72px;background:var(--card);border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:4px}
+.rail .z{font-size:10px;color:var(--t3);margin:8px 0 4px}
+.rail button{width:52px;height:52px;border:0;border-radius:8px;background:transparent;font-size:10px;color:var(--t2);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.rail button i{font-size:18px;font-style:normal}
+.rail button.on{background:var(--pri50);color:var(--pri);font-weight:600}
+.pane{width:260px;background:var(--card);border-right:1px solid var(--bd);padding:12px 0;overflow-y:auto}
+.pane h4{margin:0;padding:8px 20px;font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.05em}
+.pane a{display:flex;align-items:center;justify-content:space-between;padding:7px 20px;color:var(--t2);font-size:13px;text-decoration:none;border-left:3px solid transparent}
+.pane a:hover{background:var(--pri50)}
+.pane a.on{color:var(--pri);border-left-color:var(--pri);background:var(--pri50);font-weight:600}
+.pane a small{color:var(--t3);font-size:11px}
+.main{flex:1;padding:24px 28px;min-width:0}
+.crumb{font-size:12px;color:var(--t3);margin-bottom:10px}
+.crumb i{margin:0 6px;font-style:normal}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--t2);font-size:13px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:16px}
+.kpi{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums}.kpi span{font-size:12px;color:var(--t3)}
+.note{margin-top:20px;padding:12px 16px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;font-size:12px;color:#92400e;max-width:720px}
+.foot{margin-top:26px;padding-top:14px;border-top:1px dashed var(--bd);font-size:11px;color:var(--t3)}
+</style></head><body>
+<header class="top"><b>hermitix orbit</b><span style="font-size:12px;color:var(--t3)">平台管理</span><span class="sp"></span>
+<input class="srch" placeholder="全局检索（Ctrl+K）…"><span style="font-size:12px;color:var(--t2)">平台管理员 ▾</span></header>
+<div class="wrap">
+<nav class="rail">
+  <div class="z">主</div>
+  <button class="on"><i>⌂</i>工作台</button><button><i>✉</i>消息</button>
+  <div class="z">空间</div>
+  <button><i>▦</i>项目空间</button><button><i>◷</i>阶段</button>
+  <div class="z">管理</div>
+  <button><i>⚙</i>平台管理</button>
+  <div class="z">低</div>
+  <button><i>?</i>帮助</button>
+</nav>
+<aside class="pane">
+  <h4>系统属性</h4>
+  <a class="on" href="#">系统信息 <small>P1</small></a><a href="#">系统配置</a><a href="#">拓扑</a><a href="#">布局方案</a><a href="#">菜单调优</a><a href="#">文案覆盖</a>
+  <h4>身份与权限</h4>
+  <a href="#">角色管理</a><a href="#">权限点目录</a><a href="#">我的权限</a><a href="#">登录来源管理</a>
+  <h4>平台治理</h4>
+  <a href="#">策略配置</a><a href="#">违例留痕</a><a href="#">插件管理</a><a href="#">定时任务</a>
+  <h4>可观测</h4>
+  <a href="#">审计日志</a>
+</aside>
+<main class="main">
+  <div class="crumb"><i>平台管理</i>/<i>系统属性</i>/<b>系统信息</b></div>
+  <h1>系统信息</h1><p class="sub">M01 平台壳与认证 · list · P1 —— 版本/健康/引擎与 DB 状态（只读）</p>
+  <div class="grid">
+    <div class="kpi"><b>VER-1626</b><span>构建版本</span></div>
+    <div class="kpi"><b>173</b><span>在线服务节点</span></div>
+    <div class="kpi"><b>62</b><span>服务节点</span></div>
+    <div class="kpi"><b>4/6</b><span>组件健康</span></div>
+  </div>
+  <div class="note">分组导航：一级＝工作区属性／身份与权限／平台治理／可观测，四组归类同业界设置页惯例（GitLab/阿里云控制台均按此分层）；Abstract 组名保留文字标签，不用纯图标。</div>
+  <div class="foot">骨架来源：Setproduct 六分区（Header/Primary/Secondary/Dynamic/Utility/Footer）＋双栏 rail＋panel（30+ 项 = collapsible groups，本例一级 4 组）</div>
+</main>
+</div></body></html>

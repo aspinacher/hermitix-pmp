@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>方向B · Persona 主链骨架（人群工作区＋域分组）</title>
+<style>
+:root{--pri:#2563eb;--t1:#0f172a;--t2:#475569;--t3:#94a3b8;--bd:#e2e8f0;--bg:#f8fafc;--card:#fff;--pri50:#eff6ff;--ok:#16a34a;--wn:#d97706}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--t1);background:var(--bg)}
+.top{display:flex;align-items:center;gap:14px;height:56px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10}
+.top b{font-size:15px}.top .sp{flex:1}.srch{width:340px;height:32px;border:1px solid var(--bd);border-radius:6px;padding:0 12px;font-size:12px;color:var(--t3)}
+.wrap{display:grid;grid-template-columns:240px 1fr;min-height:calc(100vh - 56px)}
+.side{background:var(--card);border-right:1px solid var(--bd);padding:14px 0;overflow-y:auto}
+.persona{padding:0 14px 12px;border-bottom:1px solid var(--bd);margin-bottom:8px}
+.persona .who{font-size:13px;font-weight:600}.persona .role{font-size:11px;color:var(--t3);margin-top:2px}
+.grp{margin-bottom:2px}
+.grp>button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:7px 16px;border:0;background:transparent;font-size:11px;color:var(--t3);text-transform:uppercase;letter-spacing:.05em;cursor:pointer}
+.grp .items{display:flex;flex-direction:column}
+.grp a{padding:6px 16px 6px 20px;font-size:13px;color:var(--t2);text-decoration:none;border-left:3px solid transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grp a:hover{background:var(--pri50)}.grp a.on{color:var(--pri);border-left-color:var(--pri);background:var(--pri50);font-weight:600}
+.grp .n{margin-left:auto;font-size:10px;color:var(--t3)}
+.main{padding:22px 26px;min-width:0}
+.crumb{font-size:12px;color:var(--t3);margin-bottom:10px}h1{font-size:22px;margin:0 0 4px}.sub{color:var(--t2);font-size:13px;margin:0 0 16px}
+.chain{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.step{padding:5px 12px;border-radius:999px;font-size:12px;border:1px solid var(--bd);background:var(--card);color:var(--t2)}
+.step.done{background:var(--pri50);color:var(--pri);border-color:var(--pri)}
+.step.now{background:var(--pri);color:#fff;border-color:var(--pri);font-weight:600}
+.row{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px 16px}
+.card h5{margin:0 0 6px;font-size:13px}.card p{margin:0;font-size:12px;color:var(--t2)}
+.foot{margin-top:24px;padding-top:14px;border-top:1px dashed var(--bd);font-size:11px;color:var(--t3)}
+</style></head><body>
+<header class="top"><b>hermitix orbit</b><span style="font-size:12px;color:var(--t3)">测试工程师视角</span><span class="sp"></span>
+<input class="srch" placeholder="全局检索（Ctrl+K）…"><span style="font-size:12px;color:var(--t2)">测试工程师 ▾</span></header>
+<div class="wrap">
+<aside class="side">
+  <div class="persona"><div class="who">测试工程师 · 李四</div><div class="role">默认阶段：⑤ 执行与测试（可切）</div></div>
+  <div class="grp"><button>我的主链 <span class="n">⑤</span></button><div class="items">
+    <a href="#">测试计划</a><a href="#">用例库</a><a href="#">测试数据集</a><a class="on" href="#">计划执行跟踪</a><a href="#">缺陷台账</a></div></div>
+  <div class="grp"><button>测试域专业 <span class="n">7 卡</span></button><div class="items">
+    <a href="#">功能测试</a><a href="#">自动化测试</a><a href="#">前端测试</a><a href="#">安全测试</a><a href="#">精准测试</a><a href="#">性能测试</a><a href="#">混沌工程</a></div></div>
+  <div class="grp"><button>支撑与联调</button><div class="items"><a href="#">Mock 服务</a><a href="#">制品仓库</a><a href="#">知识库</a></div></div>
+  <div class="grp"><button>平台管理（设置）</button><div class="items">
+    <a href="#">系统信息</a><a href="#">系统配置</a><a href="#">角色管理</a><a href="#">权限点目录</a><a href="#">审计日志</a></div></div>
+</aside>
+<main class="main">
+  <div class="crumb"><i>我的主链</i>/<b>计划执行跟踪</b></div>
+  <h1>计划执行跟踪</h1><p class="sub">M09 测试计划 · list · P1 —— 阶段推进、执行证据与偏差</p>
+  <div class="chain">
+    <span class="step done">计划制订</span><span class="step done">用例规格</span><span class="step now">执行跟踪</span><span class="step">报告归档</span>
+  </div>
+  <div class="row">
+    <div class="card"><h5>阶段 · ⑤ 执行与测试</h5><p>阶段内全部主链动作一屏可达；切阶段＝换一组默认展开（persona 决定默认，不锁定）。</p></div>
+    <div class="card"><h5>分组表</h5><p>「我的主链/测试域专业/支撑联调/平台管理」——先常用后管理；平台设置收底层。</p></div>
+  </div>
+  <div class="foot">骨架来源：Setproduct ❷Primary nav(日活 4-8 常驻)＋❸Secondary groups(设置类下沉)＋六分区；persona 默认阶段＝需求 §3 六人群矩阵，入口＝ m01-22-home 的六人群定制（已实现，本方向把它延伸到全部页的侧栏）</div>
+</main>
+</div></body></html>

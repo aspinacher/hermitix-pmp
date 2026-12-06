@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>方向C · 检索优先骨架（Cmd 面板＋轻侧栏）</title>
+<style>
+:root{--pri:#2563eb;--t1:#0f172a;--t2:#475569;--t3:#94a3b8;--bd:#e2e8f0;--bg:#f8fafc;--card:#fff;--pri50:#eff6ff}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:var(--t1);background:var(--bg)}
+.top{display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:10}
+.top b{font-size:15px}.top .sp{flex:1}
+.cmd{width:420px;height:34px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);display:flex;align-items:center;gap:8px;padding:0 12px;font-size:12px;color:var(--t3);cursor:pointer}
+.cmd kbd{margin-left:auto;font-size:10px;border:1px solid var(--bd);border-radius:4px;padding:1px 5px;background:var(--card)}
+.wrap{display:grid;grid-template-columns:64px 1fr;min-height:calc(100vh - 56px)}
+.mini{background:var(--card);border-right:1px solid var(--bd);display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:6px}
+.mini a{width:44px;height:44px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;color:var(--t2);text-decoration:none;gap:1px}
+.mini a i{font-size:16px;font-style:normal}.mini a.on{background:var(--pri50);color:var(--pri);font-weight:600}
+.main{padding:22px 26px;min-width:0}.crumb{font-size:12px;color:var(--t3);margin-bottom:10px}
+h1{font-size:22px;margin:0 0 4px}.sub{color:var(--t2);font-size:13px;margin:0 0 16px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tile{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:14px;text-decoration:none;color:inherit}
+.tile b{display:block;font-size:13px;margin-bottom:4px}.tile span{font-size:11px;color:var(--t3)}
+.tile:hover{border-color:var(--pri)}
+.foot{margin-top:24px;padding-top:14px;border-top:1px dashed var(--bd);font-size:11px;color:var(--t3)}
+</style></head><body>
+<header class="top"><b>hermitix orbit</b><span class="sp"></span>
+<div class="cmd">搜索或跳转…需求/用例/缺陷/计划/设置 <kbd>Ctrl K</kbd></div>
+<span class="sp"></span><span style="font-size:12px;color:var(--t2)">平台管理员 ▾</span></header>
+<div class="wrap">
+<nav class="mini">
+  <a class="on" href="#"><i>⌂</i>总览</a><a href="#"><i>▦</i>空间</a><a href="#"><i>✓</i>测试</a><a href="#"><i>◷</i>运维</a><a href="#"><i>⚙</i>设置</a>
+</nav>
+<main class="main">
+  <div class="crumb"><i>总览</i>/<b>平台管理</b></div>
+  <h1>平台管理</h1><p class="sub>按域组织的四方格：每一次跳转都可以从顶部命令面板直达（Ctrl K），侧栏只留 5 个最高频域。</p>
+  <div class="tiles">
+    <a class="tile" href="#"><b>系统信息 · 系统配置 · 拓扑</b><span>系统属性（6）</span></a>
+    <a class="tile" href="#"><b>角色 · 权限点 · 我的权限</b><span>身份与权限（4）</span></a>
+    <a class="tile" href="#"><b>策略 · 违例留痕 · 插件 · 定时</b><span>平台治理（4）</span></a>
+    <a class="tile" href="#"><b>审计日志</b><span>可观测（1）</span></a>
+    <a class="tile" href="#"><b>用例库 · 测试计划 · 执行跟踪</b><span>测试主链（QA-01/03）</span></a>
+    <a class="tile" href="#"><b>Mock 服务 · 制品仓库 · 知识库</b><span>支撑与联调</span></a>
+    <a class="tile" href="#"><b>值班事件 · 诊断规则 · 混沌</b><span>运维值班（M17）</span></a>
+    <a class="tile" href="#"><b>追溯矩阵 · 全局检索</b><span>检索与追溯（M19）</span></a>
+  </div>
+  <div class="foot">骨架来源：Setproduct ❶Header zone(搜索即主入口)＋❷Primary nav(仅 5 个日活域，其余入面板直达)＋❸Secondary groups；「用户说不出条目属于哪个区就搬家」→ 仅留 5 个区，其余全部走 Ctrl+K 面板</div>
+</main>
+</div></body></html>
