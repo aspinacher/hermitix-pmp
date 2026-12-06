@@ -130,6 +130,8 @@ BADGE_EXPLICIT = {
     "排队中": "warning", "执行中": "warning", "运行中": "warning", "未触发": "info", "MAINTENANCE": "warning",
     "DEGRADED": "warning", "IN_REVIEW": "warning", "编辑中": "warning", "检查中": "warning",
     "已发布": "success", "待审批": "warning", "待验收": "warning", "进行中": "warning",
+    # 需求流转四态（2026-12-06 补：status_req 池原恒灰，需求受理→定级→规划→转开发递进着色）
+    "已受理": "info", "已定级": "processing", "已规划": "warning", "已转开发": "success",
     "失败": "danger", "已驳回": "danger", "REJECT": "danger", "OFFLINE": "danger", "已回队列": "warning",
     "已批退": "danger", "已撤销": "danger", "已过期": "danger", "已停用": "info", "已回收": "info",
 }
