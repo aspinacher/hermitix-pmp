@@ -71,12 +71,12 @@
 | 58 | m10-03-case-review.html | 用例评审 | 同域 review tab | M10 用例与规格 | 3 | detail | P0 | G1 | 开/403/链 mock（默认） |  |  | 用例评审 tab：DRAFT→IN_REVIEW→PASS/REJECT 全流转，评审结论驱动用例状态（新增升格页）。 |
 | 59 | m10-04-case-versions.html | 用例版本 | 同域 versions tab | M10 用例与规格 | 4 | detail | P0 | G1 | 开/403/链 mock（默认） |  |  | 用例版本 tab：版本 diff＋恢复留痕，diff 视图公共件同源渲染（同 M12 文档版本）。 |
 | 60 | m10-05-case-coverage.html | 覆盖关联 | 用例详情关联面板 | M10 用例与规格 | 5 | detail | P0 | D4/G1 | 开/403/链 mock（默认） |  |  | 用例详情覆盖关联面板：挂同项目 APPROVED 需求，缺链定版 fail-closed 对话框且无关闭开关。 |
-| 61 | m10-06-spec-automation.html | 自动化规格 | 同域 spec-automation tab | M10 用例与规格 | 6 | detail | P2 | G2 | 开/403/链 mock（默认） |  |  | 自动化规格 tab：框架/仓库路径/入口表单＋脚本上传（file_key），execution_kind 机器规格后端裁定；触发方式（手动/定时/事件）与 flaky 识别隔离、重试策略留痕（FR-M21）。 |
-| 62 | m10-07-spec-frontend.html | 前端规格 | 同域 spec-frontend tab | M10 用例与规格 | 7 | detail | P2 | G3 | 开/403/链 mock（默认） |  |  | 前端规格 tab：浏览器/页面路径/视口三要素表单，合并自 spec-frontend 插件页。 |
-| 63 | m10-08-spec-security.html | 安全规格 | 同域 spec-security tab | M10 用例与规格 | 8 | detail | P2 | G4 | 开/403/链 mock（默认） |  |  | 安全规格 tab：风险等级/检查项/依据标准，合并自 spec-security 插件页；执行证据附件管理与结果可追溯（FR-M23）。 |
+| 61 | m10-06-spec-automation.html | 自动化规格 | 同域 spec-automation tab | M10 用例与规格 | 6 | detail | P2 | G2 | 开/403/链 mock（默认） | ★ |  | 自动化规格 tab：框架/仓库路径/入口表单＋脚本上传（file_key），execution_kind 机器规格后端裁定；触发方式（手动/定时/事件）与 flaky 识别隔离、重试策略留痕（FR-M21）。 |
+| 62 | m10-07-spec-frontend.html | 前端规格 | 同域 spec-frontend tab | M10 用例与规格 | 7 | detail | P2 | G3 | 开/403/链 mock（默认） | ★ |  | 前端规格 tab：浏览器/页面路径/视口三要素表单，合并自 spec-frontend 插件页。 |
+| 63 | m10-08-spec-security.html | 安全规格 | 同域 spec-security tab | M10 用例与规格 | 8 | detail | P2 | G4 | 开/403/链 mock（默认） | ★ |  | 安全规格 tab：风险等级/检查项/依据标准，合并自 spec-security 插件页；执行证据附件管理与结果可追溯（FR-M23）。 |
 | 64 | m10-09-specs-overview.html | 规格总览 | /cases/specs | M10 用例与规格 | 9 | list | P1 | —（G2/G3/G4 聚合） | 开/403/链 mock（默认） |  |  | 规格总览：自动化/前端/安全三类规格跨用例汇总视图，按 kind 筛选，聚合 G2/G3/G4。 |
 | 65 | m10-10-cases-batch.html | 批量进出 | 用例页导入导出向导 | M10 用例与规格 | 10 | form | P1 | —（G1 衍生） | 开/403/链 mock（默认） |  |  | 用例批量进出向导：模板下载＋导入导出＋失败行报告，用例页公共入口（G1 衍生）。 |
-| 66 | m10-11-precision.html | 精准测试覆盖映射 | /cases/precision | M10 用例与规格 | 11 | custom | P2 | FR-M24（横切新增） | 开/403/链 mock（默认） |  |  | 精准测试覆盖映射（FR-M24 横切新增）：用例↔代码覆盖双向映射，按变更影响向各执行域推荐最小用例集并记录采纳结果；无映射数据不生成推荐。 |
+| 66 | m10-11-precision.html | 精准测试覆盖映射 | /cases/precision | M10 用例与规格 | 11 | custom | P2 | FR-M24（横切新增） | 开/403/链 mock（默认） | ★ |  | 精准测试覆盖映射（FR-M24 横切新增）：用例↔代码覆盖双向映射，按变更影响向各执行域推荐最小用例集并记录采纳结果；无映射数据不生成推荐。 |
 | 67 | m11-01-defects.html | 缺陷台账 | /defects | M11 缺陷 | 1 | list | P0 | L1 | 开/403/链 mock（默认） | ★ |  | 缺陷台账：列表＋详情抽屉，状态机待确认→修复中→待验证→关闭，转缺陷与遗留清单的汇总源。 |
 | 68 | m11-02-defect-flow.html | 缺陷流转 | 详情内流转条 | M11 缺陷 | 2 | detail | P0 | L2 | 开/403/链 mock（默认） |  |  | 缺陷流转：详情内流转条，流转＋驳回必填意见＋附件，非法跃迁 409（M10_STATE_ILLEGAL）拦截。 |
 | 69 | m11-03-defect-convert.html | 一键转缺陷 | 来源页动作（用例执行/值班事件） | M11 缺陷 | 3 | custom | P0 | L6 | 开/403/链 mock（默认） |  |  | 一键转缺陷：来源页动作（用例执行/值班事件），从执行失败/事件预填＋带现场证据（截图/日志 file_key）。 |
@@ -86,24 +86,24 @@
 | 73 | m11-07-defect-legacy.html | 遗留清单 | 发布单挂入视图 | M11 缺陷 | 7 | list | P1 | —（M1 衍生） | 开/403/链 mock（默认） |  |  | 遗留清单：某发布版本未关闭缺陷聚合，发布单挂入视图（M1 衍生），随发布单归档。 |
 | 74 | m12-01-datasets.html | 测试数据集 | /datasets | M12 数据与知识 | 1 | custom | P1 | K2 | 开/403/链 mock（默认） | ★ |  | CSV/Excel 数据集登记与取值池管理：claim/release 领取释放，lease 租约过期倒计时。 |
 | 75 | m12-02-dataset-claims.html | 取值记录 | 同域 claims tab | M12 数据与知识 | 2 | list | P1 | K3 | 开/403/链 mock（默认） |  |  | 取值池租约台账，记录谁、何时、领取了哪种数据集，lease 到期自动释放。 |
-| 76 | m12-03-docs.html | 项目文档 | /docs | M12 数据与知识 | 3 | list | P1 | N1 | 开/403/链 mock（默认） |  |  | 项目文档树与在线编辑器，每次编辑生成原子版本，个人文档并入项目树默认折叠。 |
+| 76 | m12-03-docs.html | 项目文档 | /docs | M12 数据与知识 | 3 | list | P1 | N1 | 开/403/链 mock（默认） | ★ |  | 项目文档树与在线编辑器，每次编辑生成原子版本，个人文档并入项目树默认折叠。 |
 | 77 | m12-04-doc-versions.html | 文档版本 | 同域 versions tab | M12 数据与知识 | 4 | detail | P1 | N1 | 开/403/链 mock（默认） |  |  | 文档原子版本列表，版本 diff 对比视图与历史版本恢复留痕。 |
 | 78 | m12-05-doc-share.html | 文档分享 | 同域 share tab | M12 数据与知识 | 5 | detail | P2 | N1 | 开（token 有效）/失效 404/链 mock |  |  | 文档匿名分享链接管理：短效可撤令牌，过期或撤销后外链访问失效。 |
 | 79 | m12-06-knowledge.html | 知识条目 | /knowledge | M12 数据与知识 | 6 | list | P1 | N2 | 开/403/链 mock（默认） |  |  | 知识条目新建、编辑与点赞，沉淀团队测试与运维经验。 |
-| 80 | m12-07-reports.html | 报告中心 | /reports | M12 数据与知识 | 7 | list | P1 | N3 | 开/403/链 mock（默认） |  |  | 测试报告统一列表，挂接模板生成，用例结果归入报告详情。 |
+| 80 | m12-07-reports.html | 报告中心 | /reports | M12 数据与知识 | 7 | list | P1 | N3 | 开/403/链 mock（默认） | ★ |  | 测试报告统一列表，挂接模板生成，用例结果归入报告详情。 |
 | 81 | m12-08-report-templates.html | 报告模板 | /reports/templates | M12 数据与知识 | 8 | form | P2 | N3 | 开/403/链 mock（默认） |  |  | 报告模板 CRUD：模板名称、适用范围与报表页眉配置。 |
-| 82 | m13-01-scenarios.html | 场景库 | /perf/scenarios | M13 性能场景 | 1 | list | P2 | H1 | 开/403/链带 scenario id | ★ |  | 性能场景库：场景列表与详情抽屉，脚本、文件与内容同详情维护，步骤预览只读。 |
+| 82 | m13-01-scenarios.html | 性能场景 | /perf/scenarios | M13 性能场景 | 1 | list | P2 | H1 | 开/403/链带 scenario id | ★ |  | 性能场景库：场景列表与详情抽屉，脚本、文件与内容同详情维护，步骤预览只读。 |
 | 83 | m13-02-thread-groups.html | 线程组 | 场景详情 thread-groups tab | M13 性能场景 | 2 | detail | P2 | H1 | 开/403/链 mock（默认） |  |  | 场景线程模型配置：线程数、Ramp-Up 与循环次数等线程组参数。 |
 | 84 | m13-03-exec-plan.html | 执行计划 | 场景详情 plan tab | M13 性能场景 | 3 | detail | P2 | H2 | 开/403/链 mock（默认） |  |  | 场景执行计划：计划主档、计划步骤与高级参数三件套，高级参数折叠展开。 |
 | 85 | m13-04-scenes.html | 场景编排 | /perf/scenes | M13 性能场景 | 4 | list | P2 | H2 | 开/403/链 mock（默认） |  |  | 场景编排视图：perf-scenes 场景组合与 group-pressures 组压测配比编排。 |
 | 86 | m13-05-executions.html | 执行记录 | /perf/executions | M13 性能场景 | 5 | list | P0 | H5 | 开/403/链 mock（默认） |  |  | 性能执行记录：触发执行、实时进度与报告入口，进度条消费回流事件。 |
-| 87 | m13-06-monitor.html | 监控拓扑 | /perf/monitor | M13 性能场景 | 6 | monitor | P2 | H4 | 开/403/链 mock（默认） |  |  | 压测监控拓扑只读视图：拓扑节点、环境与问卷数据同页呈现。 |
+| 87 | m13-06-monitor.html | 监控拓扑 | /perf/monitor | M13 性能场景 | 6 | monitor | P2 | H4 | 开/403/链 mock（默认） | ★ |  | 压测监控拓扑只读视图：拓扑节点、环境与问卷数据同页呈现。 |
 | 88 | m13-07-settings.html | 压测设置 | /perf/settings | M13 性能场景 | 7 | form | P2 | —（H1/H2 全局档） | 开/403/链 mock（默认） |  |  | 压测全局设置档：默认环境、采样间隔与结果保留策略配置。 |
 | 89 | m13-08-report-templates.html | 报告模板 | /perf/report-templates | M13 性能场景 | 8 | form | P2 | H6 | 开/403/链 mock（默认） |  |  | 性能报告模板 CRUD：模板名称、报告类型与默认模板设置。 |
 | 90 | m13-09-reports.html | 测试报告 | /perf/reports | M13 性能场景 | 9 | list | P2 | H6 | 开/403/链 mock（默认） |  |  | 性能测试报告列表与导出，未验章标识禁默认通过色（未验不假绿）。 |
 | 91 | m13-10-purposes.html | 测试目的 | /perf/purposes | M13 性能场景 | 10 | form | P2 | H7 | 开/403/链 mock（默认） |  |  | 测试目的两级管理：全局测试目的与场景级测试目的及达标目标。 |
 | 92 | m14-01-exec-nodes.html | 执行机节点 | /exec/nodes | M14 制品与引擎 | 1 | list | P1 | I1 | 开/403/链 mock（默认） | ★ |  | 执行机节点接入管理与租约监控：注册/心跳/上下线/维护七动作，WS 15s 未心跳判失联置 degraded |
-| 93 | m14-02-node-installs.html | 节点装机 | 节点详情 installs tab | M14 制品与引擎 | 2 | detail | P2 | I1 | 开/403/链 mock（默认） |  |  | 节点维度装机管理：引擎安装/部署/版本对账四动作，版本握手失败 409 专用对话框提示 |
+| 93 | m14-02-node-installs.html | 节点装机 | 节点详情 installs tab | M14 制品与引擎 | 2 | detail | P2 | I1 | 开/403/链 mock（默认） | ★ |  | 节点维度装机管理：引擎安装/部署/版本对账四动作，版本握手失败 409 专用对话框提示 |
 | 94 | m14-03-exec-agents.html | 机器通道 | /exec/agents | M14 制品与引擎 | 3 | monitor | P1 | H3 | 开/403/链 mock（默认） |  |  | 机器指令通道只读监控：指令下发与回执 claim/result 双列对账，缺失回执高亮待追 |
 | 95 | m14-04-exec-tasks.html | 任务队列 | /exec/tasks | M14 制品与引擎 | 4 | list | P0 | H3 | 开/403/链 mock（默认） | ★ |  | 执行任务队列领取与跟踪：领取/进度/报告三动作，失败任务自动回队列重派提示 |
 | 96 | m14-06-artifacts.html | 制品库 | /exec/artifacts | M14 制品与引擎 | 6 | list | P1 | I2 | 开/403/链 mock（默认） |  |  | 制品库统一管理：分类目录与制品引用记录查询，支持下载与公开令牌访问 |
@@ -112,8 +112,8 @@
 | 99 | （共页）　↳m14-02-node-installs | 节点装机 | 节点详情 installs tab | M15 执行机与调度 | 2 | list | （共页） | I1 | 开/403/链 mock |  | 共页 | 合并（自 ops engine-installs）；共页 |
 | 100 | （共页）　↳m14-03-exec-agents | 机器通道 | /exec/agents | M15 执行机与调度 | 3 | list | （共页） | H3 | 开/403/链 mock |  | 共页 | 合并（自 ops/agent claim-result）；共页 |
 | 101 | （共页）　↳m14-04-exec-tasks | 任务队列 | /exec/tasks | M15 执行机与调度 | 4 | list | （共页） | H3 | 开/403/链 mock |  | 共页 | 合并（自 spec-performance executions claim）；共页 |
-| 102 | m16-01-mock-instances.html | 挡板实例 | /mock/instances | M16 挡板联调 | 1 | list | P1 | J1 | 开/403/链 mock（默认） | ★ |  | 挡板实例：实例 CRUD＋status/dispatched，重复启动 409（M14_INSTANCE_ALREADY_RUNNING）拦截。 |
-| 103 | m16-02-mock-rules.html | 挡板规则 | 实例详情 rules tab | M16 挡板联调 | 2 | detail | P1 | J2 | 开/403/链 mock（默认） |  |  | 挡板规则：实例详情 rules tab，规则 CRUD（{instanceId}/rules 4），匹配条件＋响应体。 |
+| 102 | m16-01-mock-instances.html | Mock 实例 | /mock/instances | M16 挡板联调 | 1 | list | P1 | J1 | 开/403/链 mock（默认） | ★ |  | 挡板实例：实例 CRUD＋status/dispatched，重复启动 409（M14_INSTANCE_ALREADY_RUNNING）拦截。 |
+| 103 | m16-02-mock-rules.html | Mock 规则 | 实例详情 rules tab | M16 挡板联调 | 2 | detail | P1 | J2 | 开/403/链 mock（默认） |  |  | 挡板规则：实例详情 rules tab，规则 CRUD（{instanceId}/rules 4），匹配条件＋响应体。 |
 | 104 | m16-03-mock-package.html | 交易组 | 实例详情 package tab | M16 挡板联调 | 3 | detail | P1 | J3 | 开/403/链 mock（默认） |  |  | 交易组：实例详情 package tab，package GET＋conf GET/PUT，fail-hold：保存失败保留原配置。 |
 | 105 | m16-04-mock-runtimes.html | 运行态 | /mock/runtimes | M16 挡板联调 | 4 | monitor | P1 | J4 | 开/403/链 mock（默认） |  |  | 挡板运行态：mock-runtimes 只读监控，2s 轮询，实例/健康/最近活动快照。 |
 | 106 | m17-01-resources.html | 资源浏览器 | /ops/resources | M17 运维值班 | 1 | list | P1 | O1 | 开/403/链 mock（默认） |  |  | K8s 类集群资源受控管理：只读 CRUD 面，破坏性动作走二次确认 |
@@ -121,7 +121,7 @@
 | 108 | m17-03-pools.html | 资源池 | /ops/pools | M17 运维值班 | 3 | form | P2 | O2 | 开/403/链 mock（默认） |  |  | 资源池容量与调度维护：池节点、用量统计与 CRUD 管理 |
 | 109 | m17-04-interpreters.html | 解释器 | /ops/interpreters | M17 运维值班 | 4 | form | P2 | O2 | 开/403/链 mock（默认） |  |  | 解释器登记管理：零 permission 端点显式化，补齐治理自证 |
 | 110 | m17-05-device-types.html | 设备类型 | /ops/device-types | M17 运维值班 | 5 | form | P2 | O2 | 开/403/链 mock（默认） |  |  | 设备类型字典维护：零 permission 端点显式化，支撑节点与资源池分类 |
-| 111 | m17-06-chaos.html | 混沌场景 | /ops/chaos | M17 运维值班 | 6 | list | P2 | O3 | 开/403/链 mock（默认） |  |  | 混沌演练场景管理：稳态指标与验证假设声明、故障注入、爆炸半径与中止回滚、演练记录（FR-M20 五要素） |
+| 111 | m17-06-chaos.html | 混沌场景 | /ops/chaos | M17 运维值班 | 6 | list | P2 | O3 | 开/403/链 mock（默认） | ★ |  | 混沌演练场景管理：稳态指标与验证假设声明、故障注入、爆炸半径与中止回滚、演练记录（FR-M20 五要素） |
 | 112 | m17-07-chaos-templates.html | 故障模板 | /ops/chaos/templates | M17 运维值班 | 7 | form | P2 | O3 | 开/403/链 mock（默认） |  |  | 混沌故障模板维护：故障参数定义，供场景注入引用，无模板 404 引导新建 |
 | 113 | m17-09-diag-rules.html | 诊断规则 | /ops/diagnosis/rules | M17 运维值班 | 9 | form | P2 | O4 | 开/403/链 mock（默认） |  |  | 诊断规则优先级与匹配条件配置：触发自动分析，同优先级冲突 409 提示 |
 | 114 | m17-10-duty.html | 值班表 | /ops/duty | M17 运维值班 | 10 | form | P2 | O5 | 开/403/链 mock（默认） |  |  | 值班排班管理：班次安排、备份值班人与轮换周期维护 |
@@ -141,7 +141,7 @@
 
 ## 统计
 
-- 页面清单行数：127（含共页挂注 5）｜物理页：122｜代表页：24
+- 页面清单行数：127（含共页挂注 5）｜物理页：122｜代表页：33
 - 版式分布：custom 21、form 34、detail 21、list 41、monitor 4、timeline 1
 - 优先级分布：P0 35、P1 45、P2 36、P3 6（判据＝page-layout-spec §4 机械化规则；域级分层权威＝test-domain-layering-persona.md §2）
 - FP 状态：显式锚点 113 ｜ 聚合/衍生归口 9 ｜ 待挂 FP 0（待裁决）

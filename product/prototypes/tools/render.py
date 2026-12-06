@@ -492,8 +492,22 @@ def side_nav(pages, cur):
                     "".join(_nav_link(p, cur) for p in items)))
     st = [p for p in pages if _in_settings_group(p)]
     if st:
+        # 2026-12-06 信息架构整改（用户批「毫不相干的内容放到一起」；业界 Setproduct 层级
+        # 选型表：8-30 项必须 grouped sections）——设置域按功能内聚分四组，组内平铺：
+        # 系统属性／身份与权限／平台治理／可观测。只加分组层，页归属与命名不变。
+        st_groups = [
+            ("系统属性", ("m01-11", "m01-12", "m01-18", "m01-16", "m01-17", "m01-14")),
+            ("身份与权限", ("m02-01", "m02-02", "m02-03", "m01-03")),
+            ("平台治理", ("m02-04", "m02-05", "m01-15", "m01-13")),
+            ("可观测", ("m03-01",)),
+        ]
         h.append('<div class="nav-group"><div class="nav-title">平台 <span>设置</span></div>')
-        h += [_nav_link(p, cur) for p in st]
+        for gname, prefixes in st_groups:
+            items = [p for p in st if p["file"].startswith(prefixes)]
+            if not items:
+                continue
+            h.append('<div class="nav-sub">%s</div>' % esc(gname))
+            h += [_nav_link(p, cur) for p in items]
         h.append("</div>")
     h.append("</nav>")
     return "".join(h)
