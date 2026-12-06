@@ -65,6 +65,17 @@ def main():
         # S5 mock 标注
         if not re.search(r"示例数据|mock|虚构|演示数据", html):
             errors.append("%s S5 缺 mock/示例声明" % name)
+        # S11 筛选项互异（2026-12-06 增补）：select 下拉不得出现重复 option（池长 <4 时
+        # range(4) 会取重——真实下拉不会「已启用/已停用/已启用/已停用」；曾 23 页中招）
+        for sm in re.finditer(r"<select[^>]*>([\s\S]*?)</select>", html):
+            opts = [m.group(1).strip() for m in re.finditer(r"<option[^>]*>([^<]+)</option>", sm.group(1))]
+            seen = set()
+            for o in opts:
+                if o in ("全部", ""):
+                    continue
+                if o in seen:
+                    errors.append("%s S11 筛选项重复: %s" % (name, o))
+                seen.add(o)
     print("原型语义机检：%d 页（壳内 %d）" % (len(files), len(files) - len(NO_SHELL)))
     # ===== S6/S7/S8 spec 层语义断言（2026-12-06 增补，治生成器同款错） =====
     here = os.path.dirname(os.path.abspath(__file__))
@@ -143,7 +154,7 @@ def main():
     if errors:
         print("SEMANTIC_AUDIT: FAIL %d 处" % len(errors))
         return 1
-    print("SEMANTIC_AUDIT: PASS（十断言：四态／403／空态／骨架／mock 标注／枚举配对／筛选落池／状态着色／增量总量池分离／操作动词纯度）")
+    print("SEMANTIC_AUDIT: PASS（十一断言：四态／403／空态／骨架／mock 标注／枚举配对／筛选落池／状态着色／增量总量池分离／操作动词纯度／筛选项互异）")
     return 0
 
 

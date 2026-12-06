@@ -339,8 +339,16 @@ def filters_html(e):
             vals = [sample(pool, i, 0) for i in range(4)]
         except Exception:
             vals = []
+        # 2026-12-06 修复：池长 <4 时 range(4) 必然取到重复值（真实下拉不会「已启用/已停用/
+        # 已启用/已停用」）——按序去重，保持「全部＋N 个互异选项」
+        seen = set()
+        uniq = []
+        for v in vals:
+            if v not in seen:
+                seen.add(v)
+                uniq.append(v)
         out.append('<label class="fl"><span>%s</span><select><option>全部</option>%s</select></label>'
-                   % (esc(label), "".join("<option>%s</option>" % esc(v) for v in vals)))
+                   % (esc(label), "".join("<option>%s</option>" % esc(v) for v in uniq)))
     out.append('<button class="btn btn-sm">查询</button><button class="btn btn-ghost btn-sm">重置</button></div>')
     return "".join(out)
 
