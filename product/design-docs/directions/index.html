@@ -64,7 +64,15 @@ header h1{margin:0 0 6px;font-size:20px}header p{margin:0;color:var(--t2);font-s
 <div class="vote">选定后：侧栏改 mini rail＋实现 Ctrl+K 面板入口。</div>
 </section>
 </div>
-<div class="note"><b>怎么选</b>：三个方向都遵循同一套业界纪律（层级选型表/六分区/宽度制式/抽象区禁纯图标——见 <code>docs/数据资料/产品设计事实卡-门户导航信息架构-v1.md</code>），差别只在<b>信息组织方式</b>。日常谁用得最多、最常干什么，就选让那条路径最短的方向。也可以混搭（如 A 的骨架＋B 的 persona 头部），选定框里直接说。</div>
+<div class="note" style="margin-top:0"><b>30 秒决策矩阵</b>
+<table style="width:100%;border-collapse:collapse;margin-top:10px;font-size:12px">
+<tr style="background:#f8fafc"><th style="text-align:left;padding:6px 8px;border:1px solid #e2e8f0">如果你的团队…</th><th style="text-align:left;padding:6px 8px;border:1px solid #e2e8f0">选</th></tr>
+<tr><td style="padding:6px 8px;border:1px solid #e2e8f0">人数多、角色杂、每天干的活差异大</td><td style="padding:6px 8px;border:1px solid #e2e8f0"><b>B</b>（persona 一打开就是对的那屏）</td></tr>
+<tr><td style="padding:6px 8px;border:1px solid #e2e8f0">重度用户为主、键盘流、讨厌鼠标点导航</td><td style="padding:6px 8px;border:1px solid #e2e8f0"><b>C</b>（Ctrl+K 直达）</td></tr>
+<tr><td style="padding:6px 8px;border:1px solid #e2e8f0">想稳妥、先修丑再谈重构、接受控制台长相</td><td style="padding:6px 8px;border:1px solid #e2e8f0"><b>A</b>（改动最小）</td></tr>
+<tr><td style="padding:6px 8px;border:1px solid #e2e8f0">角色不多但设置项多、怕迷路</td><td style="padding:6px 8px;border:1px solid #e2e8f0"><b>A＋B 混搭</b>（A 的双栏骨架＋B 的 persona 头部）</td></tr>
+</table></div>
+<div class="note" style="margin-top:12px"><b>补充说明</b>：三个方向都遵循同一套业界纪律（层级选型表/六分区/宽度制式/抽象区禁纯图标——见 <code>docs/数据资料/产品设计事实卡-门户导航信息架构-v1.md</code>），差别只在<b>信息组织方式</b>。日常谁用得最多、最常干什么，就选让那条路径最短的方向。也可以混搭（如 A 的骨架＋B 的 persona 头部），选定框里直接说。</div>
 <script>
 function pick(k){
   var el = document.createElement('div');
