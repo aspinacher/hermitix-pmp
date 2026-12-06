@@ -116,7 +116,7 @@ EXTRA = {
         fields=[("菜单节点", "node", ["工作台", "项目空间", "资源中心", "平台管理"]), ("路由", "route", ["/w/dashboard", "/p/:spaceId"]),
                 ("可见角色", "role", "role"), ("关联权限点", "perm", ["m01_menu_read", "m02_permission_read"]),
                 ("排序", "order", ("num", 1, 99, "")), ("状态", "status", "status_generic")],
-        actions=["reset 回退"], links=[("权限点目录", "m02-02-permissions")], banner="reset 可回退（FR-M01）"),
+        actions=["重置回退"], links=[("权限点目录", "m02-02-permissions")], banner="reset 可回退（FR-M01）"),
     "m01-18-topology": dict(
         stats=[["节点", "num_cnt"], ["在线", "num_add"], ["失联", "num_cnt"]],
         filters=["状态"],

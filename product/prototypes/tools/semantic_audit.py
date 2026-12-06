@@ -125,12 +125,25 @@ def main():
                       any(k in lbl for k in ("总数", "当前"))]
         if inc_labels and tot_labels:
             errors.append("%s S9 增量 %s 与总量 %s 共 num_cnt 池（增量应配 num_add）" % (name, inc_labels, tot_labels))
+        # S10 操作动词纯度（2026-12-06 增补）：actions 必须是 >=2 字中文短语或行业标准
+        # 术语（白名单：TOTP/schema/Hook/flaky/diff/openapi.json…——命名纪律「行业术语优先」）；
+        # 禁中英混排口语（「reset 回退」类——已全量修正为「重置回退」）。
+        TERM_OK = ("TOTP", "schema", "Hook", "flaky", "diff", "openapi.json")
+        for act in e.get("actions") or []:
+            if not isinstance(act, str):
+                continue
+            if any(k in act for k in TERM_OK):
+                continue
+            if re.search(r"[a-zA-Z]", act):
+                errors.append("%s S10 action 含非术语英文: 「%s」" % (name, act))
+            elif len(act) < 2:
+                errors.append("%s S10 action 过短: 「%s」" % (name, act))
     for e in errors:
         print("  " + e)
     if errors:
         print("SEMANTIC_AUDIT: FAIL %d 处" % len(errors))
         return 1
-    print("SEMANTIC_AUDIT: PASS（四态／403／空态／骨架／mock 标注／枚举配对／筛选落池／状态着色／增量总量池分离）")
+    print("SEMANTIC_AUDIT: PASS（十断言：四态／403／空态／骨架／mock 标注／枚举配对／筛选落池／状态着色／增量总量池分离／操作动词纯度）")
     return 0
 
 
