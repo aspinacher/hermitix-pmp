@@ -67,6 +67,7 @@ python tools/doclint/handoff_index.py --check
 python tools/doclint/dgate.py
 python tools/doclint/standards_audit.py
 python tools/doclint/requirement_quality.py
+python tools/doclint/yaml_audit.py
 python product/prototypes/tools/build.py
 python product/prototypes/tools/validate.py
 python product/prototypes/tools/verify_output.py

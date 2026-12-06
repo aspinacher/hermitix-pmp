@@ -105,7 +105,7 @@ function Write-Summary {
 }
 
 Write-Host "证据流水线启动：$RunId"
-Invoke-Gate "docs" "$Py tools/doclint/delivery_gate.py && $Py tools/srclint/anti_hardcode.py && $Py tools/doclint/handoff_numbering.py && $Py tools/doclint/handoff_index.py --check && $Py tools/doclint/dgate.py && $Py tools/doclint/standards_audit.py && $Py tools/doclint/requirement_quality.py"
+Invoke-Gate "docs" "$Py tools/doclint/delivery_gate.py && $Py tools/srclint/anti_hardcode.py && $Py tools/doclint/handoff_numbering.py && $Py tools/doclint/handoff_index.py --check && $Py tools/doclint/dgate.py && $Py tools/doclint/standards_audit.py && $Py tools/doclint/requirement_quality.py && $Py tools/doclint/yaml_audit.py"
 Invoke-Gate "prototype" "$Py product/prototypes/tools/build.py && $Py product/prototypes/tools/validate.py && $Py product/prototypes/tools/verify_output.py && $Py product/prototypes/tools/anchor_check.py && $Py product/prototypes/tools/design_audit.py && $Py product/prototypes/tools/page_quality.py && $Py product/prototypes/tools/semantic_audit.py && $Py product/prototypes/tools/zero_drift.py"
 # npm 不在 PATH（本仓环境事实）：规范形态 npm ci && npm run verify 在 npm 可用时恢复；
 # 现以 bundled node 直跑 node_modules 内 tsc/vitest/vite（与证据流水线历来执行方式一致）。

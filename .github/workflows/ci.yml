@@ -40,6 +40,8 @@ jobs:
         run: python tools/doclint/standards_audit.py
       - name: 需求条文质量机检（GB/T 9385 无歧义/可验证）
         run: python tools/doclint/requirement_quality.py
+      - name: YAML 深度解析门禁（compose 结构＋CI 同构断言）
+        run: python tools/doclint/yaml_audit.py
 
   prototype:
     name: 原型生成与验收
