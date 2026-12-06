@@ -114,15 +114,16 @@ python tools/doclint/standards_audit.py
 python tools/doclint/requirement_quality.py
 ```
 
-## 原型部署测试机
+## 原型部署 dev01 共用容器（AGENTS 横切硬规则 #15）
 
 ```bash
 ./scripts/deploy-prototype.sh        # bash 入口
 powershell -NoProfile -File scripts\deploy-prototype.ps1   # PowerShell 入口
-# 流程：连通性前置 → 本地 build.py 重建 → tar.gz 打包 → scp → 远端解包 →
-#       nginx:alpine 容器（volume 挂载即生效）→ 在线验证 HTTP 200＋物理页数
-# 观览入口：http://10.110.120.10:18080/
-# 纪律：禁 Compress-Archive（反斜杠路径致 Linux unzip 假成功）；解压后必须在线 grep 验证
+# 流程：连通性前置 → 本地 build.py 重建 → tar.gz 打包 → scp → 解到 /data/proto-hub/hermitix-pmp/ →
+#       共用容器 proto-hub 就绪（80 端口，不存在才创建，禁单会话独立容器）→ 在线验证
+# 观览入口（#15 验收标准）：http://10.110.120.10/hermitix-pmp/ （HTTP 200＋内容正确）
+# 三方向选型板：http://10.110.120.10/hermitix-pmp/directions.html
+# 纪律：禁 Compress-Archive（反斜杠假成功）；解压后必须在线验证；机器不可达 fail-fast
 ```
 
 ## 服务端部署测试（AGENTS 横切硬规则 #11：一律用指定测试机 root@10.110.120.10）
