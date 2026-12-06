@@ -237,7 +237,11 @@ def sample(spec, row, col):
         lo, hi = spec[1], spec[2]
         return "%d%s" % (lo + (row * 37 + col * 11) % (hi - lo + 1), spec[3] if len(spec) > 3 else "")
     if _is_seq(spec):
-        return spec[(row + col) % len(spec)]
+        # 列表池按 row 单独取模（禁 row+col 偏移——会打破同行列间配对语义：
+        # 2026-12-06 m01-11「JVM 运行时×MySQL 8.0.40」串行即此因：枚举池的列间
+        # 配对约定是 spec[row]，col 偏移让 value 列取到别行的值）；
+        # id/dt/num 池保持 (row+col) 多样性设计不变。
+        return spec[row % len(spec)]
     return str(spec)
 
 
