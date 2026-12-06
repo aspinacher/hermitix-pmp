@@ -149,7 +149,7 @@ EXTRA = {
         banner="便签与盒子分组仅项目内可见；可归类检索（FR-M08）"),
     "m08-05-canvas": dict(
         stats=[["白板块", "num_cnt"], ["今日", "num_cnt"], ["归档", "num_cnt"]],
-        filters=["白板状态"],
+        filters=[("白板状态", "status_kanban")],
         links=[["便签与收纳盒", "m08-04-notes"], ["项目看板", "m08-01-board"]],
     
         purpose="画布：白板只读留存【范围待确认】",
@@ -174,7 +174,7 @@ EXTRA = {
                 ("工时（h）", "hours", ("num", 1, 8, "")), ("完成事项", "done", "t_task"), ("风险阻塞", "blocker", "t_risk")],
         actions=["查看汇总"], banner="演示口径：日报/周报填报与沉淀入口；汇总规则真源＝需求 FR-M08 验收点（不在此复述）"),
     "m08-08-iterations-progress": dict(
-        filters=["迭代状态"],
+        filters=[("迭代状态", "status_plan")],
     
         purpose="迭代进度：迭代燃尽＋工时登记（合并 lifecycle 迭代工时视图）",
         cols=[("迭代", "name", "t_iter", 150), ("计划工时（h）", "planHours", ("num", 80, 400, ""), 120, "right"),
@@ -186,7 +186,7 @@ EXTRA = {
         banner="演示口径：燃尽与工时呈现；汇总规则真源＝需求 FR-M08 验收点（不在此复述）"),
     "m08-09-plan-phases": dict(
         stats=[["阶段", "num_cnt"], ["进行中", "num_cnt"], ["已完成", "num_cnt"]],
-        filters=["阶段状态"],
+        filters=[("阶段状态", "status_plan")],
         links=[["迭代进度", "m08-08-iterations-progress"], ["项目看板", "m08-01-board"]],
     
         purpose="计划与阶段：阶段计划＋检查项",
