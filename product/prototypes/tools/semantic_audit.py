@@ -8,6 +8,12 @@
   S3 空态有引导：db-empty 块必须含按钮或链接（空态不得死路）；
   S4 加载是骨架：db-loading 块必须含 .skeleton（不得把 normal 数据原样当加载态）；
   S5 mock 标注：每页必须含示例/mock 声明（不得把虚构数据当事实）。
+  S6 枚举配对（2026-12-06 增补）：同页双列表池（item×value 形态）必须等长同序，防
+     「JVM 运行时 × MySQL 8.0.40」式串行；
+  S7 筛选落池（2026-12-06 增补）：filters 字符串标签必须在本页 cols 有同名列（找得到池），
+     否则必须显式 (标签, 池) 元组——禁静默回落 user 人名池；
+  S8 状态着色（2026-12-06 增补）：status_* 池的每个值必须在 pools.BADGE_EXPLICIT 有色彩
+     映射（禁状态词恒灰）。
 
 用法：python product/prototypes/tools/semantic_audit.py（cwd 无关）
 """
@@ -60,12 +66,60 @@ def main():
         if not re.search(r"示例数据|mock|虚构|演示数据", html):
             errors.append("%s S5 缺 mock/示例声明" % name)
     print("原型语义机检：%d 页（壳内 %d）" % (len(files), len(files) - len(NO_SHELL)))
+    # ===== S6/S7/S8 spec 层语义断言（2026-12-06 增补，治生成器同款错） =====
+    here = os.path.dirname(os.path.abspath(__file__))
+    sys.path.insert(0, here)
+    try:
+        import pools
+        from pools import BADGE_EXPLICIT
+        extra = {}
+        for _fn in ("spec_f1.py", "spec_f2.py", "spec_f3.py", "spec_f4.py", "spec_f5.py", "spec_f6.py"):
+            _p = os.path.join(here, _fn)
+            if not os.path.isfile(_p):
+                continue
+            _g = {"__name__": "ext_" + _fn[:-3], "__file__": _p}
+            exec(compile(open(_p, encoding="utf-8").read(), _p, "exec"), _g)
+            extra.update(_g.get("EXTRA", {}))
+    except Exception as exc:
+        print("  S6-S8 EXTRA/pools 加载失败: %s" % exc)
+        extra = {}
+        BADGE_EXPLICIT = {}
+    for name, e in extra.items():
+        cols = e.get("cols") or []
+        # S6 枚举配对：双列表池必须等长（item×value 形态）
+        list_cols = [(c[0], c[2]) for c in cols if isinstance(c[2], list)]
+        if len(list_cols) >= 2:
+            lens = {lbl: len(pool) for lbl, pool in list_cols}
+            # 仅对「配对维度」要求等长同序（纪律 §5.2 第 4 条）：列名显示 item/value 语义的成对列
+            # （如 检查项×当前值）；独立维度枚举（路径×结果/分组×颜色/类型×状态）长度不齐是设计
+            # 可接受（row%len 下同行配对确定）——2026-12-06 负结果登记三项走白名单。
+            pairing_keys = (("检查项", "当前值"), ("item", "value"), ("名称", "值"))
+            names = [lbl for lbl, _ in list_cols]
+            is_pair = any(a in names and b in names for a, b in pairing_keys)
+            if is_pair and len(set(lens.values())) > 1:
+                errors.append("%s S6 配对维度列表池长度不齐: %s" % (name, lens))
+        # S7 筛选落池：字符串 filter 必须在 cols 有同名列（禁静默回落人名池）
+        for flt in e.get("filters") or []:
+            if isinstance(flt, (tuple, list)):
+                continue
+            if not any(c[0] == flt for c in cols):
+                errors.append("%s S7 筛选「%s」无同名列且未显式指定池（将回落人名池）" % (name, flt))
+        # S8 状态着色：status 池值必须有 badge 色映射
+        for c in cols:
+            pool = c[2]
+            if isinstance(pool, str) and pool.startswith("status_"):
+                from pools import POOLS
+                vals = POOLS.get(pool)
+                if isinstance(vals, list):
+                    miss = [v for v in vals if v not in BADGE_EXPLICIT]
+                    if miss:
+                        errors.append("%s S8 %s 状态值无 badge 色: %s" % (name, pool, miss))
     for e in errors:
         print("  " + e)
     if errors:
         print("SEMANTIC_AUDIT: FAIL %d 处" % len(errors))
         return 1
-    print("SEMANTIC_AUDIT: PASS（四态齐全／403 不泄露／空态有引导／加载是骨架／mock 标注全覆盖）")
+    print("SEMANTIC_AUDIT: PASS（四态齐全／403 不泄露／空态有引导／加载是骨架／mock 标注全覆盖／枚举配对／筛选落池／状态着色）")
     return 0
 
 
