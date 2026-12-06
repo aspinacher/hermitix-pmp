@@ -8,6 +8,7 @@ GB/T 9385-2008《计算机软件需求规格说明编制规范》（SRS 编制�
 
 用法：python tools/doclint/standards_audit.py（cwd 无关，按文件位置锚定仓库根）
 """
+import io
 import os
 import re
 import sys
@@ -143,6 +144,26 @@ def main():
                 gaps.append((rel, pat.replace('\\', '') + ' -> ' + '；'.join(miss)))
                 print('  GAP %s —— %s（%s）' % (pat.replace('\\', ''), req, '；'.join(miss)))
         print('')
+    # 矩阵版本一致性：符合性矩阵声称的已建版本 vs 各文件实际版本头
+    matrix_rel = 'docs/文档索引/文档集符合性矩阵-v1.md'
+    mpath = os.path.join(REPO, matrix_rel)
+    if not os.path.isfile(mpath):
+        gaps.append((matrix_rel, '符合性矩阵缺失'))
+    else:
+        matrix = io.open(mpath, encoding='utf-8').read()
+        for m in re.finditer(r'\| \d+ \|[^|]*\| `([^`]+\.md)` \|[^|]*已建（v([\d.]+)）', matrix):
+            rel, ver = m.group(1), 'v' + m.group(2)
+            fpath = os.path.join(REPO, rel)
+            if not os.path.isfile(fpath):
+                gaps.append((rel, '矩阵声称已建但文件缺失'))
+                continue
+            head = re.search(r'\| 文档版本 \| (v[\d.]+)', io.open(fpath, encoding='utf-8').read())
+            if not head:
+                gaps.append((rel, '缺文档版本行，无法与矩阵校对'))
+            elif head.group(1) != ver:
+                gaps.append((rel, '矩阵声称 %s 与实际 %s 不一致' % (ver, head.group(1))))
+    print('')
+    print('== 符合性矩阵版本一致性 ==')
     print('审核结论：%d/%d 节达标；缺口 %d 处' % (passed, total, len(gaps)))
     for rel, g in gaps:
         print('  GAP %s :: %s' % (rel, g))
