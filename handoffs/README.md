@@ -120,5 +120,6 @@
 | 105 | [handoffs/挂起项终审.md](handoffs/挂起项终审.md) | 挂起项终审（承诺 vs 现状核对） | 7099383 | 2026-12-06 |
 | 106 | [handoffs/仓库卫生终检批.md](handoffs/仓库卫生终检批.md) | 仓库卫生终检批 | d6819b0 | 2026-12-06 |
 | 107 | [handoffs/YAML深度解析门禁建立批.md](handoffs/YAML深度解析门禁建立批.md) | YAML 深度解析门禁建立批（yaml_audit） | dbbbe82 | 2026-12-06 |
+| 108 | [handoffs/门禁自审批.md](handoffs/门禁自审批.md) | 门禁自审批（断言清单 vs 实际捕获） | 2a931c6 | 2026-12-06 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
