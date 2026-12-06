@@ -44,7 +44,7 @@ echo "deploy-test: 远端构建 $TAG ..."
 ssh -o BatchMode=yes "$HOST" "cd $REMOTE_DIR && docker build -q -t $TAG . 2>&1 | tail -1" | tee "$EV/build.log"
 
 CONTAINER="hermitix-deploy-smoke"
-ssh -o BatchMode=yes "$HOST" "docker rm -f $CONTAINER >/dev/null 2>&1; docker run -d --name $CONTAINER -e HERMITIX_TMP_DIR=$REMOTE_DIR/tmp -p $PORT:8080 $TAG" | tee "$EV/run.log"  # hardcode-exempt: 容器内 8080 由镜像 ENV 固定（运行纪律），映射到测试机 $PORT
+ssh -o BatchMode=yes "$HOST" "docker rm -f $CONTAINER >/dev/null 2>&1; docker run -d --name $CONTAINER -p $PORT:8080 $TAG" | tee "$EV/run.log"  # hardcode-exempt: 容器内 8080 由镜像 ENV 固定（运行纪律），映射到测试机 $PORT；HERMITIX_TMP_DIR 用镜像内默认 /tmpdata（hermitix 属主可写）——2026-12-06 实测：外部注入宿主 root 目录会被非 root 用户 AccessDenied fail-closed
 
 # 轮询 health（IR-15：缺 HERMITIX_TMP_DIR 会 fail-closed 拒启，日志落证据）
 OK=""; i=0
@@ -71,6 +71,14 @@ ssh -o BatchMode=yes "$HOST" "docker image inspect $TAG --format {{.Id}}" >> "$E
 if [ "$PRUNE" = "1" ]; then
   echo "deploy-test: 清理历史 deploy 镜像（保留最近 $KEEP 个＋smoke-*）..."
   # tag 名含 UTC 时间戳，字典序＝构建序； CreatedAt 对同镜像 ID 多 tag 同时刻不可靠（2026-12-05 实测）
-  ssh -o BatchMode=yes "$HOST" "docker images hermitix-app --format '{{.Tag}}' | grep '^deploy-' | sort -r | tail -n +$((KEEP + 1)) | xargs -r -n1 docker rmi >/dev/null 2>&1; docker images hermitix-app --format '{{.Tag}}' | sort" | tee "$EV/prune.log"
+  # 本地算删除清单再逐条送远端（ssh 不转发 stdin，远端 xargs 收不到本地管道——2026-12-06 实测修）
+  targets="$(ssh -o BatchMode=yes "$HOST" "docker images hermitix-app --format '{{.Tag}}'" | grep '^deploy-' | sort -r | tail -n +$((KEEP + 1)))"
+  if [ -n "$targets" ]; then
+    echo "deploy-test: 待删 tag: $(echo "$targets" | tr '\n' ' ')"
+    for t in $targets; do
+      ssh -o BatchMode=yes "$HOST" "docker rmi hermitix-app:$t >/dev/null 2>&1" || true
+    done
+  fi
+  ssh -o BatchMode=yes "$HOST" "docker images hermitix-app --format '{{.Tag}}' | sort" | tee "$EV/prune.log"
 fi
 echo "deploy-test: 证据落 .evidence/$RUN_ID/（镜像 $TAG 保留复用）"

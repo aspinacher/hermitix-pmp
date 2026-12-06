@@ -58,6 +58,11 @@ ssh -o BatchMode=yes $Host_ "docker image inspect $Tag --format {{.Id}}" 2>&1 | 
 if ($Prune -eq 1) {
     Write-Output "deploy-test: 清理历史 deploy 镜像（保留最近 $Keep 个＋smoke-*）..."
     # tag 名含 UTC 时间戳，字典序＝构建序； CreatedAt 对同镜像 ID 多 tag 同时刻不可靠（2026-12-05 实测）
-    ssh -o BatchMode=yes $Host_ "docker images hermitix-app --format '{{.Tag}}' | grep '^deploy-' | sort -r | tail -n +$($Keep + 1) | xargs -r -n1 docker rmi >/dev/null 2>&1; docker images hermitix-app --format '{{.Tag}}' | sort" 2>&1 | Tee-Object -FilePath (Join-Path $Ev "prune.log") | Out-Null
+    # 本地算删除清单再逐条送远端（ssh 不转发 stdin，远端 xargs 收不到本地管道——2026-12-06 实测修）
+    $allTags = (ssh -o BatchMode=yes $Host_ "docker images hermitix-app --format '{{.Tag}}'") -split "`n" | ForEach-Object { $_.Trim() } | Where-Object { $_ -like 'deploy-*' }
+    $targets = $allTags | Sort-Object -Descending | Select-Object -Skip ([int]$Keep)
+    foreach ($t in $targets) { ssh -o BatchMode=yes $Host_ "docker rmi hermitix-app:$t >/dev/null 2>&1" | Out-Null }
+    if ($targets) { Write-Output ("deploy-test: 待删 tag: " + ($targets -join ' ')) }
+    ssh -o BatchMode=yes $Host_ "docker images hermitix-app --format '{{.Tag}}' | sort" 2>&1 | Tee-Object -FilePath (Join-Path $Ev "prune.log") | Out-Null
 }
 Write-Output "deploy-test: 证据落 .evidence/$RunId/（镜像 $Tag 保留复用）"
