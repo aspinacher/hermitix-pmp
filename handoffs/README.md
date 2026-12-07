@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md
-- 全量台账合计：161 份（本索引近 60 批＋归档分册）
+- 全量台账合计：162 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 102 | [handoffs/解法需求响应完备性对审批.md](handoffs/解法需求响应完备性对审批.md) | 解法→需求响应完备性对审批 | 189ed15 | 2026-12-06 |
 | 103 | [handoffs/实施计划任务覆盖对审批.md](handoffs/实施计划任务覆盖对审批.md) | 实施计划→解法/需求 任务覆盖对审批 | 2d275f1 | 2026-12-06 |
 | 104 | [handoffs/项目一页纸总览.md](handoffs/项目一页纸总览.md) | hermitix-pmp 项目一页纸总览（交付视角） | a65e8f5 | 2026-12-06 |
 | 105 | [handoffs/挂起项终审.md](handoffs/挂起项终审.md) | 挂起项终审（承诺 vs 现状核对） | 7099383 | 2026-12-06 |
@@ -80,5 +79,6 @@
 | 159 | [handoffs/研发阶段切片S47-QA-26批.md](handoffs/研发阶段切片S47-QA-26批.md) | 研发阶段切片S47-QA-26批 | 5070120 | 2026-12-08 |
 | 160 | [handoffs/研发阶段切片S49-QA-27批.md](handoffs/研发阶段切片S49-QA-27批.md) | 研发阶段切片S49-QA-27批 | a7c994b | 2026-12-08 |
 | 161 | [handoffs/研发阶段切片S51-QA-28批.md](handoffs/研发阶段切片S51-QA-28批.md) | 研发阶段切片S51-QA-28批 | f395889 | 2026-12-08 |
+| 162 | [handoffs/治理批-研发阶段收口评估.md](handoffs/治理批-研发阶段收口评估.md) | 治理批-研发阶段收口评估 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
