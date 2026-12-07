@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md
-- 全量台账合计：139 份（本索引近 60 批＋归档分册）
+- 全量台账合计：140 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 80 | [handoffs/原型口径清扫与本地部署脚本化批.md](handoffs/原型口径清扫与本地部署脚本化批.md) | 原型口径清扫与本地部署脚本化批 | 52463c6 | 2026-12-05 |
 | 81 | [handoffs/精准测试页深化批.md](handoffs/精准测试页深化批.md) | 精准测试页深化批——m10-11 双 tab＋交互规格到可实现粒度 | 345b0d7 | 2026-12-05 |
 | 82 | [handoffs/空间导航阶段化批.md](handoffs/空间导航阶段化批.md) | 空间导航阶段化批——从「菜单堆叠」到「按阶段聚焦」 | e7b60e7 | 2026-12-05 |
 | 83 | [handoffs/门户模块第三次收敛与命名整改批.md](handoffs/门户模块第三次收敛与命名整改批.md) | 门户模块第三次收敛与命名整改批——调研与问卷移出、行业术语正名 | ace7bbf | 2026-12-05 |
@@ -80,5 +79,6 @@
 | 137 | [handoffs/研发阶段切片S13-QA-05批.md](handoffs/研发阶段切片S13-QA-05批.md) | 研发阶段切片S13-QA-05批 | ed28b6b | 2026-12-08 |
 | 138 | [handoffs/研发阶段切片S14-QA-06批.md](handoffs/研发阶段切片S14-QA-06批.md) | 研发阶段切片S14-QA-06批 | 049580d | 2026-12-08 |
 | 139 | [handoffs/研发阶段切片S15-MGMT-05批.md](handoffs/研发阶段切片S15-MGMT-05批.md) | 研发阶段切片S15-MGMT-05批 | e7688cb | 2026-12-08 |
+| 140 | [handoffs/研发阶段切片S16-QA-07批.md](handoffs/研发阶段切片S16-QA-07批.md) | 研发阶段切片S16-QA-07批 | 5aca407 | 2026-12-08 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
