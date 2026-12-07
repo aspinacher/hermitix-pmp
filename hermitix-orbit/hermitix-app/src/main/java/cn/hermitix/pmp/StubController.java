@@ -1,0 +1,170 @@
+package cn.hermitix.pmp;
+
+import cn.hermitix.pmp.release.StubService;
+import cn.hermitix.pmp.release.StubService.MatchRule;
+import cn.hermitix.pmp.release.StubService.RejectedException;
+import cn.hermitix.pmp.release.StubService.Repository;
+import cn.hermitix.pmp.release.StubService.StubInstance;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 挡板联调 API（QA-25 切片；FR-M16：实例/规则/热加载/运行态）。
+ */
+@RestController
+@RequestMapping("/api/v1/release/stubs")
+public class StubController {
+    private final InMemoryStubRepository repository = new InMemoryStubRepository();
+    private final StubService service;
+    private final AuthController authController;
+
+    public StubController(AuthController authController) {
+        this.authController = authController;
+        this.service = new StubService(repository);
+    }
+
+    static final class InMemoryStubRepository implements Repository {
+        private final Map<String, StubInstance> stubs = new java.util.LinkedHashMap<>();
+        private final Map<String, List<MatchRule>> rules = new java.util.LinkedHashMap<>();
+
+        @Override
+        public Optional<StubInstance> findStub(String code) {
+            return Optional.ofNullable(stubs.get(code));
+        }
+
+        @Override
+        public void putStub(StubInstance instance) {
+            stubs.put(instance.code(), instance);
+        }
+
+        @Override
+        public List<MatchRule> rules(String stubCode) {
+            return List.copyOf(rules.getOrDefault(stubCode, List.of()));
+        }
+
+        @Override
+        public void replaceRules(String stubCode, List<MatchRule> newRules) {
+            rules.put(stubCode, List.copyOf(newRules));
+        }
+    }
+
+    public record RegisterRequest(String code, String name) {
+    }
+
+    public record RuleRequest(String id, String txType, String matchCondition,
+            String responseTemplate) {
+    }
+
+    private ResponseEntity<?> unauthorized() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("message", "会话无效或已过期"));
+    }
+
+    private ResponseEntity<?> conflict(RejectedException failure) {
+        String message = switch (failure.reason()) {
+            case ALREADY_RUNNING -> "挡板已在运行，禁止重复启动";
+            case LOAD_FAILED -> failure.detail() == null ? "规则加载失败" : failure.detail();
+            case DUPLICATE -> "挡板已登记";
+            case RULE_INVALID -> "规则不合格";
+            case NOT_FOUND -> "对象不存在";
+        };
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", message));
+    }
+
+    @PostMapping
+    public ResponseEntity<?> register(@RequestHeader(value = "Authorization", required = false) String header,
+            @RequestBody(required = false) RegisterRequest request) {
+        String user = authController.currentUser(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        if (request == null || request.code() == null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "对象不存在"));
+        }
+        try {
+            StubInstance instance = service.register(request.code(), request.name(), user);
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                    "code", instance.code(), "state", instance.state()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/{code}/startup")
+    public ResponseEntity<?> start(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code) {
+        String user = authController.currentUser(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            StubInstance instance = service.start(code, user);
+            return ResponseEntity.ok(Map.of("code", instance.code(), "state", instance.state()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/{code}/shutdown")
+    public ResponseEntity<?> stop(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code) {
+        String user = authController.currentUser(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            StubInstance instance = service.stop(code, user);
+            return ResponseEntity.ok(Map.of("code", instance.code(), "state", instance.state()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/{code}/rules")
+    public ResponseEntity<?> hotLoad(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code,
+            @RequestBody(required = false) List<RuleRequest> request) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        if (request == null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "对象不存在"));
+        }
+        List<MatchRule> rules = request.stream()
+                .map(r -> new MatchRule(r.id(), r.txType(), r.matchCondition(),
+                        r.responseTemplate()))
+                .toList();
+        try {
+            int loaded = service.hotLoad(code, rules);
+            return ResponseEntity.ok(Map.of("stub", code, "loaded", loaded));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @GetMapping("/{code}/rules")
+    public ResponseEntity<?> rules(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        try {
+            List<MatchRule> rules = service.rules(code);
+            return ResponseEntity.ok(Map.of("items", rules.size(), "total", rules.size()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+}
