@@ -43,14 +43,20 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/testing")
 public class CaseController {
-    private final InMemoryCaseRepository repository = new InMemoryCaseRepository();
+    private final InMemoryCaseRepository memoryRepository = new InMemoryCaseRepository();
+    private final CaseService.Repository repository;
     private final CaseService service;
     private final AuthController authController;
 
-    public CaseController(AuthController authController) {
+    public CaseController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<CaseService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new CaseService(repository);
-        this.repository.seedDemo();
+        CaseService.Repository jpa = jpaRepo.getIfAvailable();
+        this.repository = jpa != null ? jpa : memoryRepository;
+        this.service = new CaseService(this.repository);
+        if (jpa == null) {
+            this.memoryRepository.seedDemo();
+        }
     }
 
     static final class InMemoryCaseRepository implements Repository {
