@@ -142,4 +142,34 @@ class CollaborationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(org.hamcrest.Matchers.greaterThan(0)));
     }
+
+    @Test
+    @DisplayName("正反闭环：便签登记→内容空拒→列表→置顶翻转")
+    void stickyEndpoints() throws Exception {
+        String h = "Bearer " + token();
+        // 隔离纪律：自建迭代
+        mvc.perform(post("/api/v1/mgmt/collab/iterations").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"IT-SK\",\"name\":\"便签迭代\"}"))
+                .andExpect(status().isCreated());
+        // 登记
+        mvc.perform(post("/api/v1/mgmt/collab/iterations/IT-SK/stickies").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"id\":\"SK-T\",\"content\":\"随手记\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.pinned").value(false));
+        // 内容空拒
+        mvc.perform(post("/api/v1/mgmt/collab/iterations/IT-SK/stickies").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"id\":\"SK-E\",\"content\":\" \"}"))
+                .andExpect(status().isConflict());
+        // 列表
+        mvc.perform(get("/api/v1/mgmt/collab/iterations/IT-SK/stickies").header("Authorization", h))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1));
+        // 置顶翻转
+        mvc.perform(post("/api/v1/mgmt/collab/stickies/SK-T/pin").header("Authorization", h))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pinned").value(true));
+    }
 }
