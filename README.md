@@ -127,6 +127,8 @@ powershell -NoProfile -File scripts\deploy-prototype.ps1   # PowerShell 入口
 
 # 共用容器健康自检（#15 验收的最小复跑，CI/交接前跑一次）
 ./scripts/hub-check.sh
+# 增强：除容器/路径/页数外，抽检八轮修复的关键内容锚点
+# （stats DOM／在线率量纲／环境筛选池／检查项配对）——机器恢复后一条命令验收全批
 ```
 
 ## 服务端部署测试（AGENTS 横切硬规则 #11：一律用指定测试机 root@10.110.120.10）
