@@ -112,17 +112,19 @@ public final class RequirementBaselineService {
      * 留痕，禁直接改本对象。
      */
     public record BaselineSnapshot(String baselineCode, String domain, int version,
-            Instant baselinedAt, String operator, List<String> items, String contentHash) {
+            String projectCode, Instant baselinedAt, String operator, List<String> items,
+            String contentHash) {
         public BaselineSnapshot {
             Objects.requireNonNull(baselineCode, "baselineCode");
             items = items == null ? List.of() : List.copyOf(items);
         }
 
         public static BaselineSnapshot build(String baselineCode, String domain, int version,
-                Instant at, String operator, List<String> items) {
+                String projectCode, Instant at, String operator, List<String> items) {
             List<String> frozen = List.copyOf(items);
             String hash = Integer.toHexString(Objects.hash(domain, version, frozen));
-            return new BaselineSnapshot(baselineCode, domain, version, at, operator, frozen, hash);
+            return new BaselineSnapshot(baselineCode, domain, version, projectCode, at,
+                    operator, frozen, hash);
         }
     }
 
@@ -272,14 +274,15 @@ public final class RequirementBaselineService {
      * 版本号＝同域基线数＋1（v1、v2……）；同一域可多次基线，快照各自独立。
      */
     public BaselineSnapshot createBaseline(String baselineCode, String domain,
-            List<String> itemCodes, String operator) throws RejectedException {
+            String projectCode, List<String> itemCodes, String operator)
+            throws RejectedException {
         if (repository.findBaseline(baselineCode).isPresent()) {
             throw new RejectedException(RejectedException.Reason.DUPLICATE);
         }
         int version = (int) repository.baselines().stream()
                 .filter(b -> b.domain().equals(domain)).count() + 1;
         BaselineSnapshot snapshot = BaselineSnapshot.build(baselineCode, domain, version,
-                now, operator, itemCodes);
+                projectCode, now, operator, itemCodes);
         repository.putBaseline(snapshot);
         return snapshot;
     }

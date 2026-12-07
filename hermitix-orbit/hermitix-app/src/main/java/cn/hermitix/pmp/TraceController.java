@@ -101,7 +101,7 @@ public class TraceController {
                     cn.hermitix.pmp.mgmt.RequirementBaselineService.RequirementLevel.P1,
                     cn.hermitix.pmp.mgmt.RequirementBaselineService.RequirementStatus.BASELINED,
                     "zhangqm", seedFrom, java.util.Set.of("CASE-01")));
-            baselines.put("BL-REQ-1", BaselineSnapshot.build("BL-REQ-1", "REQ", 1, seedFrom,
+            baselines.put("BL-REQ-1", BaselineSnapshot.build("BL-REQ-1", "REQ", 1, null, seedFrom,
                     "zhangqm", List.of("FR-M06")));
         }
     }

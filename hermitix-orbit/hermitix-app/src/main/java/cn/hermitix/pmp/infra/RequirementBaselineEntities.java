@@ -29,6 +29,7 @@ class BaselineSnapshotEntity {
     String baselineCode;
     String domain;
     int version;
+    String projectCode;
     Instant baselinedAt;
     String operator;
     String itemsCsv;

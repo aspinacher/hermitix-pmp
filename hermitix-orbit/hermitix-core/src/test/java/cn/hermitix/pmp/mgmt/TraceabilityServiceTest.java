@@ -68,14 +68,14 @@ class TraceabilityServiceTest {
         repository.reqs.put("FR-M06", new Requirement("FR-M06", "需求与设计",
                 RequirementLevel.P1, RequirementStatus.BASELINED, "zhangqm", NOW,
                 Set.of("CASE-01")));
-        repository.baselines.put("BL-1", BaselineSnapshot.build("BL-1", "REQ", 1, NOW,
+        repository.baselines.put("BL-1", BaselineSnapshot.build("BL-1", "REQ", 1, "PRJ-T", NOW,
                 "zhangqm", List.of("FR-M06")));
     }
     
     @Test
     @DisplayName("正例：快照差异计算 added/removed（只读两份，禁改）")
     void diffComputesDelta() throws Exception {
-        repository.baselines.put("BL-2", BaselineSnapshot.build("BL-2", "REQ", 2, NOW,
+        repository.baselines.put("BL-2", BaselineSnapshot.build("BL-2", "REQ", 2, "PRJ-T", NOW,
                 "zhangqm", List.of("FR-M06", "FR-M07")));
         SnapshotDiff diff = service.diff("BL-1", "BL-2");
         assertEquals(List.of("FR-M07"), diff.added());

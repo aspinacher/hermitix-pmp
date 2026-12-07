@@ -83,15 +83,15 @@ class RequirementBaselineJpaAdapter implements RequirementBaselineService.Reposi
     @Override
     public List<RequirementBaselineService.BaselineSnapshot> baselines() {
         return baselines.findAll().stream().map(e -> new RequirementBaselineService.BaselineSnapshot(
-                e.baselineCode, e.domain, e.version, e.baselinedAt, e.operator,
-                Arrays.asList(e.itemsCsv.split(",")), e.contentHash)).toList();
+                e.baselineCode, e.domain, e.version, e.projectCode, e.baselinedAt,
+                e.operator, Arrays.asList(e.itemsCsv.split(",")), e.contentHash)).toList();
     }
 
     @Override
     public Optional<RequirementBaselineService.BaselineSnapshot> findBaseline(String code) {
         return baselines.findById(code).map(e -> new RequirementBaselineService.BaselineSnapshot(
-                e.baselineCode, e.domain, e.version, e.baselinedAt, e.operator,
-                Arrays.asList(e.itemsCsv.split(",")), e.contentHash));
+                e.baselineCode, e.domain, e.version, e.projectCode, e.baselinedAt,
+                e.operator, Arrays.asList(e.itemsCsv.split(",")), e.contentHash));
     }
 
     @Override
@@ -100,6 +100,7 @@ class RequirementBaselineJpaAdapter implements RequirementBaselineService.Reposi
         e.baselineCode = s.baselineCode();
         e.domain = s.domain();
         e.version = s.version();
+        e.projectCode = s.projectCode();
         e.baselinedAt = s.baselinedAt();
         e.operator = s.operator();
         e.itemsCsv = String.join(",", s.items());

@@ -162,7 +162,7 @@ class RequirementBaselineServiceTest {
     @DisplayName("反例③⑤：基线快照冻结只读；基线后变更只能走变更单留痕")
     void baselineSnapshotImmutableAndChangeRequestRequired() throws Exception {
         service.transition("FR-M06", RequirementStatus.REVIEWING);
-        BaselineSnapshot snap = service.createBaseline("BL-REQ-1", "REQ",
+        BaselineSnapshot snap = service.createBaseline("BL-REQ-1", "REQ", "PRJ-BL",
                 List.of("FR-M06"), "zhangqm");
         assertNotNull(snap.contentHash());
         BaselineSnapshot again = repository.findBaseline("BL-REQ-1").orElseThrow();
@@ -170,7 +170,7 @@ class RequirementBaselineServiceTest {
         assertEquals(snap.contentHash(), again.contentHash());
         service.createRequirement("FR-M07", "发布与验收", RequirementLevel.P2, "lisi");
         service.transition("FR-M07", RequirementStatus.REVIEWING);
-        BaselineSnapshot v2 = service.createBaseline("BL-REQ-2", "REQ",
+        BaselineSnapshot v2 = service.createBaseline("BL-REQ-2", "REQ", "PRJ-BL",
                 List.of("FR-M07"), "lisi");
         assertEquals(2, v2.version());
         ChangeRequest cr = service.fileChangeRequest("BL-REQ-1", "范围调整", "wangwu");

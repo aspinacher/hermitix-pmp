@@ -38,7 +38,7 @@ class MgmtReleaseJpaAdapterIT {
         service.createRequirement("FR-J", "JPA 示范",
                 RequirementBaselineService.RequirementLevel.P1, "zhangqm");
         service.transition("FR-J", RequirementBaselineService.RequirementStatus.REVIEWING);
-        service.createBaseline("BL-J", "REQ", List.of("FR-J"), "zhangqm");
+        service.createBaseline("BL-J", "REQ", "PRJ-J1", List.of("FR-J"), "zhangqm");
         assertEquals(1, requirementAdapter.baselines().size());
         assertEquals(List.of("FR-J"),
                 requirementAdapter.findBaseline("BL-J").orElseThrow().items());

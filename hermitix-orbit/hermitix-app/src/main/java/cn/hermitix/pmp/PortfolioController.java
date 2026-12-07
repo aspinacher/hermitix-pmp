@@ -25,13 +25,27 @@ public class PortfolioController {
     private final AuthController authController;
 
     public PortfolioController(AuthController authController, OrgController orgController,
-            RiskController riskController, ReleaseController releaseController) {
+            RiskController riskController, ReleaseController releaseController,
+            MgmtController mgmtController) {
         this.authController = authController;
         // 只读消费：org 域项目真源（跨域同源口径）
-        // 风险计数＋发布状态端口接线（QA-31：3 端口闭合 2/3——审批端口待 CR→基线两层穿透）
+        // 三端口全接线（QA-32：审批=CR 经基线反查 projectCode＋RELEASE DRAFT 经发布真源反查）
         this.service = new PortfolioService(
                 () -> java.util.List.copyOf(orgController.orgRepository().projects()),
-                code -> 0,  // P2 后接审批中心计数（需 CR→基线→项目两层穿透）
+                code -> {
+                    // CR：FILED 状态经 baselineCode→基线 projectCode 反查
+                    long crCount = mgmtController.mgmtRepository().changeRequests().stream()
+                            .filter(c -> "FILED".equals(c.status()))
+                            .filter(c -> mgmtController.mgmtRepository().findBaseline(c.baselineCode())
+                                    .map(b -> code.equals(b.projectCode())).orElse(false))
+                            .count();
+                    // RELEASE：DRAFT 状态经 order.projectCode 反查
+                    long relCount = releaseController.releaseRepository().releases().stream()
+                            .filter(o -> code.equals(o.projectCode())
+                                    && o.status() == cn.hermitix.pmp.release.ReleaseService.ReleaseStatus.DRAFT)
+                            .count();
+                    return (int) (crCount + relCount);
+                },
                 code -> (int) riskController.riskRepository().risks().stream()
                         .filter(r -> r.projectCode() != null && r.projectCode().equals(code)
                                 && !"ARCHIVED".equals(r.state()))

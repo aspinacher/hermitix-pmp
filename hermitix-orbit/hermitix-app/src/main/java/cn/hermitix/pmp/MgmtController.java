@@ -149,7 +149,7 @@ static final class InMemoryMgmtRepository implements Repository {
     }
 
     public record CreateBaselineRequest(String baselineCode, String domain,
-            List<String> itemCodes) {
+            String projectCode, List<String> itemCodes) {
     }
 
     public record ChangeRequestBody(String reason) {
@@ -230,7 +230,7 @@ static final class InMemoryMgmtRepository implements Repository {
         }
         try {
             BaselineSnapshot snap = service.createBaseline(request.baselineCode(),
-                    request.domain(), request.itemCodes(), user);
+                    request.domain(), request.projectCode(), request.itemCodes(), user);
             return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                     "baselineCode", snap.baselineCode(),
                     "version", snap.version(),
