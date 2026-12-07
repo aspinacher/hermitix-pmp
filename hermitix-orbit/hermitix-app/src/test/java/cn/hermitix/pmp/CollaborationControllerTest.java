@@ -172,4 +172,54 @@ class CollaborationControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.pinned").value(true));
     }
+
+    @Test
+    @DisplayName("API 集成冒烟：迭代→看板→进度→纪要→便签→工时→汇报→导出全链（API 层八步）")
+    void fullChainApiSmoke() throws Exception {
+        String h = "Bearer " + token();
+        // ① 迭代
+        mvc.perform(post("/api/v1/mgmt/collab/iterations").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"IT-API\",\"name\":\"API 冒烟\"}"))
+                .andExpect(status().isCreated());
+        // ② 看板导入
+        mvc.perform(post("/api/v1/mgmt/collab/iterations/IT-API/board").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("[{\"id\":\"C-A\",\"title\":\"卡A\",\"column\":\"DONE\"},{\"id\":\"C-B\",\"title\":\"卡B\",\"column\":\"TODO\"}]"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.imported").value(2));
+        // ③ 进度实算
+        mvc.perform(get("/api/v1/mgmt/collab/iterations/IT-API/progress").header("Authorization", h))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.progress").value(0.5));
+        // ④ 纪要关联＋反查
+        mvc.perform(post("/api/v1/mgmt/collab/meetings/MEET-API/minutes").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"minutesDoc\":\"DOC-API\"}"))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/v1/mgmt/collab/meetings/MEET-API/minutes").header("Authorization", h))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.minutesDoc").value("DOC-API"));
+        // ⑤ 便签
+        mvc.perform(post("/api/v1/mgmt/collab/iterations/IT-API/stickies").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"id\":\"SK-API\",\"content\":\"便签\"}"))
+                .andExpect(status().isCreated());
+        // ⑥ 工时
+        mvc.perform(post("/api/v1/mgmt/collab/iterations/IT-API/work-hours").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"id\":\"W-API\",\"person\":\"zhangqm\",\"hours\":8}"))
+                .andExpect(status().isCreated());
+        // ⑦ 汇报
+        mvc.perform(post("/api/v1/mgmt/collab/iterations/IT-API/reports").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"id\":\"WR-API\",\"person\":\"zhangqm\",\"content\":\"API 冒烟汇报\"}"))
+                .andExpect(status().isCreated());
+        // ⑧ 导出（表头＋2 卡）
+        MvcResult export = mvc.perform(get("/api/v1/mgmt/collab/iterations/IT-API/board/export").header("Authorization", h))
+                .andExpect(status().isOk())
+                .andReturn();
+        String csv = export.getResponse().getContentAsString();
+        org.junit.jupiter.api.Assertions.assertTrue(csv.contains("C-A") && csv.contains("C-B"));
+    }
 }
