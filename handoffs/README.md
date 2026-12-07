@@ -79,6 +79,6 @@
 | 166 | [handoffs/治理批-MemberRolePort角色授权映射接线.md](handoffs/治理批-MemberRolePort角色授权映射接线.md) | 治理批-MemberRolePort角色授权映射接线 | 1a57583 | 2026-12-08 |
 | 167 | [handoffs/治理批-M02M01联动端到端验证.md](handoffs/治理批-M02M01联动端到端验证.md) | 治理批-M02M01联动端到端验证 | bdf15f8 | 2026-12-08 |
 | 168 | [handoffs/治理批-会议纪要反查查询面.md](handoffs/治理批-会议纪要反查查询面.md) | 治理批-会议纪要反查查询面 | f58f700 | 2026-12-08 |
-| 169 | [handoffs/治理批-看板数据导出.md](handoffs/治理批-看板数据导出.md) | 治理批-看板数据导出 | 未提交 | - |
+| 169 | [handoffs/治理批-看板数据导出.md](handoffs/治理批-看板数据导出.md) | 治理批-看板数据导出 | 6c3b6e6 | 2026-12-08 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
