@@ -102,6 +102,12 @@ public class AuthController {
                 "expiresAt", found.get().expiresAt().toString()));
     }
 
+    /** 会话令牌→用户名（跨控制器复用：AccessController 的判定链需要当前身份；无效返回 null）。 */
+    public String currentUser(String authorizationHeader) {
+        return service.resolve(bearerToken(authorizationHeader))
+                .map(session -> session.username()).orElse(null);
+    }
+
     private static String bearerToken(String header) {
         if (header == null || !header.startsWith("Bearer ")) {
             return "";

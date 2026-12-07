@@ -1,0 +1,113 @@
+package cn.hermitix.pmp;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.Instant;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class AccessControllerTest {
+    @Autowired
+    private MockMvc mvc;
+
+    @Autowired
+    private AuthController authController;
+
+    @Autowired
+    private AccessController accessController;
+
+    private String token;
+
+    @BeforeEach
+    void login() throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        // 演示账号 zhangqm 的 TOTP 密钥与 AuthController 种子一致
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"zhangqm\",\"password\":\"Passw0rd-2026\",\"totp\":\""
+                                + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        String body = result.getResponse().getContentAsString();
+        token = body.replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正例：权限点目录只读可检索")
+    void catalogSearchable() throws Exception {
+        mvc.perform(get("/api/v1/access/catalog"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(4));
+        mvc.perform(get("/api/v1/access/catalog").param("keyword", "export"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].code").value("report:export"));
+    }
+
+    @Test
+    @DisplayName("正例：我的权限自证视图与目录一致（FR-M02 验收点①）")
+    void myPermissionsConsistent() throws Exception {
+        mvc.perform(get("/api/v1/access/my-permissions").header("Authorization", "Bearer " + token))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.consistentWithCatalog").value(true))
+                .andExpect(jsonPath("$.items[0].permission").isString());
+    }
+
+    @Test
+    @DisplayName("反例：无会话查我的权限返回 401（禁匿名自证）")
+    void myPermissionsRequiresSession() throws Exception {
+        mvc.perform(get("/api/v1/access/my-permissions"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("正例：已授权判定放行并带数据范围标签")
+    void authorizeGranted() throws Exception {
+        mvc.perform(post("/api/v1/access/authorize")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"permission\":\"case:read\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.allowed").value(true))
+                .andExpect(jsonPath("$.scope").value("项目"));
+    }
+
+    @Test
+    @DisplayName("反例：无权限判定 403＋统一消息（与无会话/权限不存在同款，禁探活）")
+    void authorizeDeniedUniformly() throws Exception {
+        String expected = "无权限执行该操作";
+        mvc.perform(post("/api/v1/access/authorize")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"permission\":\"report:export\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value(expected));
+        mvc.perform(post("/api/v1/access/authorize")
+                        .header("Authorization", "Bearer " + token)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"permission\":\"no:such\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value(expected))
+                .andExpect(jsonPath("$.scope").doesNotExist());
+        // fail-closed：无会话同样 403 同款消息
+        mvc.perform(post("/api/v1/access/authorize")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"permission\":\"case:read\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value(expected));
+    }
+}

@@ -1,0 +1,168 @@
+package cn.hermitix.pmp;
+
+import cn.hermitix.pmp.access.AuthorizationService;
+import cn.hermitix.pmp.access.AuthorizationService.AccessDeniedException;
+import cn.hermitix.pmp.access.AuthorizationService.DataScope;
+import cn.hermitix.pmp.access.AuthorizationService.Decision;
+import cn.hermitix.pmp.access.AuthorizationService.EffectivePermission;
+import cn.hermitix.pmp.access.AuthorizationService.PermissionPoint;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 权限与授权 API（AUTH-03 切片；契约与原型 m02-01/02/03 对齐）。
+ *
+ * <ul>
+ *   <li>GET  /api/v1/access/catalog —— 权限点目录（只读＋检索 keyword，按模块分组输入）；</li>
+ *   <li>GET  /api/v1/access/my-permissions —— 我的权限自证视图（与目录一致，FR-M02 验收点①）；</li>
+ *   <li>POST /api/v1/access/authorize —— 受保护请求判定；无权限 403 统一消息（禁区分不存在/无授权）。</li>
+ * </ul>
+ *
+ * <p>演示数据说明：当前用内存端口＋种子（组织/角色/授权）；持久化按 Q1 排期随切片替换，
+ * 接口契约不变。会话身份从 Authorization 头解析（与 AuthController 同一约定），
+ * 未带会话时 authorize 一律 403（fail-closed：禁匿名放行）。
+ */
+@RestController
+@RequestMapping("/api/v1/access")
+public class AccessController {
+    private final AccessSeed seed = new AccessSeed();
+    private final AuthorizationService service;
+    private final AuthController authController;
+
+    public AccessController(AuthController authController) {
+        this.authController = authController;
+        this.service = new AuthorizationService(seed, seed, seed);
+    }
+
+    /** 幂等种子（应用就绪且目录为空时写入演示权限目录与授权）。 */
+    @EventListener(ApplicationReadyEvent.class)
+    public void seedIfEmpty() {
+        if (seed.all().isEmpty()) {
+            seed.seedDemo();
+        }
+    }
+
+    /** 内存端口＋种子（开发态/测试夹具；生产持久化实现另行落地）。 */
+    static final class AccessSeed implements AuthorizationService.CatalogPort,
+            AuthorizationService.RolePort, AuthorizationService.GrantPort {
+        private final List<PermissionPoint> points = new ArrayList<>();
+        private final List<AuthorizationService.Role> roles = new ArrayList<>();
+        private final List<AuthorizationService.RoleGrant> grants = new ArrayList<>();
+        private final List<AuthorizationService.MemberRole> members = new ArrayList<>();
+        private final Map<String, String> tokenUsers = new LinkedHashMap<>();
+
+        @Override
+        public List<PermissionPoint> all() {
+            return List.copyOf(points);
+        }
+
+        @Override
+        public List<AuthorizationService.Role> roles() {
+            return List.copyOf(roles);
+        }
+
+        @Override
+        public java.util.Optional<AuthorizationService.Role> find(String code) {
+            return roles.stream().filter(r -> r.code().equals(code)).findFirst();
+        }
+
+        @Override
+        public List<AuthorizationService.RoleGrant> grantsOf(String roleCode) {
+            return grants.stream().filter(g -> g.roleCode().equals(roleCode)).toList();
+        }
+
+        @Override
+        public List<AuthorizationService.MemberRole> rolesOf(String username) {
+            return members.stream().filter(m -> m.username().equals(username)).toList();
+        }
+
+        void seedDemo() {
+            points.add(new PermissionPoint("case:read", "case", "read", "用例", "查看用例"));
+            points.add(new PermissionPoint("case:write", "case", "write", "用例", "维护用例"));
+            points.add(new PermissionPoint("report:export", "report", "export", "报告", "导出报告"));
+            points.add(new PermissionPoint("org:manage", "org", "manage", "组织", "组织管理"));
+            roles.add(new AuthorizationService.Role("qa-lead", "测试组长", DataScope.PROJECT, true));
+            roles.add(new AuthorizationService.Role("org-admin", "组织管理员", DataScope.ORG, true));
+            // 种子用 EPOCH 起效：服务构造时钟冻结在先，若用 Instant.now() 写入会使
+            // effectiveAt > service.now → 演示授权全部「未到批准时效」而不生效（本批实测症状）。
+            // 演示数据语义＝自始有效；真实授权由审批流切片按事件写入。
+            java.time.Instant seedFrom = java.time.Instant.EPOCH;
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "case:read", DataScope.PROJECT, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "case:write", DataScope.PROJECT, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("org-admin", "org:manage", DataScope.ORG, seedFrom, null));
+            members.add(new AuthorizationService.MemberRole("zhangqm", "qa-lead", seedFrom, null));
+            members.add(new AuthorizationService.MemberRole("lisi", "org-admin", seedFrom, null));
+        }
+    }
+
+    public record CatalogResponse(List<Map<String, Object>> items, int total) {
+    }
+
+    public record MyPermissionsResponse(List<Map<String, Object>> items, boolean consistentWithCatalog) {
+    }
+
+    public record AuthorizeRequest(String permission) {
+    }
+
+    public record AuthorizeResponse(boolean allowed, String scope, String message) {
+    }
+
+    @GetMapping("/catalog")
+    public CatalogResponse catalog(@RequestParam(value = "keyword", required = false) String keyword) {
+        List<Map<String, Object>> items = service.search(keyword).stream().map(p -> {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("code", p.code());
+            row.put("module", p.module());
+            row.put("action", p.action());
+            row.put("scopeLabel", p.scopeLabel());
+            row.put("description", p.description());
+            return row;
+        }).toList();
+        return new CatalogResponse(items, items.size());
+    }
+
+    @GetMapping("/my-permissions")
+    public ResponseEntity<?> myPermissions(@RequestHeader(value = "Authorization", required = false) String header) {
+        String user = authController.currentUser(header);
+        if (user == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of("message", "会话无效或已过期"));
+        }
+        List<Map<String, Object>> items = service.effectivePermissions(user).stream().map(e -> {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("permission", e.permissionCode());
+            row.put("module", e.module());
+            row.put("action", e.action());
+            row.put("scope", e.scope().label());
+            row.put("viaRole", e.viaRole());
+            return row;
+        }).toList();
+        return ResponseEntity.ok(new MyPermissionsResponse(items, service.consistentWithCatalog(user)));
+    }
+
+    @PostMapping("/authorize")
+    public ResponseEntity<?> authorize(@RequestHeader(value = "Authorization", required = false) String header,
+            @RequestBody AuthorizeRequest request) {
+        String user = authController.currentUser(header);
+        // fail-closed：无会话一律拒绝（禁匿名放行）；消息与无权限完全同款（禁探活）
+        Decision decision = user == null ? Decision.deny() : service.authorize(user, request.permission());
+        if (!decision.allowed()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(new AuthorizeResponse(false, null, "无权限执行该操作"));
+        }
+        return ResponseEntity.ok(new AuthorizeResponse(true, decision.scope().label(), "ok"));
+    }
+}
