@@ -42,18 +42,24 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/orgs")
 public class OrgController {
-    private final InMemoryOrgRepository repository = new InMemoryOrgRepository();
+    private final InMemoryOrgRepository memoryRepository = new InMemoryOrgRepository();
+    private final OrganizationService.Repository repository;
     private final OrganizationService service;
     private final AuthController authController;
 
-    public OrgController(AuthController authController) {
+    public OrgController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<OrganizationService.Repository> jpaRepo) {
         this.authController = authController;
         // M02 成员×角色落地由 M02 切片扩展承接（本片只记录事实；演示期 no-op）
         // 先种子后建服务：OrganizationService 构造时钟冻结优先——迟于构造写入的成员数据
         // 会因 joinedAt > service.now 判「未生效」（S2 同根缺陷的第一次复发，见阶段总结坑记录）。
         // 根治口径＝种子数据一律 EPOCH 自始有效＋构造顺序先种子后服务。
-        this.repository.seedDemo();
-        this.service = new OrganizationService(repository, new OrganizationService.MemberRolePort() {
+        OrganizationService.Repository jpa = jpaRepo.getIfAvailable();
+        this.repository = jpa != null ? jpa : memoryRepository;
+        if (jpa == null) {
+            this.memoryRepository.seedDemo();
+        }
+        this.service = new OrganizationService(this.repository, new OrganizationService.MemberRolePort() {
             @Override
             public void onMemberAdded(String projectCode, String username, String roleCode) {
                 // 演示期：事实由本控制器自持；角色授权映射待 M02-M01 联动切片
