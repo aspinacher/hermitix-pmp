@@ -78,6 +78,9 @@ def main():
                    for x in di_files)
         if rows != len(MANIFEST_PAGES):
             errs.append("design-index.md 数据行 %d != manifest 行数 %d" % (rows, len(MANIFEST_PAGES)))
+    # 规则22⑨：结果集空即 FAIL——manifest 物理页集合为空视为解析失效
+    if not PHYS:
+        errs.append("规则22⑨：manifest 物理页集合为空（解析失效，非空断言）")
     if errs:
         print("验收失败 %d 项：" % len(errs))
         for e in errs[:40]:

@@ -63,54 +63,17 @@
 2. **倒置**：跨类型交互一律经 `hermitix-test-api` 契约＋app 编排落点，禁止「import 兄弟模块的具体类」——这是未来拆微服务时「契约即服务边界」的种子；
 3. **公共抽象最小化**（沿用需求约束 8）：api 只放**确有跨类型重复**的抽象（用例基型/回执/门禁 SPI/事件载荷）；每新增一个 api 类型须在 javadoc 注明复用点，否则放回模块私有。
 
-## 5. 接口边界与微服务预留（三件套）
 
-1. **接口边界**：每个类型模块的业务能力以 `XxxTestService` 接口暴露（模块内 `service` 包），REST 控制器统一留在 app 层（`cn.hermitix.pmp.test.<type>.web`）——将来某类型独立成服务时，把该模块＋其控制器包整体搬出，契约不变；
-2. **配置隔离**：每个类型模块只读自有前缀 `hermitix.test.<type>.*`（enabled/endpoint/threshold/policy 等），缺必配项启动显式失败（与 WorkspaceTemp 同款纪律，禁兜底默认）；`enabled=false` 时经 `@ConditionalOnProperty` 不注册 bean（单体内可按类型裁剪，也是服务化的「部署开关」预演）；
-3. **扩展点**：新增测试类型＝① 复制一个类型模块骨架（含 Service 接口＋自持表 DDL）＋② `hermitix.test.types` 注册表加一条字典项（名称/规格 schema/门禁模板/执行器契约）＋③ app 加装配行；core/app/既有类型模块零改动——「类型注册表外置」使新类型不进代码只进配置。
+> 本交接的 §5-§8（口径依据/冲突点/验证证据/下一步）已按 AGENTS 硬规则 22 拆至 `handoffs/测试域Maven模块化重构方案-实施细节分册.md`。
 
-## 6. 需迁移的代码范围
-
-**存量＝0**（3 骨架类不动：WorkspaceTemp 留 core，HermitixApplication/HealthIndicator 留 app）。未来随切片增量迁入，落位规则：
-
-| 未来切片内容 | 落位模块 | 依据 |
-|---|---|---|
-| QA-01 G1–G4 用例规格（功能/自动化/前端/安全四类规格） | 四个类型模块的 `spec` 包 | FR-M10/M21/M22/M23 |
-| QA-02 各域执行记录（自持建表、版本外键） | 各类型模块的 `execution` 包（MyBatis mapper 按模块分包） | Q-08 |
-| M13 性能场景/报告 | performance 模块 | FR-M13 |
-| OPS-02 混沌演练 | chaos 模块 | FR-M20 |
-| M24 精准映射（横切消费） | precision 模块（只读投影经 api DTO） | FR-M24 |
-| 测试计划/缺陷/追溯矩阵聚合 | app 编排层（不进任何类型模块） | FR-M09/M11/M19 |
-
-## 7. 兼容性风险与对策
-
-| 风险 | 影响 | 对策 |
-|---|---|---|
-| 根 pom `<modules>` 手工列举，漏加模块→构建静默少产物 | 中 | modules 新增条目＋CI backend job 已覆盖根构建（自动全模块）；补一条机检：modules 列表 vs 目录集合实算比对 |
-| lockfile.json 未随模块扩展重新生成 | 中（依赖锁失真，NFR-01 违反） | 每批模块变更后重跑依赖锁命令并提交；verify-all backend 步已有干净环境构建兜底 |
-| bean 装配顺序破坏健康检查行为 | 高（现有 HermitixApplicationTest 依赖 health UP） | 类型 bean 全部 `@ConditionalOnProperty(enabled)` 默认按批启用；启动路径唯一入口不变；测试零改回归 |
-| MyBatis mapper 扫描路径分裂 | 中（跨模块 mapper 互扫导致包耦合） | app 统一 `@MapperScan` 按模块 `cn.hermitix.pmp.test.*.data` 分包注册；类型模块只含自有 mapper，不扫他模块 |
-| 事件轨/回执契约在 api 与 core 双落点漂移 | 中 | 唯一落点＝api；core 只保留平台级事件原语；dgate D1 层不覆盖 java（后续 srclint 补 import 规则机检） |
-| 误把类型模块间 import 当成「就近复用」 | 高（循环/兄弟依赖，直接违反铁律） | 见验证方案反例阻断＋Enforcer bannedDependencies 名单（`hermitix-test-*` 之间横向依赖显式 ban） |
-
-## 8. 验证方案（命令级，可复探）
-
-1. **结构零循环**：`mvn -q -pl hermitix-app -am dependency:tree`，断言：七个类型模块互不出现在同一子树；类型模块不依赖 app；无一模块依赖 api 之外的类型实现类（grep import）。
-2. **依赖卫生**：`mvn dependency:analyze` 在每模块零 used-undeclared／零 declared-unused；`mvn-enforcer-plugin` `bannedDependencies`（模块间横向依赖）+ `dependencyConvergence`。
-3. **行为兼容**：现有 `WorkspaceTempTest`（4 用例）＋`HermitixApplicationTest`（health UP 含 workspaceTemp）**零改通过**；`/actuator/health` 行为不回退；`HERMITIX_PORT` 删除→启动显式失败（反例实测）。
-4. **配置隔离反例**：删 `hermitix.test.<type>.enabled` 行→该类型 bean 不注册且启动不报错（预期）；删其必配阈值→启动显式失败（防兜底默认）。
-5. **循环依赖反例阻断**：在 functional 内加 `import chaos` 的临时提交→`mvn verify` FAIL（enforcer 实测留证后回退）。
-6. **门禁回归**：`bash scripts/verify-all.sh` 四类 gate PASS＋零漂移；anti_hardcode 对新模块 yml/java 沿用现有机检。
-7. **门禁新增（Phase 3）**：srclint 增加 Maven 模块依赖规则机检（modules 目录集合 vs pom 列表；类型模块白名单依赖），并入 docs 五步之外的后端步或独立 srclint 规则集。
-
-## 9. 分阶段路线
+## 5. 分阶段路线
 
 - **Phase 0（本批）**：方案评审（本文件）＋需求/解法侧口径登记（FR-M10 措辞扩类——**勘误：本行原写 FR-M01（平台壳与认证），与 §6 落位表首行承载 FR-M10（功能测试）明显不符，2026-12-04 改为 FR-M10**、解法 D1 注记「按域拆服务仍禁、按类型建 Maven 模块允许」、实施计划 QA-01/QA-02 切片范围重排为按类型落位）。
 - **Phase 1（骨架）**：建 `hermitix-test-api`＋2 个样板类型模块（functional、automation）；根 pom modules 扩展；lockfile 重生成；验证方案 1–6 全跑一遍（样板模块即反例载体）。预计不动 app 现有行为。
 - **Phase 2（随切片迁入）**：QA-01 四类规格、QA-02 各域记录按 §6 落位表增量迁入；每批同步 modules/锁/门禁。
 - **Phase 3（全量＋机检）**：七类型模块齐；srclint 依赖规则机检上线；解法升 v2.0（结构性变更）；门禁全量 PASS 后宣告完成。
 
-## 10. 与既有裁诀的一致性
+## 6. 与既有裁诀的一致性
 
 - D1「不按 19 域直接拆 19 个服务」：**不违反**——本方案拆的是构建/契约边界（jar），不是部署单元；
 - D2「单 SPA，构建边界隔离」：不违反——前端不动；
@@ -119,7 +82,7 @@
 - IR-07/FR-M15 统一事件轨/调度回执：唯一跨类型公共契约，落 api。
 - **门户平级能力模块模型（2026-12-03 用户连续修正，提交 3d6f2d3；layering §2.2 第 0 条）**：**相互印证**——① 门户首屏七测试类型卡（功能/自动化/前端/安全/精准/性能/混沌）与本方案七个类型模块一一对应，「类型即模块」从导航呈现层贯通到构建层；② 监控（m13-06，自 M13 析出）与制品（m14-02/06/07）是页面级/能力级析出，域归 M13/M14 不变，不进测试类型模块划分（监控属性能域内呈现、制品属解法 §3.3「横切与汇合」模块组），与九模块划分无冲突；③ 挡板联调（M16）与运维值班（M17 非混沌页）在门户为平级支撑能力卡，在本方案对应 `hermitix-test-support` 暂缓项与 app 装配/既有运维域——呈现层平级不等于构建层同层，两者以「manifest 域不动」为共同锚点；④ 测试管理（M09/M11）与交付生命周期不占门户首屏的口径，与本方案「测试类型模块不含计划/缺陷」（计划属 support、缺陷属公共能力模块组）同构。
 
-## 11. 未完成事项（待评审确认后实施）
+## 7. 未完成事项（待评审确认后实施）
 
 - 本文件为方案态，无代码改动；实施须你确认 Phase 0 口径后按 Phase 1 起步。
 - 需求/解法/实施计划的对应修订条目见 §9 Phase 0，未先行改文档（先评审后实施纪律）。

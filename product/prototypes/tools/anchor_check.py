@@ -171,6 +171,8 @@ def has_fp_anchor(page):
 
 def main():
     registry, fp_registry = read_registry()
+    if not registry:  # 规则22⑨：FR 登记表解析为空＝拆分后母文件仅剩指针时未读分册
+        raise SystemExit("规则22⑨：FR 登记表为空（需求文档母文件仅剩指针时未读分册）")
     extra = load_extra()
     errs = []
 

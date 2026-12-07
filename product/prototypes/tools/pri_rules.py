@@ -129,6 +129,8 @@ def check():
     if spec_lines is None:
         raise AssertionError("page-layout-spec.md 缺 §4.1「机械化规则」小节（pri 判据单一真源）")
     rules = parse_rules(spec_lines)
+    if not rules:
+        raise AssertionError("规则22⑨：§4.1 级联解析为空（拆分后母文件仅剩指针时未读分册）")
     order = tuple(r[0] for r in rules)
     if order != CANONICAL_ORDER:
         raise AssertionError("§4.1 规则级联顺序与结构性不变量不符：%s（期望 %s）"
