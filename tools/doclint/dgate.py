@@ -183,8 +183,10 @@ def main():
         if not f.startswith('docs/'): continue  # D3/D4 为 docs 专属；handoffs 命名由 numbering 机检管辖
         if b == 'README.md': continue
         stem = re.sub(r'-v\d+$', '', b[:-3])
-        if re.search(r'[A-Za-z0-9_]', stem): d3.append((f, 'non-chinese stem'))
-        if not re.search(r'-v\d+$', b[:-3]) and b[:-3] not in ('域册总览', '横切域挂点清单', '横切命名裁诀'):
+        # 2026-12-07 AGENTS阀阶段 6 第 6 条：阶段总结用日期型命名，用户宪法优先于旧 -vN 后缀纪律
+        is_dated = re.fullmatch(r'[\u4e00-\u9fa5]+-\d{4}-\d{2}-\d{2}', b[:-3]) is not None
+        if not is_dated and re.search(r'[A-Za-z0-9_]', stem): d3.append((f, 'non-chinese stem'))
+        if (not re.search(r'-v\d+$', b[:-3]) and b[:-3] not in ('域册总览', '横切域挂点清单', '横切命名裁诀') and not is_dated):
             d4.append((f, 'no version suffix'))
     n_docs = sum(1 for f in files if f.startswith('docs/'))
     n_hand = sum(1 for f in files if f.startswith('handoffs/'))

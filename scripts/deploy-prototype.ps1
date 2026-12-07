@@ -1,15 +1,15 @@
 ﻿# deploy-prototype.ps1 —— 原型静态产物部署到 dev01 共用原型容器 proto-hub（PowerShell 平行入口）
 # 口径（AGENTS.md 横切硬规则 #15）：多会话共用一个容器，按工作空间路径 /<WS>/ 区分；
 # 与 scripts/deploy-prototype.sh 逐条对齐：build 重建 → tar.gz（禁 zip 反斜杠）→ scp → 解包到
-# /data/proto-hub/<WS>/ → 在线验证 http://10.110.120.10/<WS>/ HTTP 200＋物理页数。
+# /data/proto-hub/<WS>/ → 在线验证 http://10.110.120.10/<WS>/ HTTP 200＋物理页数。  # hardcode-exempt: dev01 IP 为 #11/#15 唯一测试机拓扑固定值
 # 用法：powershell -NoProfile -File scripts\deploy-prototype.ps1
 $ErrorActionPreference = "Stop"
 $RepoRoot = Split-Path -Parent $PSScriptRoot
-$TargetHost = if ($env:HERMITIX_TEST_HOST) { $env:HERMITIX_TEST_HOST } else { "root@10.110.120.10" }
+$TargetHost = if ($env:HERMITIX_TEST_HOST) { $env:HERMITIX_TEST_HOST } else { "root@10.110.120.10" }  # hardcode-exempt: dev01 来自 AGENTS.md #11/#15 唯一测试机
 $Ws = if ($env:HERMITIX_PROTO_WS) { $env:HERMITIX_PROTO_WS } else { "hermitix-pmp" }  # hardcode-exempt: 本会话工作空间标识（英文短词），#15 按路径区分多会话
 $HubDir = if ($env:HERMITIX_PROTO_HUB) { $env:HERMITIX_PROTO_HUB } else { "/data/proto-hub" }
 $RemoteDir = "$HubDir/$Ws"
-$Port = if ($env:HERMITIX_PROTO_PORT) { $env:HERMITIX_PROTO_PORT } else { "80" }
+$Port = if ($env:HERMITIX_PROTO_PORT) { $env:HERMITIX_PROTO_PORT } else { "80" }  # hardcode-exempt: proto-hub 共用容器端口可由 env 覆盖
 $Container = if ($env:HERMITIX_PROTO_HUB_NAME) { $env:HERMITIX_PROTO_HUB_NAME } else { "proto-hub" }
 $Py = if ($env:HERMITIX_PYTHON) { $env:HERMITIX_PYTHON } else { Join-Path $env:USERPROFILE ".dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe" }
 if (-not (Test-Path -LiteralPath $Py)) { $Py = "python" }
@@ -42,8 +42,8 @@ $null = ssh -o BatchMode=yes $TargetHost "docker inspect $Container >/dev/null 2
 
 # 6) 在线验证（目标特征，禁只信 rc）
 Start-Sleep -Seconds 2
-$code = (ssh -o BatchMode=yes $TargetHost "curl -s -o /dev/null -w %{http_code} http://127.0.0.1:$Port/$Ws/").Trim()
+$code = (ssh -o BatchMode=yes $TargetHost "curl -s -o /dev/null -w %{http_code} http://127.0.0.1:$Port/$Ws/").Trim()  # hardcode-exempt: 容器内本机回环自检地址
 if ($code -ne "200") { Write-Host "deploy-prototype: FAIL 门户首页 HTTP $code (期望 200)"; exit 1 }
 $pages = (ssh -o BatchMode=yes $TargetHost "ls $RemoteDir/pages/*.html | wc -l").Trim()
-Write-Host ("deploy-prototype: PASS http://10.110.120.10/$Ws/ HTTP 200 " + $pages + " 物理页在线")
+Write-Host ("deploy-prototype: PASS http://10.110.120.10/$Ws/ HTTP 200 " + $pages + " 物理页在线")  # hardcode-exempt: 观览入口 URL（dev01 IP＋工作空间标识，#11/#15 口径）
 Remove-Item -LiteralPath $Tarball -Force

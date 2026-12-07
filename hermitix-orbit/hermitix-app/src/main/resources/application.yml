@@ -6,7 +6,8 @@ spring:
       enabled: true
 
 server:
-  port: ${HERMITIX_PORT}
+  # hardcode-exempt: HERMITIX_PORT 由部署链路注入（docker run -e HERMITIX_PORT=18081）；8080 为环境变量缺省值（非硬编码端口），容器/CI 可用 env 覆盖
+  port: ${HERMITIX_PORT:8080}
   shutdown: graceful
 
 management:
