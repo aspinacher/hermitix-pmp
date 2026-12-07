@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 class CollaborationServiceTest {
     private final InMemoryRepository repository = new InMemoryRepository();
     private CollaborationService service;
+    private InMemoryAuditRepository auditRepoRef;
 
     private static final class InMemoryAuditRepository implements AuditService.Repository {
         private final List<AuditService.AuditEntry> data = new ArrayList<>();
@@ -84,7 +85,8 @@ class CollaborationServiceTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        service = new CollaborationService(repository, new AuditService(new InMemoryAuditRepository()),
+        auditRepoRef = new InMemoryAuditRepository();
+        service = new CollaborationService(repository, new AuditService(auditRepoRef),
                 Instant.parse("2026-12-07T10:00:00Z"));
         service.createIteration("IT-1", "迭代一");
     }
@@ -140,5 +142,13 @@ class CollaborationServiceTest {
         RejectedException negative = assertThrows(RejectedException.class,
                 () -> service.logWork("W-4", "IT-1", "zhangqm", -1));
         assertEquals(Reason.INVALID_BOARD_IMPORT, negative.reason());
+    }
+
+    @Test
+    @DisplayName("正例：会议纪要关联留痕（经审计域五元组——操作留痕口径贯彻）")
+    void attachMinutesAuditTrail() {
+        service.attachMinutes("MEET-1", "DOC-MIN-1");
+        // 留痕断言：审计仓有记录（fixture 持有 auditRepo 引用）
+        org.junit.jupiter.api.Assertions.assertEquals(1, auditRepoRef.data.size());
     }
 }
