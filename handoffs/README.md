@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026.md
-- 全量台账合计：130 份（本索引近 60 批＋归档分册）
+- 全量台账合计：131 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 71 | [handoffs/门户平级能力模块重构.md](handoffs/门户平级能力模块重构.md) | 执行交接：门户/侧边栏/空间导航重构成平级能力模块（用户连续修正后直修） | 3d6f2d3 | 2026-12-04 |
 | 72 | [handoffs/外部输入催办消息-第1次-2026-12-04.md](handoffs/外部输入催办消息-第1次-2026-12-04.md) | 外部输入催办消息·第 1 次（双周常规催办，裁剪稿） | 14ded15 | 2026-12-04 |
 | 73 | [handoffs/Maven方案Phase0三项登记批.md](handoffs/Maven方案Phase0三项登记批.md) | Maven 方案 Phase 0 三项登记批（实施计划重排收尾） | 249b677 | 2026-12-04 |
 | 74 | [handoffs/解法3.3包结构约定登记批.md](handoffs/解法3.3包结构约定登记批.md) | 解法 §3.3 包结构约定登记批（在册待办 4 收口） | f52f3f7 | 2026-12-04 |
@@ -80,5 +79,6 @@
 | 128 | [handoffs/治理批-Q1P1持久化基础设施切片.md](handoffs/治理批-Q1P1持久化基础设施切片.md) | 治理批-Q1P1持久化基础设施切片 | 0a4a88c | 2026-12-08 |
 | 129 | [handoffs/治理批-Q1P2-org域迁移.md](handoffs/治理批-Q1P2-org域迁移.md) | 治理批-Q1P2-org域迁移 | 165ef3e | 2026-12-08 |
 | 130 | [handoffs/治理批-Q1P3-testing域迁移.md](handoffs/治理批-Q1P3-testing域迁移.md) | 治理批-Q1P3-testing域迁移 | db9c61a | 2026-12-08 |
+| 131 | [handoffs/治理批-Q1P4-mgmt-release域迁移.md](handoffs/治理批-Q1P4-mgmt-release域迁移.md) | 治理批-Q1P4-mgmt+release域迁移 | 3303141 | 2026-12-08 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
