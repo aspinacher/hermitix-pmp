@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md
-- 全量台账合计：166 份（本索引近 60 批＋归档分册）
+- 全量台账合计：167 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 107 | [handoffs/YAML深度解析门禁建立批.md](handoffs/YAML深度解析门禁建立批.md) | YAML 深度解析门禁建立批（yaml_audit） | dbbbe82 | 2026-12-06 |
 | 108 | [handoffs/门禁自审批.md](handoffs/门禁自审批.md) | 门禁自审批（断言清单 vs 实际捕获） | 2a931c6 | 2026-12-06 |
 | 109 | [handoffs/矩阵版本一致性门禁批.md](handoffs/矩阵版本一致性门禁批.md) | 矩阵版本一致性门禁批（漂移修复＋机检固化） | a8fc11e | 2026-12-06 |
 | 110 | [handoffs/解法变更记录可追性对表批.md](handoffs/解法变更记录可追性对表批.md) | 解法变更记录可追性对表批（五层对审收尾） | 2c065e4 | 2026-12-06 |
@@ -80,5 +79,6 @@
 | 164 | [handoffs/治理批-技术债盘点与attachMinutes接线.md](handoffs/治理批-技术债盘点与attachMinutes接线.md) | 治理批-技术债盘点与attachMinutes接线 | 99718a2 | 2026-12-08 |
 | 165 | [handoffs/治理批-打磨第三轮-no-op盘点与测试补齐.md](handoffs/治理批-打磨第三轮-no-op盘点与测试补齐.md) | 治理批-打磨第三轮-no-op盘点与attachMinutes测试补齐 | ab0ff50 | 2026-12-08 |
 | 166 | [handoffs/治理批-MemberRolePort角色授权映射接线.md](handoffs/治理批-MemberRolePort角色授权映射接线.md) | 治理批-MemberRolePort角色授权映射接线 | 1a57583 | 2026-12-08 |
+| 167 | [handoffs/治理批-M02M01联动端到端验证.md](handoffs/治理批-M02M01联动端到端验证.md) | 治理批-M02M01联动端到端验证 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
