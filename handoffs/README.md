@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md
-- 全量台账合计：143 份（本索引近 60 批＋归档分册）
+- 全量台账合计：144 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 84 | [handoffs/双壳收敛与页面完备度基线批.md](handoffs/双壳收敛与页面完备度基线批.md) | 双壳收敛与页面完备度基線批——业务页全量挂空间壳＋渐进披露＋质量门禁 | 00393d0 | 2026-12-05 |
 | 85 | [handoffs/文档体系方法论重构方案.md](handoffs/文档体系方法论重构方案.md) | 文档体系方法论重构方案（需求／方案／原型三分治理） | 1abd22e | 2026-12-05 |
 | 86 | [handoffs/文档分段审核批.md](handoffs/文档分段审核批.md) | 文档分段审核报告——对照 GB/T 8567-2006／GB/T 9385-2008／DDD | e6e154a | 2026-12-05 |
 | 87 | [handoffs/M7完整版-EXTRA文案去重批.md](handoffs/M7完整版-EXTRA文案去重批.md) | M7 完整版——EXTRA 文案与需求验收点重复清零批 | 8e50ac4 | 2026-12-05 |
@@ -80,5 +79,6 @@
 | 141 | [handoffs/研发阶段切片S17-QA-08批.md](handoffs/研发阶段切片S17-QA-08批.md) | 研发阶段切片S17-QA-08批 | a9d1210 | 2026-12-08 |
 | 142 | [handoffs/研发阶段切片S18-QA-09批.md](handoffs/研发阶段切片S18-QA-09批.md) | 研发阶段切片S18-QA-09批 | c98fa50 | 2026-12-08 |
 | 143 | [handoffs/研发阶段切片S19-QA-10批.md](handoffs/研发阶段切片S19-QA-10批.md) | 研发阶段切片S19-QA-10批 | 77e6589 | 2026-12-08 |
+| 144 | [handoffs/研发阶段切片S20-QA-11批.md](handoffs/研发阶段切片S20-QA-11批.md) | 研发阶段切片S20-QA-11批 | b122ea9 | 2026-12-08 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
