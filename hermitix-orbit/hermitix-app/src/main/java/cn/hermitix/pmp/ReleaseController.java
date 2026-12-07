@@ -44,14 +44,20 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/release")
 public class ReleaseController {
-    private final InMemoryReleaseRepository repository = new InMemoryReleaseRepository();
+    private final InMemoryReleaseRepository memoryRepository = new InMemoryReleaseRepository();
+    private final ReleaseService.Repository repository;
     private final ReleaseService service;
     private final AuthController authController;
 
-    public ReleaseController(AuthController authController) {
+    public ReleaseController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<ReleaseService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new ReleaseService(repository);
-        this.repository.seedDemo();
+        ReleaseService.Repository jpa = jpaRepo.getIfAvailable();
+        this.repository = jpa != null ? jpa : memoryRepository;
+        this.service = new ReleaseService(this.repository);
+        if (jpa == null) {
+            this.memoryRepository.seedDemo();
+        }
     }
 
     static final class InMemoryReleaseRepository implements Repository {

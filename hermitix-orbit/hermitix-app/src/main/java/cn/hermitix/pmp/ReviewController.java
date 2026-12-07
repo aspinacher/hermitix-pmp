@@ -40,15 +40,25 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/mgmt")
 public class ReviewController {
-    private final InMemoryReviews reviews = new InMemoryReviews();
-    private final InMemoryComments comments = new InMemoryComments();
+    private final InMemoryReviews memoryReviews = new InMemoryReviews();
+    private final InMemoryComments memoryComments = new InMemoryComments();
+    private final ReviewService.ReviewPort reviewPort;
+    private final ReviewService.CommentPort commentPort;
     private final ReviewService service;
     private final AuthController authController;
 
-    public ReviewController(AuthController authController) {
+    public ReviewController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<ReviewService.ReviewPort> jpaReview,
+            org.springframework.beans.factory.ObjectProvider<ReviewService.CommentPort> jpaComment) {
         this.authController = authController;
-        this.service = new ReviewService(reviews, comments);
-        this.reviews.seedDemo();
+        ReviewService.ReviewPort jr = jpaReview.getIfAvailable();
+        ReviewService.CommentPort jc = jpaComment.getIfAvailable();
+        this.reviewPort = jr != null ? jr : memoryReviews;
+        this.commentPort = jc != null ? jc : memoryComments;
+        this.service = new ReviewService(this.reviewPort, this.commentPort);
+        if (jr == null) {
+            this.memoryReviews.seedDemo();
+        }
     }
 
     static final class InMemoryReviews implements ReviewPort {

@@ -46,14 +46,20 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/mgmt")
 public class MgmtController {
-    private final InMemoryMgmtRepository repository = new InMemoryMgmtRepository();
+    private final InMemoryMgmtRepository memoryRepository = new InMemoryMgmtRepository();
+    private final RequirementBaselineService.Repository repository;
     private final RequirementBaselineService service;
     private final AuthController authController;
 
-    public MgmtController(AuthController authController) {
+    public MgmtController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<RequirementBaselineService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new RequirementBaselineService(repository);
-        this.repository.seedDemo();
+        RequirementBaselineService.Repository jpa = jpaRepo.getIfAvailable();
+        this.repository = jpa != null ? jpa : memoryRepository;
+        this.service = new RequirementBaselineService(this.repository);
+        if (jpa == null) {
+            this.memoryRepository.seedDemo();
+        }
     }
 
     /** 内存仓库＋演示种子（开发态；持久化按 Q1 排期）。 */
