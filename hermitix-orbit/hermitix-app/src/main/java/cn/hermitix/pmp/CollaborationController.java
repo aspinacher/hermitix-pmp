@@ -1,5 +1,6 @@
 package cn.hermitix.pmp;
 
+import cn.hermitix.pmp.mgmt.AuditService;
 import cn.hermitix.pmp.mgmt.CollaborationService;
 import cn.hermitix.pmp.mgmt.CollaborationService.BoardCard;
 import cn.hermitix.pmp.mgmt.CollaborationService.RejectedException;
@@ -24,12 +25,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/mgmt/collab")
 public class CollaborationController {
     private final InMemoryCollabRepository repository = new InMemoryCollabRepository();
+    private final InMemoryCollabAuditRepository auditRepo = new InMemoryCollabAuditRepository();
     private final CollaborationService service;
     private final AuthController authController;
 
     public CollaborationController(AuthController authController) {
         this.authController = authController;
-        this.service = new CollaborationService(repository);
+        this.service = new CollaborationService(repository, new AuditService(auditRepo));
     }
 
     static final class InMemoryCollabRepository implements Repository {
@@ -70,6 +72,25 @@ public class CollaborationController {
         @Override
         public List<CollaborationService.WorkHour> workHours() {
             return List.copyOf(hours);
+        }
+    }
+
+    static final class InMemoryCollabAuditRepository implements cn.hermitix.pmp.mgmt.AuditService.Repository {
+        private final List<cn.hermitix.pmp.mgmt.AuditService.AuditEntry> data = new java.util.ArrayList<>();
+
+        @Override
+        public List<cn.hermitix.pmp.mgmt.AuditService.AuditEntry> entries() {
+            return List.copyOf(data);
+        }
+
+        @Override
+        public void put(cn.hermitix.pmp.mgmt.AuditService.AuditEntry entry) {
+            data.add(entry);
+        }
+
+        @Override
+        public int purgeByObject(String objectType, String objectCode) {
+            return 0;
         }
     }
 

@@ -22,6 +22,25 @@ class CollaborationServiceTest {
     private final InMemoryRepository repository = new InMemoryRepository();
     private CollaborationService service;
 
+    private static final class InMemoryAuditRepository implements AuditService.Repository {
+        private final List<AuditService.AuditEntry> data = new ArrayList<>();
+
+        @Override
+        public List<AuditService.AuditEntry> entries() {
+            return List.copyOf(data);
+        }
+
+        @Override
+        public void put(AuditService.AuditEntry entry) {
+            data.add(entry);
+        }
+
+        @Override
+        public int purgeByObject(String objectType, String objectCode) {
+            return 0;
+        }
+    }
+
     private static final class InMemoryRepository implements Repository {
         private final Map<String, CollaborationService.Iteration> iterations = new HashMap<>();
         private final Map<String, List<BoardCard>> boards = new HashMap<>();
@@ -65,7 +84,8 @@ class CollaborationServiceTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        service = new CollaborationService(repository, Instant.parse("2026-12-07T10:00:00Z"));
+        service = new CollaborationService(repository, new AuditService(new InMemoryAuditRepository()),
+                Instant.parse("2026-12-07T10:00:00Z"));
         service.createIteration("IT-1", "迭代一");
     }
 

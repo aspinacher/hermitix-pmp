@@ -85,14 +85,16 @@ public final class CollaborationService {
     }
 
     private final Repository repository;
+    private final AuditService audit;
     private final Instant now;
 
-    public CollaborationService(Repository repository) {
-        this(repository, Instant.now());
+    public CollaborationService(Repository repository, AuditService audit) {
+        this(repository, audit, Instant.now());
     }
 
-    public CollaborationService(Repository repository, Instant now) {
+    public CollaborationService(Repository repository, AuditService audit, Instant now) {
         this.repository = repository;
+        this.audit = audit;
         this.now = now;
     }
     /** 迭代登记（阶段 PLANNED）。 */
@@ -150,7 +152,9 @@ public final class CollaborationService {
 
     /** 会议纪要关联（会议锚定纪要——文档树目标）。 */
     public void attachMinutes(String meetingCode, String minutesDocCode) {
-        // 关联留痕经审计域（业务不混写）——此处仅记录关联动作（演示期 no-op 语义同 M02）
+        // 关联留痕经审计域（业务不混写）——操作留痕口径贯彻（同 OpsService.runAction）
+        audit.record("AUD-MIN-" + meetingCode + "-" + now.toEpochMilli(), "system",
+                "MEETING_MINUTE", meetingCode, null, minutesDocCode);
     }
 
     /**
