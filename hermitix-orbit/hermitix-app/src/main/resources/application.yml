@@ -18,3 +18,15 @@ management:
   endpoint:
     health:
       show-details: never
+
+  # Q1-P1 持久化基础设施切片：H2 文件库（IR-13 可重复初始化＝ddl-auto update＋种子幂等）
+  # HERMITIX_DB_PATH 由部署链路注入（容器/CI 可用 env 覆盖）；缺省为本仓可清理路径（非硬编码端口类）
+  datasource:
+    url: jdbc:h2:file:${HERMITIX_DB_PATH:./.tmp/hermitix-db};AUTO_SERVER=TRUE
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false

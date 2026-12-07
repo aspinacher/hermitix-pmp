@@ -46,14 +46,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/mgmt")
 public class CharterController {
-    private final InMemoryCharterRepository repository = new InMemoryCharterRepository();
+    private final InMemoryCharterRepository memoryRepository = new InMemoryCharterRepository();
+    private final CharterService.Repository repository;
     private final CharterService service;
     private final AuthController authController;
 
-    public CharterController(AuthController authController) {
+    public CharterController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<CharterService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new CharterService(repository);
-        this.repository.seedDemo();
+        // Q1-P1：jpa 模式（hermitix.persistence.charter=jpa）用 H2 适配器；缺省内存＋幂等种子
+        CharterService.Repository jpa = jpaRepo.getIfAvailable();
+        this.repository = jpa != null ? jpa : memoryRepository;
+        this.service = new CharterService(this.repository);
+        if (jpa == null) {
+            this.memoryRepository.seedDemo();
+        }
     }
 
     /** 内存仓库＋演示种子（Q1 前持久化）。 */
