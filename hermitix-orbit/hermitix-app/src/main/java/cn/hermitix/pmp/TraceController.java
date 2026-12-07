@@ -258,4 +258,26 @@ public class TraceController {
         }).toList();
         return ResponseEntity.ok(Map.of("items", items, "total", items.size()));
     }
+
+    /**
+     * FR-M19：矩阵导出（CSV——与页面同源：同一 queryService 实例同一算法输出，
+     * 页面看到的即导出内容，禁两套实现漂移）。
+     */
+    @GetMapping("/matrix/export")
+    public ResponseEntity<String> exportMatrix(@RequestHeader(value = "Authorization", required = false) String header) {
+        if (authController.currentUser(header) == null) {
+            return ResponseEntity.status(401).body("会话无效或已过期");
+        }
+        StringBuilder csv = new StringBuilder("requirement,cases,brokenRefs\n");
+        for (cn.hermitix.pmp.mgmt.TraceQueryService.TraceRow row : queryService.matrix()) {
+            csv.append(row.requirementCode()).append(',')
+                    .append('"').append(String.join(" ", row.coveredByCases())).append('"')
+                    .append(',')
+                    .append('"').append(String.join(" ", row.brokenRefs())).append('"')
+                    .append('\n');
+        }
+        return ResponseEntity.ok()
+                .header("Content-Disposition", "attachment; filename=trace-matrix.csv")
+                .body(csv.toString());
+    }
 }
