@@ -1,0 +1,124 @@
+package cn.hermitix.pmp.mgmt;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import cn.hermitix.pmp.mgmt.CollaborationService.BoardCard;
+import cn.hermitix.pmp.mgmt.CollaborationService.RejectedException;
+import cn.hermitix.pmp.mgmt.CollaborationService.RejectedException.Reason;
+import cn.hermitix.pmp.mgmt.CollaborationService.Repository;
+import java.time.Instant;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.ArrayList;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class CollaborationServiceTest {
+    private final InMemoryRepository repository = new InMemoryRepository();
+    private CollaborationService service;
+
+    private static final class InMemoryRepository implements Repository {
+        private final Map<String, CollaborationService.Iteration> iterations = new HashMap<>();
+        private final Map<String, List<BoardCard>> boards = new HashMap<>();
+        private final List<CollaborationService.WorkHour> hours = new ArrayList<>();
+
+        @Override
+        public Optional<CollaborationService.Iteration> findIteration(String code) {
+            return Optional.ofNullable(iterations.get(code));
+        }
+
+        @Override
+        public void putIteration(CollaborationService.Iteration iteration) {
+            iterations.put(iteration.code(), iteration);
+        }
+
+        @Override
+        public List<CollaborationService.Iteration> iterations() {
+            return List.copyOf(iterations.values());
+        }
+
+        @Override
+        public void replaceBoard(String iterationCode, List<BoardCard> cards) {
+            boards.put(iterationCode, List.copyOf(cards));
+        }
+
+        @Override
+        public List<BoardCard> board(String iterationCode) {
+            return List.copyOf(boards.getOrDefault(iterationCode, List.of()));
+        }
+
+        @Override
+        public void putWorkHour(CollaborationService.WorkHour hour) {
+            hours.add(hour);
+        }
+
+        @Override
+        public List<CollaborationService.WorkHour> workHours() {
+            return List.copyOf(hours);
+        }
+    }
+
+    @BeforeEach
+    void setUp() throws Exception {
+        service = new CollaborationService(repository, Instant.parse("2026-12-07T10:00:00Z"));
+        service.createIteration("IT-1", "迭代一");
+    }
+
+    @Test
+    @DisplayName("反例：非法看板导入拒绝（迭代不符/标题空——INVALID_BOARD_IMPORT）；合格原子替换")
+    void boardImportValidated() throws Exception {
+        List<BoardCard> bad = List.of(new BoardCard("C-1", "IT-OTHER", "TODO", "x"));
+        RejectedException failure = assertThrows(RejectedException.class,
+                () -> service.importBoard("IT-1", bad));
+        assertEquals(Reason.INVALID_BOARD_IMPORT, failure.reason());
+        // 合格导入
+        assertEquals(2, service.importBoard("IT-1", List.of(
+                new BoardCard("C-1", "IT-1", "TODO", "卡A"),
+                new BoardCard("C-2", "IT-1", "DONE", "卡B"))));
+    }
+
+    @Test
+    @DisplayName("正例：进度统一口径（DONE/总数——服务端实算）；迭代不存在 NOT_FOUND")
+    void progressUniform() throws Exception {
+        service.importBoard("IT-1", List.of(
+                new BoardCard("C-1", "IT-1", "DONE", "卡A"),
+                new BoardCard("C-2", "IT-1", "TODO", "卡B"),
+                new BoardCard("C-3", "IT-1", "DONE", "卡C")));
+        assertEquals(2.0 / 3, service.progress("IT-1"), 0.001);
+        RejectedException noBoard = assertThrows(RejectedException.class,
+                () -> service.progress("IT-NO"));
+        assertEquals(Reason.NOT_FOUND, noBoard.reason());
+    }
+
+    @Test
+    @DisplayName("正例：迭代阶段单向流转（PLANNED→ACTIVE→DONE；跳级拒）")
+    void iterationStageFlow() throws Exception {
+        RejectedException skip = assertThrows(RejectedException.class,
+                () -> service.transition("IT-1", "DONE"));
+        assertEquals(Reason.ILLEGAL_TRANSITION, skip.reason());
+        assertEquals("ACTIVE", service.transition("IT-1", "ACTIVE").stage());
+        assertEquals("DONE", service.transition("IT-1", "DONE").stage());
+    }
+
+    @Test
+    @DisplayName("正例：工时双维汇总（按迭代/按人员——sum=total 恒等式自检）；负工时拒")
+    void workHoursSummary() throws Exception {
+        // 隔离纪律：自建迭代（工时跨用例累积，断言相对值）
+        service.createIteration("IT-ISO", "隔离迭代");
+        service.logWork("W-1", "IT-ISO", "zhangqm", 4);
+        service.logWork("W-2", "IT-ISO", "zhangqm", 2);
+        service.logWork("W-3", "IT-ISO", "lisi", 3);
+        assertEquals(9.0, service.workHoursByIteration().get("IT-ISO"), 0.001);  // 4+2+3=9（迭代维）
+        assertEquals(3.0, service.workHoursByPerson().get("lisi"), 0.001);  // lisi 仅 W-3 一条（隔离锚点）
+        assertEquals(6.0, service.workHoursByPerson().get("zhangqm"), 0.001);
+        // 负工时拒
+        RejectedException negative = assertThrows(RejectedException.class,
+                () -> service.logWork("W-4", "IT-1", "zhangqm", -1));
+        assertEquals(Reason.INVALID_BOARD_IMPORT, negative.reason());
+    }
+}

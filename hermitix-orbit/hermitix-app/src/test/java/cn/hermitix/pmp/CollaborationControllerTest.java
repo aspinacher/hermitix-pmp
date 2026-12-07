@@ -1,0 +1,89 @@
+package cn.hermitix.pmp;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.Instant;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class CollaborationControllerTest {
+    @Autowired
+    private MockMvc mvc;
+
+    private String auth() throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"zhangqm\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正反闭环：迭代→非法看板导入拒→合格导入→进度实算→工时登记")
+    void fullLifecycle() throws Exception {
+        String h = "Bearer " + token();
+        mvc.perform(post("/api/v1/mgmt/collab/iterations").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"IT-T\",\"name\":\"迭代\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.stage").value("PLANNED"));
+        // 非法看板导入拒（卡片标题空）
+        mvc.perform(post("/api/v1/mgmt/collab/iterations/IT-T/board").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("[{\"id\":\"C-1\",\"title\":\"\",\"column\":\"TODO\"}]"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("非法看板导入")));
+        // 合格导入
+        mvc.perform(post("/api/v1/mgmt/collab/iterations/IT-T/board").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("[{\"id\":\"C-1\",\"title\":\"卡A\",\"column\":\"DONE\"},{\"id\":\"C-2\",\"title\":\"卡B\",\"column\":\"TODO\"}]"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.imported").value(2));
+        // 进度实算
+        mvc.perform(get("/api/v1/mgmt/collab/iterations/IT-T/progress").header("Authorization", h))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.progress").value(0.5));
+        // 工时登记
+        mvc.perform(post("/api/v1/mgmt/collab/iterations/IT-T/work-hours").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"id\":\"W-T\",\"person\":\"zhangqm\",\"hours\":4}"))
+                .andExpect(status().isCreated());
+    }
+
+    private String token() throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"zhangqm\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("反例：无会话一律 401（禁匿名读进度）")
+    void anonymousIsRejected() throws Exception {
+        mvc.perform(get("/api/v1/mgmt/collab/iterations/IT-T/progress"))
+                .andExpect(status().isUnauthorized());
+    }
+}

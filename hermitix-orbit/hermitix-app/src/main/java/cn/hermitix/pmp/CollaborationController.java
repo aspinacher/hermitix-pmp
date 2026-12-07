@@ -1,0 +1,176 @@
+package cn.hermitix.pmp;
+
+import cn.hermitix.pmp.mgmt.CollaborationService;
+import cn.hermitix.pmp.mgmt.CollaborationService.BoardCard;
+import cn.hermitix.pmp.mgmt.CollaborationService.RejectedException;
+import cn.hermitix.pmp.mgmt.CollaborationService.Repository;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 计划与协作 API（QA-28 切片；FR-M08：迭代/看板导入/进度/工时）。
+ */
+@RestController
+@RequestMapping("/api/v1/mgmt/collab")
+public class CollaborationController {
+    private final InMemoryCollabRepository repository = new InMemoryCollabRepository();
+    private final CollaborationService service;
+    private final AuthController authController;
+
+    public CollaborationController(AuthController authController) {
+        this.authController = authController;
+        this.service = new CollaborationService(repository);
+    }
+
+    static final class InMemoryCollabRepository implements Repository {
+        private final Map<String, CollaborationService.Iteration> iterations = new java.util.LinkedHashMap<>();
+        private final Map<String, List<BoardCard>> boards = new java.util.LinkedHashMap<>();
+        private final List<CollaborationService.WorkHour> hours = new java.util.ArrayList<>();
+
+        @Override
+        public Optional<CollaborationService.Iteration> findIteration(String code) {
+            return Optional.ofNullable(iterations.get(code));
+        }
+
+        @Override
+        public void putIteration(CollaborationService.Iteration iteration) {
+            iterations.put(iteration.code(), iteration);
+        }
+
+        @Override
+        public List<CollaborationService.Iteration> iterations() {
+            return List.copyOf(iterations.values());
+        }
+
+        @Override
+        public void replaceBoard(String iterationCode, List<BoardCard> cards) {
+            boards.put(iterationCode, List.copyOf(cards));
+        }
+
+        @Override
+        public List<BoardCard> board(String iterationCode) {
+            return List.copyOf(boards.getOrDefault(iterationCode, List.of()));
+        }
+
+        @Override
+        public void putWorkHour(CollaborationService.WorkHour hour) {
+            hours.add(hour);
+        }
+
+        @Override
+        public List<CollaborationService.WorkHour> workHours() {
+            return List.copyOf(hours);
+        }
+    }
+
+    public record IterationRequest(String code, String name) {
+    }
+
+    public record CardRequest(String id, String title, String column) {
+    }
+
+    public record WorkHourRequest(String id, String person, double hours) {
+    }
+
+    private ResponseEntity<?> unauthorized() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("message", "会话无效或已过期"));
+    }
+
+    private ResponseEntity<?> conflict(RejectedException failure) {
+        String message = switch (failure.reason()) {
+            case INVALID_BOARD_IMPORT -> failure.detail() == null
+                    ? "非法看板导入" : failure.detail();
+            case ILLEGAL_TRANSITION -> "迭代阶段流转不被允许";
+            case DUPLICATE -> "迭代已存在";
+            case NOT_FOUND -> "对象不存在";
+        };
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", message));
+    }
+
+    @PostMapping("/iterations")
+    public ResponseEntity<?> create(@RequestHeader(value = "Authorization", required = false) String header,
+            @RequestBody(required = false) IterationRequest request) {
+        String user = authController.currentUser(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        if (request == null || request.code() == null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "对象不存在"));
+        }
+        try {
+            CollaborationService.Iteration iteration = service.createIteration(
+                    request.code(), request.name());
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                    "code", iteration.code(), "stage", iteration.stage()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/iterations/{code}/board")
+    public ResponseEntity<?> importBoard(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code,
+            @RequestBody(required = false) List<CardRequest> request) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        if (request == null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "对象不存在"));
+        }
+        List<BoardCard> cards = request.stream()
+                .map(r -> new BoardCard(r.id(), code, r.column(), r.title()))
+                .toList();
+        try {
+            int imported = service.importBoard(code, cards);
+            return ResponseEntity.ok(Map.of("iteration", code, "imported", imported));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @GetMapping("/iterations/{code}/progress")
+    public ResponseEntity<?> progress(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        try {
+            double progress = service.progress(code);
+            return ResponseEntity.ok(Map.of("iteration", code, "progress", progress));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/iterations/{code}/work-hours")
+    public ResponseEntity<?> logWork(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code, @RequestBody(required = false) WorkHourRequest request) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        if (request == null || request.id() == null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "对象不存在"));
+        }
+        try {
+            service.logWork(request.id(), code, request.person(), request.hours());
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                    "iteration", code, "person", request.person()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+}
