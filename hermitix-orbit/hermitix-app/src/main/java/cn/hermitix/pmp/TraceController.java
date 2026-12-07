@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -45,8 +46,15 @@ public class TraceController {
     private final TraceabilityService service;
     private final AuthController authController;
 
-    public TraceController(AuthController authController) {
+    private final cn.hermitix.pmp.mgmt.TraceQueryService queryService;
+
+    public TraceController(AuthController authController, CaseController caseController,
+            MgmtController mgmtController) {
         this.authController = authController;
+        // FR-M19 全局追溯（只读消费 QA 用例仓——与页面/导出同源）
+        this.queryService = new cn.hermitix.pmp.mgmt.TraceQueryService(
+                () -> java.util.List.copyOf(mgmtController.mgmtRepository().requirements()),
+                () -> java.util.List.copyOf(caseController.caseRepository().cases()));
         this.service = new TraceabilityService(repository);
         this.repository.seedDemo();
     }
@@ -208,5 +216,46 @@ public class TraceController {
         } catch (cn.hermitix.pmp.mgmt.RequirementBaselineService.RejectedException failure) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "意见不存在"));
         }
+    }
+
+    /**
+     * FR-M19：断链检测（双向一致对账的缺口清单；显式暴露禁静默补齐）。
+     */
+    @GetMapping("/broken-links")
+    public ResponseEntity<?> brokenLinks(@RequestHeader(value = "Authorization", required = false) String header) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        var links = queryService.brokenLinks();
+        List<Map<String, Object>> items = links.stream().map(l -> {
+            Map<String, Object> row = new java.util.LinkedHashMap<>();
+            row.put("source", l.sourceCode());
+            row.put("kind", l.sourceKind());
+            row.put("target", l.targetCode());
+            row.put("reason", l.reason());
+            return row;
+        }).toList();
+        return ResponseEntity.ok(Map.of("items", items, "total", items.size()));
+    }
+
+    /**
+     * FR-M19：关键词检索（命中回带来源域＋对象编号——可定位原文）。
+     */
+    @GetMapping("/search")
+    public ResponseEntity<?> search(@RequestHeader(value = "Authorization", required = false) String header,
+            @RequestParam("q") String q) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        var hits = queryService.search(q);
+        List<Map<String, Object>> items = hits.stream().map(h -> {
+            Map<String, Object> row = new java.util.LinkedHashMap<>();
+            row.put("domain", h.domain());
+            row.put("code", h.code());
+            row.put("title", h.title());
+            row.put("snippet", h.snippet());
+            return row;
+        }).toList();
+        return ResponseEntity.ok(Map.of("items", items, "total", items.size()));
     }
 }

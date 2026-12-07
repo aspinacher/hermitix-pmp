@@ -63,7 +63,11 @@ public class MgmtController {
     }
 
     /** 内存仓库＋演示种子（开发态；持久化按 Q1 排期）。 */
-    static final class InMemoryMgmtRepository implements Repository {
+    InMemoryMgmtRepository mgmtRepository() {
+        return memoryRepository;
+    }
+
+static final class InMemoryMgmtRepository implements Repository {
         private final Map<String, Requirement> reqs = new LinkedHashMap<>();
         private final Map<String, BaselineSnapshot> baselines = new LinkedHashMap<>();
         private final List<ChangeRequest> crs = new ArrayList<>();

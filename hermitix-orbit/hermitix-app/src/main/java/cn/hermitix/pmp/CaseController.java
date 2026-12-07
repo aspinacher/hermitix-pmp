@@ -59,7 +59,11 @@ public class CaseController {
         }
     }
 
-    static final class InMemoryCaseRepository implements Repository {
+    InMemoryCaseRepository caseRepository() {
+        return memoryRepository;
+    }
+
+static final class InMemoryCaseRepository implements Repository {
         private final Map<String, TestCase> cases = new LinkedHashMap<>();
         private final Map<String, List<CaseVersion>> versions = new LinkedHashMap<>();
         private final Map<String, List<ExecutionRecord>> executions = new LinkedHashMap<>();
