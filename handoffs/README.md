@@ -79,6 +79,6 @@
 | 175 | [handoffs/治理批-工作汇报API测试补齐.md](handoffs/治理批-工作汇报API测试补齐.md) | 治理批-工作汇报API测试补齐 | 380debf | 2026-12-08 |
 | 176 | [handoffs/治理批-便签API测试补齐.md](handoffs/治理批-便签API测试补齐.md) | 治理批-便签API测试补齐 | 92210e2 | 2026-12-08 |
 | 177 | [handoffs/治理批-外部缺陷同步API端点.md](handoffs/治理批-外部缺陷同步API端点.md) | 治理批-外部缺陷同步API端点 | 7e6fdcb | 2026-12-08 |
-| 178 | [handoffs/治理批-外部缺陷同步签名升级HMAC.md](handoffs/治理批-外部缺陷同步签名升级HMAC.md) | 治理批-外部缺陷同步签名升级HMAC | 未提交 | - |
+| 178 | [handoffs/治理批-外部缺陷同步签名升级HMAC.md](handoffs/治理批-外部缺陷同步签名升级HMAC.md) | 治理批-外部缺陷同步签名升级HMAC | b18682d | 2026-12-08 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
