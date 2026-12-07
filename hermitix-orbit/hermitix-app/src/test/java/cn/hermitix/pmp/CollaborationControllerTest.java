@@ -112,4 +112,34 @@ class CollaborationControllerTest {
         String csv = export.getResponse().getContentAsString();
         org.junit.jupiter.api.Assertions.assertTrue(csv.startsWith("id,iteration,column,title"));
     }
+
+    @Test
+    @DisplayName("正反闭环：工作汇报登记→按迭代查询→按人查询；内容空拒")
+    void workReportEndpoints() throws Exception {
+        String h = "Bearer " + token();
+        // 隔离纪律：自建迭代（方法间执行顺序不定）
+        mvc.perform(post("/api/v1/mgmt/collab/iterations").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"IT-WR\",\"name\":\"汇报迭代\"}"))
+                .andExpect(status().isCreated());
+        // 内容空拒
+        mvc.perform(post("/api/v1/mgmt/collab/iterations/IT-WR/reports").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"id\":\"WR-E\",\"person\":\"zhangqm\",\"content\":\" \"}"))
+                .andExpect(status().isConflict());
+        // 登记
+        mvc.perform(post("/api/v1/mgmt/collab/iterations/IT-WR/reports").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"id\":\"WR-T\",\"person\":\"zhangqm\",\"content\":\"完成冒烟\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.person").value("zhangqm"));
+        // 按迭代查询
+        mvc.perform(get("/api/v1/mgmt/collab/iterations/IT-WR/reports").header("Authorization", h))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(org.hamcrest.Matchers.greaterThan(0)));
+        // 按人查询
+        mvc.perform(get("/api/v1/mgmt/collab/reports/by-person?person=zhangqm").header("Authorization", h))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(org.hamcrest.Matchers.greaterThan(0)));
+    }
 }
