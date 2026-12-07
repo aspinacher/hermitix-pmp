@@ -181,7 +181,7 @@ public final class OpenIntegrationService {
      */
     public String receiveExternalDefect(String externalRef, String keyId, String signature,
             String title, String severity) throws RejectedException {
-        verify(keyId, signature);  // 验签前置
+        verifyHmac(keyId, externalRef + "|" + title, signature);  // 验签前置（HMAC 口径）
         // 重放幂等：externalRef 已同步过返回原缺陷编号
         Optional<WebhookDelivery> prior = repository.findDelivery("EXT-" + externalRef);
         if (prior.isPresent()) {
@@ -196,5 +196,38 @@ public final class OpenIntegrationService {
         repository.putDelivery(new WebhookDelivery("EXT-" + externalRef, externalRef,
                 "defect-sync", defectCode, now));
         return defectCode;
+    }
+
+    /**
+     * HMAC-SHA256 签名（payload＋secret→十六进制签名——签名口径强度对齐）。
+     */
+    public static String hmacSha256(String payload, String secret) {
+        try {
+            javax.crypto.Mac mac = javax.crypto.Mac.getInstance("HmacSHA256");
+            mac.init(new javax.crypto.spec.SecretKeySpec(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                    "HmacSHA256"));
+            byte[] hash = mac.doFinal(payload.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (byte b : hash) {
+                hex.append(String.format("%02x", b));
+            }
+            return hex.toString();
+        } catch (java.security.NoSuchAlgorithmException | java.security.InvalidKeyException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
+    /**
+     * 验签（HMAC 口径：signature＝hmacSha256(payload, secret)——签名失败拒绝强度对齐）。
+     */
+    public void verifyHmac(String keyId, String payload, String signature) throws RejectedException {
+        ApiKey key = repository.findKey(keyId)
+                .orElseThrow(() -> new RejectedException(RejectedException.Reason.NOT_FOUND));
+        if (key.revoked()) {
+            throw new RejectedException(RejectedException.Reason.KEY_REVOKED);
+        }
+        if (signature == null || !signature.equals(hmacSha256(payload, key.secretHash()))) {
+            throw new RejectedException(RejectedException.Reason.SIGNATURE_INVALID);
+        }
     }
 }

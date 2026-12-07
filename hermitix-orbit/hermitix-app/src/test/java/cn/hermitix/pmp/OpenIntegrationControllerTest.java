@@ -99,31 +99,33 @@ class OpenIntegrationControllerTest {
     }
 
     @Test
-    @DisplayName("正反闭环：外部缺陷同步——验签拒→正常同步→重放幂等返回原缺陷编号")
-    void defectSyncLifecycle() throws Exception {
+    @DisplayName("正反闭环：外部缺陷同步——HMAC 签名口径（错误拒→正确过→重放幂等）")
+    void defectSyncHmac() throws Exception {
         String h = "Bearer " + token();
-        // 签发 Key
+        String payload = "EXT-TH|注入";
+        String goodSig = cn.hermitix.pmp.access.OpenIntegrationService.hmacSha256(payload, "hash-tds");
+        // 签发 Key（secret=hash-tds）
         mvc.perform(post("/api/v1/access/open/keys").header("Authorization", h)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"keyId\":\"KEY-DS\",\"holder\":\"缺陷系统\",\"approved\":true,\"secretHash\":\"hash-ds\"}"))
+                        .content("{\"keyId\":\"KEY-TDS\",\"holder\":\"缺陷系统\",\"approved\":true,\"secretHash\":\"hash-tds\"}"))
                 .andExpect(status().isCreated());
-        // 验签拒
+        // 错误签名拒
         mvc.perform(post("/api/v1/access/open/defect-sync").header("Authorization", h)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"externalRef\":\"EXT-T\",\"keyId\":\"KEY-DS\",\"signature\":\"wrong\",\"title\":\"注入\",\"severity\":\"P1\"}"))
+                        .content("{\"externalRef\":\"EXT-TH\",\"keyId\":\"KEY-TDS\",\"signature\":\"wrong\",\"title\":\"注入\",\"severity\":\"P1\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("签名校验失败，拒绝访问"));
-        // 正常同步
+        // 正确签名同步过
         mvc.perform(post("/api/v1/access/open/defect-sync").header("Authorization", h)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"externalRef\":\"EXT-T\",\"keyId\":\"KEY-DS\",\"signature\":\"hash-ds\",\"title\":\"注入\",\"severity\":\"P1\"}"))
+                        .content("{\"externalRef\":\"EXT-TH\",\"keyId\":\"KEY-TDS\",\"signature\":\"" + goodSig + "\",\"title\":\"注入\",\"severity\":\"P1\"}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.defectCode").value("DF-EXT-EXT-T"));
-        // 重放幂等（同 externalRef 返回原缺陷编号）
+                .andExpect(jsonPath("$.defectCode").value("DF-EXT-EXT-TH"));
+        // 重放幂等
         mvc.perform(post("/api/v1/access/open/defect-sync").header("Authorization", h)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"externalRef\":\"EXT-T\",\"keyId\":\"KEY-DS\",\"signature\":\"hash-ds\",\"title\":\"注入\",\"severity\":\"P1\"}"))
+                        .content("{\"externalRef\":\"EXT-TH\",\"keyId\":\"KEY-TDS\",\"signature\":\"" + goodSig + "\",\"title\":\"注入\",\"severity\":\"P1\"}"))
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.defectCode").value("DF-EXT-EXT-T"));
+                .andExpect(jsonPath("$.defectCode").value("DF-EXT-EXT-TH"));
     }
 }
