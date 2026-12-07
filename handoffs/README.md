@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md
-- 全量台账合计：173 份（本索引近 60 批＋归档分册）
+- 全量台账合计：174 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 114 | [handoffs/原型部署测试机批.md](handoffs/原型部署测试机批.md) | 原型部署测试机批（122 页静态站点） | 1bff430 | 2026-12-06 |
 | 115 | [handoffs/研发阶段切片S1-AUTH-01批.md](handoffs/研发阶段切片S1-AUTH-01批.md) | 研发阶段切片S1-AUTH-01批 | 014184b | 2026-12-07 |
 | 116 | [handoffs/研发阶段切片S2-AUTH-03批.md](handoffs/研发阶段切片S2-AUTH-03批.md) | 研发阶段切片S2-AUTH-03批 | b57b0e8 | 2026-12-07 |
 | 117 | [handoffs/研发阶段切片S3-CORE-01批.md](handoffs/研发阶段切片S3-CORE-01批.md) | 研发阶段切片S3-CORE-01批 | c4d3efa | 2026-12-07 |
@@ -80,5 +79,6 @@
 | 171 | [handoffs/治理批-便签域补齐.md](handoffs/治理批-便签域补齐.md) | 治理批-便签域补齐 | 6900c6c | 2026-12-08 |
 | 172 | [handoffs/治理批-工作汇报域.md](handoffs/治理批-工作汇报域.md) | 治理批-工作汇报域 | d7b173a | 2026-12-08 |
 | 173 | [handoffs/治理批-协作域集成冒烟.md](handoffs/治理批-协作域集成冒烟.md) | 治理批-协作域集成冒烟 | 22828ab | 2026-12-08 |
+| 174 | [handoffs/治理批-授权链路四步串链.md](handoffs/治理批-授权链路四步串链.md) | 治理批-授权链路四步串链 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
