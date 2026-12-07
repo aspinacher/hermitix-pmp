@@ -41,6 +41,7 @@ class ReleaseOrderEntity {
     String version;
     String environment;
     String status;
+    String projectCode;
     String openDefectsCsv;
     String releaser;
     Instant releasedAt;

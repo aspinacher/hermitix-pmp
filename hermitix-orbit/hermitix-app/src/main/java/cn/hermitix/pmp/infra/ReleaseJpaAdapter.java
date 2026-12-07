@@ -75,7 +75,7 @@ class ReleaseJpaAdapter implements ReleaseService.Repository {
 
     private static ReleaseService.ReleaseOrder toOrder(ReleaseOrderEntity e) {
         return new ReleaseService.ReleaseOrder(e.code, e.version, e.environment,
-                ReleaseService.ReleaseStatus.valueOf(e.status),
+                ReleaseService.ReleaseStatus.valueOf(e.status), e.projectCode,
                 csvToSet(e.openDefectsCsv), e.releaser, e.releasedAt);
     }
 
@@ -91,6 +91,7 @@ class ReleaseJpaAdapter implements ReleaseService.Repository {
         e.version = order.version();
         e.environment = order.environment();
         e.status = order.status().name();
+        e.projectCode = order.projectCode();
         e.openDefectsCsv = String.join(",", order.openDefects());
         e.releaser = order.releaser();
         e.releasedAt = order.releasedAt();

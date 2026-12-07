@@ -92,7 +92,7 @@ public final class ReleaseService {
 
     /** 发布单（版本/环境/状态/遗留缺陷集合）。 */
     public record ReleaseOrder(String code, String version, String environment,
-            ReleaseStatus status, Set<String> openDefects, String releaser,
+            ReleaseStatus status, String projectCode, Set<String> openDefects, String releaser,
             Instant releasedAt) {
     }
 
@@ -167,13 +167,13 @@ public final class ReleaseService {
         this.now = now;
     }
     /** 创建发布单（草稿态；遗留缺陷集合随 M11 切片挂入，本片先建空集）。 */
-    public ReleaseOrder create(String code, String version, String environment)
-            throws RejectedException {
+    public ReleaseOrder create(String code, String version, String environment,
+            String projectCode) throws RejectedException {
         if (repository.findRelease(code).isPresent()) {
             throw new RejectedException(RejectedException.Reason.DUPLICATE);
         }
         ReleaseOrder order = new ReleaseOrder(code, version, environment,
-                ReleaseStatus.DRAFT, Set.of(), null, null);
+                ReleaseStatus.DRAFT, projectCode, Set.of(), null, null);
         repository.putRelease(order);
         return order;
     }
@@ -246,8 +246,8 @@ public final class ReleaseService {
             throw new RejectedException(RejectedException.Reason.CHECK_FAILED);
         }
         ReleaseOrder next = new ReleaseOrder(order.code(), order.version(),
-                order.environment(), ReleaseStatus.RELEASED, order.openDefects(),
-                releaser, now);
+                order.environment(), ReleaseStatus.RELEASED, order.projectCode(),
+                order.openDefects(), releaser, now);
         repository.putRelease(next);
         return next;
     }

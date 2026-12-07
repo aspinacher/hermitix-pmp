@@ -148,7 +148,7 @@ public final class ApprovalCenterService {
                 releases.putRelease(new cn.hermitix.pmp.release.ReleaseService.ReleaseOrder(
                         order.code(), order.version(), order.environment(),
                         cn.hermitix.pmp.release.ReleaseService.ReleaseStatus.RELEASED,
-                        order.openDefects(), order.releaser(), now));
+                        order.projectCode(), order.openDefects(), order.releaser(), now));
             }
             default -> throw new RejectedException(RejectedException.Reason.UNSUPPORTED_SOURCE);
         }
@@ -180,7 +180,7 @@ public final class ApprovalCenterService {
                 releases.putRelease(new cn.hermitix.pmp.release.ReleaseService.ReleaseOrder(
                         order.code(), order.version(), order.environment(),
                         cn.hermitix.pmp.release.ReleaseService.ReleaseStatus.REJECTED,
-                        order.openDefects(), order.releaser(), now));
+                        order.projectCode(), order.openDefects(), order.releaser(), now));
             }
             default -> throw new RejectedException(RejectedException.Reason.UNSUPPORTED_SOURCE);
         }

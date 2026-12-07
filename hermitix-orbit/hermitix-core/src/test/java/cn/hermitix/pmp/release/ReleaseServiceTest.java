@@ -95,7 +95,7 @@ class ReleaseServiceTest {
     @BeforeEach
     void setUp() throws Exception {
         service = new ReleaseService(repository, NOW);
-        service.create("REL-1", "v1.0.0", "prod");
+        service.create("REL-1", "v1.0.0", "prod", "PRJ-R1");
         service.createSheet("REL-1", List.of("CK-1", "CK-2"));
     }
 

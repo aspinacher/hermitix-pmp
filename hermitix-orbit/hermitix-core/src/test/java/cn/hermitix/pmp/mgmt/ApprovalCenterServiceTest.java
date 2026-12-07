@@ -78,7 +78,7 @@ class ApprovalCenterServiceTest {
         changes.data.add(new RequirementBaselineService.ChangeRequest("CR-1", "BL-1",
                 "口径变更", "zhangqm", Instant.parse("2026-12-07T09:00:00Z"), "FILED"));
         releases.data.add(new ReleaseService.ReleaseOrder("REL-1", "v1.0.0", "test",
-                ReleaseService.ReleaseStatus.DRAFT, Set.of(), "zhangqm", null));
+                ReleaseService.ReleaseStatus.DRAFT, "PRJ-A", Set.of(), "zhangqm", null));
         service = new ApprovalCenterService(changes, releases, new AuditService(auditRepo),
                 Instant.parse("2026-12-07T10:00:00Z"));
     }

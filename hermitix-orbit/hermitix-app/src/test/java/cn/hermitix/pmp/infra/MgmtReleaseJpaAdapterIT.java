@@ -62,7 +62,7 @@ class MgmtReleaseJpaAdapterIT {
     void releaseRoundTrip() throws Exception {
         var service = new cn.hermitix.pmp.release.ReleaseService(releaseAdapter,
                 Instant.parse("2026-12-07T10:00:00Z"));
-        service.create("REL-J", "v1.0.0", "test");
+        service.create("REL-J", "v1.0.0", "test", "PRJ-J1");
         service.createSheet("REL-J", List.of("CK-1", "CK-2"));
         service.confirm("REL-J", "CK-1", cn.hermitix.pmp.release.ReleaseService.CheckStatus.PASSED, "zhangqm");
         service.confirm("REL-J", "CK-2", cn.hermitix.pmp.release.ReleaseService.CheckStatus.PASSED, "lisi");

@@ -25,18 +25,23 @@ public class PortfolioController {
     private final AuthController authController;
 
     public PortfolioController(AuthController authController, OrgController orgController,
-            RiskController riskController) {
+            RiskController riskController, ReleaseController releaseController) {
         this.authController = authController;
         // 只读消费：org 域项目真源（跨域同源口径）
-        // 风险计数端口接线（QA-31：open=非 ARCHIVED 状态——审批/发布端口仍 P2 挂起）
+        // 风险计数＋发布状态端口接线（QA-31：3 端口闭合 2/3——审批端口待 CR→基线两层穿透）
         this.service = new PortfolioService(
                 () -> java.util.List.copyOf(orgController.orgRepository().projects()),
-                code -> 0,  // P2 后接审批中心计数
+                code -> 0,  // P2 后接审批中心计数（需 CR→基线→项目两层穿透）
                 code -> (int) riskController.riskRepository().risks().stream()
                         .filter(r -> r.projectCode() != null && r.projectCode().equals(code)
                                 && !"ARCHIVED".equals(r.state()))
                         .count(),
-                code -> "NONE");  // P2 后接发布域状态
+                code -> releaseController.releaseRepository().releases().stream()
+                        .filter(o -> code.equals(o.projectCode())
+                                && o.status() == cn.hermitix.pmp.release.ReleaseService.ReleaseStatus.RELEASED)
+                        .map(o -> "RELEASED")
+                        .findFirst()
+                        .orElse("NONE"));
     }
 
     private ResponseEntity<?> unauthorized() {

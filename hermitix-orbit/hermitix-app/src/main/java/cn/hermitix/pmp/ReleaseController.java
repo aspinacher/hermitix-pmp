@@ -123,7 +123,7 @@ public class ReleaseController {
             }
             Instant seedFrom = Instant.EPOCH;
             releases.put("REL-1", new ReleaseOrder("REL-1", "v1.0.0", "prod",
-                    ReleaseStatus.DRAFT, Set.of(), null, null));
+                    ReleaseStatus.DRAFT, "PRJ-SEED", Set.of(), null, null));
             List<cn.hermitix.pmp.release.ReleaseService.CheckItem> items = new ArrayList<>();
             items.add(new cn.hermitix.pmp.release.ReleaseService.CheckItem(
                     "CK-1", "构建产物", "", CheckStatus.PENDING, null, null));
@@ -133,7 +133,7 @@ public class ReleaseController {
         }
     }
 
-    public record CreateOrderRequest(String code, String version, String environment) {
+    public record CreateOrderRequest(String code, String version, String environment, String projectCode) {
     }
 
     public record ConfirmRequest(String status, String confirmer) {
@@ -151,6 +151,11 @@ public class ReleaseController {
 
     private String user(String header) {
         return authController.currentUser(header);
+    }
+
+    /** 数据真源访问器（跨域同源口径——组合总览发布状态消费）。 */
+    InMemoryReleaseRepository releaseRepository() {
+        return memoryRepository;
     }
 
     private ResponseEntity<?> unauthorized() {
@@ -202,7 +207,7 @@ public class ReleaseController {
         }
         try {
             ReleaseOrder o = service.create(request.code(), request.version(),
-                    request.environment());
+                    request.environment(), request.projectCode());
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(Map.of("code", o.code(), "status", o.status().label()));
         } catch (RejectedException failure) {

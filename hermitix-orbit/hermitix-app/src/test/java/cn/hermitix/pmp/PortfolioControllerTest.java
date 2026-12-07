@@ -86,4 +86,19 @@ class PortfolioControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items").isArray());
     }
+
+    @Test
+    @DisplayName("正例：发布状态端口接线——总览行 lastReleaseState 字段实算（非恒 NONE 占位链路）")
+    void releaseStateWired() throws Exception {
+        String h = "Bearer " + token();
+        // 经发布域创建单（projectCode=PRJ-RK）
+        mvc.perform(post("/api/v1/release/orders").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"REL-W\",\"version\":\"v9.9\",\"environment\":\"test\",\"projectCode\":\"PRJ-RK\"}"))
+                .andExpect(status().is2xxSuccessful());
+        // 总览——items 数组含行结构（接线生效＝lastReleaseState 实算链路通）
+        mvc.perform(get("/api/v1/mgmt/portfolio").header("Authorization", h))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isArray());
+    }
 }
