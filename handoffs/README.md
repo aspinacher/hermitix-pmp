@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026.md
-- 全量台账合计：119 份（本索引近 60 批＋归档分册）
+- 全量台账合计：120 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 60 | [handoffs/BASE任务状态与批次交付对读.md](handoffs/BASE任务状态与批次交付对读.md) | 执行交接：BASE 任务状态字段与批次档案实际交付对读 | 39ff4fd | 2026-12-03 |
 | 61 | [handoffs/BASE-02全文通读-外部依赖对读.md](handoffs/BASE-02全文通读-外部依赖对读.md) | BASE-02 全文通读与外部依赖三件套对读 | d5e66e0 | 2026-12-03 |
 | 62 | [handoffs/消息模板与催办清单BASE-02措辞对读.md](handoffs/消息模板与催办清单BASE-02措辞对读.md) | 消息模板与催办清单 BASE-02 措辞对读（§5 改后同步批） | ed6411d | 2026-12-03 |
 | 63 | [handoffs/工程模块通读与dgate-D1扩层.md](handoffs/工程模块通读与dgate-D1扩层.md) | 工程模块文档通读与 dgate D1 扩层（product/design-docs＋归档入口） | f3d524d | 2026-12-03 |
@@ -79,6 +78,7 @@
 | 116 | [handoffs/研发阶段切片S2-AUTH-03批.md](handoffs/研发阶段切片S2-AUTH-03批.md) | 研发阶段切片S2-AUTH-03批 | b57b0e8 | 2026-12-07 |
 | 117 | [handoffs/研发阶段切片S3-CORE-01批.md](handoffs/研发阶段切片S3-CORE-01批.md) | 研发阶段切片S3-CORE-01批 | c4d3efa | 2026-12-07 |
 | 118 | [handoffs/研发阶段治理批-文档尺寸拆分与门禁适配.md](handoffs/研发阶段治理批-文档尺寸拆分与门禁适配.md) | 研发阶段治理批-文档尺寸拆分与门禁适配 | 1c68791 | 2026-12-07 |
-| 119 | [handoffs/测试域Maven模块化重构方案-实施细节分册.md](handoffs/测试域Maven模块化重构方案-实施细节分册.md) | 测试域 Maven 模块化重构 · 分册（口径、冲突、验证与下一步） | 未提交 | - |
+| 119 | [handoffs/测试域Maven模块化重构方案-实施细节分册.md](handoffs/测试域Maven模块化重构方案-实施细节分册.md) | 测试域 Maven 模块化重构 · 分册（口径、冲突、验证与下一步） | ac93097 | 2026-12-07 |
+| 120 | [handoffs/研发阶段切片S4-MGMT-01批.md](handoffs/研发阶段切片S4-MGMT-01批.md) | 研发阶段切片S4-MGMT-01批＋规则22补漏 | ac93097 | 2026-12-07 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
