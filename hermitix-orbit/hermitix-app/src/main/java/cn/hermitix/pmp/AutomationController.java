@@ -1,0 +1,227 @@
+package cn.hermitix.pmp;
+
+import cn.hermitix.pmp.testing.AutomationService;
+import cn.hermitix.pmp.testing.AutomationService.AutoRun;
+import cn.hermitix.pmp.testing.AutomationService.Repository;
+import cn.hermitix.pmp.testing.AutomationService.RejectedException;
+import cn.hermitix.pmp.testing.AutomationService.SpecVersion;
+import cn.hermitix.pmp.testing.DefectService;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 自动化测试 API（QA-21 切片；FR-M21：规格登记/执行/flaky 隔离/趋势/转缺陷）。
+ */
+@RestController
+@RequestMapping("/api/v1/testing/automation")
+public class AutomationController {
+    private final InMemoryAutomationRepository repository = new InMemoryAutomationRepository();
+    private final InMemoryAutoDefects defectRepo = new InMemoryAutoDefects();
+    private final AutomationService service;
+    private final DefectService defectService;
+    private final AuthController authController;
+
+    public AutomationController(AuthController authController) {
+        this.authController = authController;
+        this.service = new AutomationService(repository);
+        this.defectService = new DefectService(this.defectRepo);
+    }
+
+    static final class InMemoryAutomationRepository implements Repository {
+        private final Map<String, Map<Integer, SpecVersion>> specs = new java.util.LinkedHashMap<>();
+        private final Map<String, List<AutoRun>> runs = new java.util.LinkedHashMap<>();
+        private final java.util.Set<String> flaky = new java.util.HashSet<>();
+        private final Map<String, String> flakyNotes = new java.util.LinkedHashMap<>();
+
+        @Override
+        public Optional<SpecVersion> findSpec(String code, int version) {
+            return Optional.ofNullable(specs.getOrDefault(code, Map.of()).get(version));
+        }
+
+        @Override
+        public int latestVersion(String code) {
+            return specs.getOrDefault(code, Map.of()).keySet().stream()
+                    .mapToInt(Integer::intValue).max().orElse(0);
+        }
+
+        @Override
+        public void putSpec(SpecVersion spec) {
+            specs.computeIfAbsent(spec.code(), k -> new java.util.LinkedHashMap<>())
+                    .put(spec.version(), spec);
+        }
+
+        @Override
+        public List<AutoRun> runs(String specCode) {
+            return List.copyOf(runs.getOrDefault(specCode, List.of()));
+        }
+
+        @Override
+        public void putRun(AutoRun run) {
+            runs.computeIfAbsent(run.specCode(), k -> new java.util.ArrayList<>()).add(run);
+        }
+
+        @Override
+        public boolean flakyMarked(String specCode) {
+            return flaky.contains(specCode);
+        }
+
+        @Override
+        public void markFlaky(String specCode, String note) {
+            flaky.add(specCode);
+            flakyNotes.put(specCode, note);
+        }
+    }
+
+    static final class InMemoryAutoDefects implements DefectService.Repository {
+        private final Map<String, DefectService.Defect> data = new java.util.LinkedHashMap<>();
+        private final List<DefectService.Evidence> evidences = new java.util.ArrayList<>();
+
+        @Override
+        public Optional<DefectService.Defect> find(String code) {
+            return Optional.ofNullable(data.get(code));
+        }
+
+        @Override
+        public void put(DefectService.Defect defect) {
+            data.put(defect.code(), defect);
+        }
+
+        @Override
+        public List<DefectService.Defect> defects() {
+            return List.copyOf(data.values());
+        }
+
+        @Override
+        public void putEvidence(DefectService.Evidence evidence) {
+            evidences.add(evidence);
+        }
+
+        @Override
+        public List<DefectService.Evidence> evidences(String defectCode) {
+            return evidences.stream().filter(e -> e.defectCode().equals(defectCode)).toList();
+        }
+    }
+
+    public record SaveSpecRequest(String code, String framework, String script) {
+    }
+
+    public record RunRequest(String id, String specCode, String trigger, String verdict,
+            String retryPolicy, Integer attempt) {
+    }
+
+    public record ToDefectRequest(String defectCode, String specCode, String title) {
+    }
+
+    private ResponseEntity<?> unauthorized() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("message", "会话无效或已过期"));
+    }
+
+    private ResponseEntity<?> conflict(Exception failure) {
+        String message = failure instanceof AutomationService.RejectedException a
+                ? switch (a.reason()) {
+                    case SPEC_NOT_FOUND -> "规格未登记，禁止执行";
+                    case DEFECT_SOURCE_MISSING -> "来源规格缺失，禁转缺陷";
+                    case DUPLICATE -> "对象已存在";
+                    case NOT_FOUND -> "对象不存在";
+                }
+                : "对象不存在";
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", message));
+    }
+
+    @PostMapping("/specs")
+    public ResponseEntity<?> saveSpec(@RequestHeader(value = "Authorization", required = false) String header,
+            @RequestBody(required = false) SaveSpecRequest request) {
+        String user = authController.currentUser(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        if (request == null || request.code() == null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "对象不存在"));
+        }
+        SpecVersion spec = service.saveSpec(request.code(), request.framework(),
+                request.script(), user);
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "code", spec.code(), "version", spec.version()));
+    }
+
+    @GetMapping("/specs/{code}/versions")
+    public ResponseEntity<?> versions(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code, @RequestParam(value = "version", required = false) Integer version) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        int target = version == null ? repository.latestVersion(code) : version;
+        return service.specVersion(code, target)
+                .map(spec -> ResponseEntity.ok(Map.of("code", spec.code(),
+                        "version", spec.version(), "framework", spec.framework())))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.CONFLICT)
+                        .body(Map.of("message", "对象不存在")));
+    }
+
+    @PostMapping("/runs")
+    public ResponseEntity<?> run(@RequestHeader(value = "Authorization", required = false) String header,
+            @RequestBody(required = false) RunRequest request) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        if (request == null || request.id() == null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "对象不存在"));
+        }
+        try {
+            AutoRun run = service.run(request.id(), request.specCode(),
+                    request.trigger(), request.verdict(),
+                    request.retryPolicy() == null ? "" : request.retryPolicy(),
+                    request.attempt() == null ? 1 : request.attempt());
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                    "id", run.id(), "specVersion", run.specVersion(),
+                    "verdict", run.verdict(), "flakyNote", run.flakyNote() == null ? "" : run.flakyNote()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/to-defect")
+    public ResponseEntity<?> toDefect(@RequestHeader(value = "Authorization", required = false) String header,
+            @RequestBody(required = false) ToDefectRequest request) {
+        String user = authController.currentUser(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        if (request == null || request.defectCode() == null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "对象不存在"));
+        }
+        try {
+            DefectService.Defect defect = service.toDefect(defectService,
+                    request.defectCode(), request.specCode(), request.title(), user);
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                    "code", defect.code(), "sourceCase", defect.sourceCase()));
+        } catch (Exception failure) {
+            return conflict(failure);
+        }
+    }
+
+    @GetMapping("/specs/{code}/runs")
+    public ResponseEntity<?> runs(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        List<AutoRun> runs = service.runs(code);
+        return ResponseEntity.ok(Map.of("items", runs.size(), "total", runs.size()));
+    }
+}
