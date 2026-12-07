@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md、handoffs/README-LEDGER-2026-12-07.md
-- 全量台账合计：178 份（本索引近 60 批＋归档分册）
+- 全量台账合计：179 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 119 | [handoffs/测试域Maven模块化重构方案-实施细节分册.md](handoffs/测试域Maven模块化重构方案-实施细节分册.md) | 测试域 Maven 模块化重构 · 分册（口径、冲突、验证与下一步） | ac93097 | 2026-12-07 |
 | 120 | [handoffs/研发阶段切片S4-MGMT-01批.md](handoffs/研发阶段切片S4-MGMT-01批.md) | 研发阶段切片S4-MGMT-01批＋规则22补漏 | ac93097 | 2026-12-07 |
 | 121 | [handoffs/研发阶段切片S5-MGMT-02批.md](handoffs/研发阶段切片S5-MGMT-02批.md) | 研发阶段切片S5-MGMT-02批 | 772d681 | 2026-12-07 |
 | 122 | [handoffs/治理批-输入合成静态禁入件交付.md](handoffs/治理批-输入合成静态禁入件交付.md) | 治理批-输入合成静态禁入件交付 | a1022cf | 2026-12-07 |
@@ -80,5 +79,6 @@
 | 176 | [handoffs/治理批-便签API测试补齐.md](handoffs/治理批-便签API测试补齐.md) | 治理批-便签API测试补齐 | 92210e2 | 2026-12-08 |
 | 177 | [handoffs/治理批-外部缺陷同步API端点.md](handoffs/治理批-外部缺陷同步API端点.md) | 治理批-外部缺陷同步API端点 | 7e6fdcb | 2026-12-08 |
 | 178 | [handoffs/治理批-外部缺陷同步签名升级HMAC.md](handoffs/治理批-外部缺陷同步签名升级HMAC.md) | 治理批-外部缺陷同步签名升级HMAC | b18682d | 2026-12-08 |
+| 179 | [handoffs/治理批-外部缺陷同步数据面.md](handoffs/治理批-外部缺陷同步数据面.md) | 治理批-外部缺陷同步数据面 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。

@@ -24,6 +24,9 @@ class OpenIntegrationControllerTest {
     @Autowired
     private MockMvc mvc;
 
+    @Autowired
+    private OpenIntegrationController openController;
+
     private String auth() throws Exception {
         long counter = Instant.now().getEpochSecond() / 30;
         String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
@@ -127,5 +130,26 @@ class OpenIntegrationControllerTest {
                         .content("{\"externalRef\":\"EXT-TH\",\"keyId\":\"KEY-TDS\",\"signature\":\"" + goodSig + "\",\"title\":\"注入\",\"severity\":\"P1\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.defectCode").value("DF-EXT-EXT-TH"));
+    }
+
+    @Test
+    @DisplayName("正例：同步落库数据面——同步后内部缺陷反查（title/severity 元数据正确）")
+    void defectSyncDataFlow() throws Exception {
+        String h = "Bearer " + token();
+        mvc.perform(post("/api/v1/access/open/keys").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"keyId\":\"KEY-DF\",\"holder\":\"外部\",\"approved\":true,\"secretHash\":\"hash-df\"}"))
+                .andExpect(status().isCreated());
+        String payload = "EXT-DF|数据面缺陷";  // HMAC payload=externalRef|title（与 service 口径一致）
+        String sig = cn.hermitix.pmp.access.OpenIntegrationService.hmacSha256(payload, "hash-df");
+        mvc.perform(post("/api/v1/access/open/defect-sync").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"externalRef\":\"EXT-DF\",\"keyId\":\"KEY-DF\",\"signature\":\"" + sig + "\",\"title\":\"数据面缺陷\",\"severity\":\"P2\"}"))
+                .andExpect(status().isCreated());
+        // 数据面反查：内部缺陷已落库且元数据正确
+        var defect = openController.defectRepository().find("DF-EXT-EXT-DF").orElseThrow();
+        org.junit.jupiter.api.Assertions.assertEquals("数据面缺陷", defect.title());
+        org.junit.jupiter.api.Assertions.assertEquals("P2", defect.severity());
+        org.junit.jupiter.api.Assertions.assertEquals("EXT-DF", defect.sourceCase());  // 来源锚定
     }
 }

@@ -38,13 +38,19 @@ public class OpenIntegrationController {
         this.service = new OpenIntegrationService(repository,
                 (title, severity, sourceRef, reporter) -> {
                     try {
-                        DefectService.Defect defect = defectService.submit(
-                                "DF-EXT-" + sourceRef, title, severity, reporter);
+                        // fromCase 口径复用：来源锚定（sourceCase=externalRef——同步来源保留）
+                        DefectService.Defect defect = defectService.fromCase(
+                                "DF-EXT-" + sourceRef, sourceRef, title, severity, reporter);
                         return defect.code();
                     } catch (DefectService.RejectedException e) {
-                        return "DF-EXT-DUP-" + sourceRef;
+                        // 幂等：重放返回既有编号（同 sourceRef 幂等口径）
+                        return "DF-EXT-" + sourceRef;
                     }
                 }, java.time.Instant.now());
+    }
+
+    InMemoryAutoDefects defectRepository() {
+        return defectRepo;
     }
 
     static final class InMemoryAutoDefects implements DefectService.Repository {
