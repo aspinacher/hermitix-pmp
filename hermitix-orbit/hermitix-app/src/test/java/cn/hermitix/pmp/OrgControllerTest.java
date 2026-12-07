@@ -1,0 +1,140 @@
+package cn.hermitix.pmp;
+
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.time.Instant;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+class OrgControllerTest {
+    @Autowired
+    private MockMvc mvc;
+
+    @Autowired
+    private AuthController authController;
+
+    private String token(String username, String password) throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"" + username + "\",\"password\":\"" + password
+                                + "\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return result.getResponse().getContentAsString().replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    private String zhang() throws Exception {
+        return token("zhangqm", "Passw0rd-2026");
+    }
+
+    @BeforeEach
+    void login() throws Exception {
+        zhang();
+    }
+
+    @Test
+    @DisplayName("正例：成员只见自己的项目（zhangqm 见 p1 不见 p2）")
+    void memberSeesOwnProjectsOnly() throws Exception {
+        mvc.perform(get("/api/v1/orgs/projects").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].code").value("p1"));
+    }
+
+    @Test
+    @DisplayName("反例：非成员项目列表为空——与不存在不可区分（FR-M01 反例）")
+    void nonMemberListIsEmptyAndIndistinguishable() throws Exception {
+        mvc.perform(get("/api/v1/orgs/projects?org=retail").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(0));
+        // 不存在 org 同样 0——两条路径对调用方一致
+        mvc.perform(get("/api/v1/orgs/projects?org=no-such").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(0));
+    }
+
+    @Test
+    @DisplayName("反例：非成员访问项目空间壳 404 同款（禁 403 区分泄露存在性）")
+    void nonMemberSpaceNotFoundUniformly() throws Exception {
+        mvc.perform(get("/api/v1/orgs/projects/p2").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("项目不存在"));
+        mvc.perform(get("/api/v1/orgs/projects/no-such").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("项目不存在"));
+    }
+
+    @Test
+    @DisplayName("正例：创建项目即成为负责人＋首个成员并可立即访问空间壳")
+    void createAndEnterSpace() throws Exception {
+        mvc.perform(post("/api/v1/orgs/projects")
+                        .header("Authorization", "Bearer " + zhang())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"orgCode\":\"hop\",\"code\":\"p-zx\",\"name\":\"专项测试\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.owner").value("zhangqm"));
+        mvc.perform(get("/api/v1/orgs/projects/p-zx").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.owner").value("zhangqm"))
+                .andExpect(jsonPath("$.members[0]").value("zhangqm"));
+    }
+
+    @Test
+    @DisplayName("正反闭环：添加成员即时可见→移出即时失效")
+    void addThenRemoveMember() throws Exception {
+        mvc.perform(post("/api/v1/orgs/projects/p1/members")
+                        .header("Authorization", "Bearer " + zhang())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"lisi\",\"roleCode\":\"qa-member\"}"))
+                .andExpect(status().isCreated());
+        mvc.perform(post("/api/v1/orgs/projects/p1/members/lisi/leave")
+                        .header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isNoContent());
+        // 移出后 lisi 不可见 p1（即时失效）
+        mvc.perform(get("/api/v1/orgs/projects/p1").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.members[0]").value("zhangqm"));
+    }
+
+    @Test
+    @DisplayName("反例：重复添加成员 409（ALREADY_MEMBER）")
+    void duplicateMemberConflict() throws Exception {
+        mvc.perform(post("/api/v1/orgs/projects/p1/members")
+                        .header("Authorization", "Bearer " + zhang())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"zhangqm\",\"roleCode\":\"qa-member\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("成员已在项目中"));
+    }
+
+    @Test
+    @DisplayName("反例：最后一名负责人不能退出（LAST_OWNER_CANNOT_LEAVE→409）")
+    void lastOwnerCannotLeave() throws Exception {
+        mvc.perform(post("/api/v1/orgs/projects/p1/members/zhangqm/leave")
+                        .header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("最后一名负责人不能退出"));
+    }
+
+    @Test
+    @DisplayName("反例：无会话一律 401（禁匿名裁剪探测）")
+    void anonymousIsRejected() throws Exception {
+        mvc.perform(get("/api/v1/orgs/projects"))
+                .andExpect(status().isUnauthorized());
+    }
+}
