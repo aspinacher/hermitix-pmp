@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md
-- 全量台账合计：153 份（本索引近 60 批＋归档分册）
+- 全量台账合计：154 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 94 | [handoffs/部署镜像保留策略批.md](handoffs/部署镜像保留策略批.md) | 部署镜像保留策略批（--prune） | 20c69ac | 2026-12-05 |
 | 95 | [handoffs/原型语义级复审批.md](handoffs/原型语义级复审批.md) | 原型语义级复审批（A-A-A／mock 标注） | a5e7969 | 2026-12-05 |
 | 96 | [handoffs/BASE-02环境落地方案.md](handoffs/BASE-02环境落地方案.md) | BASE-02 环境落地方案（Q-12 T0 评审输入，稿件） | ded667f | 2026-12-05 |
 | 97 | [handoffs/部署镜像加固批.md](handoffs/部署镜像加固批.md) | 部署镜像加固批（非 root／HEALTHCHECK／JVM 容器参数） | 014fdec | 2026-12-05 |
@@ -80,5 +79,6 @@
 | 151 | [handoffs/研发阶段切片S31-QA-18批.md](handoffs/研发阶段切片S31-QA-18批.md) | 研发阶段切片S31-QA-18批 | 6c476d0 | 2026-12-08 |
 | 152 | [handoffs/研发阶段切片S33-QA-19批.md](handoffs/研发阶段切片S33-QA-19批.md) | 研发阶段切片S33-QA-19批 | 1eee396 | 2026-12-08 |
 | 153 | [handoffs/研发阶段切片S35-QA-20批.md](handoffs/研发阶段切片S35-QA-20批.md) | 研发阶段切片S35-QA-20批 | 57ed518 | 2026-12-08 |
+| 154 | [handoffs/研发阶段切片S37-QA-21批.md](handoffs/研发阶段切片S37-QA-21批.md) | 研发阶段切片S37-QA-21批 | dd88e6c | 2026-12-08 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
