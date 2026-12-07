@@ -235,4 +235,27 @@ class CollaborationServiceTest {
                 () -> service.logReport("WR-3", "IT-R", "zhangqm", "  "));
         assertEquals(Reason.INVALID_BOARD_IMPORT, empty.reason());
     }
+
+    @Test
+    @DisplayName("集成冒烟：迭代→看板→进度→纪要→便签→工时→汇报→导出全链贯通")
+    void fullChainSmoke() throws Exception {
+        service.createIteration("IT-SMOKE", "冒烟迭代");
+        service.transition("IT-SMOKE", "ACTIVE");
+        assertEquals(3, service.importBoard("IT-SMOKE", List.of(
+                new BoardCard("C-1", "IT-SMOKE", "DONE", "卡A"),
+                new BoardCard("C-2", "IT-SMOKE", "DONE", "卡B"),
+                new BoardCard("C-3", "IT-SMOKE", "TODO", "卡C"))));
+        assertEquals(2.0 / 3, service.progress("IT-SMOKE"), 0.001);
+        service.attachMinutes("MEET-S", "DOC-MIN-S");
+        assertEquals(java.util.Optional.of("DOC-MIN-S"), service.minutesOf("MEET-S"));
+        service.createSticky("SK-S", "IT-SMOKE", "便签", "zhangqm");
+        assertEquals(1, service.stickies("IT-SMOKE").size());
+        service.logWork("W-S", "IT-SMOKE", "zhangqm", 6);
+        assertEquals(6.0, service.workHoursByIteration().get("IT-SMOKE"), 0.001);
+        service.logReport("WR-S", "IT-SMOKE", "zhangqm", "冒烟汇报");
+        assertEquals(1, service.reports("IT-SMOKE").size());
+        List<String> csv = service.exportBoardCsv("IT-SMOKE");
+        assertEquals(4, csv.size());  // 表头＋3 卡
+        assertTrue(csv.get(1).startsWith("C-1"));
+    }
 }
