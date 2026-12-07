@@ -1,0 +1,334 @@
+package cn.hermitix.pmp;
+
+import cn.hermitix.pmp.release.ReleaseService;
+import cn.hermitix.pmp.release.ReleaseService.Acceptance;
+import cn.hermitix.pmp.release.ReleaseService.CheckSheet;
+import cn.hermitix.pmp.release.ReleaseService.CheckStatus;
+import cn.hermitix.pmp.release.ReleaseService.RejectedException;
+import cn.hermitix.pmp.release.ReleaseService.ReleaseOrder;
+import cn.hermitix.pmp.release.ReleaseService.ReleaseStatus;
+import cn.hermitix.pmp.release.ReleaseService.Repository;
+import cn.hermitix.pmp.release.ReleaseService.SignVerdict;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 发布与验收 API（REL-01 切片；契约与原型 m07-01/02/03 对齐）。
+ *
+ * <ul>
+ *   <li>GET  /api/v1/release/orders —— 发布单列表；POST 同路径创建；</li>
+ *   <li>POST /api/v1/release/orders/{code}/sheets —— 建检查单；
+ *       POST /orders/{code}/checks/{item} 逐项确认；</li>
+ *   <li>POST /api/v1/release/orders/{code}/release —— 放行；</li>
+ *   <li>POST /api/v1/release/acceptances —— 开验收单；POST /acceptances/{code}/signs 签收；
+ *       POST /acceptances/{code}/items/{req}/reopen 重开；
+ *       POST /acceptances/{code}/completion 完成；</li>
+ *   <li>POST /api/v1/release/orders/{code}/retrospectives —— 复盘关联。</li>
+ * </ul>
+ */
+@RestController
+@RequestMapping("/api/v1/release")
+public class ReleaseController {
+    private final InMemoryReleaseRepository repository = new InMemoryReleaseRepository();
+    private final ReleaseService service;
+    private final AuthController authController;
+
+    public ReleaseController(AuthController authController) {
+        this.authController = authController;
+        this.service = new ReleaseService(repository);
+        this.repository.seedDemo();
+    }
+
+    static final class InMemoryReleaseRepository implements Repository {
+        private final Map<String, ReleaseOrder> releases = new LinkedHashMap<>();
+        private final Map<String, CheckSheet> sheets = new LinkedHashMap<>();
+        private final Map<String, Acceptance> acceptances = new LinkedHashMap<>();
+        private final Map<String, Set<String>> retros = new LinkedHashMap<>();
+
+        @Override
+        public List<ReleaseOrder> releases() {
+            return List.copyOf(releases.values());
+        }
+
+        @Override
+        public Optional<ReleaseOrder> findRelease(String code) {
+            return Optional.ofNullable(releases.get(code));
+        }
+
+        @Override
+        public void putRelease(ReleaseOrder order) {
+            releases.put(order.code(), order);
+        }
+
+        @Override
+        public Optional<CheckSheet> findSheet(String releaseCode) {
+            return Optional.ofNullable(sheets.get(releaseCode));
+        }
+
+        @Override
+        public void putSheet(CheckSheet sheet) {
+            sheets.put(sheet.releaseCode(), sheet);
+        }
+
+        @Override
+        public List<Acceptance> acceptances(String releaseCode) {
+            return acceptances.values().stream()
+                    .filter(a -> a.releaseCode().equals(releaseCode)).toList();
+        }
+
+        @Override
+        public Optional<Acceptance> findAcceptance(String code) {
+            return Optional.ofNullable(acceptances.get(code));
+        }
+
+        @Override
+        public void putAcceptance(Acceptance acceptance) {
+            acceptances.put(acceptance.code(), acceptance);
+        }
+
+        @Override
+        public List<String> retrospectives(String releaseCode) {
+            return List.copyOf(retros.getOrDefault(releaseCode, Set.of()));
+        }
+
+        @Override
+        public void putRetrospective(String releaseCode, String retroCode) {
+            retros.computeIfAbsent(releaseCode, k -> new LinkedHashSet<>()).add(retroCode);
+        }
+
+        void seedDemo() {
+            if (!releases.isEmpty()) {
+                return;
+            }
+            Instant seedFrom = Instant.EPOCH;
+            releases.put("REL-1", new ReleaseOrder("REL-1", "v1.0.0", "prod",
+                    ReleaseStatus.DRAFT, Set.of(), null, null));
+            List<cn.hermitix.pmp.release.ReleaseService.CheckItem> items = new ArrayList<>();
+            items.add(new cn.hermitix.pmp.release.ReleaseService.CheckItem(
+                    "CK-1", "构建产物", "", CheckStatus.PENDING, null, null));
+            items.add(new cn.hermitix.pmp.release.ReleaseService.CheckItem(
+                    "CK-2", "回归通过", "", CheckStatus.PENDING, null, null));
+            sheets.put("REL-1", new CheckSheet("REL-1", List.copyOf(items)));
+        }
+    }
+
+    public record CreateOrderRequest(String code, String version, String environment) {
+    }
+
+    public record ConfirmRequest(String status, String confirmer) {
+    }
+
+    public record OpenAcceptanceRequest(String code, String releaseCode,
+            List<String> requirementCodes) {
+    }
+
+    public record SignRequest(String requirementCode, String verdict, String signer) {
+    }
+
+    public record LinkRetroRequest(String retroCode) {
+    }
+
+    private String user(String header) {
+        return authController.currentUser(header);
+    }
+
+    private ResponseEntity<?> unauthorized() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("message", "会话无效或已过期"));
+    }
+
+    private ResponseEntity<?> conflict(RejectedException failure) {
+        String message = switch (failure.reason()) {
+            case CHECK_INCOMPLETE -> "检查项未全部确认，禁止放行";
+            case CHECK_FAILED -> "存在不通过检查项，禁止放行";
+            case ACCEPTANCE_INCOMPLETE -> "验收项未全部签收通过，禁止完成";
+            case SIGNED_ITEM_READONLY -> "条目已签收，只读（需重开后重签）";
+            case RELEASE_NOT_DRAFT -> "发布单非草稿态，禁止操作";
+            case ACCEPTANCE_COMPLETED -> "验收单已完成，只读";
+            case DUPLICATE -> "对象已存在";
+            case NOT_FOUND -> "对象不存在";
+        };
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", message));
+    }
+
+    @GetMapping("/orders")
+    public ResponseEntity<?> orders(@RequestHeader(value = "Authorization", required = false) String header) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        List<Map<String, Object>> items = service.releases().stream().map(o -> {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("code", o.code());
+            row.put("version", o.version());
+            row.put("environment", o.environment());
+            row.put("status", o.status().label());
+            return row;
+        }).toList();
+        if (items.isEmpty()) {  // 规则22⑨
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "发布单列表为空（数据未初始化）"));
+        }
+        return ResponseEntity.ok(Map.of("items", items, "total", items.size()));
+    }
+
+    @PostMapping("/orders")
+    public ResponseEntity<?> create(@RequestHeader(value = "Authorization", required = false) String header,
+            @RequestBody CreateOrderRequest request) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            ReleaseOrder o = service.create(request.code(), request.version(),
+                    request.environment());
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(Map.of("code", o.code(), "status", o.status().label()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/orders/{code}/sheets")
+    public ResponseEntity<?> createSheet(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code, @RequestBody List<String> itemCodes) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            service.createSheet(code, itemCodes);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(Map.of("releaseCode", code));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/orders/{code}/checks/{item}")
+    public ResponseEntity<?> confirm(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code, @PathVariable("item") String item,
+            @RequestBody ConfirmRequest request) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            service.confirm(code, item, CheckStatus.valueOf(request.status()),
+                    request.confirmer());
+            return ResponseEntity.ok(Map.of("releaseCode", code, "item", item));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/orders/{code}/release")
+    public ResponseEntity<?> release(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            ReleaseOrder o = service.release(code, user);
+            return ResponseEntity.ok(Map.of("code", o.code(), "status", o.status().label()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/acceptances")
+    public ResponseEntity<?> openAcceptance(@RequestHeader(value = "Authorization", required = false) String header,
+            @RequestBody OpenAcceptanceRequest request) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            service.openAcceptance(request.code(), request.releaseCode(),
+                    request.requirementCodes());
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(Map.of("code", request.code()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/acceptances/{code}/signs")
+    public ResponseEntity<?> sign(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code, @RequestBody SignRequest request) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            service.sign(code, request.requirementCode(),
+                    SignVerdict.valueOf(request.verdict()), request.signer());
+            return ResponseEntity.ok(Map.of("acceptance", code,
+                    "requirement", request.requirementCode()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/acceptances/{code}/items/{req}/reopen")
+    public ResponseEntity<?> reopen(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code, @PathVariable("req") String req) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            service.reopenItem(code, req);
+            return ResponseEntity.ok(Map.of("acceptance", code, "requirement", req));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/acceptances/{code}/completion")
+    public ResponseEntity<?> complete(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            Acceptance a = service.completeAcceptance(code);
+            return ResponseEntity.ok(Map.of("code", a.code(), "completed", a.completed()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/orders/{code}/retrospectives")
+    public ResponseEntity<?> linkRetro(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code, @RequestBody LinkRetroRequest request) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            service.linkRetrospective(code, request.retroCode());
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(Map.of("release", code, "retro", request.retroCode()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+}
