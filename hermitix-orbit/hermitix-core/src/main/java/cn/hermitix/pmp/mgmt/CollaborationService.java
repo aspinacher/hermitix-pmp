@@ -69,6 +69,10 @@ public final class CollaborationService {
 
     /** 存储端口。 */
     public interface Repository {
+        /** 会议纪要关联（meetingCode→minutesDocCode；后写覆盖）。 */
+        void putMinutes(String meetingCode, String minutesDocCode);
+
+        Optional<String> findMinutes(String meetingCode);
         Optional<Iteration> findIteration(String code);
 
         void putIteration(Iteration iteration);
@@ -152,9 +156,15 @@ public final class CollaborationService {
 
     /** 会议纪要关联（会议锚定纪要——文档树目标）。 */
     public void attachMinutes(String meetingCode, String minutesDocCode) {
-        // 关联留痕经审计域（业务不混写）——操作留痕口径贯彻（同 OpsService.runAction）
+        // 关联留痕经审计域（业务不混写）＋分钟数据源（按会议反查）
         audit.record("AUD-MIN-" + meetingCode + "-" + now.toEpochMilli(), "system",
                 "MEETING_MINUTE", meetingCode, null, minutesDocCode);
+        repository.putMinutes(meetingCode, minutesDocCode);
+    }
+
+    /** 按会议反查纪要文档（FR-M08「会议可关联纪要」查询面）。 */
+    public Optional<String> minutesOf(String meetingCode) {
+        return repository.findMinutes(meetingCode);
     }
 
     /**

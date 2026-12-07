@@ -64,6 +64,18 @@ public class CollaborationController {
             return List.copyOf(boards.getOrDefault(iterationCode, List.of()));
         }
 
+        private final Map<String, String> minutes = new java.util.LinkedHashMap<>();
+
+        @Override
+        public void putMinutes(String meetingCode, String minutesDocCode) {
+            minutes.put(meetingCode, minutesDocCode);
+        }
+
+        @Override
+        public java.util.Optional<String> findMinutes(String meetingCode) {
+            return java.util.Optional.ofNullable(minutes.get(meetingCode));
+        }
+
         @Override
         public void putWorkHour(CollaborationService.WorkHour hour) {
             hours.add(hour);
@@ -193,5 +205,36 @@ public class CollaborationController {
         } catch (RejectedException failure) {
             return conflict(failure);
         }
+    }
+
+    /** 按会议反查纪要文档（FR-M08「会议可关联纪要」查询面）。 */
+    @GetMapping("/meetings/{meetingCode}/minutes")
+    public ResponseEntity<?> minutes(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("meetingCode") String meetingCode) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        return service.minutesOf(meetingCode)
+                .map(doc -> ResponseEntity.ok(Map.<String, Object>of("meeting", meetingCode,
+                        "minutesDoc", doc)))
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.CONFLICT)
+                        .body(Map.of("message", "对象不存在")));
+    }
+
+    /** 关联纪要（会议锚定纪要文档——留痕＋数据源双写）。 */
+    @PostMapping("/meetings/{meetingCode}/minutes")
+    public ResponseEntity<?> attach(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("meetingCode") String meetingCode,
+            @RequestBody(required = false) Map<String, String> body) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        if (body == null || body.get("minutesDoc") == null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "对象不存在"));
+        }
+        service.attachMinutes(meetingCode, body.get("minutesDoc"));
+        return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                "meeting", meetingCode, "minutesDoc", body.get("minutesDoc")));
     }
 }

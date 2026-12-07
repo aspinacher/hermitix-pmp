@@ -86,4 +86,19 @@ class CollaborationControllerTest {
         mvc.perform(get("/api/v1/mgmt/collab/iterations/IT-T/progress"))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    @DisplayName("正例：关联纪要→按会议反查；未关联 409")
+    void minutesRoundTrip() throws Exception {
+        String h = "Bearer " + token();
+        mvc.perform(post("/api/v1/mgmt/collab/meetings/MEET-R/minutes").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"minutesDoc\":\"DOC-MIN-R\"}"))
+                .andExpect(status().isCreated());
+        mvc.perform(get("/api/v1/mgmt/collab/meetings/MEET-R/minutes").header("Authorization", h))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.minutesDoc").value("DOC-MIN-R"));
+        mvc.perform(get("/api/v1/mgmt/collab/meetings/MEET-NO/minutes").header("Authorization", h))
+                .andExpect(status().isConflict());
+    }
 }

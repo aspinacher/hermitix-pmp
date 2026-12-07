@@ -72,6 +72,18 @@ class CollaborationServiceTest {
             return List.copyOf(boards.getOrDefault(iterationCode, List.of()));
         }
 
+        private final Map<String, String> minutes = new HashMap<>();
+
+        @Override
+        public void putMinutes(String meetingCode, String minutesDocCode) {
+            minutes.put(meetingCode, minutesDocCode);
+        }
+
+        @Override
+        public java.util.Optional<String> findMinutes(String meetingCode) {
+            return java.util.Optional.ofNullable(minutes.get(meetingCode));
+        }
+
         @Override
         public void putWorkHour(CollaborationService.WorkHour hour) {
             hours.add(hour);
@@ -150,5 +162,13 @@ class CollaborationServiceTest {
         service.attachMinutes("MEET-1", "DOC-MIN-1");
         // 留痕断言：审计仓有记录（fixture 持有 auditRepo 引用）
         org.junit.jupiter.api.Assertions.assertEquals(1, auditRepoRef.data.size());
+    }
+
+    @Test
+    @DisplayName("正例：会议纪要关联后按会议反查（FR-M08「会议可关联纪要」查询面）")
+    void minutesRoundTrip() {
+        service.attachMinutes("MEET-2", "DOC-MIN-2");
+        assertEquals(java.util.Optional.of("DOC-MIN-2"), service.minutesOf("MEET-2"));
+        assertTrue(service.minutesOf("MEET-NO").isEmpty());
     }
 }
