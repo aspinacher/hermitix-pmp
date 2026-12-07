@@ -77,11 +77,18 @@ public final class OpenIntegrationService {
     private final Instant now;
 
     public OpenIntegrationService(Repository repository) {
-        this(repository, Instant.now());
+        this(repository, null, Instant.now());
     }
 
     public OpenIntegrationService(Repository repository, Instant now) {
+        this(repository, null, now);
+    }
+
+    private final DefectSinkPort defectSink;
+
+    public OpenIntegrationService(Repository repository, DefectSinkPort defectSink, Instant now) {
         this.repository = repository;
+        this.defectSink = defectSink;
         this.now = now;
     }
     /**
@@ -156,5 +163,38 @@ public final class OpenIntegrationService {
                 current.endpoint(), reachable ? "SENT" : "DEGRADED", now);
         repository.putDelivery(next);
         return next;
+    }
+
+    /**
+     * 外部缺陷接收端口（缺陷域实现——横切不直接依赖 testing 包，端口反转）。
+     * 返回内部缺陷编号。
+     */
+    public interface DefectSinkPort {
+        String createDefect(String title, String severity, String sourceRef, String reporter);
+    }
+
+    /**
+     * 外部缺陷同步接收（FR-M05「外部缺陷同步」：验签前置→重放幂等→经端口建内部缺陷）。
+     *
+     * <p>反例：验签失败拒（先 verify）；重放幂等（同 externalRef 返回原缺陷编号）；
+       未配置缺陷接收端（defectSink=null）拒绝——SYNC_SINK_MISSING。
+     */
+    public String receiveExternalDefect(String externalRef, String keyId, String signature,
+            String title, String severity) throws RejectedException {
+        verify(keyId, signature);  // 验签前置
+        // 重放幂等：externalRef 已同步过返回原缺陷编号
+        Optional<WebhookDelivery> prior = repository.findDelivery("EXT-" + externalRef);
+        if (prior.isPresent()) {
+            return prior.get().state();
+        }
+        if (defectSink == null) {
+            throw new RejectedException(RejectedException.Reason.NOT_FOUND,
+                    "缺陷接收端未配置，同步拒");
+        }
+        String defectCode = defectSink.createDefect(title, severity, externalRef, "external");
+        // 同步留痕（state=缺陷编号——降级口径复用：事实落库不丢失）
+        repository.putDelivery(new WebhookDelivery("EXT-" + externalRef, externalRef,
+                "defect-sync", defectCode, now));
+        return defectCode;
     }
 }

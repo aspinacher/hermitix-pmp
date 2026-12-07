@@ -50,7 +50,9 @@ class OpenIntegrationServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new OpenIntegrationService(repository, Instant.parse("2026-12-07T10:00:00Z"));
+        service = new OpenIntegrationService(repository,
+                (title, severity, sourceRef, reporter) -> "DF-EXT",
+                Instant.parse("2026-12-07T10:00:00Z"));
     }
 
     @Test
@@ -94,5 +96,21 @@ class OpenIntegrationServiceTest {
                 "https://" + HOST + "/hook", true);
         assertEquals("SENT", replay.state());
         assertEquals(1, repository.deliveries.size());  // 不产生第二条
+    }
+
+    @Test
+    @DisplayName("正反闭环：外部缺陷同步（验签前置拒→正常同步→重放幂等返回原缺陷编号）")
+    void externalDefectSync() throws Exception {
+        service.issueKey("KEY-E", "外部缺陷系统", true, "hash-e");
+        // 验签失败拒
+        RejectedException badSig = assertThrows(RejectedException.class,
+                () -> service.receiveExternalDefect("EXT-1", "KEY-E", "wrong", "注入漏洞", "P1"));
+        assertEquals(Reason.SIGNATURE_INVALID, badSig.reason());
+        // 正常同步（返回内部缺陷编号）
+        String defectCode = service.receiveExternalDefect("EXT-1", "KEY-E", "hash-e", "注入漏洞", "P1");
+        assertEquals("DF-EXT", defectCode);
+        // 重放幂等：同 externalRef 返回原缺陷编号
+        String replay = service.receiveExternalDefect("EXT-1", "KEY-E", "hash-e", "注入漏洞", "P1");
+        assertEquals("DF-EXT", replay);
     }
 }
