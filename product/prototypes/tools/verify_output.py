@@ -69,8 +69,13 @@ def main():
         n = len(re.findall(r'\{"f":"', open(pij, encoding="utf-8").read()))
         if n != len(PHYS):
             errs.append("pages-index.js 条目 %d != manifest 物理页 %d" % (n, len(PHYS)))
-    if os.path.exists(di):
-        rows = len(re.findall(r"^\| \d+ \|", open(di, encoding="utf-8").read(), re.M))
+    # AGENTS 硬规则 22 拆分后：design-index 逐页行迁至分册——行数＝母＋分册合并统计
+    dd = os.path.dirname(di)
+    di_files = [di] + [os.path.join(dd, n) for n in sorted(os.listdir(dd))
+                     if n.startswith("design-index-") and n.endswith(".md")]
+    if all(os.path.exists(x) for x in di_files):
+        rows = sum(len(re.findall(r"^\| \d+ \|", open(x, encoding="utf-8").read(), re.M))
+                   for x in di_files)
         if rows != len(MANIFEST_PAGES):
             errs.append("design-index.md 数据行 %d != manifest 行数 %d" % (rows, len(MANIFEST_PAGES)))
     if errs:

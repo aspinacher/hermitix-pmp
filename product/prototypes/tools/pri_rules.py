@@ -15,6 +15,7 @@
   其页面由 R3b 明列＋第 2 条覆盖机检兜底（新页必须显式登列，不默认继承域档）；
 - 规则条目增删＝结构性变更，须同步 CANONICAL_ORDER 并出具决策记录后方可放行。
 """
+import io
 import os
 import re
 import sys
@@ -111,8 +112,20 @@ def parse_rules(spec_lines):
 
 def check():
     """执行机检；全部通过返回 (物理页数, 级联顺序, 实算分布)，否则 AssertionError（消息含全部违规项）。"""
-    with open(SPEC_PATH, encoding="utf-8") as f:
-        spec_lines = _section(f.read(), "4.1 机械化规则")
+    def _load_spec():
+        raw = io.open(SPEC_PATH, encoding="utf-8").read()
+        lines = _section(raw, "4.1 机械化规则")
+        parsed = parse_rules(lines) if lines else []
+        # AGENTS 硬规则 22：母文件 §4.1 拆分后仅剩指针（解析不出级联）——改读分册
+        if lines is not None and not parsed:
+            import re as _re
+            m = _re.search(r"page-layout-\S+-v1\.md", raw)
+            if m:
+                child = io.open(os.path.join(os.path.dirname(SPEC_PATH), m.group(0)),
+                                encoding="utf-8").read()
+                lines = _section(child, "4.1 机械化规则") or lines
+        return lines
+    spec_lines = _load_spec()
     if spec_lines is None:
         raise AssertionError("page-layout-spec.md 缺 §4.1「机械化规则」小节（pri 判据单一真源）")
     rules = parse_rules(spec_lines)

@@ -32,6 +32,13 @@ def main():
     sol_rel = "docs/方案文档/解决方案-v1.md"
     sol = io.open(os.path.join(repo, sol_rel), encoding="utf-8").read()
     i = sol.find("## 10. 变更记录")
+    # AGENTS 硬规则 22 拆分后：母文件 §10 可能仅剩指针（记录迁至分册）——此时改读分册
+    if i >= 0 and sol[i:i + 400].count("|") < 4:
+        import re as _re
+        m = _re.search(r"`(docs/方案文档/变更事件记录-v1\.md)`", sol)
+        if m:
+            sol = io.open(os.path.join(repo, m.group(1)), encoding="utf-8").read()
+            i = sol.find("## 10. 变更记录")
     if i < 0:
         print("changelog_audit: 解法缺 §10 变更记录节")
         return 1

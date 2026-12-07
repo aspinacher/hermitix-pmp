@@ -37,7 +37,7 @@
 1. **S2 种子时序缺陷第二次复发**：OrganizationService 构造时钟 T1 早于 `repository.seedDemo()` 写入 T2 → 成员 joinedAt>T1 判「未生效」→ 列表空＋重复加入失守（实测 total=0＋201）。S2 曾在 AccessSeed 修过一次（EPOCH），S3 又犯——根因＝修症状未修 pattern。**根治双管**：① 构造顺序先种子后建服务；② 时效型种子一律 EPOCH 自始有效（禁插值当前时刻）。已写入实现注释＋阶段总结；
 2. MemberRolePort 双抽象方法非函数式接口 → 匿名类（lambda 编译错误）；
 3. 测试写法缺陷三次复发：setUp/login 方法体缺闭合 ×2、andExpect 链缺分号 ×1——均 javac 报错定位后即时修复；
-4. docs 门禁：delivery_gate EXPECTED 补登记 `数据资料/文档尺寸待拆清单-v1.md`（AGENTS #22 复盘产物）。
+4. docs 门禁：delivery_gate EXPECTED 补登记 `docs/数据资料/文档尺寸待拆清单-v1.md`（AGENTS #22 复盘产物）。
 
 ## 5. AGENTS #22 执行（新硬规则当回合落地）
 

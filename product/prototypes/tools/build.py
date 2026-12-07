@@ -105,8 +105,11 @@ def build(extras):
         f.write(render.pages_index_js(PAGES))
     dd = os.path.join(os.path.dirname(ROOT), "design-docs")
     if os.path.isdir(dd):
-        with open(os.path.join(dd, "design-index.md"), "w", encoding="utf-8") as f:
-            f.write(render.design_index_md(PAGES, extras))
+        for _rel, _content in render.design_index_md(PAGES, extras).items():
+            _target = os.path.join(ROOT, "..", "..", _rel)
+            os.makedirs(os.path.dirname(_target), exist_ok=True)
+            with open(_target, "w", encoding="utf-8") as f:
+                f.write(_content)
 
 
 def main():

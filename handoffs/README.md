@@ -13,63 +13,13 @@
 
 | 序号 | 交接文档 | 主题（文档 H1） | 首次提交 | 日期 |
 |---|---|---|---|---|
-| 1 | [handoffs/BASE-03-工程骨架.md](handoffs/BASE-03-工程骨架.md) | BASE-03 新工程骨架交接文档 | 9e570f2 | 2026-12-01 |
-| 2 | [handoffs/MGMT-管理端扩展批次.md](handoffs/MGMT-管理端扩展批次.md) | 交接文档：管理端扩展批次（FR-M27／FR-M28 落地） | 171dcfe | 2026-12-01 |
-| 3 | [handoffs/BASE-02-外部依赖申请清单.md](handoffs/BASE-02-外部依赖申请清单.md) | BASE-02 外部依赖申请清单（供甲方／DevOps 对外落实） | 3427843 | 2026-12-02 |
-| 4 | [handoffs/FR-M29-访问策略与违例留痕.md](handoffs/FR-M29-访问策略与违例留痕.md) | 交接文档：FR-M29 访问策略与违例留痕落地＋FP 待挂缺口闭包 | 3427843 | 2026-12-02 |
-| 5 | [handoffs/REP-24-代表页深化批.md](handoffs/REP-24-代表页深化批.md) | 交接文档：首批 24 代表页原型深化（REP-24 批次） | 6ecc8bf | 2026-12-02 |
-| 6 | [handoffs/REP-97-非代表页深化批.md](handoffs/REP-97-非代表页深化批.md) | 交接文档：非代表页 FR 验收锚定深化（REP-97 批次） | ab9fa4d | 2026-12-02 |
-| 7 | [handoffs/BASE-04-证据流水线部分交付.md](handoffs/BASE-04-证据流水线部分交付.md) | 交接文档：BASE-04 可复探证据流水线（不依赖外部实例部分） | a2e1032 | 2026-12-02 |
-| 8 | [handoffs/Q-收敛呈批-决策包.md](handoffs/Q-收敛呈批-决策包.md) | 交接文档：Q-07／Q-10／Q-13／Q-14 收敛呈批决策包 | e55ffe5 | 2026-12-02 |
-| 9 | [handoffs/BASE-04-PowerShell平行入口.md](handoffs/BASE-04-PowerShell平行入口.md) | 交接文档：BASE-04 PowerShell 平行入口（含零漂移／证据摘要共享化） | 3319c40 | 2026-12-02 |
-| 10 | [handoffs/check-env-PS平行入口与BOM校验.md](handoffs/check-env-PS平行入口与BOM校验.md) | 交接文档：check-env PowerShell 平行入口＋.ps1 BOM 校验防线 | 41ddc4d | 2026-12-02 |
-| 11 | [handoffs/CI-原型job零漂移对齐.md](handoffs/CI-原型job零漂移对齐.md) | 交接文档：ci.yml 原型 job 补零漂移步骤（对齐本地双入口） | e0e090e | 2026-12-02 |
-| 12 | [handoffs/原型补首页布局-m01-22-home.md](handoffs/原型补首页布局-m01-22-home.md) | 交接文档 · 原型补首页布局（m01-22-home） | 4453eb7 | 2026-12-02 |
-| 13 | [handoffs/Q-收敛呈批-执行预检.md](handoffs/Q-收敛呈批-执行预检.md) | Q-07／Q-10／Q-13／Q-14 收敛呈批 · 执行预检（锚点核实） | 8d83dca | 2026-12-02 |
-| 14 | [handoffs/原型计数注释对齐与孤儿EXTRA清理.md](handoffs/原型计数注释对齐与孤儿EXTRA清理.md) | 交接文档 · 原型计数注释对齐＋孤儿 EXTRA 清理 | f4eb96c | 2026-12-02 |
-| 15 | [handoffs/FR锚点完整性校验器-anchor-check.md](handoffs/FR锚点完整性校验器-anchor-check.md) | 交接文档：FR 锚点完整性校验器（anchor_check.py）接入证据流水线 | 07e7ea6 | 2026-12-02 |
-| 16 | [handoffs/FP映射登记与规格包线校验.md](handoffs/FP映射登记与规格包线校验.md) | 交接文档：FP 映射登记校验＋规格包线回收（validate.py 入门禁） | b903af3 | 2026-12-02 |
-| 17 | [handoffs/文档交叉引用校验-xref.md](handoffs/文档交叉引用校验-xref.md) | 交接文档：三件套交叉引用校验（delivery_gate xref） | 8754491 | 2026-12-02 |
-| 18 | [handoffs/登记表行完整性与Q状态词表校验.md](handoffs/登记表行完整性与Q状态词表校验.md) | 交接文档：登记表行完整性＋Q 状态词表校验（docs gate 增补） | 9b146aa | 2026-12-02 |
-| 19 | [handoffs/门禁序列变更文档时效性收尾.md](handoffs/门禁序列变更文档时效性收尾.md) | 交接文档：门禁序列变更后的文档时效性收尾（五份历史交接校订） | 4d8002d | 2026-12-02 |
-| 20 | [handoffs/源码反硬编码审计修复-source.md](handoffs/源码反硬编码审计修复-source.md) | 源码反硬编码审计修复（第六批） | 09e30e2 | 2026-12-02 |
-| 21 | [handoffs/源码反硬编码门禁化-anti-hardcode.md](handoffs/源码反硬编码门禁化-anti-hardcode.md) | 源码反硬编码门禁化（第七批） | 557ce79 | 2026-12-02 |
-| 22 | [handoffs/前端健康检查测试锁-env口径与相对路径.md](handoffs/前端健康检查测试锁-env口径与相对路径.md) | 前端健康检查测试锁（第八批） | 9f63854 | 2026-12-02 |
-| 23 | [handoffs/preview代理链路修复-serve-preview口径一致.md](handoffs/preview代理链路修复-serve-preview口径一致.md) | vite preview 代理链路修复（第九批） | 39e42e8 | 2026-12-02 |
-| 24 | [handoffs/交接文档章节编号机检-handoff-numbering.md](handoffs/交接文档章节编号机检-handoff-numbering.md) | 交接文档章节编号机检（第十批） | af87a79 | 2026-12-02 |
-| 25 | [handoffs/原型设计审计-design-audit.md](handoffs/原型设计审计-design-audit.md) | 交接文档：原型设计审计（design-audit）——全量 122 物理页＋契约机检门禁化 | 97534ad | 2026-12-02 |
-| 26 | [handoffs/工作台布局自定义-FR-M30.md](handoffs/工作台布局自定义-FR-M30.md) | 工作台布局自定义（FR-M30 / CORE-07）交接文档 | 9f06fc3 | 2026-12-02 |
-| 27 | [handoffs/门户首页重设计-分层入口.md](handoffs/门户首页重设计-分层入口.md) | 门户首页重设计——分层入口替代平铺按钮堆积 | bcd633a | 2026-12-02 |
-| 28 | [handoffs/项目交接-2026-12-02.md](handoffs/项目交接-2026-12-02.md) | 项目交接 · hermitix-pmp（2026-12-02 21:40） | d0179e0 | 2026-12-02 |
-| 29 | [handoffs/Q-收敛执行-Q7-Q10-Q13-Q14.md](handoffs/Q-收敛执行-Q7-Q10-Q13-Q14.md) | 交接文档：Q-07／Q-10／Q-13／Q-14 收敛执行（用户逐条裁决后全按甲案） | 9f536b6 | 2026-12-02 |
-| 30 | [handoffs/门户角色卡去留-决策分析.md](handoffs/门户角色卡去留-决策分析.md) | 决策分析：门户首页「六角色卡」去留（用户 2026-12-02 待裁项） | 95687d1 | 2026-12-02 |
-| 31 | [handoffs/门户角色卡删除执行-甲案.md](handoffs/门户角色卡删除执行-甲案.md) | 执行交接：门户角色卡删除（甲案） | 789b9b2 | 2026-12-02 |
-| 32 | [handoffs/测试域按测试类型聚族修复.md](handoffs/测试域按测试类型聚族修复.md) | 执行交接：测试域按测试类型聚族修复（用户 2026-12-02 反馈直修） | efcf14b | 2026-12-02 |
-| 33 | [handoffs/空间导航测试块按测试类型合并.md](handoffs/空间导航测试块按测试类型合并.md) | 执行交接：空间导航测试块按测试类型合并（用户 2026-12-03 00:00 指令直修） | 0a1e00f | 2026-12-03 |
-| 34 | [handoffs/Q-收敛呈批-决策包-第二批.md](handoffs/Q-收敛呈批-决策包-第二批.md) | Q 收敛呈批·决策包（第二批：Q-09 / Q-11 / Q-12 / Q-15） | 2d16d92 | 2026-12-03 |
-| 35 | [handoffs/Q-收敛执行-第二批.md](handoffs/Q-收敛执行-第二批.md) | 执行交接：Q 收敛第二批（Q-09 / Q-11 / Q-12 / Q-15，用户「继续」按四甲执行） | 2564ec3 | 2026-12-03 |
-| 36 | [handoffs/dgate修复与纳入docs门禁.md](handoffs/dgate修复与纳入docs门禁.md) | 执行交接：dgate 存量 FAIL 修复与纳入 docs 门禁 | 19b2309 | 2026-12-03 |
-| 37 | [handoffs/面包屑口径统一与m10-10动作序修复.md](handoffs/面包屑口径统一与m10-10动作序修复.md) | 执行交接：面包屑口径统一＋m10-10 动作序修复（历史遗留三项之二） | a887833 | 2026-12-03 |
-| 38 | [handoffs/P0-P3视觉优先级逐页标注-甲案执行.md](handoffs/P0-P3视觉优先级逐页标注-甲案执行.md) | 执行交接：P0–P3 视觉优先级逐页标注（甲案执行） | 8681359 | 2026-12-03 |
-| 39 | [handoffs/P级-交付任务对照-对账呈批.md](handoffs/P级-交付任务对照-对账呈批.md) | P 级 × 交付任务对照——对账呈批 | c91090f | 2026-12-03 |
-| 40 | [handoffs/F1闭环-QA-01扩范围承接FR-M24.md](handoffs/F1闭环-QA-01扩范围承接FR-M24.md) | F1 闭环——QA-01 扩范围承接 FR-M24（甲案执行） | 9835b2c | 2026-12-03 |
-| 41 | [handoffs/FR-M24分期口径三文档对齐.md](handoffs/FR-M24分期口径三文档对齐.md) | FR-M24 分期口径三文档对齐（F1 甲案收尾） | f10e815 | 2026-12-03 |
-| 42 | [handoffs/平台管理回流落地页裁诀.md](handoffs/平台管理回流落地页裁诀.md) | 「平台管理」回流落地页裁诀（设计审计批待复查项闭环） | 2a1dd97 | 2026-12-03 |
-| 43 | [handoffs/文档头状态行时效性清扫.md](handoffs/文档头状态行时效性清扫.md) | 文档头状态行时效性清扫（需求 v1.7／解法 v1.8／README） | 6f83cd2 | 2026-12-03 |
-| 44 | [handoffs/外部输入催办清单-v1.md](handoffs/外部输入催办清单-v1.md) | 外部输入催办清单 v1（供甲方／DevOps 按节点落实） | 807becc | 2026-12-03 |
-| 45 | [handoffs/外部输入催办清单-编制批.md](handoffs/外部输入催办清单-编制批.md) | 外部输入催办清单-编制批 | 807becc | 2026-12-03 |
-| 46 | [handoffs/README验证章节与门禁现状对读.md](handoffs/README验证章节与门禁现状对读.md) | README验证章节与门禁现状对读 | cd99535 | 2026-12-03 |
-| 47 | [handoffs/交接文档索引-生成器与台账.md](handoffs/交接文档索引-生成器与台账.md) | 交接文档索引-生成器与台账 | 8b1ea47 | 2026-12-03 |
-| 48 | [handoffs/外部输入催办消息模板-v1.md](handoffs/外部输入催办消息模板-v1.md) | 外部输入催办消息模板 v1（按清单状态裁剪后发出） | 3fe90dc | 2026-12-03 |
-| 49 | [handoffs/外部输入催办消息模板-编制批.md](handoffs/外部输入催办消息模板-编制批.md) | 外部输入催办消息模板-编制批 | 3fe90dc | 2026-12-03 |
-| 50 | [handoffs/交接索引新鲜度校验挂门禁.md](handoffs/交接索引新鲜度校验挂门禁.md) | 交接索引新鲜度校验挂门禁 | c83a5bc | 2026-12-03 |
-| 51 | [handoffs/全仓口径清扫-序号旧叙事Q对读.md](handoffs/全仓口径清扫-序号旧叙事Q对读.md) | 全仓口径清扫-序号自称/旧叙事/Q五处对读 | a2bfa88 | 2026-12-03 |
-| 52 | [handoffs/环境清单登记台账-v1.md](handoffs/环境清单登记台账-v1.md) | 环境清单登记台账 v1（唯一环境事实落点） | 58dd6b1 | 2026-12-03 |
-| 53 | [handoffs/环境清单登记台账-补建批.md](handoffs/环境清单登记台账-补建批.md) | 环境清单登记台账-补建批 | 58dd6b1 | 2026-12-03 |
-| 54 | [handoffs/NFR可用性目标归属与未验登记.md](handoffs/NFR可用性目标归属与未验登记.md) | NFR可用性目标归属与未验登记 | c744716 | 2026-12-03 |
-| 55 | [handoffs/handoffs层引用机检纳入D1.md](handoffs/handoffs层引用机检纳入D1.md) | 执行交接：handoffs 层引用机检纳入 dgate D1 | c442d01 | 2026-12-03 |
-| 56 | [handoffs/三件套状态对读与核销链归位.md](handoffs/三件套状态对读与核销链归位.md) | 执行交接：外部输入三件套状态对读与核销链归位 | 6b9358e | 2026-12-03 |
-| 57 | [handoffs/消息模板与催办清单措辞对读.md](handoffs/消息模板与催办清单措辞对读.md) | 执行交接：消息模板与催办清单措辞一致性对读 | f446625 | 2026-12-03 |
+
+
+## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
+
+- 归档分册：　handoffs/README-LEDGER-2026.md
+- 全量台账合计：117 份（本索引近 60 批＋归档分册）
+- 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
 | 58 | [handoffs/解法与实施变更记录版本链补建.md](handoffs/解法与实施变更记录版本链补建.md) | 执行交接：解法与实施计划变更记录／版本链对读与补建 | 05f4901 | 2026-12-03 |
 | 59 | [handoffs/README全面对读与CI第三入口补挂.md](handoffs/README全面对读与CI第三入口补挂.md) | 执行交接：README 全面对读、解法完整性复查与 CI 第三入口补挂 | 49ad99e | 2026-12-03 |
 | 60 | [handoffs/BASE任务状态与批次交付对读.md](handoffs/BASE任务状态与批次交付对读.md) | 执行交接：BASE 任务状态字段与批次档案实际交付对读 | 39ff4fd | 2026-12-03 |

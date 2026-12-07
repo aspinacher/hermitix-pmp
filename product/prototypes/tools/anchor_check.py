@@ -15,6 +15,7 @@ docs/需求文档/需求文档-v1.md 与 tools/manifest.py 实算，零硬编码
      粒度天然多对一承载，按码覆盖会误报。
 用法：python tools/anchor_check.py（cwd 无关，按本文件位置锚定仓库根）。
 """
+import io
 import os
 import re
 import sys
@@ -105,10 +106,16 @@ def read_registry():
     FP 码自第二列括注展开：斜杠分隔、B4-B7 式区间展开、★ 后缀剥离；
     横切新增行（「横切新增」「无旧 FP 挂点」）不含旧码，跳过。
     """
-    if not os.path.exists(DOC_REQ):
-        raise SystemExit("FR 锚点校验：缺需求文档 " + DOC_REQ)
+    # AGENTS 硬规则 22 拆分后：FR 全表迁至 docs/需求文档/功能需求明细-v1.md（母文件仅留指针）
+    req_files = [DOC_REQ]
+    if not any(FR_ROW.match(ln) for ln in io.open(DOC_REQ, encoding="utf-8").read().splitlines()):
+        req_files = [os.path.join(os.path.dirname(DOC_REQ), '功能需求明细-v1.md')]
+    for _rf in req_files:
+        if not os.path.exists(_rf):
+            raise SystemExit("FR 锚点校验：缺需求文档 " + _rf)
     frs, codes = set(), set()
-    with open(DOC_REQ, encoding="utf-8") as f:
+    for _rf in req_files:
+      with open(_rf, encoding="utf-8") as f:
         for line in f.read().splitlines():
             m = FR_ROW.match(line)
             if not m:

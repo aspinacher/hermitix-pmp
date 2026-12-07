@@ -18,6 +18,7 @@ handoffs/」只能 ls 翻找的问题。与 render.py 生成 design-index.md 同
       python tools/doclint/handoff_index.py --check（仅校验新鲜度，不重写文件）。
 """
 
+import io
 import os
 import re
 import subprocess
@@ -116,18 +117,19 @@ EPILOGUE_NOTE = """
 """
 
 
-def render(rows):
-    lines = [PROLOGUE.rstrip("\n")]
-    for idx, (rel, title, commit) in enumerate(rows, 1):
-        sha, date = commit if commit else ("未提交", "-")
+def render(rows, start_idx=1, prologue=None, epilogue=None):
+    lines = [(prologue if prologue is not None else PROLOGUE).rstrip(chr(10))]
+    for idx, (rel, title, commit) in enumerate(rows, start_idx):
+        sha, date = commit if commit else (PENDING_MARK, "-")
         lines.append("| %d | [%s](%s) | %s | %s | %s |" % (idx, rel, rel, title, sha, date))
-    lines.append(EPILOGUE_NOTE.rstrip("\n"))
+    lines.append((epilogue if epilogue is not None else EPILOGUE_NOTE).rstrip(chr(10)))
     lines.append("")
-    return "\n".join(lines)
-
+    return chr(10).join(lines)
 
 ROW = re.compile(r"^\| \d+ \| \[([^\]]+)\]\(([^)]+)\) \|")
 PENDING_MARK = "未提交"
+ARCHIVE_PREFIX = 'README-LEDGER-'
+KEEP_RECENT = 60
 
 
 def scan_files():
@@ -138,7 +140,7 @@ def scan_files():
         "handoffs/" + n
         for n in os.listdir(HANDOFF_DIR)
         if n.endswith(".md") and os.path.isfile(os.path.join(HANDOFF_DIR, n))
-        and n != INDEX_NAME
+        and n != INDEX_NAME and not n.startswith(ARCHIVE_PREFIX)
     )
 
 
@@ -160,8 +162,12 @@ def check():
 
     rows = {}
     stale_pending = []
-    with open(INDEX_PATH, encoding="utf-8") as f:
-        for line in f:
+    index_files = [INDEX_PATH] + [os.path.join(HANDOFF_DIR, n) for n in sorted(os.listdir(HANDOFF_DIR)) if n.startswith(ARCHIVE_PREFIX) and n.endswith('.md')]
+    all_lines = []
+    for _p in index_files:
+        if os.path.isfile(_p):
+            all_lines += io.open(_p, encoding='utf-8').read().splitlines()
+    for line in all_lines:
             m = ROW.match(line)
             if not m:
                 continue
@@ -207,7 +213,7 @@ def main():
     names = sorted(
         n for n in os.listdir(HANDOFF_DIR)
         if n.endswith(".md") and os.path.isfile(os.path.join(HANDOFF_DIR, n))
-        and n != INDEX_NAME
+        and n != INDEX_NAME and not n.startswith(ARCHIVE_PREFIX)
     )
 
     entries = []
@@ -224,7 +230,46 @@ def main():
     ordered = [((rel, title, commit)) for rel, title, commit, _ in committed] + \
               [(rel, title, commit) for rel, title, commit, _ in pending]
 
-    content = render(ordered)
+    recent = ordered[-KEEP_RECENT:]
+    older = ordered[:-KEEP_RECENT]
+    by_year = {}
+    for rel, title, commit in older:
+        sha, date = commit if commit else (PENDING_MARK, '-')
+        year = date[:4] if date and date != '-' else 'PENDING'
+        by_year.setdefault(year, []).append((rel, title, commit))
+    # 清理过期归档分册（本次 by_year 未覆盖的历史 ARCHIVE_PREFIX 文件）
+    for n in os.listdir(HANDOFF_DIR):
+        if n.startswith(ARCHIVE_PREFIX) and n.endswith('.md') and n != INDEX_NAME:
+            stem = n[len(ARCHIVE_PREFIX):-3]
+            if stem not in by_year:
+                os.remove(os.path.join(HANDOFF_DIR, n))
+                print('LEDGER-STALE-ARCHIVE-REMOVED', n)
+    for year, rows in sorted(by_year.items()):
+        apath = os.path.join(HANDOFF_DIR, ARCHIVE_PREFIX + year + '.md')
+        ahead = []
+        ahead.append('# HANDOFF-LEDGER-ARCHIVE-' + year)
+        ahead.append('')
+        ahead.append('| DOC-VERSION | v1.0（2026-12-07 SPLIT） | DOC-STATUS | REVIEW | MOTHER | handoffs/README.md |')
+        ahead.append('')
+        ahead.append('> SPLIT-POINTER-LINE')
+        ahead.append('')
+        ahead.append('| # | HANDOFF-DOC | TITLE-H1 | STATUS-COMMIT | DATE |')
+        ahead.append('|---|---|---|---|---|')
+        ac = chr(10).join(ahead) + chr(10) + render(rows)
+        if not ac.endswith(chr(10)):
+            ac += chr(10)
+        io.open(apath, 'w', encoding='utf-8', newline='\n').write(ac)
+    archive_links = chr(12288) + "、".join("handoffs/" + ARCHIVE_PREFIX + y + ".md" for y in sorted(by_year)) or "无"
+    pointer_lines = [
+        "",
+        "## 3. 归档指针（AGENTS 硬规则 22 拆分：近 %d 批在主索引，更早按提交年归档）" % KEEP_RECENT,
+        "",
+        "- 归档分册：%s" % archive_links,
+        "- 全量台账合计：%d 份（本索引近 %d 批＋归档分册）" % (len(ordered), len(recent)),
+        "- 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md",
+    ]
+    recent_prologue = PROLOGUE + chr(10) + chr(10).join(pointer_lines) + chr(10)
+    content = render(recent, start_idx=len(older) + 1, prologue=recent_prologue)
     with open(INDEX_PATH, "w", encoding="utf-8", newline="\n") as f:
         f.write(content)
 
