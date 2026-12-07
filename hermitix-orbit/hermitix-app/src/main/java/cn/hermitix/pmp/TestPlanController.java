@@ -1,0 +1,232 @@
+package cn.hermitix.pmp;
+
+import cn.hermitix.pmp.testing.CaseService;
+import cn.hermitix.pmp.testing.TestPlanService;
+import cn.hermitix.pmp.testing.TestPlanService.PlanProgress;
+import cn.hermitix.pmp.testing.TestPlanService.RejectedException;
+import cn.hermitix.pmp.testing.TestPlanService.Repository;
+import cn.hermitix.pmp.testing.TestPlanService.TestPlan;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+/**
+ * 测试计划 API（QA-04 切片；契约与原型 m09-01/02 对齐）。
+ *
+ * <ul>
+ *   <li>GET  /api/v1/testing/plans —— 计划列表；POST 同路径创建；</li>
+ *   <li>POST /api/v1/testing/plans/{code}/transitions —— 流转；</li>
+ *   <li>POST /api/v1/testing/plans/{code}/cases/{case} —— 挂用例；</li>
+ *   <li>POST /api/v1/testing/plans/{code}/executions —— 记录执行回执；</li>
+ *   <li>GET  /api/v1/testing/plans/{code}/progress —— 进度（实算）；</li>
+ *   <li>POST /api/v1/testing/plans/{code}/completion —— 完成（无证据拒）。</li>
+ * </ul>
+ */
+@RestController
+@RequestMapping("/api/v1/testing/plans")
+public class TestPlanController {
+    private final InMemoryPlanRepository repository = new InMemoryPlanRepository();
+    private final TestPlanService service;
+    private final AuthController authController;
+
+    public TestPlanController(AuthController authController) {
+        this.authController = authController;
+        this.service = new TestPlanService(repository);
+    }
+
+    static final class InMemoryPlanRepository implements Repository {
+        private final Map<String, TestPlan> plans = new LinkedHashMap<>();
+        private final Map<String, List<TestPlanService.PlanExecution>> executions = new LinkedHashMap<>();
+
+        @Override
+        public List<TestPlan> plans() {
+            return List.copyOf(plans.values());
+        }
+
+        @Override
+        public Optional<TestPlan> findPlan(String code) {
+            return Optional.ofNullable(plans.get(code));
+        }
+
+        @Override
+        public void putPlan(TestPlan plan) {
+            plans.put(plan.code(), plan);
+        }
+
+        @Override
+        public List<TestPlanService.PlanExecution> executions(String planCode) {
+            return List.copyOf(executions.getOrDefault(planCode, List.of()));
+        }
+
+        @Override
+        public void putExecution(TestPlanService.PlanExecution record) {
+            executions.computeIfAbsent(record.planCode(), k -> new ArrayList<>()).add(record);
+        }
+    }
+
+    public record CreatePlanRequest(String code, String name) {
+    }
+
+    public record TransitionRequest(String target) {
+    }
+
+    public record ExecutionRequest(String id, String caseCode, String verdict,
+            String executor) {
+    }
+
+    private String user(String header) {
+        return authController.currentUser(header);
+    }
+
+    private ResponseEntity<?> unauthorized() {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(Map.of("message", "会话无效或已过期"));
+    }
+
+    private ResponseEntity<?> conflict(RejectedException failure) {
+        String message = switch (failure.reason()) {
+            case ILLEGAL_TRANSITION -> "计划状态流转不被允许";
+            case PLAN_NOT_ACTIVATED -> "计划未激活，禁止该操作";
+            case NO_EVIDENCE_FOR_COMPLETE -> "无执行证据，不得显示已完成";
+            case CASE_NOT_IN_PLAN -> "用例不在计划范围内";
+            case DUPLICATE -> "计划已存在";
+            case NOT_FOUND -> "对象不存在";
+        };
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", message));
+    }
+
+    @GetMapping
+    public ResponseEntity<?> list(@RequestHeader(value = "Authorization", required = false) String header) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        List<Map<String, Object>> items = service.plans().stream().map(p -> {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("code", p.code());
+            row.put("name", p.name());
+            row.put("owner", p.owner());
+            row.put("status", p.status().label());
+            return row;
+        }).toList();
+        if (items.isEmpty()) {  // 规则22⑨
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "计划列表为空（数据未初始化）"));
+        }
+        return ResponseEntity.ok(Map.of("items", items, "total", items.size()));
+    }
+
+    @PostMapping
+    public ResponseEntity<?> create(@RequestHeader(value = "Authorization", required = false) String header,
+            @RequestBody CreatePlanRequest request) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            TestPlan p = service.create(request.code(), request.name(), user);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(Map.of("code", p.code(), "status", p.status().label()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/{code}/transitions")
+    public ResponseEntity<?> transition(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code, @RequestBody TransitionRequest request) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            TestPlan p = service.transition(code,
+                    TestPlanService.PlanStatus.valueOf(request.target()));
+            return ResponseEntity.ok(Map.of("code", p.code(), "status", p.status().label()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/{code}/cases/{caseCode}")
+    public ResponseEntity<?> attach(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code, @PathVariable("caseCode") String caseCode) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            service.attachCase(code, caseCode);
+            return ResponseEntity.status(HttpStatus.CREATED)
+                    .body(Map.of("plan", code, "case", caseCode));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/{code}/executions")
+    public ResponseEntity<?> execution(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code, @RequestBody ExecutionRequest request) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            TestPlanService.PlanExecution r = service.recordExecution(request.id(), code,
+                    request.caseCode(), CaseService.ExecutionVerdict.valueOf(request.verdict()),
+                    request.executor());
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                    "id", r.id(), "caseCode", r.caseCode(),
+                    "verdict", r.verdict().label()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @GetMapping("/{code}/progress")
+    public ResponseEntity<?> progress(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            PlanProgress p = service.progress(code);
+            return ResponseEntity.ok(Map.of(
+                    "totalCases", p.totalCases(),
+                    "executedCases", p.executedCases(),
+                    "passed", p.passed(),
+                    "failed", p.failed(),
+                    "allExecuted", p.allExecuted()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    @PostMapping("/{code}/completion")
+    public ResponseEntity<?> complete(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code) {
+        String user = user(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        try {
+            TestPlan p = service.complete(code);
+            return ResponseEntity.ok(Map.of("code", p.code(), "status", p.status().label()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+}

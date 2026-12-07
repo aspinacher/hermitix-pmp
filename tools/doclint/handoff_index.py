@@ -235,7 +235,7 @@ def main():
     by_year = {}
     for rel, title, commit in older:
         sha, date = commit if commit else (PENDING_MARK, '-')
-        year = date[:4] if date and date != '-' else 'PENDING'
+        year = date[:10] if date and date != '-' else 'PENDING'
         by_year.setdefault(year, []).append((rel, title, commit))
     # 清理过期归档分册（本次 by_year 未覆盖的历史 ARCHIVE_PREFIX 文件）
     for n in os.listdir(HANDOFF_DIR):
