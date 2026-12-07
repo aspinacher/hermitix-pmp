@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026.md
-- 全量台账合计：132 份（本索引近 60 批＋归档分册）
+- 全量台账合计：133 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 73 | [handoffs/Maven方案Phase0三项登记批.md](handoffs/Maven方案Phase0三项登记批.md) | Maven 方案 Phase 0 三项登记批（实施计划重排收尾） | 249b677 | 2026-12-04 |
 | 74 | [handoffs/解法3.3包结构约定登记批.md](handoffs/解法3.3包结构约定登记批.md) | 解法 §3.3 包结构约定登记批（在册待办 4 收口） | f52f3f7 | 2026-12-04 |
 | 75 | [handoffs/项目交接快照当前态口径清扫批.md](handoffs/项目交接快照当前态口径清扫批.md) | 项目交接快照当前态口径清扫批 | d3312cc | 2026-12-04 |
 | 76 | [handoffs/项目交接-2026-12-04.md](handoffs/项目交接-2026-12-04.md) | 项目交接 2026-12-04（全量快照，供接手人直接接管） | 330c3e3 | 2026-12-05 |
@@ -80,5 +79,6 @@
 | 130 | [handoffs/治理批-Q1P3-testing域迁移.md](handoffs/治理批-Q1P3-testing域迁移.md) | 治理批-Q1P3-testing域迁移 | db9c61a | 2026-12-08 |
 | 131 | [handoffs/治理批-Q1P4-mgmt-release域迁移.md](handoffs/治理批-Q1P4-mgmt-release域迁移.md) | 治理批-Q1P4-mgmt+release域迁移 | 3303141 | 2026-12-08 |
 | 132 | [handoffs/治理批-Q1P5-auth域迁移.md](handoffs/治理批-Q1P5-auth域迁移.md) | 治理批-Q1P5-auth域迁移（Q1收官） | 1393f66 | 2026-12-08 |
+| 133 | [handoffs/治理批-Q1P6-跨控制器互通验证.md](handoffs/治理批-Q1P6-跨控制器互通验证.md) | 治理批-Q1P6-跨控制器互通验证（Q1收官） | 45f0ff4 | 2026-12-08 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
