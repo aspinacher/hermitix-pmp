@@ -40,6 +40,11 @@ public final class CollaborationService {
             String author, Instant at) {
     }
 
+    /** 工作汇报（锚定迭代＋人员＋内容；登记后只读）。 */
+    public record WorkReport(String id, String iterationCode, String person, String content,
+            Instant at) {
+    }
+
     /** 拒绝（反例消息统一；detail 三件套一次写齐）。 */
     public static final class RejectedException extends Exception {
         private static final long serialVersionUID = 1L;
@@ -98,6 +103,11 @@ public final class CollaborationService {
         Optional<StickyNote> findSticky(String stickyId);
 
         List<StickyNote> stickiesByIteration(String iterationCode);
+
+        /** 工作汇报存储（id 唯一；append-only）。 */
+        void putReport(WorkReport report);
+
+        List<WorkReport> reports();
     }
 
     private final Repository repository;
@@ -261,5 +271,33 @@ public final class CollaborationService {
                 current.content(), !current.pinned(), current.author(), now);
         repository.putSticky(toggled);
         return toggled;
+    }
+
+    /**
+     * 工作汇报登记（反例：内容必填；迭代必须存在——同便签口径）。
+     */
+    public WorkReport logReport(String id, String iterationCode, String person,
+            String content) throws RejectedException {
+        repository.findIteration(iterationCode)
+                .orElseThrow(() -> new RejectedException(RejectedException.Reason.NOT_FOUND));
+        if (content == null || content.isBlank()) {
+            throw new RejectedException(RejectedException.Reason.INVALID_BOARD_IMPORT,
+                    "汇报内容必填");
+        }
+        WorkReport report = new WorkReport(id, iterationCode, person, content, now);
+        repository.putReport(report);
+        return report;
+    }
+
+    /** 工作汇报查询（按迭代）。 */
+    public List<WorkReport> reports(String iterationCode) {
+        return repository.reports().stream()
+                .filter(r -> r.iterationCode().equals(iterationCode)).toList();
+    }
+
+    /** 工作汇报查询（按人）。 */
+    public List<WorkReport> reportsByPerson(String person) {
+        return repository.reports().stream()
+                .filter(r -> r.person().equals(person)).toList();
     }
 }

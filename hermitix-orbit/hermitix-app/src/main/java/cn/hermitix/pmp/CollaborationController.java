@@ -88,6 +88,18 @@ public class CollaborationController {
             return java.util.Optional.ofNullable(stickies.get(stickyId));
         }
 
+        private final List<CollaborationService.WorkReport> reportData = new java.util.ArrayList<>();
+
+        @Override
+        public void putReport(CollaborationService.WorkReport report) {
+            reportData.add(report);
+        }
+
+        @Override
+        public List<CollaborationService.WorkReport> reports() {
+            return List.copyOf(reportData);
+        }
+
         @Override
         public List<CollaborationService.StickyNote> stickiesByIteration(String iterationCode) {
             return stickies.values().stream()
@@ -322,5 +334,50 @@ public class CollaborationController {
         } catch (RejectedException failure) {
             return conflict(failure);
         }
+    }
+
+    /** 工作汇报登记（内容必填；迭代必须存在）。 */
+    @PostMapping("/iterations/{code}/reports")
+    public ResponseEntity<?> logReport(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code, @RequestBody(required = false) Map<String, String> body) {
+        String user = authController.currentUser(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        if (body == null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "对象不存在"));
+        }
+        try {
+            CollaborationService.WorkReport report = service.logReport(
+                    body.getOrDefault("id", "WR-" + System.nanoTime()), code,
+                    body.getOrDefault("person", user), body.get("content"));
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                    "id", report.id(), "person", report.person()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    /** 工作汇报查询（按迭代）。 */
+    @GetMapping("/iterations/{code}/reports")
+    public ResponseEntity<?> reports(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        List<CollaborationService.WorkReport> reports = service.reports(code);
+        return ResponseEntity.ok(Map.of("items", reports.size(), "total", reports.size()));
+    }
+
+    /** 工作汇报查询（按人）。 */
+    @GetMapping("/reports/by-person")
+    public ResponseEntity<?> reportsByPerson(@RequestHeader(value = "Authorization", required = false) String header,
+            @org.springframework.web.bind.annotation.RequestParam("person") String person) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        List<CollaborationService.WorkReport> reports = service.reportsByPerson(person);
+        return ResponseEntity.ok(Map.of("items", reports.size(), "total", reports.size()));
     }
 }

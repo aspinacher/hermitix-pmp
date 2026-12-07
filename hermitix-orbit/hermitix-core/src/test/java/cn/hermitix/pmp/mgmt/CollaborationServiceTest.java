@@ -96,6 +96,18 @@ class CollaborationServiceTest {
             return Optional.ofNullable(stickies.get(stickyId));
         }
 
+        private final List<CollaborationService.WorkReport> reportData = new ArrayList<>();
+
+        @Override
+        public void putReport(CollaborationService.WorkReport report) {
+            reportData.add(report);
+        }
+
+        @Override
+        public List<CollaborationService.WorkReport> reports() {
+            return List.copyOf(reportData);
+        }
+
         @Override
         public List<CollaborationService.StickyNote> stickiesByIteration(String iterationCode) {
             return stickies.values().stream()
@@ -209,5 +221,18 @@ class CollaborationServiceTest {
         // 再翻回（幂等翻转）
         CollaborationService.StickyNote unpinned = service.togglePin("S-2");
         org.junit.jupiter.api.Assertions.assertFalse(unpinned.pinned());
+    }
+
+    @Test
+    @DisplayName("正例：工作汇报登记→按迭代查询→按人查询；内容空拒")
+    void workReportFlow() throws Exception {
+        service.createIteration("IT-R", "汇报迭代");
+        service.logReport("WR-1", "IT-R", "zhangqm", "完成卡A");
+        service.logReport("WR-2", "IT-R", "lisi", "联调通过");
+        assertEquals(2, service.reports("IT-R").size());
+        assertEquals(1, service.reportsByPerson("lisi").size());
+        RejectedException empty = assertThrows(RejectedException.class,
+                () -> service.logReport("WR-3", "IT-R", "zhangqm", "  "));
+        assertEquals(Reason.INVALID_BOARD_IMPORT, empty.reason());
     }
 }
