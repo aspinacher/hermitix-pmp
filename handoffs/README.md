@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md
-- 全量台账合计：156 份（本索引近 60 批＋归档分册）
+- 全量台账合计：157 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 97 | [handoffs/部署镜像加固批.md](handoffs/部署镜像加固批.md) | 部署镜像加固批（非 root／HEALTHCHECK／JVM 容器参数） | 014fdec | 2026-12-05 |
 | 98 | [handoffs/外部阻塞呈报-测试机网络不可达.md](handoffs/外部阻塞呈报-测试机网络不可达.md) | 外部阻塞呈报：指定测试机网络不可达（2026-12-05 起） | c4ddaf4 | 2026-12-05 |
 | 99 | [handoffs/CI门禁对齐批.md](handoffs/CI门禁对齐批.md) | CI 门禁对齐批（第三入口与本地双入口同构） | c702f6b | 2026-12-06 |
 | 100 | [handoffs/FR-M30前端实现契约对审报告.md](handoffs/FR-M30前端实现契约对审报告.md) | FR-M30 前端实现 vs 原型契约对审报告 | 594ff10 | 2026-12-06 |
@@ -80,5 +79,6 @@
 | 154 | [handoffs/研发阶段切片S37-QA-21批.md](handoffs/研发阶段切片S37-QA-21批.md) | 研发阶段切片S37-QA-21批 | dd88e6c | 2026-12-08 |
 | 155 | [handoffs/研发阶段切片S39-QA-22批.md](handoffs/研发阶段切片S39-QA-22批.md) | 研发阶段切片S39-QA-22批 | ccca70e | 2026-12-08 |
 | 156 | [handoffs/研发阶段切片S41-QA-23批.md](handoffs/研发阶段切片S41-QA-23批.md) | 研发阶段切片S41-QA-23批 | e5a5c39 | 2026-12-08 |
+| 157 | [handoffs/研发阶段切片S43-QA-24批.md](handoffs/研发阶段切片S43-QA-24批.md) | 研发阶段切片S43-QA-24批 | 9aed724 | 2026-12-08 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
