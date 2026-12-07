@@ -99,6 +99,13 @@ public final class AuthorizationService {
         }
     }
 
+    /** 成员角色写端口（M02-M01 联动：成员加入项目即授项目角色——MemberRolePort 接线用）。 */
+    public interface MemberWritePort {
+        void addMemberRole(String username, String roleCode);
+
+        void revokeMemberRole(String username, String roleCode);
+    }
+
     /** 权限点目录端口（只读；真源＝持久化切片交付）。 */
     public interface CatalogPort {
         List<PermissionPoint> all();

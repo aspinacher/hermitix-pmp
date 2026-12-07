@@ -7,6 +7,7 @@ import cn.hermitix.pmp.access.AuthorizationService.Decision;
 import cn.hermitix.pmp.access.AuthorizationService.EffectivePermission;
 import cn.hermitix.pmp.access.AuthorizationService.PermissionPoint;
 import java.util.ArrayList;
+import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +48,10 @@ public class AccessController {
         this.service = new AuthorizationService(seed, seed, seed);
     }
 
+    AccessSeed accessSeed() {
+        return seed;
+    }
+
     /** 幂等种子（应用就绪且目录为空时写入演示权限目录与授权）。 */
     @EventListener(ApplicationReadyEvent.class)
     public void seedIfEmpty() {
@@ -57,12 +62,35 @@ public class AccessController {
 
     /** 内存端口＋种子（开发态/测试夹具；生产持久化实现另行落地）。 */
     static final class AccessSeed implements AuthorizationService.CatalogPort,
-            AuthorizationService.RolePort, AuthorizationService.GrantPort {
+            AuthorizationService.RolePort, AuthorizationService.GrantPort,
+            AuthorizationService.MemberWritePort {
         private final List<PermissionPoint> points = new ArrayList<>();
         private final List<AuthorizationService.Role> roles = new ArrayList<>();
         private final List<AuthorizationService.RoleGrant> grants = new ArrayList<>();
         private final List<AuthorizationService.MemberRole> members = new ArrayList<>();
         private final Map<String, String> tokenUsers = new LinkedHashMap<>();
+
+        @Override
+        public void addMemberRole(String username, String roleCode) {
+            // 幂等：同 username+roleCode 已生效则跳过
+            boolean exists = members.stream().anyMatch(m -> m.username().equals(username)
+                    && m.roleCode().equals(roleCode) && m.revokedAt() == null);
+            if (!exists) {
+                members.add(new AuthorizationService.MemberRole(username, roleCode, Instant.now(), null));
+            }
+        }
+
+        @Override
+        public void revokeMemberRole(String username, String roleCode) {
+            for (int i = 0; i < members.size(); i++) {
+                AuthorizationService.MemberRole m = members.get(i);
+                if (m.username().equals(username) && m.roleCode().equals(roleCode)
+                        && m.revokedAt() == null) {
+                    members.set(i, new AuthorizationService.MemberRole(m.username(),
+                            m.roleCode(), m.effectiveAt(), Instant.now()));
+                }
+            }
+        }
 
         @Override
         public List<PermissionPoint> all() {

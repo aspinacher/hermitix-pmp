@@ -48,7 +48,8 @@ public class OrgController {
     private final AuthController authController;
 
     public OrgController(AuthController authController,
-            org.springframework.beans.factory.ObjectProvider<OrganizationService.Repository> jpaRepo) {
+            org.springframework.beans.factory.ObjectProvider<OrganizationService.Repository> jpaRepo,
+            AccessController accessController) {
         this.authController = authController;
         // M02 成员×角色落地由 M02 切片扩展承接（本片只记录事实；演示期 no-op）
         // 先种子后建服务：OrganizationService 构造时钟冻结优先——迟于构造写入的成员数据
@@ -62,12 +63,14 @@ public class OrgController {
         this.service = new OrganizationService(this.repository, new OrganizationService.MemberRolePort() {
             @Override
             public void onMemberAdded(String projectCode, String username, String roleCode) {
-                // 演示期：事实由本控制器自持；角色授权映射待 M02-M01 联动切片
+                // M02-M01 联动：成员加入项目即授项目角色（角色码＝项目维度角色）
+                accessController.accessSeed().addMemberRole(username, roleCode);
             }
 
             @Override
             public void onMemberRemoved(String projectCode, String username) {
-                // 演示期：同上
+                // M02-M01 联动：成员移除即撤销项目角色
+                accessController.accessSeed().revokeMemberRole(username, "PROJECT_MEMBER");
             }
         });
     }
