@@ -1,6 +1,7 @@
 package cn.hermitix.pmp;
 
 import cn.hermitix.pmp.access.OpenIntegrationService;
+import cn.hermitix.pmp.testing.DefectService;
 import cn.hermitix.pmp.access.OpenIntegrationService.ApiKey;
 import cn.hermitix.pmp.access.OpenIntegrationService.RejectedException;
 import cn.hermitix.pmp.access.OpenIntegrationService.Repository;
@@ -28,9 +29,50 @@ public class OpenIntegrationController {
     private final OpenIntegrationService service;
     private final AuthController authController;
 
+    private final InMemoryAutoDefects defectRepo = new InMemoryAutoDefects();
+
     public OpenIntegrationController(AuthController authController) {
         this.authController = authController;
-        this.service = new OpenIntegrationService(repository);
+        // 端口反转：sink 经 DefectService 建内部缺陷（横切→领域解耦）
+        DefectService defectService = new DefectService(defectRepo);
+        this.service = new OpenIntegrationService(repository,
+                (title, severity, sourceRef, reporter) -> {
+                    try {
+                        DefectService.Defect defect = defectService.submit(
+                                "DF-EXT-" + sourceRef, title, severity, reporter);
+                        return defect.code();
+                    } catch (DefectService.RejectedException e) {
+                        return "DF-EXT-DUP-" + sourceRef;
+                    }
+                }, java.time.Instant.now());
+    }
+
+    static final class InMemoryAutoDefects implements DefectService.Repository {
+        private final Map<String, DefectService.Defect> data = new java.util.LinkedHashMap<>();
+
+        @Override
+        public Optional<DefectService.Defect> find(String code) {
+            return Optional.ofNullable(data.get(code));
+        }
+
+        @Override
+        public void put(DefectService.Defect defect) {
+            data.put(defect.code(), defect);
+        }
+
+        @Override
+        public List<DefectService.Defect> defects() {
+            return List.copyOf(data.values());
+        }
+
+        @Override
+        public void putEvidence(DefectService.Evidence evidence) {
+        }
+
+        @Override
+        public List<DefectService.Evidence> evidences(String defectCode) {
+            return List.of();
+        }
     }
 
     static final class InMemoryOpenRepository implements Repository {
@@ -169,5 +211,33 @@ public class OpenIntegrationController {
                     .body(Map.of("message", "API Key 清单为空（数据未初始化）"));
         }
         return ResponseEntity.ok(Map.of("items", keys.size(), "total", keys.size()));
+    }
+
+    public record SyncRequest(String externalRef, String keyId, String signature,
+            String title, String severity) {
+    }
+
+    /**
+     * 外部缺陷同步接收（FR-M05「外部缺陷同步」：验签前置→重放幂等→建内部缺陷）。
+     */
+    @PostMapping("/defect-sync")
+    public ResponseEntity<?> syncDefect(@RequestHeader(value = "Authorization", required = false) String header,
+            @RequestBody(required = false) SyncRequest request) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        if (request == null || request.externalRef() == null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "对象不存在"));
+        }
+        try {
+            String defectCode = service.receiveExternalDefect(request.externalRef(),
+                    request.keyId(), request.signature(), request.title(),
+                    request.severity());
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                    "externalRef", request.externalRef(), "defectCode", defectCode));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
     }
 }

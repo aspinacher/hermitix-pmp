@@ -23,5 +23,6 @@
 |---|---|---|---|---|
 | 1 | [handoffs/研发阶段切片S1-AUTH-01批.md](handoffs/研发阶段切片S1-AUTH-01批.md) | 研发阶段切片S1-AUTH-01批 | 014184b | 2026-12-07 |
 | 2 | [handoffs/研发阶段切片S2-AUTH-03批.md](handoffs/研发阶段切片S2-AUTH-03批.md) | 研发阶段切片S2-AUTH-03批 | b57b0e8 | 2026-12-07 |
+| 3 | [handoffs/研发阶段切片S3-CORE-01批.md](handoffs/研发阶段切片S3-CORE-01批.md) | 研发阶段切片S3-CORE-01批 | c4d3efa | 2026-12-07 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。

@@ -97,4 +97,33 @@ class OpenIntegrationControllerTest {
         mvc.perform(post("/api/v1/access/open/keys"))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    @DisplayName("正反闭环：外部缺陷同步——验签拒→正常同步→重放幂等返回原缺陷编号")
+    void defectSyncLifecycle() throws Exception {
+        String h = "Bearer " + token();
+        // 签发 Key
+        mvc.perform(post("/api/v1/access/open/keys").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"keyId\":\"KEY-DS\",\"holder\":\"缺陷系统\",\"approved\":true,\"secretHash\":\"hash-ds\"}"))
+                .andExpect(status().isCreated());
+        // 验签拒
+        mvc.perform(post("/api/v1/access/open/defect-sync").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"externalRef\":\"EXT-T\",\"keyId\":\"KEY-DS\",\"signature\":\"wrong\",\"title\":\"注入\",\"severity\":\"P1\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("签名校验失败，拒绝访问"));
+        // 正常同步
+        mvc.perform(post("/api/v1/access/open/defect-sync").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"externalRef\":\"EXT-T\",\"keyId\":\"KEY-DS\",\"signature\":\"hash-ds\",\"title\":\"注入\",\"severity\":\"P1\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.defectCode").value("DF-EXT-EXT-T"));
+        // 重放幂等（同 externalRef 返回原缺陷编号）
+        mvc.perform(post("/api/v1/access/open/defect-sync").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"externalRef\":\"EXT-T\",\"keyId\":\"KEY-DS\",\"signature\":\"hash-ds\",\"title\":\"注入\",\"severity\":\"P1\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.defectCode").value("DF-EXT-EXT-T"));
+    }
 }
