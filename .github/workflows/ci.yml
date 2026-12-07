@@ -26,6 +26,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
+      - name: 输入合成静态禁入
+        run: python tools/srclint/input_guard.py
       - name: 校验三件交付物
         run: python tools/doclint/delivery_gate.py
       - name: 源码反硬编码校验
