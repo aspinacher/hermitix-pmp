@@ -73,10 +73,10 @@ class OrgControllerTest {
     void nonMemberSpaceNotFoundUniformly() throws Exception {
         mvc.perform(get("/api/v1/orgs/projects/p2").header("Authorization", "Bearer " + zhang()))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("项目不存在"));
+                .andExpect(jsonPath("$.message").value("对象不存在"));
         mvc.perform(get("/api/v1/orgs/projects/no-such").header("Authorization", "Bearer " + zhang()))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("项目不存在"));
+                .andExpect(jsonPath("$.message").value("对象不存在"));
     }
 
     @Test

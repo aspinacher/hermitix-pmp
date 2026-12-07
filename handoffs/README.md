@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md、handoffs/README-LEDGER-2026-12-07.md
-- 全量台账合计：181 份（本索引近 60 批＋归档分册）
+- 全量台账合计：182 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 122 | [handoffs/治理批-输入合成静态禁入件交付.md](handoffs/治理批-输入合成静态禁入件交付.md) | 治理批-输入合成静态禁入件交付 | a1022cf | 2026-12-07 |
 | 123 | [handoffs/研发阶段切片S6-MGMT-03批.md](handoffs/研发阶段切片S6-MGMT-03批.md) | 研发阶段切片S6-MGMT-03批 | 5261585 | 2026-12-07 |
 | 124 | [handoffs/研发阶段切片S7-MGMT-04批.md](handoffs/研发阶段切片S7-MGMT-04批.md) | 研发阶段切片S7-MGMT-04批 | e653738 | 2026-12-07 |
 | 125 | [handoffs/研发阶段切片S8-REL-01批.md](handoffs/研发阶段切片S8-REL-01批.md) | 研发阶段切片S8-REL-01批 | 9e72dd3 | 2026-12-07 |
@@ -80,5 +79,6 @@
 | 179 | [handoffs/治理批-外部缺陷同步数据面.md](handoffs/治理批-外部缺陷同步数据面.md) | 治理批-外部缺陷同步数据面 | 9dbb943 | 2026-12-08 |
 | 180 | [handoffs/治理批-协作域API集成冒烟.md](handoffs/治理批-协作域API集成冒烟.md) | 治理批-协作域API集成冒烟 | 054858a | 2026-12-08 |
 | 181 | [handoffs/治理批-跨三域集成冒烟.md](handoffs/治理批-跨三域集成冒烟.md) | 治理批-跨三域集成冒烟 | 3190340 | 2026-12-08 |
+| 182 | [handoffs/治理批-拒绝消息口径统一.md](handoffs/治理批-拒绝消息口径统一.md) | 治理批-拒绝消息口径统一 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。

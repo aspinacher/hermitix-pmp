@@ -206,7 +206,7 @@ static final class InMemoryOrgRepository implements Repository {
         ProjectView view = service.view(code, user);
         if (view.visibility() != Visibility.VISIBLE) {
             // 反例核心：非成员与不存在同款 404（禁 403 泄露存在性）
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "项目不存在"));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "对象不存在"));
         }
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("code", view.project().code());
@@ -233,7 +233,7 @@ static final class InMemoryOrgRepository implements Repository {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", "成员已在项目中"));
             }
             // 项目不存在与成员不存在同款 404（禁区分）
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "项目或成员不存在"));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "对象不存在"));
         }
     }
 
@@ -252,7 +252,7 @@ static final class InMemoryOrgRepository implements Repository {
             if (failure.reason() == MemberOperationException.Reason.LAST_OWNER_CANNOT_LEAVE) {
                 return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", "最后一名负责人不能退出"));
             }
-            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "成员不存在"));
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of("message", "对象不存在"));
         }
     }
 }
