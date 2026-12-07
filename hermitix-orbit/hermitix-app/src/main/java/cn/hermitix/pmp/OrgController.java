@@ -73,7 +73,11 @@ public class OrgController {
     }
 
     /** 内存仓库＋演示种子（开发态；持久化按 Q1 排期）。 */
-    static final class InMemoryOrgRepository implements Repository {
+    InMemoryOrgRepository orgRepository() {
+        return memoryRepository;
+    }
+
+static final class InMemoryOrgRepository implements Repository {
         private final List<Organization> orgs = new ArrayList<>();
         private final Map<String, Project> projects = new LinkedHashMap<>();
         private final Map<String, List<MemberAssignment>> members = new LinkedHashMap<>();
