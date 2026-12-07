@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md
-- 全量台账合计：146 份（本索引近 60 批＋归档分册）
+- 全量台账合计：147 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 87 | [handoffs/M7完整版-EXTRA文案去重批.md](handoffs/M7完整版-EXTRA文案去重批.md) | M7 完整版——EXTRA 文案与需求验收点重复清零批 | 8e50ac4 | 2026-12-05 |
 | 88 | [handoffs/跨文档语义重复清零与persona默认阶段落地批.md](handoffs/跨文档语义重复清零与persona默认阶段落地批.md) | 跨文档语义重复清零＋persona 默认阶段落地批 | 777ae3c | 2026-12-05 |
 | 89 | [handoffs/文档目录命名合规批.md](handoffs/文档目录命名合规批.md) | 文档目录命名合规批（AGENTS 横切硬规则 #10） | b4885a5 | 2026-12-05 |
 | 90 | [handoffs/指定测试机验证与后端部署冒烟批.md](handoffs/指定测试机验证与后端部署冒烟批.md) | 指定测试机验证与后端部署冒烟批（AGENTS #11 落地） | 035f364 | 2026-12-05 |
@@ -80,5 +79,6 @@
 | 144 | [handoffs/研发阶段切片S20-QA-11批.md](handoffs/研发阶段切片S20-QA-11批.md) | 研发阶段切片S20-QA-11批 | b122ea9 | 2026-12-08 |
 | 145 | [handoffs/研发阶段切片S21-QA-12批.md](handoffs/研发阶段切片S21-QA-12批.md) | 研发阶段切片S21-QA-12批 | a215591 | 2026-12-08 |
 | 146 | [handoffs/研发阶段切片S22-QA-13批.md](handoffs/研发阶段切片S22-QA-13批.md) | 研发阶段切片S22-QA-13批 | 796b0d8 | 2026-12-08 |
+| 147 | [handoffs/研发阶段切片S23-QA-14批.md](handoffs/研发阶段切片S23-QA-14批.md) | 研发阶段切片S23-QA-14批 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
