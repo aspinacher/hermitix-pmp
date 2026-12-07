@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md
-- 全量台账合计：159 份（本索引近 60 批＋归档分册）
+- 全量台账合计：160 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 100 | [handoffs/FR-M30前端实现契约对审报告.md](handoffs/FR-M30前端实现契约对审报告.md) | FR-M30 前端实现 vs 原型契约对审报告 | 594ff10 | 2026-12-06 |
 | 101 | [handoffs/端到端链闭环复查批.md](handoffs/端到端链闭环复查批.md) | 端到端链闭环复查批（需求 §9.2 六链 vs 原型锚点） | 53e3582 | 2026-12-06 |
 | 102 | [handoffs/解法需求响应完备性对审批.md](handoffs/解法需求响应完备性对审批.md) | 解法→需求响应完备性对审批 | 189ed15 | 2026-12-06 |
 | 103 | [handoffs/实施计划任务覆盖对审批.md](handoffs/实施计划任务覆盖对审批.md) | 实施计划→解法/需求 任务覆盖对审批 | 2d275f1 | 2026-12-06 |
@@ -80,5 +79,6 @@
 | 157 | [handoffs/研发阶段切片S43-QA-24批.md](handoffs/研发阶段切片S43-QA-24批.md) | 研发阶段切片S43-QA-24批 | 9aed724 | 2026-12-08 |
 | 158 | [handoffs/研发阶段切片S45-QA-25批.md](handoffs/研发阶段切片S45-QA-25批.md) | 研发阶段切片S45-QA-25批 | f2898cb | 2026-12-08 |
 | 159 | [handoffs/研发阶段切片S47-QA-26批.md](handoffs/研发阶段切片S47-QA-26批.md) | 研发阶段切片S47-QA-26批 | 5070120 | 2026-12-08 |
+| 160 | [handoffs/研发阶段切片S49-QA-27批.md](handoffs/研发阶段切片S49-QA-27批.md) | 研发阶段切片S49-QA-27批 | a7c994b | 2026-12-08 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
