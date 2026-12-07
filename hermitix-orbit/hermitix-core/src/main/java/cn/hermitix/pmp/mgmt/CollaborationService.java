@@ -35,6 +35,11 @@ public final class CollaborationService {
     public record WorkHour(String id, String iterationCode, String person, double hours) {
     }
 
+    /** 便签（迭代内随手记；置顶翻转）。 */
+    public record StickyNote(String id, String iterationCode, String content, boolean pinned,
+            String author, Instant at) {
+    }
+
     /** 拒绝（反例消息统一；detail 三件套一次写齐）。 */
     public static final class RejectedException extends Exception {
         private static final long serialVersionUID = 1L;
@@ -86,6 +91,13 @@ public final class CollaborationService {
         void putWorkHour(WorkHour hour);
 
         List<WorkHour> workHours();
+
+        /** 便签存储（id 唯一；置顶翻转变更 pinned 位）。 */
+        void putSticky(StickyNote sticky);
+
+        Optional<StickyNote> findSticky(String stickyId);
+
+        List<StickyNote> stickiesByIteration(String iterationCode);
     }
 
     private final Repository repository;
@@ -216,5 +228,38 @@ public final class CollaborationService {
                     + card.title());
         }
         return List.copyOf(lines);
+    }
+
+    /**
+     * 便签登记（反例：内容必填——MISSING_REQUIRED；迭代必须存在——NOT_FOUND）。
+     */
+    public StickyNote createSticky(String id, String iterationCode, String content,
+            String author) throws RejectedException {
+        repository.findIteration(iterationCode)
+                .orElseThrow(() -> new RejectedException(RejectedException.Reason.NOT_FOUND));
+        if (content == null || content.isBlank()) {
+            throw new RejectedException(RejectedException.Reason.INVALID_BOARD_IMPORT,
+                    "便签内容必填");
+        }
+        StickyNote sticky = new StickyNote(id, iterationCode, content, false, author, now);
+        repository.putSticky(sticky);
+        return sticky;
+    }
+
+    /** 便签列表（按迭代，置顶优先）。 */
+    public List<StickyNote> stickies(String iterationCode) {
+        return repository.stickiesByIteration(iterationCode);
+    }
+
+    /**
+     * 置顶翻转（幂等：同状态再翻返回原结果——重放幂等口径）。
+     */
+    public StickyNote togglePin(String stickyId) throws RejectedException {
+        StickyNote current = repository.findSticky(stickyId)
+                .orElseThrow(() -> new RejectedException(RejectedException.Reason.NOT_FOUND));
+        StickyNote toggled = new StickyNote(current.id(), current.iterationCode(),
+                current.content(), !current.pinned(), current.author(), now);
+        repository.putSticky(toggled);
+        return toggled;
     }
 }

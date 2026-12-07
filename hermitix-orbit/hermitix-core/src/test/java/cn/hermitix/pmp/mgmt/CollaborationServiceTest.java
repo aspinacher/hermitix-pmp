@@ -84,6 +84,26 @@ class CollaborationServiceTest {
             return java.util.Optional.ofNullable(minutes.get(meetingCode));
         }
 
+        private final Map<String, CollaborationService.StickyNote> stickies = new HashMap<>();
+
+        @Override
+        public void putSticky(CollaborationService.StickyNote sticky) {
+            stickies.put(sticky.id(), sticky);
+        }
+
+        @Override
+        public Optional<CollaborationService.StickyNote> findSticky(String stickyId) {
+            return Optional.ofNullable(stickies.get(stickyId));
+        }
+
+        @Override
+        public List<CollaborationService.StickyNote> stickiesByIteration(String iterationCode) {
+            return stickies.values().stream()
+                    .filter(s -> s.iterationCode().equals(iterationCode))
+                    .sorted(java.util.Comparator.comparing(CollaborationService.StickyNote::pinned).reversed())
+                    .toList();
+        }
+
         @Override
         public void putWorkHour(CollaborationService.WorkHour hour) {
             hours.add(hour);
@@ -170,5 +190,24 @@ class CollaborationServiceTest {
         service.attachMinutes("MEET-2", "DOC-MIN-2");
         assertEquals(java.util.Optional.of("DOC-MIN-2"), service.minutesOf("MEET-2"));
         assertTrue(service.minutesOf("MEET-NO").isEmpty());
+    }
+
+    @Test
+    @DisplayName("正反闭环：便签登记→内容空拒→置顶翻转（幂等）→列表置顶优先")
+    void stickyLifecycle() throws Exception {
+        service.createSticky("S-1", "IT-1", "随手记A", "zhangqm");
+        service.createSticky("S-2", "IT-1", "随手记B", "lisi");
+        // 内容空拒
+        RejectedException empty = assertThrows(RejectedException.class,
+                () -> service.createSticky("S-3", "IT-1", "  ", "zhangqm"));
+        assertEquals(Reason.INVALID_BOARD_IMPORT, empty.reason());
+        // 置顶翻转
+        CollaborationService.StickyNote pinned = service.togglePin("S-2");
+        assertTrue(pinned.pinned());
+        // 列表置顶优先（S-2 pinned 在前）
+        assertEquals("S-2", service.stickies("IT-1").get(0).id());
+        // 再翻回（幂等翻转）
+        CollaborationService.StickyNote unpinned = service.togglePin("S-2");
+        org.junit.jupiter.api.Assertions.assertFalse(unpinned.pinned());
     }
 }

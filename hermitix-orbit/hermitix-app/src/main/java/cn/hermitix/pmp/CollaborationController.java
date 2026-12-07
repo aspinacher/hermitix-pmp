@@ -76,6 +76,26 @@ public class CollaborationController {
             return java.util.Optional.ofNullable(minutes.get(meetingCode));
         }
 
+        private final Map<String, CollaborationService.StickyNote> stickies = new java.util.LinkedHashMap<>();
+
+        @Override
+        public void putSticky(CollaborationService.StickyNote sticky) {
+            stickies.put(sticky.id(), sticky);
+        }
+
+        @Override
+        public Optional<CollaborationService.StickyNote> findSticky(String stickyId) {
+            return java.util.Optional.ofNullable(stickies.get(stickyId));
+        }
+
+        @Override
+        public List<CollaborationService.StickyNote> stickiesByIteration(String iterationCode) {
+            return stickies.values().stream()
+                    .filter(s -> s.iterationCode().equals(iterationCode))
+                    .sorted(java.util.Comparator.comparing(CollaborationService.StickyNote::pinned).reversed())
+                    .toList();
+        }
+
         @Override
         public void putWorkHour(CollaborationService.WorkHour hour) {
             hours.add(hour);
@@ -252,6 +272,55 @@ public class CollaborationController {
                     .body(String.join("\n", lines));
         } catch (RejectedException failure) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body("对象不存在");
+        }
+    }
+
+    /** 便签登记（内容必填；迭代必须存在）。 */
+    @PostMapping("/iterations/{code}/stickies")
+    public ResponseEntity<?> createSticky(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code, @RequestBody(required = false) Map<String, String> body) {
+        String user = authController.currentUser(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        if (body == null) {
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "对象不存在"));
+        }
+        try {
+            CollaborationService.StickyNote sticky = service.createSticky(
+                    body.getOrDefault("id", "S-" + System.nanoTime()), code,
+                    body.get("content"), user);
+            return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
+                    "id", sticky.id(), "pinned", sticky.pinned()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
+        }
+    }
+
+    /** 便签列表（按迭代，置顶优先）。 */
+    @GetMapping("/iterations/{code}/stickies")
+    public ResponseEntity<?> stickies(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        List<CollaborationService.StickyNote> stickies = service.stickies(code);
+        return ResponseEntity.ok(Map.of("items", stickies.size(), "total", stickies.size()));
+    }
+
+    /** 便签置顶翻转。 */
+    @PostMapping("/stickies/{stickyId}/pin")
+    public ResponseEntity<?> pin(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("stickyId") String stickyId) {
+        if (authController.currentUser(header) == null) {
+            return unauthorized();
+        }
+        try {
+            CollaborationService.StickyNote sticky = service.togglePin(stickyId);
+            return ResponseEntity.ok(Map.of("id", sticky.id(), "pinned", sticky.pinned()));
+        } catch (RejectedException failure) {
+            return conflict(failure);
         }
     }
 }
