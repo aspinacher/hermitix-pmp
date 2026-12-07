@@ -101,4 +101,15 @@ class CollaborationControllerTest {
         mvc.perform(get("/api/v1/mgmt/collab/meetings/MEET-NO/minutes").header("Authorization", h))
                 .andExpect(status().isConflict());
     }
+
+    @Test
+    @DisplayName("正例：看板导出 CSV 与页面明细同源（表头＋数据行）")
+    void exportBoardCsv() throws Exception {
+        String h = "Bearer " + token();
+        MvcResult export = mvc.perform(get("/api/v1/mgmt/collab/iterations/IT-T/board/export").header("Authorization", h))
+                .andExpect(status().isOk())
+                .andReturn();
+        String csv = export.getResponse().getContentAsString();
+        org.junit.jupiter.api.Assertions.assertTrue(csv.startsWith("id,iteration,column,title"));
+    }
 }

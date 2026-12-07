@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md
-- 全量台账合计：168 份（本索引近 60 批＋归档分册）
+- 全量台账合计：169 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 109 | [handoffs/矩阵版本一致性门禁批.md](handoffs/矩阵版本一致性门禁批.md) | 矩阵版本一致性门禁批（漂移修复＋机检固化） | a8fc11e | 2026-12-06 |
 | 110 | [handoffs/解法变更记录可追性对表批.md](handoffs/解法变更记录可追性对表批.md) | 解法变更记录可追性对表批（五层对审收尾） | 2c065e4 | 2026-12-06 |
 | 111 | [handoffs/变更记录可追性门禁批.md](handoffs/变更记录可追性门禁批.md) | 变更记录可追性门禁批（changelog_audit） | f00cdc2 | 2026-12-06 |
 | 112 | [handoffs/交接索引月度对账批.md](handoffs/交接索引月度对账批.md) | 交接索引月度对账批（内部收尾） | 0b6301d | 2026-12-06 |
@@ -80,5 +79,6 @@
 | 166 | [handoffs/治理批-MemberRolePort角色授权映射接线.md](handoffs/治理批-MemberRolePort角色授权映射接线.md) | 治理批-MemberRolePort角色授权映射接线 | 1a57583 | 2026-12-08 |
 | 167 | [handoffs/治理批-M02M01联动端到端验证.md](handoffs/治理批-M02M01联动端到端验证.md) | 治理批-M02M01联动端到端验证 | bdf15f8 | 2026-12-08 |
 | 168 | [handoffs/治理批-会议纪要反查查询面.md](handoffs/治理批-会议纪要反查查询面.md) | 治理批-会议纪要反查查询面 | f58f700 | 2026-12-08 |
+| 169 | [handoffs/治理批-看板数据导出.md](handoffs/治理批-看板数据导出.md) | 治理批-看板数据导出 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。

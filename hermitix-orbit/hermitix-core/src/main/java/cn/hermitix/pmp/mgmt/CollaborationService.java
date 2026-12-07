@@ -202,4 +202,19 @@ public final class CollaborationService {
         }
         return result;
     }
+
+    /**
+     * 协作数据导出（FR-M08「数据可导入导出」——CSV 行与页面明细同源，禁两套实现漂移）。
+     */
+    public List<String> exportBoardCsv(String iterationCode) throws RejectedException {
+        repository.findIteration(iterationCode)
+                .orElseThrow(() -> new RejectedException(RejectedException.Reason.NOT_FOUND));
+        List<String> lines = new java.util.ArrayList<>();
+        lines.add("id,iteration,column,title");
+        for (BoardCard card : repository.board(iterationCode)) {
+            lines.add(card.id() + "," + card.iterationCode() + "," + card.column() + ","
+                    + card.title());
+        }
+        return List.copyOf(lines);
+    }
 }

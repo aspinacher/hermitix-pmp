@@ -237,4 +237,21 @@ public class CollaborationController {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "meeting", meetingCode, "minutesDoc", body.get("minutesDoc")));
     }
+
+    /** 协作数据导出（CSV——与页面明细同源，禁两套实现漂移）。 */
+    @GetMapping("/iterations/{code}/board/export")
+    public ResponseEntity<String> exportBoard(@RequestHeader(value = "Authorization", required = false) String header,
+            @PathVariable("code") String code) {
+        if (authController.currentUser(header) == null) {
+            return ResponseEntity.status(401).body("会话无效或已过期");
+        }
+        try {
+            List<String> lines = service.exportBoardCsv(code);
+            return ResponseEntity.ok()
+                    .header("Content-Disposition", "attachment; filename=board-" + code + ".csv")
+                    .body(String.join("\n", lines));
+        } catch (RejectedException failure) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body("对象不存在");
+        }
+    }
 }
