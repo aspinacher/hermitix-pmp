@@ -24,13 +24,18 @@ public class PortfolioController {
     private final PortfolioService service;
     private final AuthController authController;
 
-    public PortfolioController(AuthController authController, OrgController orgController) {
+    public PortfolioController(AuthController authController, OrgController orgController,
+            RiskController riskController) {
         this.authController = authController;
         // 只读消费：org 域项目真源（跨域同源口径）
+        // 风险计数端口接线（QA-31：open=非 ARCHIVED 状态——审批/发布端口仍 P2 挂起）
         this.service = new PortfolioService(
                 () -> java.util.List.copyOf(orgController.orgRepository().projects()),
                 code -> 0,  // P2 后接审批中心计数
-                code -> 0,  // P2 后接风险域计数
+                code -> (int) riskController.riskRepository().risks().stream()
+                        .filter(r -> r.projectCode() != null && r.projectCode().equals(code)
+                                && !"ARCHIVED".equals(r.state()))
+                        .count(),
                 code -> "NONE");  // P2 后接发布域状态
     }
 

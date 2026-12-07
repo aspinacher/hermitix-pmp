@@ -78,13 +78,18 @@ public class RiskController {
         }
     }
 
-    public record RegisterRequest(String code, String title, String level) {
+    public record RegisterRequest(String code, String title, String level, String projectCode) {
     }
 
     public record EvaluateRequest(String level) {
     }
 
     public record ArchiveRequest(String baselineCode, String changeId) {
+    }
+
+    /** 数据真源访问器（跨域同源口径——组合总览风险计数消费）。 */
+    InMemoryRiskRepository riskRepository() {
+        return repository;
     }
 
     private ResponseEntity<?> unauthorized() {
@@ -115,7 +120,7 @@ public class RiskController {
                     .body(Map.of("message", "对象不存在"));
         }
         try {
-            Risk risk = service.register(request.code(), request.title(), request.level(), user);
+            Risk risk = service.register(request.code(), request.title(), request.level(), request.projectCode(), user);
             return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                     "code", risk.code(), "state", risk.state()));
         } catch (RejectedException failure) {

@@ -22,7 +22,7 @@ import java.util.Optional;
 public final class RiskService {
     /** 风险记录（登记→评估→可升级值班）。 */
     public record Risk(String code, String title, String level, String state,
-            String incidentCode, String owner, Instant at) {
+            String projectCode, String incidentCode, String owner, Instant at) {
     }
 
     /** 拒绝（反例消息统一）。 */
@@ -90,12 +90,12 @@ public final class RiskService {
         this.now = now;
     }
     /** 风险登记（编号唯一）。 */
-    public Risk register(String code, String title, String level, String owner)
-            throws RejectedException {
+    public Risk register(String code, String title, String level, String projectCode,
+            String owner) throws RejectedException {
         if (repository.find(code).isPresent()) {
             throw new RejectedException(RejectedException.Reason.DUPLICATE);
         }
-        Risk risk = new Risk(code, title, level, "REGISTERED", null, owner, now);
+        Risk risk = new Risk(code, title, level, "REGISTERED", projectCode, null, owner, now);
         repository.put(risk);
         return risk;
     }
@@ -108,7 +108,7 @@ public final class RiskService {
             throw new RejectedException(RejectedException.Reason.ALREADY_ESCALATED);
         }
         Risk evaluated = new Risk(current.code(), current.title(), level, "EVALUATED",
-                null, current.owner(), now);
+                current.projectCode(), null, current.owner(), now);
         repository.put(evaluated);
         return evaluated;
     }
@@ -128,7 +128,7 @@ public final class RiskService {
         // 联动值班事件（事件编号以风险号命名——天然幂等键）
         String incidentCode = incidents.open(code, "风险升级：" + current.title(), current.level());
         Risk escalated = new Risk(current.code(), current.title(), current.level(),
-                "ESCALATED", incidentCode, current.owner(), now);
+                "ESCALATED", current.projectCode(), incidentCode, current.owner(), now);
         repository.put(escalated);
         return escalated;
     }

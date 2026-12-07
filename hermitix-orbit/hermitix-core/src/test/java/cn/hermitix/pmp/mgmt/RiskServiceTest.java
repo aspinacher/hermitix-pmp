@@ -79,7 +79,7 @@ class RiskServiceTest {
         RiskService.ChangeApprovalPort approvals = changeId -> changeId.equals("CR-OK");
         service = new RiskService(repository, approvals, new InMemoryIncidents(),
                 Instant.parse("2026-12-07T10:00:00Z"));
-        service.register("RK-1", "供应商延期", "P2", "zhangqm");
+        service.register("RK-1", "供应商延期", "P2", "PRJ-RISK", "zhangqm");
     }
 
     @Test

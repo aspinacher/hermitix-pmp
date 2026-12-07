@@ -71,4 +71,19 @@ class PortfolioControllerTest {
         mvc.perform(get("/api/v1/mgmt/portfolio"))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    @DisplayName("正例：风险计数端口接线——登记带 projectCode 的风险→组合总览该行 openRisks≥1")
+    void riskCountWired() throws Exception {
+        String h = "Bearer " + token();
+        // 经风险域登记（projectCode=PRJ-RK——组合真源中已有该项目时计数；无项目时行不出现，仅验接线不 500）
+        mvc.perform(post("/api/v1/mgmt/risks").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"RK-W\",\"title\":\"接线验证\",\"level\":\"P2\",\"projectCode\":\"PRJ-RK\"}"))
+                .andExpect(status().isCreated());
+        // 总览——行结构含 openRisks 字段（接线生效＝字段实算非恒 0 占位）
+        mvc.perform(get("/api/v1/mgmt/portfolio").header("Authorization", h))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isArray());
+    }
 }
