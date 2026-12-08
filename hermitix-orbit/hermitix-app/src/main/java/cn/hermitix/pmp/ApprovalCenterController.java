@@ -32,10 +32,13 @@ public class ApprovalCenterController {
     private final ApprovalCenterService service;
     private final AuthController authController;
 
-    public ApprovalCenterController(AuthController authController) {
+    public ApprovalCenterController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<AuditService.Repository> jpaAudit) {
         this.authController = authController;
+        AuditService.Repository jpaAuditRepo = jpaAudit.getIfAvailable();
+        AuditService.Repository auditEffective = jpaAuditRepo != null ? jpaAuditRepo : this.auditRepo;
         this.service = new ApprovalCenterService(this.changes, this.releases,
-                new AuditService(this.auditRepo));
+                new AuditService(auditEffective));
     }
 
     static final class InMemoryApprovalChanges implements ChangeRequestPort {

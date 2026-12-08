@@ -27,9 +27,13 @@ public class AuditController {
     private final AuditService service;
     private final AuthController authController;
 
-    public AuditController(AuthController authController) {
+    public AuditController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<AuditService.Repository> jpaAudit) {
         this.authController = authController;
-        this.service = new AuditService(repository);
+        // Q1 模式：jpa 开关注入共享审计仓，缺省 memory（fallback 自持内存仓）
+        AuditService.Repository jpa = jpaAudit.getIfAvailable();
+        AuditService.Repository effective = jpa != null ? jpa : repository;
+        this.service = new AuditService(effective);
     }
 
     static final class InMemoryAuditRepository implements Repository {

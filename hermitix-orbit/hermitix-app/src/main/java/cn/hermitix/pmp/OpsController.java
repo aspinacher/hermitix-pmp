@@ -29,9 +29,12 @@ public class OpsController {
     private final OpsService service;
     private final AuthController authController;
 
-    public OpsController(AuthController authController) {
+    public OpsController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<AuditService.Repository> jpaAudit) {
         this.authController = authController;
-        this.service = new OpsService(repository, new AuditService(auditRepo));
+        AuditService.Repository jpa = jpaAudit.getIfAvailable();
+        AuditService.Repository auditEffective = jpa != null ? jpa : auditRepo;
+        this.service = new OpsService(repository, new AuditService(auditEffective));
     }
 
     static final class InMemoryOpsRepository implements Repository {
