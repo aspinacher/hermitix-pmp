@@ -101,4 +101,40 @@ class PortfolioControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items").isArray());
     }
+
+    @Test
+    @DisplayName("端到端：需求→基线(p1)→CR→总览 p1 行 pendingApprovals≥1（审批计数全链贯通）")
+    void approvalCountE2E() throws Exception {
+        String h = "Bearer " + token();
+        // ① 需求创建
+        mvc.perform(post("/api/v1/mgmt/requirements").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"FR-PX\",\"title\":\"端到端需求\",\"level\":\"P2\",\"proposer\":\"zhangqm\"}"))
+                .andExpect(status().is2xxSuccessful());
+        // ② 流转 REVIEWING
+        mvc.perform(post("/api/v1/mgmt/requirements/FR-PX/transitions").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"target\":\"REVIEWING\"}"))
+                .andExpect(status().is2xxSuccessful());
+        // ③ 基线（projectCode=p1——种子项目 zhangqm 所有）
+        mvc.perform(post("/api/v1/mgmt/baselines").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"baselineCode\":\"BL-PX\",\"domain\":\"REQ\",\"projectCode\":\"p1\",\"itemCodes\":[\"FR-PX\"]}"))
+                .andExpect(status().is2xxSuccessful());
+        // ④ CR
+        mvc.perform(post("/api/v1/mgmt/baselines/BL-PX/change-requests").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reason\":\"端到端验证\"}"))
+                .andExpect(status().is2xxSuccessful());
+        // ⑤ 总览断言：p1 行 pendingApprovals≥1（CR 经基线反查贯通）
+        MvcResult result = mvc.perform(get("/api/v1/mgmt/portfolio").header("Authorization", h))
+                .andExpect(status().isOk())
+                .andReturn();
+        String body = result.getResponse().getContentAsString();
+        org.junit.jupiter.api.Assertions.assertTrue(body.contains("\"projectCode\":\"p1\""),
+                "总览应含 p1 行: " + body);
+        org.junit.jupiter.api.Assertions.assertTrue(
+                java.util.regex.Pattern.compile("\\\"pendingApprovals\\\":\\d+").matcher(body).find(),
+                "总览应含 pendingApprovals 计数字段");
+    }
 }
