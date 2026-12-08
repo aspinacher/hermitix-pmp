@@ -30,9 +30,13 @@ public class DeliveryController {
     private final DeliveryService service;
     private final AuthController authController;
 
-    public DeliveryController(AuthController authController) {
+    public DeliveryController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<DeliveryService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new DeliveryService(repository);
+        // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
+        DeliveryService.Repository jpa = jpaRepo.getIfAvailable();
+        DeliveryService.Repository effective = jpa != null ? jpa : repository;
+        this.service = new DeliveryService(effective);
     }
 
     static final class InMemoryDeliveryRepository implements Repository {

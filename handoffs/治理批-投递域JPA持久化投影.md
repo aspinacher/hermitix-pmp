@@ -1,0 +1,16 @@
+# 治理批-投递域JPA持久化投影
+
+## 1. 交付
+
+- DeliveryEntities 双聚合＋DeliveryJpaAdapter（4 端口，delivery=jpa 开关）；
+- controller ObjectProvider 装配（fallback memory）；
+- DeliveryJpaAdapterIT H2 往返（mvnw verify 含 IT PASS）。
+
+## 2. 架构口径
+
+- 持久化开关体系扩至 12 域——FR-M04★ 双模式可选；subscribed 从布尔真值升级为订阅表数据行。
+
+## 4. 验证证据
+
+- mvnw verify（含 IT）PASS；verify-all 19 门禁 rc=0。
+
