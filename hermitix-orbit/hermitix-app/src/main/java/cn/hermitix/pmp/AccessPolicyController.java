@@ -30,9 +30,13 @@ public class AccessPolicyController {
     private final AccessPolicyService service;
     private final AuthController authController;
 
-    public AccessPolicyController(AuthController authController) {
+    public AccessPolicyController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<AccessPolicyService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new AccessPolicyService(repository);
+        // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
+        AccessPolicyService.Repository jpa = jpaRepo.getIfAvailable();
+        AccessPolicyService.Repository effective = jpa != null ? jpa : repository;
+        this.service = new AccessPolicyService(effective);
     }
 
     static final class InMemoryPolicyRepository implements Repository {
