@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md、handoffs/README-LEDGER-2026-12-07.md、handoffs/README-LEDGER-2026-12-08.md
-- 全量台账合计：194 份（本索引近 60 批＋归档分册）
+- 全量台账合计：195 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 135 | [handoffs/治理批-⑪告警线三度触发与治理.md](handoffs/治理批-⑪告警线三度触发与治理.md) | 治理批-⑪告警线三度触发与治理 | 3dce3bc | 2026-12-08 |
 | 136 | [handoffs/研发阶段切片S12-QA-04批.md](handoffs/研发阶段切片S12-QA-04批.md) | 研发阶段切片S12-QA-04批 | 3dce3bc | 2026-12-08 |
 | 137 | [handoffs/研发阶段切片S13-QA-05批.md](handoffs/研发阶段切片S13-QA-05批.md) | 研发阶段切片S13-QA-05批 | ed28b6b | 2026-12-08 |
 | 138 | [handoffs/研发阶段切片S14-QA-06批.md](handoffs/研发阶段切片S14-QA-06批.md) | 研发阶段切片S14-QA-06批 | 049580d | 2026-12-08 |
@@ -80,5 +79,6 @@
 | 192 | [handoffs/治理批-投递域JPA持久化投影.md](handoffs/治理批-投递域JPA持久化投影.md) | 治理批-投递域JPA持久化投影 | b89af14 | 2026-12-08 |
 | 193 | [handoffs/治理批-审计域JPA持久化投影.md](handoffs/治理批-审计域JPA持久化投影.md) | 治理批-审计域JPA持久化投影 | de81e81 | 2026-12-08 |
 | 194 | [handoffs/治理批-运维域JPA持久化投影.md](handoffs/治理批-运维域JPA持久化投影.md) | 治理批-运维域JPA持久化投影 | 6c5db6f | 2026-12-08 |
+| 195 | [handoffs/治理批-通知域JPA持久化投影.md](handoffs/治理批-通知域JPA持久化投影.md) | 治理批-通知域JPA持久化投影 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。

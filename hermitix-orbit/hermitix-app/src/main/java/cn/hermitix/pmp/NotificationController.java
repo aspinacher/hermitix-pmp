@@ -37,10 +37,14 @@ public class NotificationController {
     private final NotificationService service;
     private final AuthController authController;
 
-    public NotificationController(AuthController authController) {
+    public NotificationController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<NotificationService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new NotificationService(this.directory, this.repository);
+        // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
+        NotificationService.Repository jpa = jpaRepo.getIfAvailable();
+        NotificationService.Repository effective = jpa != null ? jpa : this.repository;
         this.directory.seedDemo();
+        this.service = new NotificationService(this.directory, effective);
     }
 
     static final class InMemoryStakeholderDirectory implements StakeholderPort {
