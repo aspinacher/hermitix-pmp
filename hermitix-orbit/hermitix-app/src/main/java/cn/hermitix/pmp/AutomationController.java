@@ -32,9 +32,13 @@ public class AutomationController {
     private final DefectService defectService;
     private final AuthController authController;
 
-    public AutomationController(AuthController authController) {
+    public AutomationController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<AutomationService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new AutomationService(repository);
+        // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
+        AutomationService.Repository jpa = jpaRepo.getIfAvailable();
+        AutomationService.Repository effective = jpa != null ? jpa : repository;
+        this.service = new AutomationService(effective);
         this.defectService = new DefectService(this.defectRepo);
     }
 
