@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 interface IterationJpaRepository extends JpaRepository<CollaborationEntities.IterationEntity, String> {
 }
@@ -37,6 +38,8 @@ interface WorkReportJpaRepository extends JpaRepository<CollaborationEntities.Wo
  */
 @Component
 @ConditionalOnProperty(name = "hermitix.persistence.collab", havingValue = "jpa")
+// 事务边界：replaceBoard 走派生删除查询（deleteByIterationCode），无事务则 remove 不可靠。
+@Transactional
 public class CollaborationJpaAdapter implements CollaborationService.Repository {
 
     private final IterationJpaRepository iterations;

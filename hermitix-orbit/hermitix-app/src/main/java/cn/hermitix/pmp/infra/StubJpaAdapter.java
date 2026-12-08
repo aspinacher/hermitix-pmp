@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 interface StubInstanceJpaRepository extends JpaRepository<StubEntities.StubInstanceEntity, String> {
 }
@@ -23,6 +24,8 @@ interface MatchRuleJpaRepository extends JpaRepository<StubEntities.MatchRuleEnt
  */
 @Component
 @ConditionalOnProperty(name = "hermitix.persistence.stub", havingValue = "jpa")
+// 事务边界：replaceRules 走派生删除查询（deleteByStubCode），无事务则 remove 不可靠。
+@Transactional
 public class StubJpaAdapter implements StubService.Repository {
 
     private final StubInstanceJpaRepository stubs;

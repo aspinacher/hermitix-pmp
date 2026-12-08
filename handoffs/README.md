@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md、handoffs/README-LEDGER-2026-12-07.md、handoffs/README-LEDGER-2026-12-08.md
-- 全量台账合计：213 份（本索引近 60 批＋归档分册）
+- 全量台账合计：214 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 154 | [handoffs/研发阶段切片S37-QA-21批.md](handoffs/研发阶段切片S37-QA-21批.md) | 研发阶段切片S37-QA-21批 | dd88e6c | 2026-12-08 |
 | 155 | [handoffs/研发阶段切片S39-QA-22批.md](handoffs/研发阶段切片S39-QA-22批.md) | 研发阶段切片S39-QA-22批 | ccca70e | 2026-12-08 |
 | 156 | [handoffs/研发阶段切片S41-QA-23批.md](handoffs/研发阶段切片S41-QA-23批.md) | 研发阶段切片S41-QA-23批 | e5a5c39 | 2026-12-08 |
 | 157 | [handoffs/研发阶段切片S43-QA-24批.md](handoffs/研发阶段切片S43-QA-24批.md) | 研发阶段切片S43-QA-24批 | 9aed724 | 2026-12-08 |
@@ -80,5 +79,6 @@
 | 211 | [handoffs/治理批-追溯域JPA持久化投影.md](handoffs/治理批-追溯域JPA持久化投影.md) | 治理批-追溯域JPA持久化投影 | 70e5d67 | 2026-12-08 |
 | 212 | [handoffs/治理批-全量完整性复扫.md](handoffs/治理批-全量完整性复扫.md) | 治理批-全量完整性复扫 | a1ea426 | 2026-12-08 |
 | 213 | [handoffs/治理批-研发阶段收官交接.md](handoffs/治理批-研发阶段收官交接.md) | 治理批-研发阶段收官交接 | 88132ba | 2026-12-08 |
+| 214 | [handoffs/治理批-集成测试真执行批.md](handoffs/治理批-集成测试真执行批.md) | 治理批-集成测试真执行批 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。

@@ -6,6 +6,7 @@ import java.util.Optional;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 interface UiCaseVersionJpaRepository extends JpaRepository<UiTestEntities.UiCaseVersionEntity, String> {
 }
@@ -29,6 +30,8 @@ interface VisualBaselineJpaRepository extends JpaRepository<UiTestEntities.Visua
  */
 @Component
 @ConditionalOnProperty(name = "hermitix.persistence.uitest", havingValue = "jpa")
+// 事务边界：putBaseline 走派生删除查询（deleteByCaseCodeAndBreakpoint），无事务则 remove 不可靠。
+@Transactional
 public class UiTestJpaAdapter implements UiTestService.Repository {
 
     private final UiCaseVersionJpaRepository cases;

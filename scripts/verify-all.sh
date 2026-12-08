@@ -67,6 +67,10 @@ gate_frontend() { ( cd hermitix-web && node node_modules/typescript/bin/tsc --no
 
 gate_backend() { ( cd hermitix-orbit && ./mvnw clean verify --no-transfer-progress ); }
 
+# IT 执行守恒门禁（禁「IT 全 PASS」假绿）：*IT 源文件数 == failsafe 报告数 == 报告用例数>0。
+# 紧跟 backend gate——报告由该次构建产出，核对「宣称执行的 IT」与「实际执行证据」一一对应。
+gate_it_coverage() { python tools/srclint/it_coverage_check.py; }
+
 # 证据摘要由 scripts/evidence_summary.py 单一写入（bash/PS 两入口共用同一证据契约）
 write_summary() {
   python scripts/evidence_summary.py "$RUN_ID" "$EV_DIR" "$VERDICT" "$HEAD_SHA" "$STARTED_AT" \
@@ -101,6 +105,7 @@ run_gate docs gate_docs
 run_gate prototype gate_prototype
 run_gate frontend gate_frontend
 run_gate backend gate_backend
+run_gate it-coverage gate_it_coverage
 
 write_summary
 printf '\n全部 gate PASS。证据已落盘：%s\n' "$EV_DIR"

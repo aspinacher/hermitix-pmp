@@ -9,6 +9,7 @@ import java.util.Set;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 interface ReleaseOrderJpaRepository extends JpaRepository<ReleaseOrderEntity, String> {
 }
@@ -43,6 +44,8 @@ interface RetrospectiveJpaRepository extends JpaRepository<RetrospectiveEntity, 
  */
 @Component
 @ConditionalOnProperty(name = "hermitix.persistence.release", havingValue = "jpa")
+// 事务边界：putSheet／验收项替换走派生删除查询（deleteBy…），无事务则 remove 不可靠。
+@Transactional
 class ReleaseJpaAdapter implements ReleaseService.Repository {
     private final ReleaseOrderJpaRepository releases;
     private final CheckItemJpaRepository checkItems;

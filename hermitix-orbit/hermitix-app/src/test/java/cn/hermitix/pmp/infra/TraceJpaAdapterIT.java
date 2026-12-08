@@ -14,7 +14,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 /**
  * QA-55：追溯域 jpa 模式 H2 往返（基线面委托＋评论落库 round-trip）。
  */
-@SpringBootTest(properties = "hermitix.persistence.trace=jpa")
+@SpringBootTest(properties = {
+        // trace 适配器的基线面委托 RequirementBaselineJpaAdapter（同源复用禁二次实现），
+        // 故 trace=jpa 必须同时开 requirement=jpa，否则基线面 bean 缺失 → 上下文装配失败。
+        "hermitix.persistence.trace=jpa",
+        "hermitix.persistence.requirement=jpa",
+})
 class TraceJpaAdapterIT {
 
     @Autowired

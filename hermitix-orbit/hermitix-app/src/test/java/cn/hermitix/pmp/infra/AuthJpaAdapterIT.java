@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import cn.hermitix.pmp.auth.AuthenticationService;
 import java.time.Instant;
+import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,12 +49,28 @@ class AuthJpaAdapterIT {
     }
 
     @Test
-    @DisplayName("jpa 模式：risk record append-only 落库")
+    @DisplayName("jpa 模式：risk record append-only 落库（回读断言，非「无异常即成功」）")
     void riskRecordPersisted() {
+        Instant at = Instant.parse("2026-12-07T10:05:00Z");
+        String source = "java.net.InetAddress.getLoopbackAddress().getHostAddress()";
         adapter.record(new AuthenticationService.RiskRecord("u-j",
-                AuthenticationService.FailureReason.BAD_PASSWORD,
-                Instant.parse("2026-12-07T10:05:00Z"), "java.net.InetAddress.getLoopbackAddress().getHostAddress()"));
-        // 落库验证：无异常即成功（risk 无反查端口，append-only）
-        assertTrue(true);
+                AuthenticationService.FailureReason.BAD_PASSWORD, at, source));
+
+        // 落库验证：回读断言——确有一条记录且字段与写入值一致（append-only 不覆盖旧记录）
+        List<AuthenticationService.RiskRecord> stored = adapter.allRisks();
+        assertEquals(1, stored.size());
+        AuthenticationService.RiskRecord record = stored.get(0);
+        assertEquals("u-j", record.username());
+        assertEquals(AuthenticationService.FailureReason.BAD_PASSWORD, record.reason());
+        assertEquals(at, record.at());
+        assertEquals(source, record.source());
+
+        // append-only 反例：同用户同时刻再写一条（不同 reason）→ 原记录不被覆盖，仍两条
+        adapter.record(new AuthenticationService.RiskRecord("u-j",
+                AuthenticationService.FailureReason.BAD_TOTP, at, source));
+        List<AuthenticationService.RiskRecord> after = adapter.allRisks();
+        assertEquals(2, after.size());
+        assertTrue(after.stream().anyMatch(r -> r.reason() == AuthenticationService.FailureReason.BAD_PASSWORD));
+        assertTrue(after.stream().anyMatch(r -> r.reason() == AuthenticationService.FailureReason.BAD_TOTP));
     }
 }

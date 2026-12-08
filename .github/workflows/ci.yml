@@ -87,10 +87,16 @@ jobs:
         with:
           distribution: temurin
           java-version: '25'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
       - name: 初始化显式临时目录
         run: mkdir -p "$HERMITIX_TMP_DIR/java" "$HERMITIX_TMP_DIR/maven/repository"
       - name: 校验依赖锁、测试并打包
         run: ./mvnw -Dmaven.repo.local="$HERMITIX_TMP_DIR/maven/repository" clean verify --no-transfer-progress
+      - name: 集成测试执行守恒校验（禁 IT 假绿）
+        working-directory: .
+        run: python tools/srclint/it_coverage_check.py
 
   frontend:
     name: React 测试、类型检查与构建

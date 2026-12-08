@@ -111,6 +111,10 @@ Invoke-Gate "prototype" "$Py product/prototypes/tools/build.py && $Py product/pr
 # 现以 bundled node 直跑 node_modules 内 tsc/vitest/vite（与证据流水线历来执行方式一致）。
 Invoke-Gate "frontend" "cd hermitix-web && node node_modules\typescript\bin\tsc --noEmit && node node_modules\vitest\vitest.mjs run && node node_modules\vite\bin\vite.js build"
 Invoke-Gate "backend" "cd hermitix-orbit && .\mvnw.cmd clean verify --no-transfer-progress"
+# IT execution conservation gate (anti false-green): source *IT count == failsafe report count,
+# and every report has tests > 0. Runs right after the backend gate because that build
+# produces the reports; it cross-checks claimed IT execution against real evidence.
+Invoke-Gate "it-coverage" "$Py tools/srclint/it_coverage_check.py"
 
 Write-Summary
 Write-Host ""

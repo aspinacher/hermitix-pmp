@@ -21,7 +21,7 @@ interface AuthRiskJpaRepository extends JpaRepository<AuthRiskEntity, String> {
 /**
  * Q1-P5：auth 域 JPA 适配器（UserStore＋SessionStore＋RiskStore 三端口合一）。
  * 启用开关：hermitix.persistence.auth=jpa（缺省 memory）。
- * 风控记录主键＝username/at 串（append-only）。
+ * 风控记录主键＝自增 UUID（append-only：每次失败各留一条，禁后写覆盖前写）。
  */
 @Component
 @ConditionalOnProperty(name = "hermitix.persistence.auth", havingValue = "jpa")
@@ -75,7 +75,9 @@ class AuthJpaAdapter implements AuthenticationService.UserStore, AuthenticationS
     @Override
     public void record(AuthenticationService.RiskRecord riskRecord) {
         AuthRiskEntity e = new AuthRiskEntity();
-        e.id = riskRecord.username() + "/" + riskRecord.at();
+        // append-only：唯一 id 每次生成——同一用户同一时刻的多次失败各留一条，
+        // 与内存风控仓（追加列表）语义一致（禁 username/at 复合主键互相覆盖）。
+        e.id = UUID.randomUUID().toString();
         e.username = riskRecord.username();
         e.reason = riskRecord.reason().name();
         e.at = riskRecord.at();
@@ -87,6 +89,19 @@ class AuthJpaAdapter implements AuthenticationService.UserStore, AuthenticationS
     public List<AuthenticationService.UserRecord> allUsers() {
         return users.findAll().stream().map(e -> new AuthenticationService.UserRecord(
                 e.username, e.passwordHash, e.totpSecret, e.enabled)).toList();
+    }
+
+    /**
+     * 测试/管理用：全部风控记录（append-only 回读校验）。
+     *
+     * <p>存在理由：风控记录是 append-only 语义；写端口（RiskStore.record）
+     * 无反查能力时，IT 只能断言「无异常」——那不证明落库（无异常与落库是两件事）。
+     * 本方法提供只读回查口，让 IT 能断言「确有记录且字段与写入值一致」，
+     * 并与内存风控仓（追加列表）做同语义对照。
+     */
+    public List<AuthenticationService.RiskRecord> allRisks() {
+        return risks.findAll().stream().map(e -> new AuthenticationService.RiskRecord(
+                e.username, AuthenticationService.FailureReason.valueOf(e.reason), e.at, e.source)).toList();
     }
 
     /** 种子（幂等：已有用户即跳过——IR-13 可重复初始化）。 */

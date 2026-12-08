@@ -1,5 +1,6 @@
 package cn.hermitix.pmp.infra;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import java.time.Instant;
@@ -24,6 +25,8 @@ public class CollaborationEntities {
         @Id
         String id;
         String iterationCode;
+        // COLUMN 是 SQL 保留字（H2 2.x 与 MySQL 8 皆然）→ 物理列名显式避让
+        @Column(name = "column_name")
         String column;
         String title;
     }

@@ -30,14 +30,14 @@ class PerformanceJpaAdapterIT {
         // 场景
         service.createScenario("SC-J", "JPA 场景", "PS-J", 10, 60);
         assertEquals(10, adapter.findScenario("SC-J").orElseThrow().threadCount());
-        // 运行（runId 服务端语义由触发描述承载）
-        service.run("SC-J", "RUN-J");
+        // 运行（runId 服务端语义由触发描述承载；真实执行 id＝<场景>/run-<序号>）
+        var run = service.run("SC-J", "RUN-J");
         assertEquals(1, adapter.runs("SC-J").size());
-        // 采样
-        service.recordMonitor("MS-J", "RUN-J", 1200, 85, 2);
-        assertEquals(1, adapter.samples("RUN-J").size());
-        // 报告
-        service.generateReport("PR-J", "RUN-J", "JPA 报告", "zhangqm");
-        assertTrue(adapter.reports("RUN-J").size() >= 1);
+        // 采样（锚定真实执行记录 id——孤样本按 MONITOR_ORPHAN 拒）
+        service.recordMonitor("MS-J", run.id(), 1200, 85, 2);
+        assertEquals(1, adapter.samples(run.id()).size());
+        // 报告（同样只能由真实执行记录生成）
+        service.generateReport("PR-J", run.id(), "JPA 报告", "zhangqm");
+        assertTrue(adapter.reports(run.id()).size() >= 1);
     }
 }

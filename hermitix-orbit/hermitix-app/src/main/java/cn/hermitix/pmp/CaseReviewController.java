@@ -45,11 +45,23 @@ public class CaseReviewController {
     private final CaseReviewService service;
     private final AuthController authController;
 
-    public CaseReviewController(AuthController authController) {
+    public CaseReviewController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<CaseReviewService.ReviewPort> jpaReviews,
+            org.springframework.beans.factory.ObjectProvider<CaseReviewService.CaseStatusPort> jpaCases) {
         this.authController = authController;
-        this.service = new CaseReviewService(reviews, cases);
-        this.reviews.seedDemo();
-        this.cases.seedDemo();
+        // 同源复用：jpa 模式下评审侧与用例侧共用同一 JPA 适配器（TestingJpaAdapter 同时
+        // 实现 ReviewPort＋CaseStatusPort）——否则评审仓与用例仓各持一份内存副本，
+        // 「建用例→提交评审」跨控制器链路断裂（2026-12-08 治理批真实执行 IT 后暴露）。
+        CaseReviewService.ReviewPort reviewPort = jpaReviews.getIfAvailable();
+        CaseReviewService.CaseStatusPort casePort = jpaCases.getIfAvailable();
+        this.service = new CaseReviewService(reviewPort != null ? reviewPort : reviews,
+                casePort != null ? casePort : cases);
+        if (reviewPort == null) {
+            this.reviews.seedDemo();
+        }
+        if (casePort == null) {
+            this.cases.seedDemo();
+        }
     }
 
     static final class InMemoryReviewRepository implements ReviewPort {

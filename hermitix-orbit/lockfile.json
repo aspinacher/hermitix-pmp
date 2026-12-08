@@ -863,6 +863,731 @@
       }
     },
     {
+      "artifact": "pkg:maven/org.apache.maven.plugins/maven-failsafe-plugin@3.6.1",
+      "dependencies": [
+        {
+          "artifact": "pkg:maven/org.apache.maven.surefire/maven-surefire-common@3.6.1",
+          "scope": "compile",
+          "parentPom": {
+            "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+            "parent": {
+              "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+              "parent": {
+                "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+              },
+              "boms": [
+                {
+                  "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                }
+              ]
+            },
+            "boms": [
+              {
+                "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+              },
+              {
+                "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+              }
+            ]
+          },
+          "selectedVersion": "3.6.1",
+          "included": true,
+          "children": [
+            {
+              "artifact": "pkg:maven/org.apache.maven.resolver/maven-resolver-util@2.0.24",
+              "scope": "compile",
+              "parentPom": {
+                "artifact": "pkg:maven/org.apache.maven.resolver/maven-resolver@2.0.24?type=pom",
+                "parent": {
+                  "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+                  "parent": {
+                    "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+                  },
+                  "boms": [
+                    {
+                      "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                    }
+                  ]
+                },
+                "boms": [
+                  {
+                    "artifact": "pkg:maven/org.eclipse.jetty/jetty-bom@12.1.13?type=pom"
+                  }
+                ]
+              },
+              "selectedVersion": "2.0.24",
+              "included": true,
+              "children": [
+                {
+                  "artifact": "pkg:maven/org.apache.maven.resolver/maven-resolver-api@2.0.24",
+                  "scope": "compile",
+                  "parentPom": {
+                    "artifact": "pkg:maven/org.apache.maven.resolver/maven-resolver@2.0.24?type=pom",
+                    "parent": {
+                      "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+                      "parent": {
+                        "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+                      },
+                      "boms": [
+                        {
+                          "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                        }
+                      ]
+                    },
+                    "boms": [
+                      {
+                        "artifact": "pkg:maven/org.eclipse.jetty/jetty-bom@12.1.13?type=pom"
+                      }
+                    ]
+                  },
+                  "selectedVersion": "2.0.24",
+                  "included": true,
+                  "children": [],
+                  "boms": []
+                }
+              ],
+              "boms": []
+            },
+            {
+              "artifact": "pkg:maven/org.apache.maven.shared/maven-common-artifact-filters@3.4.0",
+              "scope": "compile",
+              "parentPom": {
+                "artifact": "pkg:maven/org.apache.maven.shared/maven-shared-components@42?type=pom",
+                "parent": {
+                  "artifact": "pkg:maven/org.apache.maven/maven-parent@42?type=pom",
+                  "parent": {
+                    "artifact": "pkg:maven/org.apache/apache@32?type=pom"
+                  },
+                  "boms": [
+                    {
+                      "artifact": "pkg:maven/org.junit/junit-bom@5.10.2?type=pom"
+                    }
+                  ]
+                }
+              },
+              "selectedVersion": "3.4.0",
+              "included": true,
+              "children": [
+                {
+                  "artifact": "pkg:maven/org.apache.maven.resolver/maven-resolver-util@1.4.1",
+                  "scope": "compile",
+                  "parentPom": {
+                    "artifact": "pkg:maven/org.apache.maven.resolver/maven-resolver@1.4.1?type=pom",
+                    "parent": {
+                      "artifact": "pkg:maven/org.apache.maven/maven-parent@33?type=pom",
+                      "parent": {
+                        "artifact": "pkg:maven/org.apache/apache@21?type=pom"
+                      }
+                    }
+                  },
+                  "selectedVersion": "2.0.24",
+                  "included": false,
+                  "children": [],
+                  "boms": []
+                },
+                {
+                  "artifact": "pkg:maven/org.slf4j/slf4j-api@1.7.36",
+                  "scope": "compile",
+                  "parentPom": {
+                    "artifact": "pkg:maven/org.slf4j/slf4j-parent@1.7.36?type=pom"
+                  },
+                  "selectedVersion": "1.7.36",
+                  "included": true,
+                  "children": [],
+                  "boms": []
+                }
+              ],
+              "boms": []
+            },
+            {
+              "artifact": "pkg:maven/org.apache.maven.surefire/surefire-api@3.6.1",
+              "scope": "compile",
+              "parentPom": {
+                "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+                "parent": {
+                  "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+                  "parent": {
+                    "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+                  },
+                  "boms": [
+                    {
+                      "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                    }
+                  ]
+                },
+                "boms": [
+                  {
+                    "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                  },
+                  {
+                    "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+                  }
+                ]
+              },
+              "selectedVersion": "3.6.1",
+              "included": false,
+              "children": [],
+              "boms": []
+            },
+            {
+              "artifact": "pkg:maven/org.apache.maven.surefire/surefire-booter@3.6.1",
+              "scope": "compile",
+              "parentPom": {
+                "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+                "parent": {
+                  "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+                  "parent": {
+                    "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+                  },
+                  "boms": [
+                    {
+                      "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                    }
+                  ]
+                },
+                "boms": [
+                  {
+                    "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                  },
+                  {
+                    "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+                  }
+                ]
+              },
+              "selectedVersion": "3.6.1",
+              "included": false,
+              "children": [],
+              "boms": []
+            },
+            {
+              "artifact": "pkg:maven/org.apache.maven.surefire/surefire-extensions-api@3.6.1",
+              "scope": "compile",
+              "parentPom": {
+                "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+                "parent": {
+                  "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+                  "parent": {
+                    "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+                  },
+                  "boms": [
+                    {
+                      "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                    }
+                  ]
+                },
+                "boms": [
+                  {
+                    "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                  },
+                  {
+                    "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+                  }
+                ]
+              },
+              "selectedVersion": "3.6.1",
+              "included": false,
+              "children": [],
+              "boms": []
+            },
+            {
+              "artifact": "pkg:maven/org.apache.maven.surefire/surefire-logger-api@3.6.1",
+              "scope": "compile",
+              "parentPom": {
+                "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+                "parent": {
+                  "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+                  "parent": {
+                    "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+                  },
+                  "boms": [
+                    {
+                      "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                    }
+                  ]
+                },
+                "boms": [
+                  {
+                    "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                  },
+                  {
+                    "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+                  }
+                ]
+              },
+              "selectedVersion": "3.6.1",
+              "included": false,
+              "children": [],
+              "boms": []
+            },
+            {
+              "artifact": "pkg:maven/org.apache.maven.surefire/surefire-shared-utils@3.6.1",
+              "scope": "compile",
+              "parentPom": {
+                "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+                "parent": {
+                  "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+                  "parent": {
+                    "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+                  },
+                  "boms": [
+                    {
+                      "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                    }
+                  ]
+                },
+                "boms": [
+                  {
+                    "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                  },
+                  {
+                    "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+                  }
+                ]
+              },
+              "selectedVersion": "3.6.1",
+              "included": false,
+              "children": [],
+              "boms": []
+            },
+            {
+              "artifact": "pkg:maven/org.codehaus.plexus/plexus-java@1.6.0",
+              "scope": "compile",
+              "parentPom": {
+                "artifact": "pkg:maven/org.codehaus.plexus/plexus-languages@1.6.0?type=pom",
+                "parent": {
+                  "artifact": "pkg:maven/org.codehaus.plexus/plexus@27?type=pom",
+                  "boms": [
+                    {
+                      "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                    }
+                  ]
+                }
+              },
+              "selectedVersion": "1.6.0",
+              "included": true,
+              "children": [
+                {
+                  "artifact": "pkg:maven/com.github.javaparser/javaparser-core@3.28.2",
+                  "scope": "compile",
+                  "parentPom": {
+                    "artifact": "pkg:maven/com.github.javaparser/javaparser-parent@3.28.2?type=pom",
+                    "boms": [
+                      {
+                        "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                      }
+                    ]
+                  },
+                  "selectedVersion": "3.28.2",
+                  "included": true,
+                  "children": [],
+                  "boms": []
+                },
+                {
+                  "artifact": "pkg:maven/org.ow2.asm/asm@9.10.1",
+                  "scope": "compile",
+                  "parentPom": {
+                    "artifact": "pkg:maven/org.ow2/ow2@1.5.1?type=pom"
+                  },
+                  "selectedVersion": "9.10.1",
+                  "included": true,
+                  "children": [],
+                  "boms": []
+                }
+              ],
+              "boms": []
+            }
+          ],
+          "boms": []
+        },
+        {
+          "artifact": "pkg:maven/org.apache.maven.surefire/surefire-api@3.6.1",
+          "scope": "compile",
+          "parentPom": {
+            "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+            "parent": {
+              "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+              "parent": {
+                "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+              },
+              "boms": [
+                {
+                  "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                }
+              ]
+            },
+            "boms": [
+              {
+                "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+              },
+              {
+                "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+              }
+            ]
+          },
+          "selectedVersion": "3.6.1",
+          "included": true,
+          "children": [
+            {
+              "artifact": "pkg:maven/org.apache.maven.surefire/surefire-logger-api@3.6.1",
+              "scope": "compile",
+              "parentPom": {
+                "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+                "parent": {
+                  "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+                  "parent": {
+                    "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+                  },
+                  "boms": [
+                    {
+                      "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                    }
+                  ]
+                },
+                "boms": [
+                  {
+                    "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                  },
+                  {
+                    "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+                  }
+                ]
+              },
+              "selectedVersion": "3.6.1",
+              "included": true,
+              "children": [],
+              "boms": []
+            },
+            {
+              "artifact": "pkg:maven/org.apache.maven.surefire/surefire-shared-utils@3.6.1",
+              "scope": "compile",
+              "parentPom": {
+                "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+                "parent": {
+                  "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+                  "parent": {
+                    "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+                  },
+                  "boms": [
+                    {
+                      "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                    }
+                  ]
+                },
+                "boms": [
+                  {
+                    "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                  },
+                  {
+                    "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+                  }
+                ]
+              },
+              "selectedVersion": "3.6.1",
+              "included": false,
+              "children": [],
+              "boms": []
+            }
+          ],
+          "boms": []
+        },
+        {
+          "artifact": "pkg:maven/org.apache.maven.surefire/surefire-booter@3.6.1",
+          "scope": "compile",
+          "parentPom": {
+            "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+            "parent": {
+              "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+              "parent": {
+                "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+              },
+              "boms": [
+                {
+                  "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                }
+              ]
+            },
+            "boms": [
+              {
+                "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+              },
+              {
+                "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+              }
+            ]
+          },
+          "selectedVersion": "3.6.1",
+          "included": true,
+          "children": [
+            {
+              "artifact": "pkg:maven/org.apache.maven.surefire/surefire-api@3.6.1",
+              "scope": "compile",
+              "parentPom": {
+                "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+                "parent": {
+                  "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+                  "parent": {
+                    "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+                  },
+                  "boms": [
+                    {
+                      "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                    }
+                  ]
+                },
+                "boms": [
+                  {
+                    "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                  },
+                  {
+                    "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+                  }
+                ]
+              },
+              "selectedVersion": "3.6.1",
+              "included": false,
+              "children": [],
+              "boms": []
+            },
+            {
+              "artifact": "pkg:maven/org.apache.maven.surefire/surefire-extensions-spi@3.6.1",
+              "scope": "compile",
+              "parentPom": {
+                "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+                "parent": {
+                  "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+                  "parent": {
+                    "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+                  },
+                  "boms": [
+                    {
+                      "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                    }
+                  ]
+                },
+                "boms": [
+                  {
+                    "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                  },
+                  {
+                    "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+                  }
+                ]
+              },
+              "selectedVersion": "3.6.1",
+              "included": true,
+              "children": [
+                {
+                  "artifact": "pkg:maven/org.apache.maven.surefire/surefire-api@3.6.1",
+                  "scope": "compile",
+                  "parentPom": {
+                    "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+                    "parent": {
+                      "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+                      "parent": {
+                        "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+                      },
+                      "boms": [
+                        {
+                          "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                        }
+                      ]
+                    },
+                    "boms": [
+                      {
+                        "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                      },
+                      {
+                        "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+                      }
+                    ]
+                  },
+                  "selectedVersion": "3.6.1",
+                  "included": false,
+                  "children": [],
+                  "boms": []
+                }
+              ],
+              "boms": []
+            },
+            {
+              "artifact": "pkg:maven/org.apache.maven.surefire/surefire-logger-api@3.6.1",
+              "scope": "compile",
+              "parentPom": {
+                "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+                "parent": {
+                  "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+                  "parent": {
+                    "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+                  },
+                  "boms": [
+                    {
+                      "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                    }
+                  ]
+                },
+                "boms": [
+                  {
+                    "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                  },
+                  {
+                    "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+                  }
+                ]
+              },
+              "selectedVersion": "3.6.1",
+              "included": false,
+              "children": [],
+              "boms": []
+            },
+            {
+              "artifact": "pkg:maven/org.apache.maven.surefire/surefire-shared-utils@3.6.1",
+              "scope": "compile",
+              "parentPom": {
+                "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+                "parent": {
+                  "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+                  "parent": {
+                    "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+                  },
+                  "boms": [
+                    {
+                      "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                    }
+                  ]
+                },
+                "boms": [
+                  {
+                    "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                  },
+                  {
+                    "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+                  }
+                ]
+              },
+              "selectedVersion": "3.6.1",
+              "included": false,
+              "children": [],
+              "boms": []
+            }
+          ],
+          "boms": []
+        },
+        {
+          "artifact": "pkg:maven/org.apache.maven.surefire/surefire-extensions-api@3.6.1",
+          "scope": "compile",
+          "parentPom": {
+            "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+            "parent": {
+              "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+              "parent": {
+                "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+              },
+              "boms": [
+                {
+                  "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                }
+              ]
+            },
+            "boms": [
+              {
+                "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+              },
+              {
+                "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+              }
+            ]
+          },
+          "selectedVersion": "3.6.1",
+          "included": true,
+          "children": [
+            {
+              "artifact": "pkg:maven/org.apache.maven.surefire/surefire-shared-utils@3.6.1",
+              "scope": "compile",
+              "parentPom": {
+                "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+                "parent": {
+                  "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+                  "parent": {
+                    "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+                  },
+                  "boms": [
+                    {
+                      "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                    }
+                  ]
+                },
+                "boms": [
+                  {
+                    "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                  },
+                  {
+                    "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+                  }
+                ]
+              },
+              "selectedVersion": "3.6.1",
+              "included": false,
+              "children": [],
+              "boms": []
+            }
+          ],
+          "boms": []
+        },
+        {
+          "artifact": "pkg:maven/org.apache.maven.surefire/surefire-shared-utils@3.6.1",
+          "scope": "compile",
+          "parentPom": {
+            "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+            "parent": {
+              "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+              "parent": {
+                "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+              },
+              "boms": [
+                {
+                  "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+                }
+              ]
+            },
+            "boms": [
+              {
+                "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+              },
+              {
+                "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+              }
+            ]
+          },
+          "selectedVersion": "3.6.1",
+          "included": true,
+          "children": [],
+          "boms": []
+        }
+      ],
+      "parentPom": {
+        "artifact": "pkg:maven/org.apache.maven.surefire/surefire@3.6.1?type=pom",
+        "parent": {
+          "artifact": "pkg:maven/org.apache.maven/maven-parent@50?type=pom",
+          "parent": {
+            "artifact": "pkg:maven/org.apache/apache@40?type=pom"
+          },
+          "boms": [
+            {
+              "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+            }
+          ]
+        },
+        "boms": [
+          {
+            "artifact": "pkg:maven/org.junit/junit-bom@5.14.4?type=pom"
+          },
+          {
+            "artifact": "pkg:maven/org.mockito/mockito-bom@4.11.0?type=pom"
+          }
+        ]
+      }
+    },
+    {
       "artifact": "pkg:maven/org.apache.maven.plugins/maven-install-plugin@3.2.0",
       "dependencies": [
         {
@@ -6930,6 +7655,15 @@
       "checksumAlgorithm": "SHA-256",
       "checksum": "32347686c513894a2fae96eeb11527883f47b8957850d793ea833646ad954dca",
       "resolved": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-enforcer-plugin/3.6.3/maven-enforcer-plugin-3.6.3.jar",
+      "repositoryId": "central"
+    },
+    "pkg:maven/org.apache.maven.plugins/maven-failsafe-plugin@3.6.1": {
+      "groupId": "org.apache.maven.plugins",
+      "artifactId": "maven-failsafe-plugin",
+      "version": "3.6.1",
+      "checksumAlgorithm": "SHA-256",
+      "checksum": "1631b4c05a2102d9ba774c8785f754d0ecf62632c32a6301b77791f9dfb148f7",
+      "resolved": "https://repo.maven.apache.org/maven2/org/apache/maven/plugins/maven-failsafe-plugin/3.6.1/maven-failsafe-plugin-3.6.1.jar",
       "repositoryId": "central"
     },
     "pkg:maven/org.apache.maven.plugins/maven-install-plugin@3.2.0": {

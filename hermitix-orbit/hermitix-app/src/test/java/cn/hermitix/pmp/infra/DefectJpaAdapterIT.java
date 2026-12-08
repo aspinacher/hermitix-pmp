@@ -28,13 +28,15 @@ class DefectJpaAdapterIT {
         service.fromCase("DF-J", "EXT-J", "JPA 缺陷", "P1", "external");
         var defect = adapter.find("DF-J").orElseThrow();
         assertEquals("EXT-J", defect.sourceCase());
-        // 状态流转（open→verify）＋verifyNote
+        // 状态流转（单向链 OPEN→FIXING→VERIFYING→CLOSED）＋verifyNote
+        service.transition("DF-J", DefectService.DefectStatus.FIXING);
+        service.transition("DF-J", DefectService.DefectStatus.VERIFYING);
         service.close("DF-J", "验证通过");
         assertEquals("验证通过", adapter.find("DF-J").orElseThrow().verifyNote());
         // 证据
         service.attach("EV-J", "DF-J", "evidence.log", "s3://defect/ev-j");
         assertEquals(1, adapter.evidences("DF-J").size());
-        // linkedCases CSV 反序列化（空集守卫——QA-45 判据）
-        assertTrue(defect.linkedCases().isEmpty());
+        // linkedCases CSV 反序列化（双向关联登记：转缺陷必含来源用例）
+        assertTrue(adapter.find("DF-J").orElseThrow().linkedCases().contains("EXT-J"));
     }
 }

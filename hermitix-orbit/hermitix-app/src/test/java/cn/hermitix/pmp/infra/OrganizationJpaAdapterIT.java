@@ -40,6 +40,8 @@ class OrganizationJpaAdapterIT {
             @Override
             public void onMemberRemoved(String p, String u) { }
         }, Instant.parse("2026-12-07T10:00:00Z"));
+        // 建项目前先建组织（ORG_NOT_FOUND 前置——jpa 模式无内存种子数据）
+        adapter.addOrganization(new OrganizationService.Organization("hop", "JPA 示范组织"));
         service.createProject("hop", "PRJ-JPA", "JPA 示范项目", "zhangqm");
         assertTrue(adapter.findProject("PRJ-JPA").isPresent());
         assertEquals(1, service.projects("zhangqm", null).size());

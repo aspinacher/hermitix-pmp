@@ -54,6 +54,8 @@ class MgmtReleaseJpaAdapterIT {
                 Instant.parse("2026-12-07T10:00:00Z"));
         service.open("RV-J", "DSN-J", cn.hermitix.pmp.mgmt.ReviewService.ReviewKind.DESIGN, "zhangqm");
         service.addComment("C-J", "RV-J", "lisi", "口径待确认");
+        // 状态机单向链：OPEN→IN_REVIEW→REJECTED（直接驳回属非法跃迁）
+        service.transition("RV-J", cn.hermitix.pmp.mgmt.ReviewService.ReviewStatus.IN_REVIEW);
         service.reject("RV-J");
         assertEquals(cn.hermitix.pmp.mgmt.ReviewService.ReviewStatus.REJECTED,
                 reviewAdapter.findReview("RV-J").orElseThrow().status());

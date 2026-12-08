@@ -65,10 +65,57 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
+                    <!--
+                        IT 语义归 failsafe（单一执行归属，2026-12-08 治理批）：surefire 默认
+                        includes 含 Test*.java，会把 TestingJpaAdapterIT / TestPlanJpaAdapterIT
+                        误纳为单元测试——历史上「mvn verify 含 IT」的假绿根因就是其余 29 个
+                        *IT 从未进入任何执行。默认排除 **/*$* 一并保留，禁自定义 excludes 覆盖默认项。
+                    -->
+                    <excludes>
+                        <exclude>**/*$*</exclude>
+                        <exclude>**/*IT.java</exclude>
+                    </excludes>
                     <systemPropertyVariables>
                         <java.io.tmpdir>${hermitix.tmp.dir}</java.io.tmpdir>
                     </systemPropertyVariables>
                 </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <configuration>
+                    <!--
+                        classesDirectory 语义＝「被测主类目录」，会置于测试类之后进入 classpath。
+                        Boot 父 POM 已把它固定为 ${project.build.outputDirectory}（target/classes）；
+                        本仓不可覆盖成 testOutputDirectory——那会把主类挤出 classpath，
+                        IT 启动即 NoClassDefFound（Spring Boot 4 fat jar 也不可直接当 classpath
+                        目录用，Boot 的固定值正是为了避开它）。
+                        includes 显式声明 *IT.java＝IT 单一执行归属（默认通配虽含 *IT，
+                        但显式化可在配置里自证口径，不依赖插件默认值）。
+                    -->
+                    <includes>
+                        <include>**/*IT.java</include>
+                    </includes>
+                    <systemPropertyVariables>
+                        <java.io.tmpdir>${hermitix.tmp.dir}</java.io.tmpdir>
+                        <!--
+                            测试数据面隔离：URL 置空 + generate-unique-name → 每个 Spring 上下文
+                            独立内存库，禁共享文件库（跨轮次残留）与共享内存库（用例互相污染）。
+                        -->
+                        <spring.datasource.url></spring.datasource.url>
+                        <spring.datasource.generate-unique-name>true</spring.datasource.generate-unique-name>
+                    </systemPropertyVariables>
+                </configuration>
+                <executions>
+                    <!-- id=default 覆盖 Spring Boot 父 POM 的托管执行（禁双跑） -->
+                    <execution>
+                        <id>default</id>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>io.github.chains-project</groupId>

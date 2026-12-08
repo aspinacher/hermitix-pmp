@@ -1,5 +1,6 @@
 package cn.hermitix.pmp.infra;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import java.time.Instant;
@@ -25,7 +26,11 @@ public class DataFactoryEntities {
         @Id
         String entryId;  // poolCode+key 复合键序列化
         String poolCode;
+        // KEY/VALUE 是 SQL 保留字（H2 2.x 与 MySQL 8 皆然）→ 物理列名显式避让，
+        // Java 字段名保持域语义不动（禁改领域词汇换就 SQL）
+        @Column(name = "entry_key")
         String key;
+        @Column(name = "entry_value")
         String value;
     }
 
@@ -34,6 +39,7 @@ public class DataFactoryEntities {
         @Id
         String id;
         String poolCode;
+        @Column(name = "claim_key")
         String key;
         String claimant;
         Instant claimedAt;

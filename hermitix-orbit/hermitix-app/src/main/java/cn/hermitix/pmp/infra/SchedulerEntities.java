@@ -1,5 +1,6 @@
 package cn.hermitix.pmp.infra;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import java.time.Instant;
@@ -49,6 +50,8 @@ public class SchedulerEntities {
     public static class OffsetEntity {
         @Id
         String taskId;
+        // OFFSET 是 SQL 保留字（H2 2.x 与 MySQL 8 皆然）→ 物理列名显式避让
+        @Column(name = "offset_value")
         int offset;
     }
 }

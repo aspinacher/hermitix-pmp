@@ -28,8 +28,12 @@ class AutomationJpaAdapterIT {
         service.saveSpec("AUTO-J", "junit5", "script content", "zhangqm");
         assertEquals(1, adapter.latestVersion("AUTO-J"));
         assertEquals("script content", adapter.findSpec("AUTO-J", 1).orElseThrow().script());
-        // 运行（attempt 重试链——6 参）
-        service.run("RUN-J", "AUTO-J", "CI", "FAILED", "RETRY_ONCE", 1);
+        // 运行（attempt 重试链——6 参；trigger 取白名单枚举 MANUAL/SCHEDULED/EVENT）
+        service.run("RUN-J", "AUTO-J", "SCHEDULED", "FAILED", "RETRY_ONCE", 1);
+        assertEquals(1, adapter.runs("AUTO-J").size());
+        // 反例：非法触发方式显式拒绝（禁落库一条无口径的运行记录）
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException.class,
+                () -> service.run("RUN-BAD", "AUTO-J", "CI", "PASSED", "", 1));
         assertEquals(1, adapter.runs("AUTO-J").size());
         // flaky 标记（仓方法——服务未暴露标记口，直接经仓验证）
         adapter.markFlaky("AUTO-J", "偶发失败");

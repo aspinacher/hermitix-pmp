@@ -5,6 +5,7 @@ import java.util.Optional;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 interface LayoutJpaRepository extends JpaRepository<LayoutEntities.LayoutEntity, String> {
 
@@ -20,6 +21,9 @@ interface LayoutJpaRepository extends JpaRepository<LayoutEntities.LayoutEntity,
  */
 @Component
 @ConditionalOnProperty(name = "hermitix.persistence.layout", havingValue = "jpa")
+// 事务边界：Spring Data 派生删除查询（deleteBy…）无自带事务，缺事务时 remove 不可靠——
+// 2026-12-08 治理批：真实执行 IT 后暴露（原实现只在内存模式跑过，删除路径从未落库验证）。
+@Transactional
 public class LayoutJpaAdapter implements LayoutService.Repository {
 
     private final LayoutJpaRepository layouts;
