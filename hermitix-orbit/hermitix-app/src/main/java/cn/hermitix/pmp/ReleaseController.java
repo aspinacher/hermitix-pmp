@@ -154,8 +154,15 @@ public class ReleaseController {
     }
 
     /** 数据真源访问器（跨域同源口径——组合总览发布状态消费）。 */
-    InMemoryReleaseRepository releaseRepository() {
-        return memoryRepository;
+    /**
+     * 生效仓访问口（跨域只读消费同源用）——返回**服务实际使用的仓**（jpa 开启时为持久化仓，
+     * 缺省为内存仓），不是私内存仓。
+     *
+     * <p>2026-12-08 治理批修正：原实现返回私内存仓，与服务所用 {@code repository} 是两份存储——
+     * jpa 模式下跨域消费者读到的是空私仓（同源承诺落空）。禁再以私仓充当真源。
+     */
+    ReleaseService.Repository releaseRepository() {
+        return repository;
     }
 
     private ResponseEntity<?> unauthorized() {
@@ -173,6 +180,7 @@ public class ReleaseController {
             case ACCEPTANCE_COMPLETED -> "验收单已完成，只读";
             case DUPLICATE -> "对象已存在";
             case NOT_FOUND -> "对象不存在";
+            case REJECT_REASON_REQUIRED -> "驳回必填意见";
         };
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", message));
     }

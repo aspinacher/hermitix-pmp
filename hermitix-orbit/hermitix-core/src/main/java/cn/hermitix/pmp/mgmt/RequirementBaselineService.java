@@ -291,7 +291,11 @@ public final class RequirementBaselineService {
      * 发起变更单（基线后变更的唯一合法入口；留痕可对比）。
      *
      * <p>反例「基线后变更留痕」：必须挂已存在的基线；id＝CR-<baseline>-<seq>；
-     * 状态 OPEN→APPLIED/REJECTED（本片只交付开具与查询，应用由后续变更执行切片）。
+     * 状态 FILED→APPROVED/REJECTED（FILED＝原型 m07-05「待审批」；本片只交付开具与查询，
+     * 应用由后续变更执行切片）。
+     *
+     * <p>口径统一（2026-12-08 治理批）：原生产侧写 OPEN，而审批中心／组合总览读取侧判 FILED，
+     * 两套词汇导致「已登记的变更单永不进待办」（FR-M28/FR-M27 计数恒 0）。现统一为原型口径 FILED。
      */
     public ChangeRequest fileChangeRequest(String baselineCode, String reason, String applicant)
             throws RejectedException {
@@ -300,7 +304,7 @@ public final class RequirementBaselineService {
         long seq = repository.changeRequests().stream()
                 .filter(c -> c.baselineCode().equals(baselineCode)).count() + 1;
         ChangeRequest request = new ChangeRequest("CR-" + baselineCode + "-" + seq,
-                baselineCode, reason, applicant, now, "OPEN");
+                baselineCode, reason, applicant, now, "FILED");
         repository.putChangeRequest(request);
         return request;
     }

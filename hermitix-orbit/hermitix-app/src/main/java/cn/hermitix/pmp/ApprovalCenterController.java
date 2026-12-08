@@ -4,11 +4,11 @@ import cn.hermitix.pmp.mgmt.ApprovalCenterService;
 import cn.hermitix.pmp.mgmt.ApprovalCenterService.ApprovalResult;
 import cn.hermitix.pmp.mgmt.ApprovalCenterService.PendingApproval;
 import cn.hermitix.pmp.mgmt.ApprovalCenterService.RejectedException;
-import cn.hermitix.pmp.mgmt.ApprovalCenterService.ChangeRequestPort;
 import cn.hermitix.pmp.mgmt.ApprovalCenterService.ReleasePort;
 import cn.hermitix.pmp.mgmt.AuditService;
 import cn.hermitix.pmp.mgmt.RequirementBaselineService;
 import cn.hermitix.pmp.release.ReleaseService;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.springframework.http.HttpStatus;
@@ -26,48 +26,108 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/mgmt/approvals")
 public class ApprovalCenterController {
-    private final InMemoryApprovalChanges changes = new InMemoryApprovalChanges();
-    private final InMemoryApprovalReleases releases = new InMemoryApprovalReleases();
     private final InMemoryApprovalAudit auditRepo = new InMemoryApprovalAudit();
     private final ApprovalCenterService service;
     private final AuthController authController;
 
     public ApprovalCenterController(AuthController authController,
-            org.springframework.beans.factory.ObjectProvider<AuditService.Repository> jpaAudit) {
+            org.springframework.beans.factory.ObjectProvider<AuditService.Repository> jpaAudit,
+            MgmtController mgmtController, ReleaseController releaseController) {
         this.authController = authController;
         AuditService.Repository jpaAuditRepo = jpaAudit.getIfAvailable();
         AuditService.Repository auditEffective = jpaAuditRepo != null ? jpaAuditRepo : this.auditRepo;
-        this.service = new ApprovalCenterService(this.changes, this.releases,
-                new AuditService(auditEffective));
+        // 同源复用三域**生效仓**（2026-12-08 治理批）：原实现私持两份空内存仓（changes/releases），
+        // 待办恒空（GET 恒 409）、approve/reject 恒 NOT_FOUND，FR-M28 验收不成立。
+        // 现消费 mgmt/release 域服务实际使用的仓（jpa 开启时即持久化真源），
+        // 并补 M06 设计基线 PENDING 源（FR-M28 覆盖 M06/M26/M07）。
+        RequirementBaselineService.Repository mgmtRepo = mgmtController.mgmtRepository();
+        ReleaseService.Repository releaseRepo = releaseController.releaseRepository();
+        this.service = new ApprovalCenterService(
+                new ApprovalChangeRequests(mgmtRepo),
+                new ApprovalReleases(releaseRepo),
+                new AuditService(auditEffective),
+                new ApprovalDesignBaselines(mgmtRepo));
     }
 
-    static final class InMemoryApprovalChanges implements ChangeRequestPort {
-        private final List<RequirementBaselineService.ChangeRequest> data = new java.util.ArrayList<>();
+    /** 变更请求端口适配（读写真源＝mgmt 域生效仓；禁复制状态）。 */
+    static final class ApprovalChangeRequests implements ApprovalCenterService.ChangeRequestPort {
+        private final RequirementBaselineService.Repository delegate;
+
+        ApprovalChangeRequests(RequirementBaselineService.Repository delegate) {
+            this.delegate = delegate;
+        }
 
         @Override
         public List<RequirementBaselineService.ChangeRequest> changeRequests() {
-            return List.copyOf(data);
+            return delegate.changeRequests();
         }
 
         @Override
         public void putChangeRequest(RequirementBaselineService.ChangeRequest request) {
-            data.removeIf(c -> c.id().equals(request.id()));
-            data.add(request);
+            delegate.putChangeRequest(request);
         }
     }
 
-    static final class InMemoryApprovalReleases implements ReleasePort {
-        private final List<ReleaseService.ReleaseOrder> data = new java.util.ArrayList<>();
+    /**
+     * 发布放行端口适配（读写真源＝release 域生效仓）。
+     *
+     * <p>放行/驳回动作转调 {@link ReleaseService} 既有流转（含检查单门禁）——
+     * 禁审批中心自行置状态绕过执行证据门禁（FR-M28 审批不替代执行证据）。
+     */
+    static final class ApprovalReleases implements ApprovalCenterService.ReleasePort {
+        private final ReleaseService.Repository delegate;
+        private final ReleaseService service;
+
+        ApprovalReleases(ReleaseService.Repository delegate) {
+            this.delegate = delegate;
+            this.service = new ReleaseService(delegate);
+        }
 
         @Override
         public List<ReleaseService.ReleaseOrder> releases() {
-            return List.copyOf(data);
+            return delegate.releases();
         }
 
         @Override
         public void putRelease(ReleaseService.ReleaseOrder order) {
-            data.removeIf(r -> r.code().equals(order.code()));
-            data.add(order);
+            delegate.putRelease(order);
+        }
+
+        @Override
+        public void release(String code, String releaser) {
+            try {
+                service.release(code, releaser);
+            } catch (ReleaseService.RejectedException failure) {
+                throw new ApprovalCenterService.ReleaseActionFailed(failure.reason());
+            }
+        }
+
+        @Override
+        public void reject(String code, String reason, String operator) {
+            try {
+                service.reject(code, reason, operator);
+            } catch (ReleaseService.RejectedException failure) {
+                throw new ApprovalCenterService.ReleaseActionFailed(failure.reason());
+            }
+        }
+    }
+
+    /** 设计基线端口适配（M06 域生效仓；读写真源不复制）。 */
+    static final class ApprovalDesignBaselines implements ApprovalCenterService.DesignBaselinePort {
+        private final RequirementBaselineService.Repository delegate;
+
+        ApprovalDesignBaselines(RequirementBaselineService.Repository delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public List<RequirementBaselineService.DesignBaseline> designBaselines() {
+            return delegate.designBaselines();
+        }
+
+        @Override
+        public void putDesignBaseline(RequirementBaselineService.DesignBaseline baseline) {
+            delegate.putDesignBaseline(baseline);
         }
     }
 
@@ -114,13 +174,19 @@ public class ApprovalCenterController {
             return unauthorized();
         }
         List<PendingApproval> items = service.pending();
-        List<Map<String, Object>> rows = items.stream().map(p -> Map.<String, Object>of(
-                "source", p.source(), "code", p.code(), "kind", p.kind(),
-                "summary", p.summary(), "applicant", p.applicant())).toList();
-        if (rows.isEmpty()) {  // 规则22⑨
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("message", "待审批事项为空（数据未初始化）"));
-        }
+        // 允许 null 字段：Map.of 遇 null 值抛 NPE（业务字段缺失被误变成 500——
+        // 2026-12-08 治理批暴露），改用 LinkedHashMap 逐项 put（null 原样透出）。
+        List<Map<String, Object>> rows = items.stream().map(p -> {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("source", p.source());
+            row.put("code", p.code());
+            row.put("kind", p.kind());
+            row.put("summary", p.summary());
+            row.put("applicant", p.applicant());
+            return row;
+        }).toList();
+        // 空态语义：列表无待办是正常业务态，返回 200＋空数组（原型 m01-21 空态块）；
+        // 409「数据未初始化」是门禁口径误用于运行时 API（2026-12-08 治理批口径修正）。
         return ResponseEntity.ok(Map.of("items", rows, "total", rows.size()));
     }
 

@@ -62,9 +62,15 @@ public class MgmtController {
         }
     }
 
-    /** 内存仓库＋演示种子（开发态；持久化按 Q1 排期）。 */
-    InMemoryMgmtRepository mgmtRepository() {
-        return memoryRepository;
+    /**
+     * 生效仓访问口（跨域只读消费同源用）——返回**服务实际使用的仓**（jpa 开启时为持久化仓，
+     * 缺省为内存仓），不是私内存仓。
+     *
+     * <p>2026-12-08 治理批修正：原实现返回私内存仓，与服务所用 {@code repository} 是两份存储——
+     * jpa 模式下跨域消费者读到的是空私仓（同源承诺落空）。禁再以私仓充当真源。
+     */
+    RequirementBaselineService.Repository mgmtRepository() {
+        return repository;
     }
 
 static final class InMemoryMgmtRepository implements Repository {
@@ -110,6 +116,10 @@ static final class InMemoryMgmtRepository implements Repository {
 
         @Override
         public void putChangeRequest(ChangeRequest request) {
+            // 按 id 覆盖（与 JPA 仓 save 语义一致——变更单是单实体；
+            // 原实现纯追加导致同一 id 多条，findFirst 仍返回旧记录，
+            // 审批动作写入的状态被旧记录遮蔽（2026-12-08 治理批口径统一）。
+            crs.removeIf(c -> c.id().equals(request.id()));
             crs.add(request);
         }
 

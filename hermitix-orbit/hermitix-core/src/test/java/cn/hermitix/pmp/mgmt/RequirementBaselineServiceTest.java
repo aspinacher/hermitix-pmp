@@ -175,7 +175,7 @@ class RequirementBaselineServiceTest {
         assertEquals(2, v2.version());
         ChangeRequest cr = service.fileChangeRequest("BL-REQ-1", "范围调整", "wangwu");
         assertEquals("CR-BL-REQ-1-1", cr.id());
-        assertEquals("OPEN", cr.status());
+        assertEquals("FILED", cr.status());  // 原型 m07-05「待审批」口径统一（禁与审批中心 FILED 判定分叉）
         assertEquals(1, service.changeRequests().size());
         RejectedException orphan = assertThrows(RejectedException.class,
                 () -> service.fileChangeRequest("BL-NO-SUCH", "x", "wangwu"));

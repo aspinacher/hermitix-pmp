@@ -41,6 +41,56 @@ class ApprovalCenterServiceTest {
 
     private static final class InMemoryReleases implements ApprovalCenterService.ReleasePort {
         private final List<ReleaseService.ReleaseOrder> data = new ArrayList<>();
+        /** 转调真实发布域流转（与生产适配器同语义——含检查单门禁）。 */
+        private final ReleaseService service = new ReleaseService(new ReleaseService.Repository() {
+            @Override
+            public List<ReleaseService.ReleaseOrder> releases() {
+                return List.copyOf(data);
+            }
+
+            @Override
+            public java.util.Optional<ReleaseService.ReleaseOrder> findRelease(String code) {
+                return data.stream().filter(r -> r.code().equals(code)).findFirst();
+            }
+
+            @Override
+            public void putRelease(ReleaseService.ReleaseOrder order) {
+                data.removeIf(r -> r.code().equals(order.code()));
+                data.add(order);
+            }
+
+            @Override
+            public java.util.Optional<ReleaseService.CheckSheet> findSheet(String releaseCode) {
+                return java.util.Optional.empty();
+            }
+
+            @Override
+            public void putSheet(ReleaseService.CheckSheet sheet) {
+            }
+
+            @Override
+            public List<ReleaseService.Acceptance> acceptances(String releaseCode) {
+                return List.of();
+            }
+
+            @Override
+            public void putAcceptance(ReleaseService.Acceptance acceptance) {
+            }
+
+            @Override
+            public java.util.Optional<ReleaseService.Acceptance> findAcceptance(String code) {
+                return java.util.Optional.empty();
+            }
+
+            @Override
+            public List<String> retrospectives(String releaseCode) {
+                return List.of();
+            }
+
+            @Override
+            public void putRetrospective(String releaseCode, String retroCode) {
+            }
+        });
 
         @Override
         public List<ReleaseService.ReleaseOrder> releases() {
@@ -51,6 +101,24 @@ class ApprovalCenterServiceTest {
         public void putRelease(ReleaseService.ReleaseOrder order) {
             data.removeIf(r -> r.code().equals(order.code()));
             data.add(order);
+        }
+
+        @Override
+        public void release(String code, String releaser) {
+            try {
+                service.release(code, releaser);
+            } catch (ReleaseService.RejectedException failure) {
+                throw new ApprovalCenterService.ReleaseActionFailed(failure.reason());
+            }
+        }
+
+        @Override
+        public void reject(String code, String reason, String operator) {
+            try {
+                service.reject(code, reason, operator);
+            } catch (ReleaseService.RejectedException failure) {
+                throw new ApprovalCenterService.ReleaseActionFailed(failure.reason());
+            }
         }
     }
 

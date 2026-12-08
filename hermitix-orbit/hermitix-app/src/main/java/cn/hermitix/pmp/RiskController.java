@@ -91,8 +91,14 @@ public class RiskController {
     public record ArchiveRequest(String baselineCode, String changeId) {
     }
 
-    /** 数据真源访问器（跨域同源口径——组合总览风险计数消费）。 */
-    InMemoryRiskRepository riskRepository() {
+    /**
+     * 生效仓访问口（跨域只读消费同源用）——返回**服务实际使用的仓**（jpa 开启时为持久化仓，
+     * 缺省为内存仓）。
+     *
+     * <p>2026-12-08 治理批修正：原实现返回私内存仓，与服务所用 effective 仓是两份存储——
+     * jpa 模式下跨域消费者读到的是空私仓（同源承诺落空）。禁再以私仓充当真源。
+     */
+    RiskService.Repository riskRepository() {
         return repository;
     }
 

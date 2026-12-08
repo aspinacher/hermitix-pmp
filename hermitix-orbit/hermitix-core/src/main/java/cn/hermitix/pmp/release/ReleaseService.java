@@ -117,7 +117,7 @@ public final class ReleaseService {
         public enum Reason {
             NOT_FOUND, DUPLICATE, CHECK_INCOMPLETE, CHECK_FAILED,
             ACCEPTANCE_INCOMPLETE, SIGNED_ITEM_READONLY, RELEASE_NOT_DRAFT,
-            ACCEPTANCE_COMPLETED
+            ACCEPTANCE_COMPLETED, REJECT_REASON_REQUIRED
         }
 
         private final Reason reason;
@@ -248,6 +248,32 @@ public final class ReleaseService {
         ReleaseOrder next = new ReleaseOrder(order.code(), order.version(),
                 order.environment(), ReleaseStatus.RELEASED, order.projectCode(),
                 order.openDefects(), releaser, now);
+        repository.putRelease(next);
+        return next;
+    }
+
+    /**
+     * 驳回发布单（DRAFT→REJECTED；驳回意见必填）。
+     *
+     * <p>2026-12-08 治理批补齐：REJECTED 状态枚举此前无任何产生路径（发布域只有放行口），
+     * 导致审批中心的「发布驳回」只能绕过本域直接改状态。现本域提供合法驳回口，
+     * 审批动作经本方法转调（禁审批中心自行改状态——FR-M28 动作转调各域既有流转）。
+     *
+     * <p>反例：意见空拒（REJECT_REASON_REQUIRED）；已决（非 DRAFT）禁再驳回（RELEASE_NOT_DRAFT）。
+     */
+    public ReleaseOrder reject(String code, String reason, String operator)
+            throws RejectedException {
+        if (reason == null || reason.isBlank()) {
+            throw new RejectedException(RejectedException.Reason.REJECT_REASON_REQUIRED);
+        }
+        ReleaseOrder order = repository.findRelease(code)
+                .orElseThrow(() -> new RejectedException(RejectedException.Reason.NOT_FOUND));
+        if (order.status() != ReleaseStatus.DRAFT) {
+            throw new RejectedException(RejectedException.Reason.RELEASE_NOT_DRAFT);
+        }
+        ReleaseOrder next = new ReleaseOrder(order.code(), order.version(),
+                order.environment(), ReleaseStatus.REJECTED, order.projectCode(),
+                order.openDefects(), operator, now);
         repository.putRelease(next);
         return next;
     }

@@ -47,9 +47,17 @@ class MgmtControllerTest {
         @Test
     @DisplayName("正例：需求列表含种子两条（FR-M06 REVIEWING/FR-M07 DRAFT）")
     void requirementsListed() throws Exception {
-        mvc.perform(get("/api/v1/mgmt/requirements").header("Authorization", "Bearer " + zhang()))
+        // 断言「含两条指定种子」而非「总数为 2」——固定总数会把任何新增需求
+        // 误判成种子缺失（测试间状态污染导致假失败，2026-12-08 治理批口径修正）。
+        MvcResult result = mvc.perform(get("/api/v1/mgmt/requirements")
+                        .header("Authorization", "Bearer " + zhang()))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.total").value(2));
+                .andReturn();
+        String body = result.getResponse().getContentAsString();
+        org.junit.jupiter.api.Assertions.assertTrue(body.contains("\"code\":\"FR-M06\""),
+                "列表应含种子需求 FR-M06: " + body);
+        org.junit.jupiter.api.Assertions.assertTrue(body.contains("\"code\":\"FR-M07\""),
+                "列表应含种子需求 FR-M07: " + body);
     }
 
     @Test
