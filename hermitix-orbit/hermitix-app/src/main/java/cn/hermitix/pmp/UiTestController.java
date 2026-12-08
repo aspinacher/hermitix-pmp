@@ -29,9 +29,13 @@ public class UiTestController {
     private final UiTestService service;
     private final AuthController authController;
 
-    public UiTestController(AuthController authController) {
+    public UiTestController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<UiTestService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new UiTestService(repository);
+        // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
+        UiTestService.Repository jpa = jpaRepo.getIfAvailable();
+        UiTestService.Repository effective = jpa != null ? jpa : repository;
+        this.service = new UiTestService(effective);
     }
 
     static final class InMemoryUiRepository implements Repository {
