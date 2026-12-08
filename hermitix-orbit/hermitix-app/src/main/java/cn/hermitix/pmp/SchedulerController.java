@@ -28,9 +28,13 @@ public class SchedulerController {
     private final SchedulerService service;
     private final AuthController authController;
 
-    public SchedulerController(AuthController authController) {
+    public SchedulerController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<SchedulerService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new SchedulerService(repository);
+        // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
+        SchedulerService.Repository jpa = jpaRepo.getIfAvailable();
+        SchedulerService.Repository effective = jpa != null ? jpa : repository;
+        this.service = new SchedulerService(effective);
     }
 
     static final class InMemorySchedulerRepository implements Repository {
