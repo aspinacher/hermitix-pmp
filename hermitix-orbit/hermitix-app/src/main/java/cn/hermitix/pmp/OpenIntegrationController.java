@@ -32,13 +32,16 @@ public class OpenIntegrationController {
     private final InMemoryAutoDefects defectRepo = new InMemoryAutoDefects();
 
     public OpenIntegrationController(AuthController authController,
-            org.springframework.beans.factory.ObjectProvider<OpenIntegrationService.Repository> jpaRepo) {
+            org.springframework.beans.factory.ObjectProvider<OpenIntegrationService.Repository> jpaRepo,
+            org.springframework.beans.factory.ObjectProvider<DefectService.Repository> jpaDefect) {
         this.authController = authController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         OpenIntegrationService.Repository jpa = jpaRepo.getIfAvailable();
         OpenIntegrationService.Repository effective = jpa != null ? jpa : repository;
-        // 端口反转：sink 经 DefectService 建内部缺陷（横切→领域解耦）
-        DefectService defectService = new DefectService(defectRepo);
+        // 缺陷仓同源接线（QA-54：双消费者共享持久化仓可选）
+        DefectService.Repository jpaDef = jpaDefect.getIfAvailable();
+        // 端口反转：sink 经 DefectService 建内部缺陷（横切→领域解耦；QA-54 双消费者共享持久化仓可选）
+        DefectService defectService = new DefectService(jpaDef != null ? jpaDef : defectRepo);
         this.service = new OpenIntegrationService(effective,
                 (title, severity, sourceRef, reporter) -> {
                     try {
