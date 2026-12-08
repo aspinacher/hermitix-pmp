@@ -29,9 +29,13 @@ public class SecurityTestController {
     private final SecurityTestService service;
     private final AuthController authController;
 
-    public SecurityTestController(AuthController authController) {
+    public SecurityTestController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<SecurityTestService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new SecurityTestService(repository);
+        // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
+        SecurityTestService.Repository jpa = jpaRepo.getIfAvailable();
+        SecurityTestService.Repository effective = jpa != null ? jpa : repository;
+        this.service = new SecurityTestService(effective);
     }
 
     static final class InMemorySecurityRepository implements Repository {
