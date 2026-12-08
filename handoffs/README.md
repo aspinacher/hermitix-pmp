@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md、handoffs/README-LEDGER-2026-12-07.md、handoffs/README-LEDGER-2026-12-08.md
-- 全量台账合计：186 份（本索引近 60 批＋归档分册）
+- 全量台账合计：187 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 127 | [handoffs/研发阶段切片S10-QA-02批.md](handoffs/研发阶段切片S10-QA-02批.md) | 研发阶段切片S10-QA-02批 | f9c6be3 | 2026-12-08 |
 | 128 | [handoffs/治理批-Q1P1持久化基础设施切片.md](handoffs/治理批-Q1P1持久化基础设施切片.md) | 治理批-Q1P1持久化基础设施切片 | 0a4a88c | 2026-12-08 |
 | 129 | [handoffs/治理批-Q1P2-org域迁移.md](handoffs/治理批-Q1P2-org域迁移.md) | 治理批-Q1P2-org域迁移 | 165ef3e | 2026-12-08 |
 | 130 | [handoffs/治理批-Q1P3-testing域迁移.md](handoffs/治理批-Q1P3-testing域迁移.md) | 治理批-Q1P3-testing域迁移 | db9c61a | 2026-12-08 |
@@ -80,5 +79,6 @@
 | 184 | [handoffs/治理批-发布状态端口接线.md](handoffs/治理批-发布状态端口接线.md) | 治理批-发布状态端口接线 | b3abf5e | 2026-12-08 |
 | 185 | [handoffs/治理批-审批计数端口接线.md](handoffs/治理批-审批计数端口接线.md) | 治理批-审批计数端口接线 | b864d98 | 2026-12-08 |
 | 186 | [handoffs/治理批-审批计数端到端.md](handoffs/治理批-审批计数端到端.md) | 治理批-审批计数端到端 | e39e3d7 | 2026-12-08 |
+| 187 | [handoffs/治理批-JPA回读断言.md](handoffs/治理批-JPA回读断言.md) | 治理批-JPA回读断言 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。

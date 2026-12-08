@@ -42,6 +42,9 @@ class MgmtReleaseJpaAdapterIT {
         assertEquals(1, requirementAdapter.baselines().size());
         assertEquals(List.of("FR-J"),
                 requirementAdapter.findBaseline("BL-J").orElseThrow().items());
+        // projectCode 持久化回读（字段打通闭环——H2 落库后 round-trip）
+        assertEquals("PRJ-J1",
+                requirementAdapter.findBaseline("BL-J").orElseThrow().projectCode());
     }
 
     @Test
@@ -69,5 +72,10 @@ class MgmtReleaseJpaAdapterIT {
         assertEquals(cn.hermitix.pmp.release.ReleaseService.ReleaseStatus.RELEASED,
                 service.release("REL-J", "zhangqm").status());
         assertTrue(releaseAdapter.findSheet("REL-J").orElseThrow().allConfirmed());
+        // projectCode 持久化回读（字段打通闭环——H2 落库后 round-trip）
+        assertEquals("PRJ-J1",
+                releaseAdapter.findRelease("REL-J").orElseThrow().projectCode());
+        assertEquals(cn.hermitix.pmp.release.ReleaseService.ReleaseStatus.RELEASED,
+                releaseAdapter.findRelease("REL-J").orElseThrow().status());
     }
 }
