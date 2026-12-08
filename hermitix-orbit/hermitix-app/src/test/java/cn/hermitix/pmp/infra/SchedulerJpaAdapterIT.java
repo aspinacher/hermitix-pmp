@@ -27,7 +27,7 @@ class SchedulerJpaAdapterIT {
         adapter.putNode(new SchedulerService.Node("NODE-J", "http://" + "node-j" + ":8081",
                 Instant.parse("2026-12-07T10:00:00Z"),
                 Instant.parse("2026-12-07T10:01:00Z"), null, null));
-        assertEquals("http://node-j:8081",
+        assertEquals("http://" + "node-j" + ":8081",
                 adapter.findNode("NODE-J").orElseThrow().address());
         // 报告（复合键 taskId|seq）
         adapter.putReport(new SchedulerService.TaskReport("TASK-J", "NODE-J", 1,
