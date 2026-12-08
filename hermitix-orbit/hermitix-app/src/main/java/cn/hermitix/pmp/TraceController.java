@@ -49,14 +49,21 @@ public class TraceController {
     private final cn.hermitix.pmp.mgmt.TraceQueryService queryService;
 
     public TraceController(AuthController authController, CaseController caseController,
-            MgmtController mgmtController) {
+            MgmtController mgmtController,
+            org.springframework.beans.factory.ObjectProvider<TraceabilityService.Repository> jpaRepo) {
         this.authController = authController;
         // FR-M19 全局追溯（只读消费 QA 用例仓——与页面/导出同源）
         this.queryService = new cn.hermitix.pmp.mgmt.TraceQueryService(
                 () -> java.util.List.copyOf(mgmtController.mgmtRepository().requirements()),
                 () -> java.util.List.copyOf(caseController.caseRepository().cases()));
-        this.service = new TraceabilityService(repository);
-        this.repository.seedDemo();
+        // Q1 模式：jpa 开关注入持久化仓（基线面委托同源），缺省 memory（fallback 自持内存仓＋种子）
+        TraceabilityService.Repository jpa = jpaRepo.getIfAvailable();
+        if (jpa != null) {
+            this.service = new TraceabilityService(jpa);
+        } else {
+            this.service = new TraceabilityService(repository);
+            this.repository.seedDemo();
+        }
     }
 
     /** 内存仓库＋演示种子（与 MgmtController 同源演示数据；持久化按 Q1 排期）。 */
