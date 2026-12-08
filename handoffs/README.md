@@ -79,6 +79,6 @@
 | 192 | [handoffs/治理批-投递域JPA持久化投影.md](handoffs/治理批-投递域JPA持久化投影.md) | 治理批-投递域JPA持久化投影 | b89af14 | 2026-12-08 |
 | 193 | [handoffs/治理批-审计域JPA持久化投影.md](handoffs/治理批-审计域JPA持久化投影.md) | 治理批-审计域JPA持久化投影 | de81e81 | 2026-12-08 |
 | 194 | [handoffs/治理批-运维域JPA持久化投影.md](handoffs/治理批-运维域JPA持久化投影.md) | 治理批-运维域JPA持久化投影 | 6c5db6f | 2026-12-08 |
-| 195 | [handoffs/治理批-通知域JPA持久化投影.md](handoffs/治理批-通知域JPA持久化投影.md) | 治理批-通知域JPA持久化投影 | 未提交 | - |
+| 195 | [handoffs/治理批-通知域JPA持久化投影.md](handoffs/治理批-通知域JPA持久化投影.md) | 治理批-通知域JPA持久化投影 | b07465a | 2026-12-08 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
