@@ -28,9 +28,13 @@ public class ChaosController {
     private final ChaosService service;
     private final AuthController authController;
 
-    public ChaosController(AuthController authController) {
+    public ChaosController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<ChaosService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new ChaosService(repository);
+        // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
+        ChaosService.Repository jpa = jpaRepo.getIfAvailable();
+        ChaosService.Repository effective = jpa != null ? jpa : repository;
+        this.service = new ChaosService(effective);
     }
 
     static final class InMemoryChaosRepository implements Repository {
