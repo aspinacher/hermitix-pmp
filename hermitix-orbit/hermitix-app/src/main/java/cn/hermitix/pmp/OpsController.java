@@ -30,11 +30,15 @@ public class OpsController {
     private final AuthController authController;
 
     public OpsController(AuthController authController,
-            org.springframework.beans.factory.ObjectProvider<AuditService.Repository> jpaAudit) {
+            org.springframework.beans.factory.ObjectProvider<AuditService.Repository> jpaAudit,
+            org.springframework.beans.factory.ObjectProvider<OpsService.Repository> jpaOps) {
         this.authController = authController;
         AuditService.Repository jpa = jpaAudit.getIfAvailable();
         AuditService.Repository auditEffective = jpa != null ? jpa : auditRepo;
-        this.service = new OpsService(repository, new AuditService(auditEffective));
+        // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
+        OpsService.Repository jpaOpsRepo = jpaOps.getIfAvailable();
+        OpsService.Repository opsEffective = jpaOpsRepo != null ? jpaOpsRepo : repository;
+        this.service = new OpsService(opsEffective, new AuditService(auditEffective));
     }
 
     static final class InMemoryOpsRepository implements Repository {

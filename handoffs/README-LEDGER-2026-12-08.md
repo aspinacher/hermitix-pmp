@@ -29,5 +29,6 @@
 | 6 | [handoffs/治理批-Q1P4-mgmt-release域迁移.md](handoffs/治理批-Q1P4-mgmt-release域迁移.md) | 治理批-Q1P4-mgmt+release域迁移 | 3303141 | 2026-12-08 |
 | 7 | [handoffs/治理批-Q1P5-auth域迁移.md](handoffs/治理批-Q1P5-auth域迁移.md) | 治理批-Q1P5-auth域迁移（Q1收官） | 1393f66 | 2026-12-08 |
 | 8 | [handoffs/治理批-Q1P6-跨控制器互通验证.md](handoffs/治理批-Q1P6-跨控制器互通验证.md) | 治理批-Q1P6-跨控制器互通验证（Q1收官） | 45f0ff4 | 2026-12-08 |
+| 9 | [handoffs/研发阶段切片S11-QA-03批.md](handoffs/研发阶段切片S11-QA-03批.md) | 研发阶段切片S11-QA-03批 | 956e6c9 | 2026-12-08 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
