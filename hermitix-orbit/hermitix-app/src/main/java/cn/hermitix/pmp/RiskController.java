@@ -28,9 +28,13 @@ public class RiskController {
     private final RiskService service;
     private final AuthController authController;
 
-    public RiskController(AuthController authController) {
+    public RiskController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<RiskService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new RiskService(repository, changeId -> false, this.incidents);
+        // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
+        RiskService.Repository jpa = jpaRepo.getIfAvailable();
+        RiskService.Repository effective = jpa != null ? jpa : repository;
+        this.service = new RiskService(effective, changeId -> false, this.incidents);
     }
 
     static final class InMemoryRiskRepository implements Repository {
