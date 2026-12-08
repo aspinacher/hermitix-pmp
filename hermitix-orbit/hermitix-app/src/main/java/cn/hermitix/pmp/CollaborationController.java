@@ -29,9 +29,13 @@ public class CollaborationController {
     private final CollaborationService service;
     private final AuthController authController;
 
-    public CollaborationController(AuthController authController) {
+    public CollaborationController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<CollaborationService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new CollaborationService(repository, new AuditService(auditRepo));
+        // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
+        CollaborationService.Repository jpa = jpaRepo.getIfAvailable();
+        CollaborationService.Repository effective = jpa != null ? jpa : repository;
+        this.service = new CollaborationService(effective, new AuditService(auditRepo));
     }
 
     static final class InMemoryCollabRepository implements Repository {
