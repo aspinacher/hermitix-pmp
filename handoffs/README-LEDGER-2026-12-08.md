@@ -34,5 +34,6 @@
 | 11 | [handoffs/研发阶段切片S12-QA-04批.md](handoffs/研发阶段切片S12-QA-04批.md) | 研发阶段切片S12-QA-04批 | 3dce3bc | 2026-12-08 |
 | 12 | [handoffs/研发阶段切片S13-QA-05批.md](handoffs/研发阶段切片S13-QA-05批.md) | 研发阶段切片S13-QA-05批 | ed28b6b | 2026-12-08 |
 | 13 | [handoffs/研发阶段切片S14-QA-06批.md](handoffs/研发阶段切片S14-QA-06批.md) | 研发阶段切片S14-QA-06批 | 049580d | 2026-12-08 |
+| 14 | [handoffs/研发阶段切片S15-MGMT-05批.md](handoffs/研发阶段切片S15-MGMT-05批.md) | 研发阶段切片S15-MGMT-05批 | e7688cb | 2026-12-08 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
