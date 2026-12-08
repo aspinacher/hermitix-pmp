@@ -41,9 +41,13 @@ public class TestPlanController {
     private final TestPlanService service;
     private final AuthController authController;
 
-    public TestPlanController(AuthController authController) {
+    public TestPlanController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<TestPlanService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new TestPlanService(repository);
+        // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
+        TestPlanService.Repository jpa = jpaRepo.getIfAvailable();
+        TestPlanService.Repository effective = jpa != null ? jpa : repository;
+        this.service = new TestPlanService(effective);
     }
 
     static final class InMemoryPlanRepository implements Repository {
