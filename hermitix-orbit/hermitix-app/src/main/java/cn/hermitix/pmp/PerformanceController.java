@@ -42,9 +42,13 @@ public class PerformanceController {
     private final PerformanceService service;
     private final AuthController authController;
 
-    public PerformanceController(AuthController authController) {
+    public PerformanceController(AuthController authController,
+            org.springframework.beans.factory.ObjectProvider<PerformanceService.Repository> jpaRepo) {
         this.authController = authController;
-        this.service = new PerformanceService(repository);
+        // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
+        PerformanceService.Repository jpa = jpaRepo.getIfAvailable();
+        PerformanceService.Repository effective = jpa != null ? jpa : repository;
+        this.service = new PerformanceService(effective);
     }
 
     static final class InMemoryPerfRepository implements Repository {
