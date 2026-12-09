@@ -1,0 +1,53 @@
+/**
+ * routes.tsx —— 路由壳与受保护入口（FR-M01 / AUTH-01 切片）。
+ *
+ * 口径：
+ *   - 受保护入口一律 fail-closed：无有效会话不渲染业务内容，直接落登录页
+ *     （禁「先渲染再补校验」的闪屏与数据泄露窗口）。
+ *   - 会话自检中（checking）不渲染受保护内容，也不跳登录页——否则刷新时会被
+ *     误踢到登录页（把「尚未确认」当「未登录」）。
+ *   - 登录成功后回到来源路由（redirect 参数），无来源则落首页。
+ *
+ * 结构纪律（2026-12-08 治理批修正）：**路由树恒定渲染**，鉴权判定放在受保护路由的
+ * 包装组件内。早期实现把 <Navigate> 直接 return 在 <Routes> 之外——导航到 /login 后
+ * 组件重渲染，redirect 又取当前路径 /login，形成无限重定向循环（URL 持续增长、
+ * 页面永不渲染）。禁再把重定向放在路由树之外。
+ */
+
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useAuth, type AuthStatus } from '../auth/AuthProvider';
+import LoginPage from '../pages/LoginPage';
+import WorkspacePage from '../pages/WorkspacePage';
+
+/** 受保护路由包装：未认证落登录页（带来源回跳）；自检中显示等待态 */
+function RequireAuth({ status, children }: { status: AuthStatus; children: React.ReactNode }) {
+  const location = useLocation();
+
+  if (status === 'checking') {
+    return <main className="session-checking">正在校验会话…</main>;
+  }
+  if (status === 'anonymous') {
+    const redirect = `${location.pathname}${location.search}`;
+    return <Navigate to={`/login?redirect=${encodeURIComponent(redirect)}`} replace />;
+  }
+  return <>{children}</>;
+}
+
+export default function AppRoutes(): React.JSX.Element {
+  const { status } = useAuth();
+
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route
+        path="/w/home"
+        element={
+          <RequireAuth status={status}>
+            <WorkspacePage />
+          </RequireAuth>
+        }
+      />
+      <Route path="*" element={<Navigate to="/w/home" replace />} />
+    </Routes>
+  );
+}

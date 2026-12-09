@@ -47,3 +47,22 @@ body {
     padding: 40px 0;
   }
 }
+.login-page {
+  display: flex;
+  justify-content: center;
+  padding: 72px 16px;
+}
+
+.login-card {
+  width: min(420px, 100%);
+}
+
+.login-error {
+  margin-bottom: 16px;
+}
+
+.session-checking {
+  padding: 96px 16px;
+  text-align: center;
+  color: #58657a;
+}
