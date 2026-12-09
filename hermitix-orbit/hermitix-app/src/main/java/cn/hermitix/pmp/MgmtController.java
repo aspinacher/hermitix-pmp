@@ -50,10 +50,13 @@ public class MgmtController {
     private final RequirementBaselineService.Repository repository;
     private final RequirementBaselineService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧＋FR-M06 需求与设计）。 */
+    private final AccessController accessController;
 
-    public MgmtController(AuthController authController,
+    public MgmtController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<RequirementBaselineService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         RequirementBaselineService.Repository jpa = jpaRepo.getIfAvailable();
         this.repository = jpa != null ? jpa : memoryRepository;
         this.service = new RequirementBaselineService(this.repository);
@@ -175,6 +178,21 @@ static final class InMemoryMgmtRepository implements Repository {
         return authController.currentUser(header);
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>口径（FR-M06 需求与设计）：查看需求与基线需 {@code requirement:read}；需求维护／流转／建基线／
+     * 基线后变更留痕／提交设计基线需 {@code requirement:write}；**设计评审需 {@code requirement:review}**
+     * （评审属经理级动作，与「提交」分权）。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -185,6 +203,11 @@ static final class InMemoryMgmtRepository implements Repository {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 需求与设计）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "requirement:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<Map<String, Object>> items = service.requirements().stream().map(r -> {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -206,6 +229,11 @@ static final class InMemoryMgmtRepository implements Repository {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 需求与设计）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "requirement:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Requirement r = service.createRequirement(request.code(), request.title(),
                     RequirementLevel.valueOf(request.level()), request.proposer());
@@ -223,6 +251,11 @@ static final class InMemoryMgmtRepository implements Repository {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 需求与设计）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "requirement:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Requirement r = service.transition(code, RequirementStatus.valueOf(request.target()));
             return ResponseEntity.ok(Map.of("code", r.code(), "status", r.status().label()));
@@ -237,6 +270,11 @@ static final class InMemoryMgmtRepository implements Repository {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 需求与设计）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "requirement:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             BaselineSnapshot snap = service.createBaseline(request.baselineCode(),
@@ -257,6 +295,11 @@ static final class InMemoryMgmtRepository implements Repository {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 需求与设计）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "requirement:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             ChangeRequest cr = service.fileChangeRequest(code, request.reason(), user);
             return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
@@ -273,6 +316,11 @@ static final class InMemoryMgmtRepository implements Repository {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 需求与设计）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "requirement:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             DesignBaseline d = service.submitDesignBaseline(request.code(), request.designRef(), user);
             return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
@@ -288,6 +336,11 @@ static final class InMemoryMgmtRepository implements Repository {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 需求与设计）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "requirement:review");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             DesignBaseline d = service.reviewDesignBaseline(code, request.approve(),

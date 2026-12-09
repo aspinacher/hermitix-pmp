@@ -180,6 +180,9 @@ public class AccessController {
             points.add(new PermissionPoint("release:write", "release", "write", "发布", "维护发布"));
             points.add(new PermissionPoint("collab:read", "collab", "read", "协作", "查看协作数据"));
             points.add(new PermissionPoint("collab:write", "collab", "write", "协作", "维护协作数据"));
+            points.add(new PermissionPoint("requirement:read", "requirement", "read", "需求", "查看需求与基线"));
+            points.add(new PermissionPoint("requirement:write", "requirement", "write", "需求", "维护需求与基线"));
+            points.add(new PermissionPoint("requirement:review", "requirement", "review", "需求", "评审设计基线"));
             points.add(new PermissionPoint("knowledge:read", "knowledge", "read", "知识", "检索知识文档"));
             points.add(new PermissionPoint("knowledge:write", "knowledge", "write", "知识", "沉淀知识与经验"));
             points.add(new PermissionPoint("knowledge:share", "knowledge", "share", "知识", "创建并解析分享引用"));
@@ -220,6 +223,11 @@ public class AccessController {
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "collab:write", DataScope.ALL, seedFrom, null));
             // qa-lead 增制品域授权（测试工程师上传/分发测试制品合理；否则制品域接口侧判定会拒演示账号）
             // qa-lead 增知识域授权（测试工程师沉淀经验合理；FR-M25 知识与经验）
+            // qa-lead 增需求域授权（测试工程师做需求追溯与维护合理；FR-M06）
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "requirement:read", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "requirement:write", DataScope.ALL, seedFrom, null));
+            // 设计评审属经理/负责人级动作 → platform-admin 持有（与「提交设计基线」的维护权分权）
+            grants.add(new AuthorizationService.RoleGrant("platform-admin", "requirement:review", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "knowledge:read", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "knowledge:write", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "knowledge:share", DataScope.ALL, seedFrom, null));
