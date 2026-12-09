@@ -38,6 +38,38 @@ class ReviewControllerTest {
     private String zhang() throws Exception {
         return token("zhangqm", "Passw0rd-2026");
     }
+    private String wangwu() throws Exception {
+        return token("wangwu", "Passw0rd-2026");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧＋关键状态变更权限）：查看需 review:read；发起与意见需 review:write；通过/驳回需 review:decide")
+    void permissionEnforced() throws Exception {
+        // 正例：有 review:read → 评审单列表放行 200
+        mvc.perform(get("/api/v1/mgmt/reviews").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 review:read → 查看评审单 403
+        mvc.perform(get("/api/v1/mgmt/reviews")
+                        .header("Authorization", "Bearer " + wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 review:write → 发起评审 403（带最小 body）
+        mvc.perform(post("/api/v1/mgmt/reviews")
+                        .header("Authorization", "Bearer " + wangwu())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心③：无 review:decide → 评审通过 403（关键状态变更独立授权）
+        mvc.perform(post("/api/v1/mgmt/reviews/RV-NO-PERM/approval")
+                        .header("Authorization", "Bearer " + wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @BeforeEach
     void login() throws Exception {

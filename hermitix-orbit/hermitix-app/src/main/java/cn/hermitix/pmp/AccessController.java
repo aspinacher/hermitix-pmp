@@ -180,6 +180,9 @@ public class AccessController {
             points.add(new PermissionPoint("release:write", "release", "write", "发布", "维护发布"));
             points.add(new PermissionPoint("collab:read", "collab", "read", "协作", "查看协作数据"));
             points.add(new PermissionPoint("collab:write", "collab", "write", "协作", "维护协作数据"));
+            points.add(new PermissionPoint("review:read", "review", "read", "评审", "查看评审单与意见"));
+            points.add(new PermissionPoint("review:write", "review", "write", "评审", "发起评审与登记意见"));
+            points.add(new PermissionPoint("review:decide", "review", "decide", "评审", "评审通过或驳回"));
             points.add(new PermissionPoint("charter:read", "charter", "read", "立项", "查看立项与干系人"));
             points.add(new PermissionPoint("charter:write", "charter", "write", "立项", "维护立项与里程碑"));
             points.add(new PermissionPoint("charter:stakeholder", "charter", "stakeholder", "立项", "登记干系人影响引用"));
@@ -228,6 +231,11 @@ public class AccessController {
             // qa-lead 增知识域授权（测试工程师沉淀经验合理；FR-M25 知识与经验）
             // qa-lead 增需求域授权（测试工程师做需求追溯与维护合理；FR-M06）
             // qa-lead 增立项域授权（测试工程师维护立项与干系人合理；FR-M06）
+            // qa-lead 增评审域授权（测试工程师发起评审与登记意见合理）
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "review:read", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "review:write", DataScope.ALL, seedFrom, null));
+            // 评审通过／驳回属关键状态变更（需求文档「管理闭环…关键状态变更有权限与留痕」）→ platform-admin 持有
+            grants.add(new AuthorizationService.RoleGrant("platform-admin", "review:decide", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "charter:read", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "charter:write", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "charter:stakeholder", DataScope.ALL, seedFrom, null));

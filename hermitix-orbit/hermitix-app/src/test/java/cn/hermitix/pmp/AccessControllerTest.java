@@ -51,8 +51,14 @@ class AccessControllerTest {
     void catalogSearchable() throws Exception {
         mvc.perform(get("/api/v1/access/catalog"))
                 .andExpect(status().isOk())
-                // 目录随缺陷/计划/发布/协作/审计/制品/知识/需求/立项域接入＋审批可见性扩展为 27 项（2026-12-08 治理批：case:read/write＋defect:read/write＋plan:read/write＋release:read/write＋collab:read/write＋artifact:read/write/download＋knowledge:read/write/share＋requirement:read/write/review＋charter:read/write/stakeholder＋audit:read/purge＋approval:read＋report:export＋org:manage）
-                .andExpect(jsonPath("$.total").value(27));
+                // 目录随缺陷/计划/发布/协作/审计/制品/知识/需求/立项/评审域接入＋审批可见性扩展为 30 项（2026-12-08 治理批：case:read/write＋defect:read/write＋plan:read/write＋release:read/write＋collab:read/write＋artifact:read/write/download＋knowledge:read/write/share＋requirement:read/write/review＋charter:read/write/stakeholder＋review:read/write/decide＋audit:read/purge＋approval:read＋report:export＋org:manage）
+                .andExpect(jsonPath("$.total").value(30));
+        // 评审域权限点可检索（目录检索为**子串**匹配，故用完整权限点码精确定位：
+        // keyword=review 会同时命中 requirement:review，命中数为 4 而非 3）
+        mvc.perform(get("/api/v1/access/catalog").param("keyword", "review:decide"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].code").value("review:decide"));
         // 立项域权限点可按模块命名空间检索（目录按域分组口径）
         mvc.perform(get("/api/v1/access/catalog").param("keyword", "charter"))
                 .andExpect(status().isOk())

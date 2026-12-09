@@ -46,11 +46,14 @@ public class ReviewController {
     private final ReviewService.CommentPort commentPort;
     private final ReviewService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧＋关键状态变更权限）。 */
+    private final AccessController accessController;
 
-    public ReviewController(AuthController authController,
+    public ReviewController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<ReviewService.ReviewPort> jpaReview,
             org.springframework.beans.factory.ObjectProvider<ReviewService.CommentPort> jpaComment) {
         this.authController = authController;
+        this.accessController = accessController;
         ReviewService.ReviewPort jr = jpaReview.getIfAvailable();
         ReviewService.CommentPort jc = jpaComment.getIfAvailable();
         this.reviewPort = jr != null ? jr : memoryReviews;
@@ -125,6 +128,21 @@ public class ReviewController {
         return authController.currentUser(header);
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>口径（需求文档「管理闭环…关键状态变更有权限与留痕」）：查看评审单与意见需 {@code review:read}；
+     * 发起评审／状态流转／登记意见／解决意见需 {@code review:write}；**评审通过或驳回需
+     * {@code review:decide}**（关键状态变更独立授权）。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -146,6 +164,11 @@ public class ReviewController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋关键状态变更权限）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "review:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<Map<String, Object>> items = service.reviews().stream().map(r -> {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -170,6 +193,11 @@ public class ReviewController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋关键状态变更权限）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "review:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Review r = service.open(request.code(), request.targetCode(),
                     ReviewKind.valueOf(request.kind()), user);
@@ -187,6 +215,11 @@ public class ReviewController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋关键状态变更权限）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "review:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Review r = service.transition(code, ReviewStatus.valueOf(request.target()));
             return ResponseEntity.ok(Map.of("code", r.code(), "status", r.status().label()));
@@ -201,6 +234,11 @@ public class ReviewController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋关键状态变更权限）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "review:decide");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             Review r = service.reject(code);
@@ -217,6 +255,11 @@ public class ReviewController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋关键状态变更权限）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "review:decide");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Review r = service.pass(code);
             return ResponseEntity.ok(Map.of("code", r.code(), "status", r.status().label()));
@@ -231,6 +274,11 @@ public class ReviewController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋关键状态变更权限）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "review:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<Map<String, Object>> items = service.comments(code).stream().map(c -> {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -250,6 +298,11 @@ public class ReviewController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋关键状态变更权限）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "review:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         Comment c = service.addComment(request.id(), code, request.author(),
                 request.content());
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -262,6 +315,11 @@ public class ReviewController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋关键状态变更权限）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "review:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             Comment c = service.resolveComment(id, request.resolved());
