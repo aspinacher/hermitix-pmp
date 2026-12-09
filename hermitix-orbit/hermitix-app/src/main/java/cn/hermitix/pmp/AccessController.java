@@ -71,23 +71,40 @@ public class AccessController {
         private final Map<String, String> tokenUsers = new LinkedHashMap<>();
 
         @Override
-        public void addMemberRole(String username, String roleCode) {
-            // 幂等：同 username+roleCode 已生效则跳过
+        public void addMemberRole(String username, String roleCode, String projectCode) {
+            // 幂等：同 username+roleCode+projectCode 已生效则跳过
             boolean exists = members.stream().anyMatch(m -> m.username().equals(username)
-                    && m.roleCode().equals(roleCode) && m.revokedAt() == null);
+                    && m.roleCode().equals(roleCode) && m.revokedAt() == null
+                    && java.util.Objects.equals(m.projectCode(), projectCode));
             if (!exists) {
-                members.add(new AuthorizationService.MemberRole(username, roleCode, Instant.now(), null));
+                members.add(new AuthorizationService.MemberRole(username, roleCode,
+                        Instant.now(), null, projectCode));
             }
         }
 
         @Override
-        public void revokeMemberRole(String username, String roleCode) {
+        public void revokeMemberRole(String username, String roleCode, String projectCode) {
             for (int i = 0; i < members.size(); i++) {
                 AuthorizationService.MemberRole m = members.get(i);
                 if (m.username().equals(username) && m.roleCode().equals(roleCode)
-                        && m.revokedAt() == null) {
+                        && m.revokedAt() == null
+                        && java.util.Objects.equals(m.projectCode(), projectCode)) {
                     members.set(i, new AuthorizationService.MemberRole(m.username(),
-                            m.roleCode(), m.effectiveAt(), Instant.now()));
+                            m.roleCode(), m.effectiveAt(), Instant.now(), m.projectCode()));
+                }
+            }
+        }
+
+        @Override
+        public void revokeMemberRolesInProject(String username, String projectCode) {
+            // 撤销该成员在指定项目下的**全部分配角色**（移出成员时用）——
+            // 禁硬编码角色码（否则与实际分配不一致时权限残留，真实缺陷）。
+            for (int i = 0; i < members.size(); i++) {
+                AuthorizationService.MemberRole m = members.get(i);
+                if (m.username().equals(username) && m.revokedAt() == null
+                        && projectCode != null && projectCode.equals(m.projectCode())) {
+                    members.set(i, new AuthorizationService.MemberRole(m.username(),
+                            m.roleCode(), m.effectiveAt(), Instant.now(), m.projectCode()));
                 }
             }
         }
@@ -115,6 +132,13 @@ public class AccessController {
         @Override
         public List<AuthorizationService.MemberRole> rolesOf(String username) {
             return members.stream().filter(m -> m.username().equals(username)).toList();
+        }
+
+        @Override
+        public List<AuthorizationService.MemberRole> rolesOf(String username, String projectCode) {
+            // 项目视图：该项目内的分配＋全局分配（平台级角色对任何项目成立）
+            return members.stream().filter(m -> m.username().equals(username)
+                    && m.inProject(projectCode)).toList();
         }
 
         void seedDemo() {

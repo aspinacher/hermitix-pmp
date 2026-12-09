@@ -67,6 +67,12 @@ class AuthorizationServiceTest {
         public List<MemberRole> rolesOf(String username) {
             return members.stream().filter(m -> m.username().equals(username)).toList();
         }
+
+        @Override
+        public List<MemberRole> rolesOf(String username, String projectCode) {
+            return members.stream().filter(m -> m.username().equals(username)
+                    && m.inProject(projectCode)).toList();
+        }
     }
 
     @BeforeEach

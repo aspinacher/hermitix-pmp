@@ -56,7 +56,7 @@ class CrossDomainIntegrationTest {
     void threeDomainChain() throws Exception {
         String h = auth();  // auth() 已含 Bearer 前缀（禁二次包裹）
         // ① 授权域：成员角色写入（AccessSeed.addMemberRole）
-        accessController.accessSeed().addMemberRole("zhangqm", "qa-lead");
+        accessController.accessSeed().addMemberRole("zhangqm", "qa-lead", null);
         // ② 协作域：工时＋汇报登记（经 collaboration 域端口）
         mvc.perform(post("/api/v1/mgmt/collab/iterations/IT-X/work-hours").header("Authorization", h)
                         .contentType(MediaType.APPLICATION_JSON)

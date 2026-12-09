@@ -2,15 +2,15 @@
  * members.api.ts —— 项目成员接口客户端（FR-M02 / 原型 m01-07）。
  *
  * 契约真源＝hermitix-orbit OrgController：
- *   - GET  /api/v1/orgs/projects/{code} → 200 {code,name,owner,members:[username],memberDetails:[{username,joinedAt,active}]}
+ *   - GET  /api/v1/orgs/projects/{code} → 200 {code,name,owner,members:[username],memberDetails:[{username,joinedAt,active,roleCodes}]}
  *   - POST /api/v1/orgs/projects/{code}/members → 201 / 409（成员已在项目中）/ 404（对象不存在）
  *   - POST /api/v1/orgs/projects/{code}/members/{username}/leave → 204 / 409（最后一名负责人不能退出）
  *
- * 字段口径（原型 m01-07 语义映射）：账号→username、加入时间→joinedAt、状态→active。
+ * 字段口径（原型 m01-07 语义映射）：账号→username、加入时间→joinedAt、状态→active、
+ * 项目内角色→roleCodes（M02 真源，2026-12-08 治理批：成员角色已带项目维度并补读口）。
  *
  * <p>口径边界（2026-12-08 治理批）：
- *   - 原型表另有「成员姓名」「角色」两列，但后端只有账号（无中文名），且 M02 成员角色落地
- *     **丢弃 projectCode**（角色按用户全局生效，非项目维度）——**禁在前端编造**角色。
+ *   - 原型表另有「成员姓名」列，但后端只有账号——**禁在前端编造**中文名。
  *   - 「移出」动作禁在前端做乐观删除：移出后该成员空间访问即拒（fail-closed），
  *     必须以服务端返回为准再刷新列表。
  *
@@ -33,9 +33,11 @@ export interface MemberDetail {
   readonly username: string;
   readonly joinedAt: string | null;
   readonly active: boolean;
+  /** 该成员在**本项目**的有效角色码（M02 真源；无分配为空数组） */
+  readonly roleCodes: readonly string[];
 }
 
-/** 成员列表视图（成员页专用：含加入时间与在册状态） */
+/** 成员列表视图（成员页专用：含加入时间、在册状态与项目内角色） */
 export interface MemberListView {
   readonly code: string;
   readonly name: string;
@@ -74,8 +76,8 @@ async function send<T>(path: string, init: RequestInit): Promise<T> {
 /**
  * 拉取成员列表（**非成员与不存在统一 404**：禁泄露项目存在性）。
  *
- * <p>成员明细取后端 `memberDetails`（含加入时间与在册状态）；若该字段缺失则退化为
- * 仅账号的空明细（**不编造加入时间与状态**）。
+ * <p>成员明细取后端 `memberDetails`（含加入时间、在册状态与项目内角色）；若该字段缺失
+ * 则退化为仅账号的空明细（**不编造加入时间、状态与角色**）。
  */
 export async function memberList(token: string, code: string): Promise<MemberListView> {
   const body = await send<{
@@ -83,7 +85,12 @@ export async function memberList(token: string, code: string): Promise<MemberLis
     name?: string;
     owner?: string;
     members?: string[];
-    memberDetails?: Array<{ username?: string; joinedAt?: string | null; active?: boolean }>;
+    memberDetails?: Array<{
+      username?: string;
+      joinedAt?: string | null;
+      active?: boolean;
+      roleCodes?: string[];
+    }>;
   }>(MEMBER_ENDPOINTS.space(code), {
     method: 'GET',
     headers: { Authorization: `Bearer ${token}` },
@@ -99,12 +106,14 @@ export async function memberList(token: string, code: string): Promise<MemberLis
             username: item.username ?? '',
             joinedAt: typeof item.joinedAt === 'string' ? item.joinedAt : null,
             active: item.active === true,
+            roleCodes: item.roleCodes ?? [],
           }))
-        : // 无明细真源时仅列账号（joinedAt/active 无真源，禁编造）
+        : // 无明细真源时仅列账号（joinedAt/active/角色 无真源，禁编造）
           (body.members ?? []).map((username) => ({
             username,
             joinedAt: null,
             active: true,
+            roleCodes: [],
           })),
   };
 }

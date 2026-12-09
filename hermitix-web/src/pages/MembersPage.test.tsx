@@ -45,8 +45,8 @@ const SPACE = {
   owner: 'zhangqm',
   members: ['zhangqm', 'lisi'],
   memberDetails: [
-    { username: 'zhangqm', joinedAt: '2026-11-23T09:15:00Z', active: true },
-    { username: 'lisi', joinedAt: '2026-11-24T16:28:00Z', active: false },
+    { username: 'zhangqm', joinedAt: '2026-11-23T09:15:00Z', active: true, roleCodes: ['qa-lead'] },
+    { username: 'lisi', joinedAt: '2026-11-24T16:28:00Z', active: false, roleCodes: [] },
   ],
 };
 
@@ -108,6 +108,8 @@ describe('项目成员页（FR-M02：明细真源与动作）', () => {
     expect(screen.getByText('2026-11-23T09:15:00Z')).toBeInTheDocument();
     expect(screen.getByText('在册')).toBeInTheDocument();
     expect(screen.getByText('已退出')).toBeInTheDocument();
+    // 项目内角色（M02 真源，项目维度口径）
+    expect(screen.getByText('qa-lead')).toBeInTheDocument();
   });
 
   it('正例：移出动作提交 leave 端点并刷新列表', async () => {

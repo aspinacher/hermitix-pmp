@@ -46,11 +46,14 @@ public class OrgController {
     private final OrganizationService.Repository repository;
     private final OrganizationService service;
     private final AuthController authController;
+    /** M02 授权端口（成员角色真源；供成员明细透出项目内角色码）。 */
+    private final AccessController accessController;
 
     public OrgController(AuthController authController,
             org.springframework.beans.factory.ObjectProvider<OrganizationService.Repository> jpaRepo,
             AccessController accessController) {
         this.authController = authController;
+        this.accessController = accessController;
         // M02 成员×角色落地由 M02 切片扩展承接（本片只记录事实；演示期 no-op）
         // 先种子后建服务：OrganizationService 构造时钟冻结优先——迟于构造写入的成员数据
         // 会因 joinedAt > service.now 判「未生效」（S2 同根缺陷的第一次复发，见阶段总结坑记录）。
@@ -63,14 +66,16 @@ public class OrgController {
         this.service = new OrganizationService(this.repository, new OrganizationService.MemberRolePort() {
             @Override
             public void onMemberAdded(String projectCode, String username, String roleCode) {
-                // M02-M01 联动：成员加入项目即授项目角色（角色码＝项目维度角色）
-                accessController.accessSeed().addMemberRole(username, roleCode);
+                // M02-M01 联动：成员加入项目即授项目角色（角色码＋项目维度一并落地）
+                accessController.accessSeed().addMemberRole(username, roleCode, projectCode);
             }
 
             @Override
             public void onMemberRemoved(String projectCode, String username) {
-                // M02-M01 联动：成员移除即撤销项目角色
-                accessController.accessSeed().revokeMemberRole(username, "PROJECT_MEMBER");
+                // M02-M01 联动：成员移除即撤销**该成员在该项目**的全部分配角色。
+                // 2026-12-08 治理批修真实缺陷：原实现硬编码撤销 "PROJECT_MEMBER"，
+                // 与加入时实际分配的 roleCode 不一致时**该角色权限残留**（撤销了错的角色）。
+                accessController.accessSeed().revokeMemberRolesInProject(username, projectCode);
             }
         });
     }
@@ -228,6 +233,15 @@ static final class InMemoryOrgRepository implements Repository {
             member.put("username", assignment.username());
             member.put("joinedAt", assignment.joinedAt());
             member.put("active", assignment.activeAt(Instant.now()));
+            // 该成员在**本项目**的有效角色码（M02 真源；2026-12-08 治理批——角色已带项目维度）
+            List<String> roleCodes = new ArrayList<>();
+            for (cn.hermitix.pmp.access.AuthorizationService.MemberRole role
+                    : accessController.accessSeed().rolesOf(assignment.username(), code)) {
+                if (role.effectiveAt(Instant.now())) {
+                    roleCodes.add(role.roleCode());
+                }
+            }
+            member.put("roleCodes", roleCodes);
             details.add(member);
         }
         body.put("memberDetails", details);

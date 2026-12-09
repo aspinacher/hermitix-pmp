@@ -216,6 +216,23 @@ export default function MembersPage(): React.JSX.Element {
                   value ? <Tag color="success">在册</Tag> : <Tag>已退出</Tag>,
               },
               {
+                title: '角色',
+                dataIndex: 'roleCodes',
+                key: 'roleCodes',
+                render: (value: readonly string[]) =>
+                  value.length > 0 ? (
+                    <Space size={[4, 4]} wrap>
+                      {value.map((roleCode) => (
+                        <Tag key={roleCode} color="blue">
+                          {roleCode}
+                        </Tag>
+                      ))}
+                    </Space>
+                  ) : (
+                    <span>—</span>
+                  ),
+              },
+              {
                 title: '操作',
                 key: 'actions',
                 render: (_value: unknown, row: MemberDetail) => (
@@ -236,7 +253,7 @@ export default function MembersPage(): React.JSX.Element {
 
       <Typography.Paragraph type="secondary" className="members-note">
         {projectName.length > 0 && `当前项目：${projectName}（负责人 ${owner}）。`}
-        角色按用户全局生效（M02 落地时未带项目维度），本页不展示项目内角色以免误导。
+        角色为该成员在**本项目**的有效分配（M02 真源，项目维度口径）；无分配显示「—」。
       </Typography.Paragraph>
     </main>
   );

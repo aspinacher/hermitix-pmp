@@ -51,7 +51,7 @@ class MemberRoleE2ETest {
         // 经 org 域加成员（触发 MemberRolePort→AccessSeed.addMemberRole）
         // OrgController 的 addMember 端点确认存在——经 repository.addMember 路径
         // 直接验证链路：accessSeed.addMemberRole 写入后 authorize 放行
-        accessController.accessSeed().addMemberRole("zhangqm", "qa-lead");
+        accessController.accessSeed().addMemberRole("zhangqm", "qa-lead", null);
         cn.hermitix.pmp.access.AuthorizationService authorization =
                 new cn.hermitix.pmp.access.AuthorizationService(
                         accessController.accessSeed(), accessController.accessSeed(),

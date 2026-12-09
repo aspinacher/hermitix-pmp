@@ -79,12 +79,33 @@ public final class AuthorizationService {
         }
     }
 
-    /** 成员角色归属（账号×角色；生效时效同 RoleGrant）。 */
-    public record MemberRole(String username, String roleCode, Instant effectiveAt, Instant revokedAt) {
+    /**
+     * 成员角色归属（账号×角色×项目；生效时效同 RoleGrant）。
+     *
+     * <p>项目维度（2026-12-08 治理批新增）：原实现只有账号×角色，M01 移出成员时
+     * 只能硬编码撤销某个角色码——与加入时实际分配的 roleCode 不一致时**该角色权限残留**
+     * （真实缺陷）。加 {@code projectCode} 后，移出可按项目精确撤销该成员在项目内的
+     * 全部分配角色，不留残留。
+     *
+     * <p>兼容：{@code projectCode} 为 null 表示**全局**角色（平台级授予，不属任何项目），
+     * 旧四参构造保留。
+     */
+    public record MemberRole(String username, String roleCode, Instant effectiveAt, Instant revokedAt,
+            String projectCode) {
+        /** 兼容构造（全局角色，无项目维度）。 */
+        public MemberRole(String username, String roleCode, Instant effectiveAt, Instant revokedAt) {
+            this(username, roleCode, effectiveAt, revokedAt, null);
+        }
+
         public boolean effectiveAt(Instant at) {
             boolean started = !at.isBefore(effectiveAt);
             boolean notRevoked = revokedAt == null || at.isBefore(revokedAt);
             return started && notRevoked;
+        }
+
+        /** 是否属于该项目的分配（null 项目码＝全局角色，对任何项目成立）。 */
+        public boolean inProject(String code) {
+            return projectCode == null || projectCode.equals(code);
         }
     }
 
@@ -99,11 +120,21 @@ public final class AuthorizationService {
         }
     }
 
-    /** 成员角色写端口（M02-M01 联动：成员加入项目即授项目角色——MemberRolePort 接线用）。 */
+    /**
+     * 成员角色写端口（M02-M01 联动：成员加入项目即授项目角色——MemberRolePort 接线用）。
+     *
+     * <p>项目维度（2026-12-08 治理批新增）：写入与撤销均带 projectCode，使移出成员时
+     * 能撤销**该成员在该项目**的实际分配角色，禁硬编码角色码（否则权限残留）。
+     */
     public interface MemberWritePort {
-        void addMemberRole(String username, String roleCode);
+        void addMemberRole(String username, String roleCode, String projectCode);
 
-        void revokeMemberRole(String username, String roleCode);
+        void revokeMemberRole(String username, String roleCode, String projectCode);
+
+        /**
+         * 撤销某成员在指定项目下的**全部分配角色**（移出成员时用——不漏撤、不误撤）。
+         */
+        void revokeMemberRolesInProject(String username, String projectCode);
     }
 
     /** 权限点目录端口（只读；真源＝持久化切片交付）。 */
@@ -123,6 +154,11 @@ public final class AuthorizationService {
         List<RoleGrant> grantsOf(String roleCode);
 
         List<MemberRole> rolesOf(String username);
+
+        /**
+         * 按项目查成员角色（2026-12-08 治理批新增）：含该项目的分配＋全局分配。
+         */
+        List<MemberRole> rolesOf(String username, String projectCode);
     }
 
     /** 生效权限（自证视图条目：权限点＋数据范围＋来源角色）。 */
@@ -145,18 +181,37 @@ public final class AuthorizationService {
     private final CatalogPort catalog;
     private final RolePort roles;
     private final GrantPort grants;
-    private final Instant now;
+    /**
+     * 判定时钟（2026-12-08 治理批改：冻结时刻 → 可注入供应器）。
+     *
+     * <p>真实缺陷：原实现把 {@code now} 冻结在**构造时刻**。生产构造早于任何运行期
+     * 撤销，故 {@code revokedAt}（运行期写入）晚于 {@code now} → {@code effectiveAt(now)}
+     * 判定「未撤销」→**权限撤销在运行期不即时生效**（直到进程重启），属安全风险。
+     * 改为供应器后，生产取当前时刻（撤销即时生效），测试仍可注入固定时钟（行为不变）。
+     */
+    private final java.util.function.Supplier<Instant> nowSupplier;
 
+    /** 默认构造：判定时钟取当前时刻（撤销即时生效）。 */
     public AuthorizationService(CatalogPort catalog, RolePort roles, GrantPort grants) {
-        this(catalog, roles, grants, Instant.now());
+        this(catalog, roles, grants, Instant::now);
     }
 
     /** now 可注入（测试时钟：审批时效/撤销时效的判定基础）。 */
     public AuthorizationService(CatalogPort catalog, RolePort roles, GrantPort grants, Instant now) {
+        this(catalog, roles, grants, () -> now);
+    }
+
+    /** 时钟供应器可注入（测试可用推进的时钟；生产用 {@link Instant#now}）。 */
+    public AuthorizationService(CatalogPort catalog, RolePort roles, GrantPort grants,
+            java.util.function.Supplier<Instant> nowSupplier) {
         this.catalog = catalog;
         this.roles = roles;
         this.grants = grants;
-        this.now = now;
+        this.nowSupplier = nowSupplier;
+    }
+
+    private Instant now() {
+        return nowSupplier.get();
     }
 
     /** 权限点目录（只读全量，按模块分组的输入）。 */
@@ -186,9 +241,23 @@ public final class AuthorizationService {
      * 同一权限点多角色授权时取数据范围最广者（范围并集语义，防窄角色掩蔽宽授权）。
      */
     public List<EffectivePermission> effectivePermissions(String username) {
+        return effectivePermissions(username, null);
+    }
+
+    /**
+     * 当前账号在某项目下的生效权限（项目视图；2026-12-08 治理批新增）。
+     *
+     * <p>口径：只计该成员在**该项目**的分配＋全局分配（平台级角色对任何项目成立）；
+     * 其他项目的分配不计入（禁跨项目越权可见）。{@code projectCode} 为 null 时退化为
+     * 全局视图（同 {@link #effectivePermissions(String)}）。
+     */
+    public List<EffectivePermission> effectivePermissions(String username, String projectCode) {
         Map<String, EffectivePermission> merged = new java.util.LinkedHashMap<>();
-        for (MemberRole membership : grants.rolesOf(username)) {
-            if (!membership.effectiveAt(now)) {
+        List<MemberRole> memberships = projectCode == null
+                ? grants.rolesOf(username)
+                : grants.rolesOf(username, projectCode);
+        for (MemberRole membership : memberships) {
+            if (!membership.effectiveAt(now())) {
                 continue;
             }
             roles.find(membership.roleCode()).ifPresent(role -> {
@@ -196,7 +265,7 @@ public final class AuthorizationService {
                     return;
                 }
                 for (RoleGrant grant : grants.grantsOf(membership.roleCode())) {
-                    if (!grant.effectiveAt(now)) {
+                    if (!grant.effectiveAt(now())) {
                         continue;
                     }
                     catalog.all().stream()

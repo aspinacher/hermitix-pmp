@@ -25,6 +25,9 @@ class OrgControllerTest {
     @Autowired
     private AuthController authController;
 
+    @Autowired
+    private AccessController accessController;
+
     private String token(String username, String password) throws Exception {
         long counter = Instant.now().getEpochSecond() / 30;
         String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
@@ -95,7 +98,9 @@ class OrgControllerTest {
                 // 成员明细：加入时间与在册状态的真源透出（2026-12-08 治理批）
                 .andExpect(jsonPath("$.memberDetails[0].username").value("zhangqm"))
                 .andExpect(jsonPath("$.memberDetails[0].joinedAt").isNotEmpty())
-                .andExpect(jsonPath("$.memberDetails[0].active").value(true));
+                .andExpect(jsonPath("$.memberDetails[0].active").value(true))
+                // 项目内角色码（M02 真源，项目维度口径；2026-12-08 治理批）
+                .andExpect(jsonPath("$.memberDetails[0].roleCodes").isArray());
     }
 
     @Test
@@ -140,5 +145,37 @@ class OrgControllerTest {
     void anonymousIsRejected() throws Exception {
         mvc.perform(get("/api/v1/orgs/projects"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("正反闭环（真实缺陷修复）：移出成员撤销其在该项目的**实际**分配角色——不再残留权限")
+    void leavingRevokesActualAssignedRole() throws Exception {
+        // 该成员被分配 qa-lead（非硬编码的 PROJECT_MEMBER）
+        accessController.accessSeed().addMemberRole("wangwu", "qa-lead", "p1");
+        cn.hermitix.pmp.access.AuthorizationService authorization =
+                new cn.hermitix.pmp.access.AuthorizationService(
+                        accessController.accessSeed(), accessController.accessSeed(),
+                        accessController.accessSeed());
+        // 加入前：角色授权生效
+        org.junit.jupiter.api.Assertions.assertTrue(
+                authorization.authorize("wangwu", "case:read").allowed(),
+                "加入前该角色授权应生效");
+
+        // 经 org 域把 wangwu 加进 p1（触发 MemberRolePort.onMemberAdded 带项目维度）
+        mvc.perform(post("/api/v1/orgs/projects/p1/members")
+                        .header("Authorization", "Bearer " + zhang())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"wangwu\",\"roleCode\":\"qa-lead\"}"))
+                .andExpect(status().isCreated());
+
+        // 移出（触发 onMemberRemoved：按项目撤销实际分配角色，不硬编码角色码）
+        mvc.perform(post("/api/v1/orgs/projects/p1/members/wangwu/leave")
+                        .header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isNoContent());
+
+        // 反例核心：移出后该角色权限**不得残留**（修复前硬编码撤销 PROJECT_MEMBER 会残留 qa-lead）
+        org.junit.jupiter.api.Assertions.assertFalse(
+                authorization.authorize("wangwu", "case:read").allowed(),
+                "移出后该项目内的角色权限应失效（禁残留）");
     }
 }

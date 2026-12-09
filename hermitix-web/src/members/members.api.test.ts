@@ -51,7 +51,7 @@ describe('项目成员接口客户端（FR-M02：明细真源与动作契约）'
 
     const view = await memberList('tok-1', 'PRJ-1');
 
-    expect(view.members).toEqual([{ username: 'zhangqm', joinedAt: null, active: true }]);
+    expect(view.members).toEqual([{ username: 'zhangqm', joinedAt: null, active: true, roleCodes: [] }]);
   });
 
   it('正例：添加成员提交账号与角色码', async () => {

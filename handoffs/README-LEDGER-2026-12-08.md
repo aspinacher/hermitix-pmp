@@ -59,5 +59,6 @@
 | 36 | [handoffs/研发阶段切片S51-QA-28批.md](handoffs/研发阶段切片S51-QA-28批.md) | 研发阶段切片S51-QA-28批 | f395889 | 2026-12-08 |
 | 37 | [handoffs/治理批-研发阶段收口评估.md](handoffs/治理批-研发阶段收口评估.md) | 治理批-研发阶段收口评估 | 51fac9d | 2026-12-08 |
 | 38 | [handoffs/治理批-稳定性复验与口径抽查.md](handoffs/治理批-稳定性复验与口径抽查.md) | 治理批-稳定性复验与口径抽查 | acd8935 | 2026-12-08 |
+| 39 | [handoffs/治理批-技术债盘点与attachMinutes接线.md](handoffs/治理批-技术债盘点与attachMinutes接线.md) | 治理批-技术债盘点与attachMinutes接线 | 99718a2 | 2026-12-08 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。

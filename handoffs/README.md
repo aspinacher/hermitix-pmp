@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md、handoffs/README-LEDGER-2026-12-07.md、handoffs/README-LEDGER-2026-12-08.md
-- 全量台账合计：223 份（本索引近 60 批＋归档分册）
+- 全量台账合计：224 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 164 | [handoffs/治理批-技术债盘点与attachMinutes接线.md](handoffs/治理批-技术债盘点与attachMinutes接线.md) | 治理批-技术债盘点与attachMinutes接线 | 99718a2 | 2026-12-08 |
 | 165 | [handoffs/治理批-打磨第三轮-no-op盘点与测试补齐.md](handoffs/治理批-打磨第三轮-no-op盘点与测试补齐.md) | 治理批-打磨第三轮-no-op盘点与attachMinutes测试补齐 | ab0ff50 | 2026-12-08 |
 | 166 | [handoffs/治理批-MemberRolePort角色授权映射接线.md](handoffs/治理批-MemberRolePort角色授权映射接线.md) | 治理批-MemberRolePort角色授权映射接线 | 1a57583 | 2026-12-08 |
 | 167 | [handoffs/治理批-M02M01联动端到端验证.md](handoffs/治理批-M02M01联动端到端验证.md) | 治理批-M02M01联动端到端验证 | bdf15f8 | 2026-12-08 |
@@ -80,5 +79,6 @@
 | 221 | [handoffs/治理批-审批待办项目维度投影.md](handoffs/治理批-审批待办项目维度投影.md) | 治理批-审批待办项目维度投影 | f7e6b41 | 2026-12-09 |
 | 222 | [handoffs/功能批-前端项目管理页.md](handoffs/功能批-前端项目管理页.md) | 功能批-前端项目管理页 | b656b8b | 2026-12-09 |
 | 223 | [handoffs/功能批-前端项目成员页.md](handoffs/功能批-前端项目成员页.md) | 功能批-前端项目成员页 | 1a43c05 | 2026-12-09 |
+| 224 | [handoffs/治理批-M02成员角色项目维度与权限撤销修复.md](handoffs/治理批-M02成员角色项目维度与权限撤销修复.md) | 治理批-M02成员角色项目维度与权限撤销修复 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
