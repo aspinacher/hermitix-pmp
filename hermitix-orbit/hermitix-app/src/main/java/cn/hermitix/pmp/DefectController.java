@@ -28,9 +28,12 @@ public class DefectController {
     private final InMemoryDefectRepository repository = new InMemoryDefectRepository();
     private final DefectService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧：无权限一律拒绝）。 */
+    private final AccessController accessController;
 
-    public DefectController(AuthController authController) {
+    public DefectController(AuthController authController, AccessController accessController) {
         this.authController = authController;
+        this.accessController = accessController;
         this.service = new DefectService(repository);
     }
 
@@ -80,6 +83,20 @@ public class DefectController {
     public record EvidenceRequest(String id, String fileName, String contentRef) {
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧：路由／按钮／接口／导出四方拒绝的统一依据）。
+     *
+     * <p>口径：缺陷域数据无项目维度 → 判定走全局视图（项目级角色需带项目上下文才生效）。
+     * 无权限统一 403＋统一文案（与 M02 授权端点同款，禁区分「权限点不存在」与「无授权」）。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -114,6 +131,11 @@ public class DefectController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "defect:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.code() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -133,6 +155,11 @@ public class DefectController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "defect:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.code() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -149,8 +176,14 @@ public class DefectController {
     @PostMapping("/{code}/transitions")
     public ResponseEntity<?> transition(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code, @RequestBody TransitionRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "defect:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             Defect d = service.transition(code, DefectStatus.valueOf(request.target()));
@@ -163,8 +196,14 @@ public class DefectController {
     @PostMapping("/{code}/closure")
     public ResponseEntity<?> close(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code, @RequestBody(required = false) CloseRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "defect:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             Defect d = service.close(code, request == null ? null : request.verifyNote());
@@ -177,8 +216,14 @@ public class DefectController {
     @PostMapping("/{code}/evidences")
     public ResponseEntity<?> evidence(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code, @RequestBody(required = false) EvidenceRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "defect:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null || request.id() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -196,8 +241,14 @@ public class DefectController {
 
     @GetMapping("/stats")
     public ResponseEntity<?> stats(@RequestHeader(value = "Authorization", required = false) String header) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "defect:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         return ResponseEntity.ok(service.stats());
     }

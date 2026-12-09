@@ -94,10 +94,49 @@ class DefectControllerTest {
                 .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
     }
 
+    /** 第二演示账号 lisi：持 org-admin 全局角色，**无** defect:* 权限（缺陷域拒绝路径的被测主体）。 */
+    private String authAs(String username) throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"" + username + "\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
     @Test
     @DisplayName("反例：无会话一律 401（禁匿名交缺陷）")
     void anonymousIsRejected() throws Exception {
         mvc.perform(post("/api/v1/testing/defects"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧）：有 defect 权限放行；有会话无权限 403（写与读各一）")
+    void interfaceSidePermissionEnforced() throws Exception {
+        // 正例：有 defect:write 权限（qa-lead）→ 提交放行
+        mvc.perform(post("/api/v1/testing/defects")
+                        .header("Authorization", auth())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"DF-PERM\",\"title\":\"有权限提交\",\"severity\":\"P2\"}"))
+                .andExpect(status().isCreated());
+
+        // 反例核心①：有会话但无 defect:write → 403 统一文案
+        mvc.perform(post("/api/v1/testing/defects")
+                        .header("Authorization", authAs("lisi"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"DF-NO-PERM\",\"title\":\"无权限提交\",\"severity\":\"P2\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：读端点（统计）同样受 defect:read 约束
+        mvc.perform(get("/api/v1/testing/defects/stats")
+                        .header("Authorization", authAs("lisi")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
     }
 }
