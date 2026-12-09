@@ -38,6 +38,40 @@ class CharterControllerTest {
     private String zhang() throws Exception {
         return token("zhangqm", "Passw0rd-2026");
     }
+    private String wangwu() throws Exception {
+        return token("wangwu", "Passw0rd-2026");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧＋FR-M06 立项）：查看需 charter:read；维护需 charter:write；干系人影响引用需 charter:stakeholder")
+    void permissionEnforced() throws Exception {
+        // 正例：有 charter:read → 立项单列表放行 200
+        mvc.perform(get("/api/v1/mgmt/charters").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 charter:read → 查看立项单 403
+        mvc.perform(get("/api/v1/mgmt/charters")
+                        .header("Authorization", "Bearer " + wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 charter:write → 新建立项单 403（带最小 body）
+        mvc.perform(post("/api/v1/mgmt/charters")
+                        .header("Authorization", "Bearer " + wangwu())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心③：无 charter:stakeholder → 登记干系人影响引用 403（个人数据独立授权）
+        mvc.perform(post("/api/v1/mgmt/stakeholders/SH-NO-PERM/references")
+                        .header("Authorization", "Bearer " + wangwu())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @BeforeEach
     void login() throws Exception {

@@ -50,10 +50,13 @@ public class CharterController {
     private final CharterService.Repository repository;
     private final CharterService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧＋FR-M06 立项/里程碑/干系人）。 */
+    private final AccessController accessController;
 
-    public CharterController(AuthController authController,
+    public CharterController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<CharterService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1-P1：jpa 模式（hermitix.persistence.charter=jpa）用 H2 适配器；缺省内存＋幂等种子
         CharterService.Repository jpa = jpaRepo.getIfAvailable();
         this.repository = jpa != null ? jpa : memoryRepository;
@@ -151,6 +154,21 @@ public class CharterController {
         return authController.currentUser(header);
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>口径（FR-M06 需求与设计·立项部分）：查看立项/里程碑/干系人需 {@code charter:read}；
+     * 维护立项/里程碑/干系人需 {@code charter:write}；**登记干系人影响引用需 {@code charter:stakeholder}**
+     * （个人影响力数据写入，独立授权以便单独授予组织管理类角色）。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -172,6 +190,11 @@ public class CharterController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 立项/里程碑/干系人）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "charter:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<Map<String, Object>> items = service.charters().stream().map(c -> {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -195,6 +218,11 @@ public class CharterController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 立项/里程碑/干系人）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "charter:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Charter c = service.create(request.code(), request.name(), user);
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -210,6 +238,11 @@ public class CharterController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 立项/里程碑/干系人）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "charter:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             Charter c = service.transition(code,
@@ -227,6 +260,11 @@ public class CharterController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 立项/里程碑/干系人）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "charter:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             service.attachRequirement(code, req);
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -242,6 +280,11 @@ public class CharterController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 立项/里程碑/干系人）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "charter:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<Map<String, Object>> items = service.milestones(code).stream()
                 .filter(m -> !m.code().startsWith("REQ:"))
@@ -262,6 +305,11 @@ public class CharterController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 立项/里程碑/干系人）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "charter:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Milestone m = service.createMilestone(request.code(), code, request.name(),
                     new BigDecimal(request.amount()), Instant.parse(request.dueDate()));
@@ -278,6 +326,11 @@ public class CharterController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 立项/里程碑/干系人）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "charter:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<Map<String, Object>> items = service.stakeholders(code).stream().map(s -> {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -299,6 +352,11 @@ public class CharterController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 立项/里程碑/干系人）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "charter:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Stakeholder s = service.addStakeholder(request.id(), code, request.name(),
                     request.role(), Influence.valueOf(request.influence()),
@@ -317,6 +375,11 @@ public class CharterController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 立项/里程碑/干系人）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "charter:stakeholder");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             service.addStakeholderReference(id, request.getOrDefault("referencer", "UNKNOWN"));
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -332,6 +395,11 @@ public class CharterController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M06 立项/里程碑/干系人）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "charter:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             service.removeStakeholder(id);
