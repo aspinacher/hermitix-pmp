@@ -40,6 +40,12 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/v1/auth")
 public class AuthController {
     public static final String DEMO_USER = "zhangqm";
+    /**
+     * 第二演示账号（2026-12-08 治理批新增）：M02 授权种子已为 lisi 授 org-admin 全局角色，
+     * 但认证侧只种 zhangqm → 两种子不一致，lisi 无法登录验证「组织管理权限」与
+     * 「用例域无权限」的拒绝路径。此处补齐认证侧种子，使 M02 角色矩阵可被真实登录验证。
+     */
+    public static final String SECOND_DEMO_USER = "lisi";
     private static final String DEMO_PASSWORD = "Passw0rd-2026";
 
     private final InMemoryAuthStores stores;
@@ -67,12 +73,19 @@ public class AuthController {
         if (jpaAdapter != null) {
             // jpa 模式：经适配器 seedUser 写入（其内含幂等判断，禁绕过——直写仓会覆盖存量口令哈希）
             jpaAdapter.seedUser(DEMO_USER, hash, secret);
+            // 第二演示账号（幂等；与内存模式同口径）
+            jpaAdapter.seedUser(SECOND_DEMO_USER, hash, secret);
             return;
         }
         if (stores.users().find(DEMO_USER).isPresent()) {
+            // 第二演示账号同样幂等（已存在则不覆盖存量口令哈希）
+            if (stores.users().find(SECOND_DEMO_USER).isEmpty()) {
+                stores.user(SECOND_DEMO_USER, hash, secret);
+            }
             return;
         }
         stores.user(DEMO_USER, hash, secret);
+        stores.user(SECOND_DEMO_USER, hash, secret);
     }
 
     public record LoginRequest(String username, String password, String totp) {

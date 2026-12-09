@@ -40,6 +40,11 @@ class CaseControllerTest {
         return token("zhangqm", "Passw0rd-2026");
     }
 
+    /** 第二演示账号 lisi：M02 授 org-admin 全局角色，**无** case:* 权限（用例域拒绝路径的被测主体）。 */
+    private String lisi() throws Exception {
+        return token("lisi", "Passw0rd-2026");
+    }
+
     @BeforeEach
     void login() throws Exception {
         zhang();
@@ -159,5 +164,26 @@ class CaseControllerTest {
     void anonymousIsRejected() throws Exception {
         mvc.perform(get("/api/v1/testing/cases"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧）：有会话但无 case 权限一律 403；无会话 401；有权限放行")
+    void interfaceSidePermissionEnforced() throws Exception {
+        // 正例：有 case:read 权限（qa-lead 全局角色）→ 放行
+        mvc.perform(get("/api/v1/testing/cases").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：有会话但无 case:read 权限 → 403 统一文案（禁匿名/禁无授权混为一谈）
+        mvc.perform(get("/api/v1/testing/cases").header("Authorization", "Bearer " + lisi()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：写操作同样受 case:write 约束（lisi 无 case:write）
+        mvc.perform(post("/api/v1/testing/cases")
+                        .header("Authorization", "Bearer " + lisi())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"TC-NO-PERM\",\"title\":\"无权限新建\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
     }
 }

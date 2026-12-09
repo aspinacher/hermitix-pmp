@@ -52,6 +52,17 @@ public class AccessController {
         return seed;
     }
 
+    /**
+     * 功能权限判定（供其他控制器复用；M02 判定真源）。
+     *
+     * <p>口径（2026-12-08 治理批）：无项目上下文时**只认全局角色**（fail-closed）——
+     * 用例域等**全局数据域**的端点无项目维度，故其接口侧判定走全局视图；项目级角色
+     * 需带项目上下文才生效（跨项目越权已修，见阶段总结 §113）。
+     */
+    public Decision decide(String user, String permissionCode) {
+        return service.authorize(user, permissionCode);
+    }
+
     /** 幂等种子（应用就绪且目录为空时写入演示权限目录与授权）。 */
     @EventListener(ApplicationReadyEvent.class)
     public void seedIfEmpty() {

@@ -47,10 +47,13 @@ public class CaseController {
     private final CaseService.Repository repository;
     private final CaseService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧：无权限一律拒绝）。 */
+    private final AccessController accessController;
 
-    public CaseController(AuthController authController,
+    public CaseController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<CaseService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         CaseService.Repository jpa = jpaRepo.getIfAvailable();
         this.repository = jpa != null ? jpa : memoryRepository;
         this.service = new CaseService(this.repository);
@@ -61,6 +64,21 @@ public class CaseController {
 
     InMemoryCaseRepository caseRepository() {
         return memoryRepository;
+    }
+
+    /**
+     * 功能权限判定（FR-M02 接口侧：路由／按钮／接口／导出四方拒绝的统一依据）。
+     *
+     * <p>口径：用例域是**全局数据域**（TestCase 无项目维度），故判定走全局视图——
+     * 项目级角色需带项目上下文才生效（此处无上下文，故项目级角色不授权本域）。
+     * 无权限统一 403＋统一文案（与 M02 授权端点同款，禁区分「权限点不存在」与「无授权」）。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
     }
 
 static final class InMemoryCaseRepository implements Repository {
@@ -161,6 +179,11 @@ static final class InMemoryCaseRepository implements Repository {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "case:read");
+        if (forbidden != null) {
+            return forbidden;
+        }
         List<Map<String, Object>> items = service.cases().stream().map(c -> {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("code", c.code());
@@ -185,6 +208,11 @@ static final class InMemoryCaseRepository implements Repository {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "case:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             TestCase c = service.create(request.code(), request.title(), request.module());
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -200,6 +228,11 @@ static final class InMemoryCaseRepository implements Repository {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "case:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             List<CaseStep> steps = request.steps() == null ? null
@@ -222,6 +255,11 @@ static final class InMemoryCaseRepository implements Repository {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "case:read");
+        if (forbidden != null) {
+            return forbidden;
+        }
         List<Map<String, Object>> items = service.versions(code).stream().map(v -> {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("version", v.version());
@@ -241,6 +279,11 @@ static final class InMemoryCaseRepository implements Repository {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "case:read");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Map<String, List<CaseStep>> d = service.diff(code, from, to);
             return ResponseEntity.ok(Map.of(
@@ -259,6 +302,11 @@ static final class InMemoryCaseRepository implements Repository {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "case:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             CaseVersion restored = service.restoreVersion(code, v,
                     request.getOrDefault("author", user));
@@ -275,6 +323,11 @@ static final class InMemoryCaseRepository implements Repository {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "case:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             ExecutionRecord record = service.recordExecution(request.id(), code,
@@ -294,6 +347,11 @@ static final class InMemoryCaseRepository implements Repository {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "case:read");
+        if (forbidden != null) {
+            return forbidden;
+        }
         List<Map<String, Object>> items = service.executionsOf(code).stream().map(r -> {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("id", r.id());
@@ -311,6 +369,11 @@ static final class InMemoryCaseRepository implements Repository {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "case:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             service.deleteCase(code);
