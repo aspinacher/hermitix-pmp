@@ -68,6 +68,27 @@ class AuditControllerTest {
     }
 
     @Test
+    @DisplayName("正反闭环（FR-M03 按权限查询＋分权清理）：审计查询需 audit:read；清理需 audit:purge；无权限者一律 403")
+    void permissionEnforced() throws Exception {
+        // 正例：有 audit:read（platform-admin）→ 查审计放行 200
+        mvc.perform(get("/api/v1/mgmt/audit").header("Authorization", auth()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：有会话但无 audit:read → 查审计 403 统一文案（审计含操作者/前后值等高敏数据）
+        mvc.perform(get("/api/v1/mgmt/audit").header("Authorization", "Bearer " + token("wangwu", "Passw0rd-2026")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 audit:purge → 清理 403（高危不可逆动作独立授权）
+        mvc.perform(post("/api/v1/mgmt/audit/purge")
+                        .header("Authorization", "Bearer " + token("wangwu", "Passw0rd-2026"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"objectType\":\"DEMO\",\"objectCode\":\"X\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
+    @Test
     @DisplayName("反例：无会话一律 401（禁匿名写审计）")
     void anonymousIsRejected() throws Exception {
         mvc.perform(post("/api/v1/mgmt/audit"))

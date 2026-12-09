@@ -180,6 +180,8 @@ public class AccessController {
             points.add(new PermissionPoint("release:write", "release", "write", "发布", "维护发布"));
             points.add(new PermissionPoint("collab:read", "collab", "read", "协作", "查看协作数据"));
             points.add(new PermissionPoint("collab:write", "collab", "write", "协作", "维护协作数据"));
+            points.add(new PermissionPoint("audit:read", "audit", "read", "审计", "查看审计日志"));
+            points.add(new PermissionPoint("audit:purge", "audit", "purge", "审计", "清理审计日志"));
             points.add(new PermissionPoint("approval:read", "approval", "read", "审批", "查看审批待办"));
             points.add(new PermissionPoint("report:export", "report", "export", "报告", "导出报告"));
             points.add(new PermissionPoint("org:manage", "org", "manage", "组织", "组织管理"));
@@ -202,6 +204,9 @@ public class AccessController {
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "plan:write", DataScope.PROJECT, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("org-admin", "org:manage", DataScope.ORG, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("platform-admin", "org:manage", DataScope.ALL, seedFrom, null));
+            // platform-admin 增审计域授权（审计属 L0 平台层治理职责；FR-M03「支持按权限查询和按合法范围清理」）
+            grants.add(new AuthorizationService.RoleGrant("platform-admin", "audit:read", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("platform-admin", "audit:purge", DataScope.ALL, seedFrom, null));
             // qa-lead 增审批待办查看权（测试组长需看待办；审批可见性按「成员 ∪ 有权限」并集口径）
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "approval:read", DataScope.ALL, seedFrom, null));
             // qa-lead 增协作域授权（测试组长参与协作合理；否则协作域接口侧判定会拒演示账号）

@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md、handoffs/README-LEDGER-2026-12-07.md、handoffs/README-LEDGER-2026-12-08.md
-- 全量台账合计：233 份（本索引近 60 批＋归档分册）
+- 全量台账合计：234 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 174 | [handoffs/治理批-授权链路四步串链.md](handoffs/治理批-授权链路四步串链.md) | 治理批-授权链路四步串链 | 8bd6f9a | 2026-12-08 |
 | 175 | [handoffs/治理批-工作汇报API测试补齐.md](handoffs/治理批-工作汇报API测试补齐.md) | 治理批-工作汇报API测试补齐 | 380debf | 2026-12-08 |
 | 176 | [handoffs/治理批-便签API测试补齐.md](handoffs/治理批-便签API测试补齐.md) | 治理批-便签API测试补齐 | 92210e2 | 2026-12-08 |
 | 177 | [handoffs/治理批-外部缺陷同步API端点.md](handoffs/治理批-外部缺陷同步API端点.md) | 治理批-外部缺陷同步API端点 | 7e6fdcb | 2026-12-08 |
@@ -80,5 +79,6 @@
 | 231 | [handoffs/治理批-发布域接口侧接入与三个真实缺陷修复.md](handoffs/治理批-发布域接口侧接入与三个真实缺陷修复.md) | 治理批-发布域接口侧接入与三个真实缺陷修复 | 62e3b87 | 2026-12-10 |
 | 232 | [handoffs/治理批-跨项目读端点口径复核与审批可见性多方案.md](handoffs/治理批-跨项目读端点口径复核与审批可见性多方案.md) | 治理批-跨项目读端点口径复核与审批可见性多方案 | bb16d15 | 2026-12-10 |
 | 233 | [handoffs/治理批-协作域接口侧接入与工时报告可见性多方案.md](handoffs/治理批-协作域接口侧接入与工时报告可见性多方案.md) | 治理批-协作域接口侧接入与工时报告可见性多方案 | 988dee7 | 2026-12-10 |
+| 234 | [handoffs/治理批-审计域按权限查询与查询清理分权.md](handoffs/治理批-审计域按权限查询与查询清理分权.md) | 治理批-审计域按权限查询与查询清理分权 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
