@@ -178,4 +178,37 @@ class OrgControllerTest {
                 authorization.authorize("wangwu", "case:read", "p1").allowed(),
                 "移出后该项目内的角色权限应失效（禁残留）");
     }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧）：组织写操作需 org:manage（无权限 403）；读仍走条目裁剪（非 403，200 空列表）")
+    void interfaceSidePermissionEnforced() throws Exception {
+        // 正例：有 org:manage（演示账号兼任平台管理员）→ 建项目放行
+        mvc.perform(post("/api/v1/orgs/projects")
+                        .header("Authorization", "Bearer " + zhang())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"orgCode\":\"hop\",\"code\":\"p-perm\",\"name\":\"有权限建项目\"}"))
+                .andExpect(status().isCreated());
+
+        // 反例核心①：有会话但无 org:manage → 写操作 403 统一文案
+        mvc.perform(post("/api/v1/orgs/projects")
+                        .header("Authorization", "Bearer " + token("wangwu", "Passw0rd-2026"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"orgCode\":\"hop\",\"code\":\"p-no-perm\",\"name\":\"无权限建项目\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：加成员同受 org:manage 约束
+        mvc.perform(post("/api/v1/orgs/projects/p1/members")
+                        .header("Authorization", "Bearer " + token("wangwu", "Passw0rd-2026"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"wangwu\",\"roleCode\":\"qa-lead\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 正例：读端点仍走**条目裁剪**（FR-M01）而非功能权限——非成员读列表得 200 空列表（禁误拦成 403）
+        mvc.perform(get("/api/v1/orgs/projects")
+                        .header("Authorization", "Bearer " + token("wangwu", "Passw0rd-2026")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(0));
+    }
 }

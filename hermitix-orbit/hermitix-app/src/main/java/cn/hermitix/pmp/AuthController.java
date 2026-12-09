@@ -46,6 +46,11 @@ public class AuthController {
      * 「用例域无权限」的拒绝路径。此处补齐认证侧种子，使 M02 角色矩阵可被真实登录验证。
      */
     public static final String SECOND_DEMO_USER = "lisi";
+    /**
+     * 第三演示账号（2026-12-08 治理批新增）：**不持任何角色** —— 作为「有会话但无功能权限」
+     * 的拒绝路径被测主体（各域接口侧 403 的验证需要这样一个主体）。
+     */
+    public static final String THIRD_DEMO_USER = "wangwu";
     private static final String DEMO_PASSWORD = "Passw0rd-2026";
 
     private final InMemoryAuthStores stores;
@@ -75,6 +80,8 @@ public class AuthController {
             jpaAdapter.seedUser(DEMO_USER, hash, secret);
             // 第二演示账号（幂等；与内存模式同口径）
             jpaAdapter.seedUser(SECOND_DEMO_USER, hash, secret);
+            // 第三演示账号（无任何角色——403 拒绝路径被测主体）
+            jpaAdapter.seedUser(THIRD_DEMO_USER, hash, secret);
             return;
         }
         if (stores.users().find(DEMO_USER).isPresent()) {
@@ -82,10 +89,14 @@ public class AuthController {
             if (stores.users().find(SECOND_DEMO_USER).isEmpty()) {
                 stores.user(SECOND_DEMO_USER, hash, secret);
             }
+            if (stores.users().find(THIRD_DEMO_USER).isEmpty()) {
+                stores.user(THIRD_DEMO_USER, hash, secret);
+            }
             return;
         }
         stores.user(DEMO_USER, hash, secret);
         stores.user(SECOND_DEMO_USER, hash, secret);
+        stores.user(THIRD_DEMO_USER, hash, secret);
     }
 
     public record LoginRequest(String username, String password, String totp) {

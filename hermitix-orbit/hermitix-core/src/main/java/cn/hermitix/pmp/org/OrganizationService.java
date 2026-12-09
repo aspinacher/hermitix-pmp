@@ -203,7 +203,10 @@ public final class OrganizationService {
         Project project = new Project(code, orgCode, name, owner, ProjectStatus.ACTIVE);
         repository.addProject(project);
         repository.addMember(new MemberAssignment(code, owner, now, null));
-        memberRoles.onMemberAdded(code, owner, null);
+        // M02 联动（2026-12-08 治理批修真实缺陷）：创建者此时**无角色码**，原实现传 null 联动，
+        // 导致 M02 写入空角色码的成员角色记录（污染角色真源，并使后续授权写入 NPE）。
+        // 无角色码即无角色可授——不联动（角色由后续显式分配动作授予）。
+        // 组织域创建流程不携带角色码，故此处不触发 M02 联动（角色由后续显式分配动作授予）。
         return project;
     }
 

@@ -83,9 +83,14 @@ public class AccessController {
 
         @Override
         public void addMemberRole(String username, String roleCode, String projectCode) {
+            // 空角色码不写入（2026-12-08 治理批修真实缺陷）：空角色码会污染角色真源，
+            // 且使后续任何授权写入在 m.roleCode().equals(...) 处 NPE。无角色码＝无角色可授。
+            if (roleCode == null || roleCode.isBlank()) {
+                return;
+            }
             // 幂等：同 username+roleCode+projectCode 已生效则跳过
             boolean exists = members.stream().anyMatch(m -> m.username().equals(username)
-                    && m.roleCode().equals(roleCode) && m.revokedAt() == null
+                    && roleCode.equals(m.roleCode()) && m.revokedAt() == null
                     && java.util.Objects.equals(m.projectCode(), projectCode));
             if (!exists) {
                 members.add(new AuthorizationService.MemberRole(username, roleCode,
@@ -163,6 +168,9 @@ public class AccessController {
             points.add(new PermissionPoint("org:manage", "org", "manage", "组织", "组织管理"));
             roles.add(new AuthorizationService.Role("qa-lead", "测试组长", DataScope.PROJECT, true));
             roles.add(new AuthorizationService.Role("org-admin", "组织管理员", DataScope.ORG, true));
+            // 平台管理员（原型 m02-01 角色名）：演示账号需跨域组织操作能力（建项目／加成员／移出成员），
+            // 组织域写端点接入 org:manage 判定后由该角色授权——不改 qa-lead 的测试组长语义。
+            roles.add(new AuthorizationService.Role("platform-admin", "平台管理员", DataScope.ALL, true));
             // 种子用 EPOCH 起效：服务构造时钟冻结在先，若用 Instant.now() 写入会使
             // effectiveAt > service.now → 演示授权全部「未到批准时效」而不生效（本批实测症状）。
             // 演示数据语义＝自始有效；真实授权由审批流切片按事件写入。
@@ -173,7 +181,10 @@ public class AccessController {
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "defect:read", DataScope.PROJECT, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "defect:write", DataScope.PROJECT, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("org-admin", "org:manage", DataScope.ORG, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("platform-admin", "org:manage", DataScope.ALL, seedFrom, null));
             members.add(new AuthorizationService.MemberRole("zhangqm", "qa-lead", seedFrom, null));
+            // 演示账号兼任平台管理员（组织域写操作主体）
+            members.add(new AuthorizationService.MemberRole("zhangqm", "platform-admin", seedFrom, null));
             members.add(new AuthorizationService.MemberRole("lisi", "org-admin", seedFrom, null));
         }
     }

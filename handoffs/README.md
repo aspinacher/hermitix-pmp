@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md、handoffs/README-LEDGER-2026-12-07.md、handoffs/README-LEDGER-2026-12-08.md
-- 全量台账合计：228 份（本索引近 60 批＋归档分册）
+- 全量台账合计：229 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 169 | [handoffs/治理批-看板数据导出.md](handoffs/治理批-看板数据导出.md) | 治理批-看板数据导出 | 6c3b6e6 | 2026-12-08 |
 | 170 | [handoffs/治理批-外部缺陷同步接收面.md](handoffs/治理批-外部缺陷同步接收面.md) | 治理批-外部缺陷同步接收面 | 0c69cbe | 2026-12-08 |
 | 171 | [handoffs/治理批-便签域补齐.md](handoffs/治理批-便签域补齐.md) | 治理批-便签域补齐 | 6900c6c | 2026-12-08 |
 | 172 | [handoffs/治理批-工作汇报域.md](handoffs/治理批-工作汇报域.md) | 治理批-工作汇报域 | d7b173a | 2026-12-08 |
@@ -80,5 +79,6 @@
 | 226 | [handoffs/功能批-前端我的权限页.md](handoffs/功能批-前端我的权限页.md) | 功能批-前端我的权限页 | 6fb1d65 | 2026-12-09 |
 | 227 | [handoffs/治理批-M02权限判定接入用例域接口侧.md](handoffs/治理批-M02权限判定接入用例域接口侧.md) | 治理批-M02权限判定接入用例域接口侧 | ecd22fe | 2026-12-09 |
 | 228 | [handoffs/治理批-权限点目录扩域与缺陷域接入.md](handoffs/治理批-权限点目录扩域与缺陷域接入.md) | 治理批-权限点目录扩域与缺陷域接入 | 1703ed7 | 2026-12-09 |
+| 229 | [handoffs/治理批-组织域接口侧接入与空角色码缺陷修复.md](handoffs/治理批-组织域接口侧接入与空角色码缺陷修复.md) | 治理批-组织域接口侧接入与空角色码缺陷修复 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。

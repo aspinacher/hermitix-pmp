@@ -91,6 +91,21 @@ public class OrgController {
         return repository;
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧：路由／按钮／接口／导出四方拒绝的统一依据）。
+     *
+     * <p>口径：组织域**读**走条目裁剪（FR-M01：非成员不见条目），不需功能权限点；
+     * **写**（建项目／加成员／移出成员）属组织管理，需 {@code org:manage}。
+     * 无权限统一 403＋统一文案（与 M02 授权端点、用例域、缺陷域同款）。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
 static final class InMemoryOrgRepository implements Repository {
         private final List<Organization> orgs = new ArrayList<>();
         private final Map<String, Project> projects = new LinkedHashMap<>();
@@ -196,6 +211,11 @@ static final class InMemoryOrgRepository implements Repository {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("message", "会话无效或已过期"));
         }
+        // 功能权限判定（FR-M02 接口侧）：组织写操作需 org:manage
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "org:manage");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Project project = service.createProject(request.orgCode(), request.code(), request.name(), user);
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -256,6 +276,11 @@ static final class InMemoryOrgRepository implements Repository {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("message", "会话无效或已过期"));
         }
+        // 功能权限判定（FR-M02 接口侧）：组织写操作需 org:manage
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "org:manage");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             service.addMember(code, request.username(), request.roleCode());
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -276,6 +301,11 @@ static final class InMemoryOrgRepository implements Repository {
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("message", "会话无效或已过期"));
+        }
+        // 功能权限判定（FR-M02 接口侧）：组织写操作需 org:manage
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "org:manage");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             service.removeMember(code, username);
