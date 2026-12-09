@@ -166,7 +166,8 @@ public class AccessController {
     public record MyPermissionsResponse(List<Map<String, Object>> items, boolean consistentWithCatalog) {
     }
 
-    public record AuthorizeRequest(String permission) {
+    /** 项目上下文（可选）：传则按该项目视图判定（禁跨项目越权）。 */
+    public record AuthorizeRequest(String permission, String projectCode) {
     }
 
     public record AuthorizeResponse(boolean allowed, String scope, String message) {
@@ -186,14 +187,24 @@ public class AccessController {
         return new CatalogResponse(items, items.size());
     }
 
+    /**
+     * 我的权限自证视图。
+     *
+     * <p>口径（2026-12-08 治理批）：不传 project 时为**全量视图**（该账号在所有项目的
+     * 分配＋全局分配）；传 project 时为**项目视图**（该项目分配＋全局分配，禁跨项目可见）。
+     */
     @GetMapping("/my-permissions")
-    public ResponseEntity<?> myPermissions(@RequestHeader(value = "Authorization", required = false) String header) {
+    public ResponseEntity<?> myPermissions(@RequestHeader(value = "Authorization", required = false) String header,
+            @RequestParam(value = "project", required = false) String projectCode) {
         String user = authController.currentUser(header);
         if (user == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("message", "会话无效或已过期"));
         }
-        List<Map<String, Object>> items = service.effectivePermissions(user).stream().map(e -> {
+        List<EffectivePermission> effective = projectCode == null
+                ? service.effectivePermissions(user)
+                : service.effectivePermissions(user, projectCode);
+        List<Map<String, Object>> items = effective.stream().map(e -> {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("permission", e.permissionCode());
             row.put("module", e.module());
@@ -210,7 +221,11 @@ public class AccessController {
             @RequestBody AuthorizeRequest request) {
         String user = authController.currentUser(header);
         // fail-closed：无会话一律拒绝（禁匿名放行）；消息与无权限完全同款（禁探活）
-        Decision decision = user == null ? Decision.deny() : service.authorize(user, request.permission());
+        // 项目上下文透传：传 projectCode 则按该项目视图判定（禁跨项目越权）；
+        // 不传则只认全局角色（fail-closed，项目级角色需带项目上下文）
+        Decision decision = user == null
+                ? Decision.deny()
+                : service.authorize(user, request.permission(), request.projectCode());
         if (!decision.allowed()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(new AuthorizeResponse(false, null, "无权限执行该操作"));

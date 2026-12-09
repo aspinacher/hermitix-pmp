@@ -156,10 +156,10 @@ class OrgControllerTest {
                 new cn.hermitix.pmp.access.AuthorizationService(
                         accessController.accessSeed(), accessController.accessSeed(),
                         accessController.accessSeed());
-        // 加入前：角色授权生效
+        // 加入前：角色授权生效（项目级角色需带项目上下文判定——无上下文时 fail-closed）
         org.junit.jupiter.api.Assertions.assertTrue(
-                authorization.authorize("wangwu", "case:read").allowed(),
-                "加入前该角色授权应生效");
+                authorization.authorize("wangwu", "case:read", "p1").allowed(),
+                "加入前该角色在 p1 的授权应生效");
 
         // 经 org 域把 wangwu 加进 p1（触发 MemberRolePort.onMemberAdded 带项目维度）
         mvc.perform(post("/api/v1/orgs/projects/p1/members")
@@ -175,7 +175,7 @@ class OrgControllerTest {
 
         // 反例核心：移出后该角色权限**不得残留**（修复前硬编码撤销 PROJECT_MEMBER 会残留 qa-lead）
         org.junit.jupiter.api.Assertions.assertFalse(
-                authorization.authorize("wangwu", "case:read").allowed(),
+                authorization.authorize("wangwu", "case:read", "p1").allowed(),
                 "移出后该项目内的角色权限应失效（禁残留）");
     }
 }

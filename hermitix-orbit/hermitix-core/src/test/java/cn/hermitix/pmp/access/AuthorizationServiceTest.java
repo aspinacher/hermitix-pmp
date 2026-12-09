@@ -223,4 +223,38 @@ class AuthorizationServiceTest {
         assertTrue(service.effectivePermissions("zhangqm").stream()
                 .noneMatch(e -> e.permissionCode().equals("ghost:read")));
     }
+
+    @Test
+    @DisplayName("正反闭环（跨项目越权修复）：项目级角色只在**本项目**生效；无项目上下文不生效（fail-closed）")
+    void projectScopedRoleDoesNotLeakAcrossProjects() {
+        // 该账号**无全局分配**，仅在 P2 有 qa-lead（项目级）
+        fixture.members.add(new MemberRole("crossuser", "qa-lead", NOW.minusSeconds(86400), null, "P2"));
+
+        // 反例核心①：在 P1 判定不得放行（禁跨项目越权）
+        assertFalse(service.authorize("crossuser", "case:read", "P1").allowed(),
+                "P2 的角色不得在 P1 生效（禁跨项目越权）");
+        // 正例：在 P2 判定仍放行
+        assertTrue(service.authorize("crossuser", "case:read", "P2").allowed(),
+                "P2 的角色在 P2 应生效");
+        // 反例核心②：无项目上下文时项目级角色**不生效**（fail-closed，无法确认适用项目）
+        assertFalse(service.authorize("crossuser", "case:read").allowed(),
+                "无项目上下文时项目级角色不得放行（fail-closed）");
+        // 全量自证视图仍含该项目分配（展示口径与判定口径分离）
+        assertTrue(service.effectivePermissions("crossuser").stream()
+                .anyMatch(e -> e.permissionCode().equals("case:read")),
+                "全量自证视图应含该项目分配");
+        // 项目视图只含该项目＋全局分配（禁跨项目可见）
+        assertTrue(service.effectivePermissions("crossuser", "P1").isEmpty(),
+                "P1 视图不应含 P2 的分配");
+    }
+
+    @Test
+    @DisplayName("正例：全局角色在任意项目均生效（平台级授权不被项目维度误伤）")
+    void globalRoleAppliesToAnyProject() {
+        // lisi 的 org-admin 为全局角色（projectCode=null）
+        assertTrue(service.authorize("lisi", "org:manage", "P1").allowed(),
+                "全局角色在 P1 应生效");
+        assertTrue(service.authorize("lisi", "org:manage").allowed(),
+                "全局角色无项目上下文也应生效");
+    }
 }

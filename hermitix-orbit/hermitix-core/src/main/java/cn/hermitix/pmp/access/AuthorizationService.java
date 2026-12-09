@@ -241,21 +241,34 @@ public final class AuthorizationService {
      * 同一权限点多角色授权时取数据范围最广者（范围并集语义，防窄角色掩蔽宽授权）。
      */
     public List<EffectivePermission> effectivePermissions(String username) {
-        return effectivePermissions(username, null);
+        // 全量自证视图：该账号在**所有项目**的分配＋全局分配（展示用，非判定用）
+        return effectivePermissions(username, null, true);
     }
 
     /**
-     * 当前账号在某项目下的生效权限（项目视图；2026-12-08 治理批新增）。
+     * 当前账号在某项目下的生效权限（项目视图；判定用）。
      *
-     * <p>口径：只计该成员在**该项目**的分配＋全局分配（平台级角色对任何项目成立）；
-     * 其他项目的分配不计入（禁跨项目越权可见）。{@code projectCode} 为 null 时退化为
-     * 全局视图（同 {@link #effectivePermissions(String)}）。
+     * <p>口径（2026-12-08 治理批修正）：只计该成员在**该项目**的分配＋全局分配
+     * （平台级角色对任何项目成立）；其他项目的分配不计入（禁跨项目越权可见）。
+     *
+     * <p>{@code projectCode} 为 null 时**只取全局角色**（fail-closed）：项目级角色
+     * 必须带项目上下文才生效——否则无法确认它适用于哪个项目，放行即跨项目越权。
+     * （全量展示请用 {@link #effectivePermissions(String)}。）
      */
     public List<EffectivePermission> effectivePermissions(String username, String projectCode) {
+        return effectivePermissions(username, projectCode, false);
+    }
+
+    /** 内部实现：allProjects=true 取全量（自证视图）；false 取项目视图（判定）。 */
+    private List<EffectivePermission> effectivePermissions(String username, String projectCode,
+            boolean allProjects) {
         Map<String, EffectivePermission> merged = new java.util.LinkedHashMap<>();
-        List<MemberRole> memberships = projectCode == null
+        List<MemberRole> memberships = allProjects
                 ? grants.rolesOf(username)
-                : grants.rolesOf(username, projectCode);
+                : projectCode == null
+                        ? grants.rolesOf(username).stream()
+                                .filter(m -> m.projectCode() == null).toList()
+                        : grants.rolesOf(username, projectCode);
         for (MemberRole membership : memberships) {
             if (!membership.effectiveAt(now())) {
                 continue;
@@ -290,12 +303,26 @@ public final class AuthorizationService {
     }
 
     /**
-     * 受保护请求判定（功能权限＋数据范围）。
+     * 受保护请求判定（功能权限＋数据范围）——**无项目上下文**口径。
+     *
+     * <p>fail-closed（2026-12-08 治理批修正）：无项目上下文时**只认全局角色**。
+     * 项目级角色必须带项目上下文才生效——否则无法确认它适用于哪个项目，
+     * 放行即跨项目越权（原实现用全量视图，任何项目的角色都会在此放行）。
      *
      * <p>任一维度不过即整体拒绝；拒绝时 DataScope 为 null（调用方不得据 scope 推断存在性）。
      */
     public Decision authorize(String username, String permissionCode) {
-        for (EffectivePermission effective : effectivePermissions(username)) {
+        return authorize(username, permissionCode, null);
+    }
+
+    /**
+     * 受保护请求判定（带项目上下文）。
+     *
+     * <p>口径：只认该成员在**该项目**的分配＋全局分配；其他项目的分配不生效
+     * （禁跨项目越权）。{@code projectCode} 为 null 时同无项目上下文口径（只认全局）。
+     */
+    public Decision authorize(String username, String permissionCode, String projectCode) {
+        for (EffectivePermission effective : effectivePermissions(username, projectCode)) {
             if (effective.permissionCode().equals(permissionCode)) {
                 return Decision.allow(effective.scope(), effective.viaRole());
             }
@@ -305,7 +332,13 @@ public final class AuthorizationService {
 
     /** authorize 的抛异常形态（接口/导出链路的统一拒绝路径）。 */
     public void authorizeOrThrow(String username, String permissionCode) throws AccessDeniedException {
-        if (!authorize(username, permissionCode).allowed()) {
+        authorizeOrThrow(username, permissionCode, null);
+    }
+
+    /** authorize 的抛异常形态（带项目上下文）。 */
+    public void authorizeOrThrow(String username, String permissionCode, String projectCode)
+            throws AccessDeniedException {
+        if (!authorize(username, permissionCode, projectCode).allowed()) {
             throw new AccessDeniedException();
         }
     }
