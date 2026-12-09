@@ -29,10 +29,13 @@ public class ArtifactController {
     private final InMemoryArtifactRepository repository = new InMemoryArtifactRepository();
     private final ArtifactService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧＋FR-M14 制品与令牌口径）。 */
+    private final AccessController accessController;
 
-    public ArtifactController(AuthController authController,
+    public ArtifactController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<ArtifactService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         ArtifactService.Repository jpa = jpaRepo.getIfAvailable();
         ArtifactService.Repository effective = jpa != null ? jpa : repository;
@@ -84,6 +87,21 @@ public class ArtifactController {
             String checksum) {
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>口径（FR-M14 制品与引擎）：清单需 {@code artifact:read}；上传需 {@code artifact:write}；
+     * **签发短期下载令牌与按令牌下载同需 {@code artifact:download}**（凭据签发独立授权）。
+     * 无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -109,6 +127,11 @@ public class ArtifactController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：上传制品需 artifact:write
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "artifact:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.code() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -127,16 +150,20 @@ public class ArtifactController {
 
     @GetMapping
     public ResponseEntity<?> list(@RequestHeader(value = "Authorization", required = false) String header) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：制品清单需 artifact:read
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "artifact:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<Map<String, Object>> items = service.artifacts().stream().map(a -> Map.<String, Object>of(
                 "code", a.code(), "name", a.name(), "type", a.type().name(),
                 "sizeBytes", a.sizeBytes(), "checksum", a.checksum())).toList();
-        if (items.isEmpty()) {  // 规则22⑨
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("message", "制品清单为空（数据未初始化）"));
-        }
+        // 空态语义：运行时 API 空列表＝正常业务态（200＋空数组）；
+        // 409「数据未初始化」是门禁口径误用于运行时 API（2026-12-08 治理批口径修正）。
         return ResponseEntity.ok(Map.of("items", items, "total", items.size()));
     }
 
@@ -146,6 +173,11 @@ public class ArtifactController {
         String user = authController.currentUser(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 签发短期下载令牌属**凭据签发**（FR-M14）→ 独立权限点 artifact:download
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "artifact:download");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             DownloadToken token = service.issueToken(code, user);
@@ -159,8 +191,14 @@ public class ArtifactController {
     @PostMapping("/download")
     public ResponseEntity<?> download(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestParam("token") String token) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 下载制品（凭据使用）→ 与签发同权限点 artifact:download（FR-M02 导出亦拒绝）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "artifact:download");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             byte[] content = service.download(token);

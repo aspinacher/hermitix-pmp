@@ -180,6 +180,9 @@ public class AccessController {
             points.add(new PermissionPoint("release:write", "release", "write", "发布", "维护发布"));
             points.add(new PermissionPoint("collab:read", "collab", "read", "协作", "查看协作数据"));
             points.add(new PermissionPoint("collab:write", "collab", "write", "协作", "维护协作数据"));
+            points.add(new PermissionPoint("artifact:read", "artifact", "read", "制品", "查看制品清单"));
+            points.add(new PermissionPoint("artifact:write", "artifact", "write", "制品", "上传维护制品"));
+            points.add(new PermissionPoint("artifact:download", "artifact", "download", "制品", "签发令牌并下载制品"));
             points.add(new PermissionPoint("audit:read", "audit", "read", "审计", "查看审计日志"));
             points.add(new PermissionPoint("audit:purge", "audit", "purge", "审计", "清理审计日志"));
             points.add(new PermissionPoint("approval:read", "approval", "read", "审批", "查看审批待办"));
@@ -212,6 +215,10 @@ public class AccessController {
             // qa-lead 增协作域授权（测试组长参与协作合理；否则协作域接口侧判定会拒演示账号）
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "collab:read", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "collab:write", DataScope.ALL, seedFrom, null));
+            // qa-lead 增制品域授权（测试工程师上传/分发测试制品合理；否则制品域接口侧判定会拒演示账号）
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "artifact:read", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "artifact:write", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "artifact:download", DataScope.ALL, seedFrom, null));
             // qa-lead 增发布域授权（测试组长管发布合理；否则发布域接口侧判定会拒演示账号）
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "release:read", DataScope.PROJECT, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "release:write", DataScope.PROJECT, seedFrom, null));

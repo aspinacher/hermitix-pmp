@@ -99,6 +99,54 @@ class ArtifactControllerTest {
                 .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
     }
 
+    /** 第三演示账号 wangwu：不持任何角色（制品域无权限被测主体）。 */
+    private String wangwu() throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"wangwu\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧＋FR-M14 令牌口径）：清单需 artifact:read；上传需 artifact:write；签发令牌与下载需 artifact:download")
+    void permissionEnforced() throws Exception {
+        // 正例：有 artifact:read → 清单放行 200
+        mvc.perform(get("/api/v1/release/artifacts").header("Authorization", auth()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 artifact:read → 清单 403（统一文案）
+        mvc.perform(get("/api/v1/release/artifacts")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 artifact:write → 上传 403
+        mvc.perform(post("/api/v1/release/artifacts")
+                        .header("Authorization", wangwu())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心③：无 artifact:download → 签发令牌 403（凭据签发独立授权）
+        mvc.perform(post("/api/v1/release/artifacts/AR-PERM/token")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心④：无 artifact:download → 下载 403
+        mvc.perform(post("/api/v1/release/artifacts/download").param("token", "whatever")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
     @Test
     @DisplayName("反例：无会话一律 401（禁匿名传制品）")
     void anonymousIsRejected() throws Exception {
