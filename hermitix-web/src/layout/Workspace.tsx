@@ -17,7 +17,7 @@ import { metricsFor, placementRect, pointerDeltaToCells, type GridRect } from '.
 import { movePanel, resizePanel, type PanelDefinition } from './layout.model';
 import type { LayoutStorage } from './layout.storage';
 import { useWorkspaceLayout, type MediaQueryListLike, type PanelPlacementLike } from './useWorkspaceLayout';
-import { WORKSPACE_PANELS } from './panels';
+import { WORKSPACE_PANELS } from './workspacePanels';
 import './workspace.css';
 
 export interface WorkspaceProps {
@@ -268,7 +268,7 @@ export default function Workspace({ panels = WORKSPACE_PANELS, storage, matchMed
                 )}
               </header>
               <div className="ws-panel-body">
-                <p className="ws-panel-ph">{def.placeholder}</p>
+                {def.render ? def.render() : <p className="ws-panel-ph">{def.placeholder}</p>}
                 <p className="ws-panel-coord" data-testid={`ws-coord-${panel.panelId}`}>
                   网格 ({panel.x}, {panel.y}) · {panel.w}×{panel.h}
                 </p>

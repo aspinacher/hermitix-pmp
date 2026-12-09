@@ -33,6 +33,13 @@ export interface AuthState {
   readonly status: AuthStatus;
   readonly username: string | null;
   readonly error: string | null;
+  /**
+   * 当前会话令牌（业务 API 客户端调用凭据）。
+   *
+   * <p>口径：只在认证态存在；由 AuthProvider 统一持有，页面经 useAuth() 读取，
+   * 禁各页面自读 sessionStorage（那会形成多处读取同一事实的旁路）。
+   */
+  readonly token: string | null;
   login(request: LoginCredentials): Promise<void>;
   logout(): Promise<void>;
   clearError(): void;
@@ -50,6 +57,7 @@ export function AuthProvider({ children, store }: AuthProviderProps): React.JSX.
   const sessionStore = useMemo(() => store ?? createSessionStore(), [store]);
   const [status, setStatus] = useState<AuthStatus>('checking');
   const [username, setUsername] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // 启动自检：本地令牌存在才问服务端，避免无谓请求
@@ -69,6 +77,7 @@ export function AuthProvider({ children, store }: AuthProviderProps): React.JSX.
           return;
         }
         setUsername(info.username);
+        setToken(token);
         setStatus('authenticated');
       })
       .catch((cause: unknown) => {
@@ -82,6 +91,8 @@ export function AuthProvider({ children, store }: AuthProviderProps): React.JSX.
           } catch {
             // 存储不可用不影响「服务端已失效」的判定，保留本地残值也无害
           }
+          setToken(null);
+          setUsername(null);
           setStatus('anonymous');
           return;
         }
@@ -101,6 +112,7 @@ export function AuthProvider({ children, store }: AuthProviderProps): React.JSX.
         const result = await authApi.login(request);
         sessionStore.save(result.token);
         setUsername(result.username);
+        setToken(result.token);
         setStatus('authenticated');
       } catch (cause: unknown) {
         if (cause instanceof AuthError) {
@@ -121,6 +133,7 @@ export function AuthProvider({ children, store }: AuthProviderProps): React.JSX.
     setError(null);
     const token = sessionStore.load();
     if (!token) {
+      setToken(null);
       setUsername(null);
       setStatus('anonymous');
       return;
@@ -128,6 +141,7 @@ export function AuthProvider({ children, store }: AuthProviderProps): React.JSX.
     try {
       await authApi.logout(token);
       sessionStore.clear();
+      setToken(null);
       setUsername(null);
       setStatus('anonymous');
     } catch (cause: unknown) {
@@ -137,6 +151,7 @@ export function AuthProvider({ children, store }: AuthProviderProps): React.JSX.
       } catch {
         // 存储不可用：状态仍置为未登录
       }
+      setToken(null);
       setUsername(null);
       setStatus('anonymous');
       setError(
@@ -150,8 +165,8 @@ export function AuthProvider({ children, store }: AuthProviderProps): React.JSX.
   const clearError = useCallback(() => setError(null), []);
 
   const value = useMemo<AuthState>(
-    () => ({ status, username, error, login, logout, clearError }),
-    [status, username, error, login, logout, clearError],
+    () => ({ status, username, token, error, login, logout, clearError }),
+    [status, username, token, error, login, logout, clearError],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

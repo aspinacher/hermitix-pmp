@@ -66,3 +66,25 @@ body {
   text-align: center;
   color: #58657a;
 }
+.approvals-page {
+  width: min(960px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 48px 0;
+}
+
+.approvals-page .page-head h3 {
+  margin: 0 0 8px;
+}
+
+.approvals-error {
+  margin-bottom: 16px;
+}
+
+.approvals-filters {
+  margin-bottom: 16px;
+}
+
+.ws-nav-link {
+  display: inline-block;
+  color: #1677ff;
+}

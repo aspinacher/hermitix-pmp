@@ -26,6 +26,14 @@ export interface PanelDefinition {
   readonly minH: number;
   /** 内容占位说明：真实内容由对应业务切片注册，本骨架不附虚构业务数值 */
   readonly placeholder: string;
+  /**
+   * 真实内容渲染器（可选）。
+   *
+   * <p>口径（2026-12-08 治理批）：业务切片落地后，面板内容应由真实数据渲染，
+   * 而非继续显示「随 XX 切片注册」的占位说明——占位说明一旦与事实脱节就成了说谎文案。
+   * 未提供时回落 {@link placeholder}（骨架期行为不变，布局与持久化不受影响）。
+   */
+  readonly render?: () => React.ReactNode;
 }
 
 export interface PanelPlacement {
