@@ -181,6 +181,64 @@ class ApprovalCenterControllerTest {
                 .andExpect(jsonPath("$.action").value("APPROVED"));
     }
 
+    /** 第三演示账号 wangwu：不持任何角色、且非任何项目成员（数据级越权的被测主体）。 */
+    private String tokenAs(String username) throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"" + username + "\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正反闭环（数据级越权修复）：待办按项目可见性裁剪——非成员且无审批权限者不得见他人项目待办；全局对象（无项目归属）仍可见")
+    void pendingClippedByProjectVisibility() throws Exception {
+        String h = auth();
+        // 前置：建带项目归属的基线与变更单 → 产生 projectCode=PRJ-CLIP 的 CHANGE 待办
+        mvc.perform(post("/api/v1/mgmt/requirements").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"FR-CLIP\",\"title\":\"裁剪验证需求\",\"level\":\"P2\",\"proposer\":\"zhangqm\"}"))
+                .andExpect(status().is2xxSuccessful());
+        mvc.perform(post("/api/v1/mgmt/requirements/FR-CLIP/transitions").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"target\":\"REVIEWING\"}"))
+                .andExpect(status().is2xxSuccessful());
+        mvc.perform(post("/api/v1/mgmt/baselines").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"baselineCode\":\"BL-CLIP\",\"domain\":\"REQ-CLIP\",\"projectCode\":\"PRJ-CLIP\",\"itemCodes\":[\"FR-CLIP\"]}"))
+                .andExpect(status().is2xxSuccessful());
+        MvcResult filed = mvc.perform(post("/api/v1/mgmt/baselines/BL-CLIP/change-requests")
+                        .header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"reason\":\"裁剪验证\"}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+        String crId = filed.getResponse().getContentAsString()
+                .replaceAll(".*\"id\":\"([^\"]+)\".*", "$1");
+
+        // 正例：有审批权限者（qa-lead 持 approval:read）→ 可见该项目待办
+        String approverView = mvc.perform(get("/api/v1/mgmt/approvals").header("Authorization", h))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        org.junit.jupiter.api.Assertions.assertTrue(approverView.contains(crId),
+                "持审批权限者应见该项目待办: " + approverView);
+
+        // 反例核心：非成员且无审批权限者（wangwu）→ 不得见该项目待办（禁数据越权）
+        String outsiderView = mvc.perform(get("/api/v1/mgmt/approvals")
+                        .header("Authorization", tokenAs("wangwu")))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+        org.junit.jupiter.api.Assertions.assertFalse(outsiderView.contains(crId),
+                "非成员且无审批权限者不得见他人项目待办（禁数据越权）: " + outsiderView);
+        org.junit.jupiter.api.Assertions.assertFalse(outsiderView.contains("PRJ-CLIP"),
+                "非成员且无审批权限者不得见他人项目码（禁数据越权）: " + outsiderView);
+    }
+
     @Test
     @DisplayName("正例：M06 设计基线 PENDING 进待办并可驳回（FR-M28 覆盖 M06/M26/M07 三源）")
     void designBaselineSource() throws Exception {

@@ -29,11 +29,32 @@ public class ApprovalCenterController {
     private final InMemoryApprovalAudit auditRepo = new InMemoryApprovalAudit();
     private final ApprovalCenterService service;
     private final AuthController authController;
+    /** 项目可见性真源（条目裁剪：非成员不见条目）。 */
+    private final OrgController orgController;
+    /** M02 授权判定（审批可见性按权限点口径）。 */
+    private final AccessController accessController;
+    /**
+     * 审批待办可见口径（2026-12-08 治理批，**多方案并存待用户决策**）：
+     *
+     * <ul>
+     * <li>{@code union}（默认）＝可见 ＝ 项目成员 ∪ 对该项目有 {@code approval:read} 权限者
+     * ——既修「非成员可见他人项目待办」的数据越权，又不切断**非成员审批人**的工作流。</li>
+     * <li>{@code member}＝仅项目成员可见（更严；但非成员审批人看不到待办）。</li>
+     * </ul>
+     * 切换方式：配置 {@code hermitix.access.approval-visibility=union|member}。
+     */
+    private final String visibilityMode;
 
-    public ApprovalCenterController(AuthController authController,
+    public ApprovalCenterController(AuthController authController, OrgController orgController,
+            AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<AuditService.Repository> jpaAudit,
-            MgmtController mgmtController, ReleaseController releaseController) {
+            MgmtController mgmtController, ReleaseController releaseController,
+            @org.springframework.beans.factory.annotation.Value(
+                    "${hermitix.access.approval-visibility:union}") String visibilityMode) {
         this.authController = authController;
+        this.orgController = orgController;
+        this.accessController = accessController;
+        this.visibilityMode = visibilityMode == null || visibilityMode.isBlank() ? "union" : visibilityMode;
         AuditService.Repository jpaAuditRepo = jpaAudit.getIfAvailable();
         AuditService.Repository auditEffective = jpaAuditRepo != null ? jpaAuditRepo : this.auditRepo;
         // 同源复用三域**生效仓**（2026-12-08 治理批）：原实现私持两份空内存仓（changes/releases），
@@ -173,12 +194,46 @@ public class ApprovalCenterController {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", message));
     }
 
+    /**
+     * 单条待办对该账号是否可见（跨项目读＝条目裁剪，不设功能权限点于列表层）。
+     *
+     * <p>口径（2026-12-08 治理批，多方案并存待用户决策）：
+     * <ul>
+     * <li>projectCode 为 null ＝**全局对象** → 所有人可见（如设计基线评审，无项目归属）。</li>
+     * <li>{@code union} 模式（默认）＝ 项目成员可见 ∪ 对该项目有 {@code approval:read} 权限者可见。</li>
+     * <li>{@code member} 模式 ＝ 仅项目成员可见（更严；非成员审批人看不到待办）。</li>
+     * </ul>
+     */
+    private boolean approvalVisible(String user, PendingApproval pending,
+            java.util.Set<String> visibleProjects) {
+        String projectCode = pending.projectCode();
+        if (projectCode == null || projectCode.isBlank()) {
+            return true;
+        }
+        if (visibleProjects.contains(projectCode)) {
+            return true;
+        }
+        if ("member".equals(visibilityMode)) {
+            return false;
+        }
+        return accessController.decide(user, "approval:read", projectCode).allowed();
+    }
+
     @GetMapping
     public ResponseEntity<?> pending(@RequestHeader(value = "Authorization", required = false) String header) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
         }
-        List<PendingApproval> items = service.pending();
+        // 条目裁剪（2026-12-08 治理批修真实数据越权）：原实现直接取全量待办，
+        // 任何登录用户可见**所有项目**的待审批明细（含 projectCode/摘要/申请人）——
+        // 与 FR-M28「逐项目鉴权、无权限项目不出现」冲突。
+        // 口径：projectCode 为 null ＝全局对象（所有人可见，如设计基线评审）；
+        // 非 null ＝仅该项目成员可见。
+        java.util.Set<String> visibleProjects = orgController.visibleProjectCodes(user);
+        List<PendingApproval> items = service.pending().stream()
+                .filter(p -> approvalVisible(user, p, visibleProjects))
+                .toList();
         // 允许 null 字段：Map.of 遇 null 值抛 NPE（业务字段缺失被误变成 500——
         // 2026-12-08 治理批暴露），改用 LinkedHashMap 逐项 put（null 原样透出）。
         List<Map<String, Object>> rows = items.stream().map(p -> {

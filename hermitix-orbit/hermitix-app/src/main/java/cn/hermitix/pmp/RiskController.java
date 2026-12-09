@@ -27,10 +27,17 @@ public class RiskController {
     private final InMemoryRiskIncidents incidents = new InMemoryRiskIncidents();
     private final RiskService service;
     private final AuthController authController;
+    /** 项目可见性真源（条目裁剪：非成员不见条目）。 */
+    private final OrgController orgController;
+    /** M02 授权判定（可见性按权限点口径，与审批中心同口径）。 */
+    private final AccessController accessController;
 
-    public RiskController(AuthController authController,
+    public RiskController(AuthController authController, OrgController orgController,
+            AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<RiskService.Repository> jpaRepo) {
         this.authController = authController;
+        this.orgController = orgController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         RiskService.Repository jpa = jpaRepo.getIfAvailable();
         RiskService.Repository effective = jpa != null ? jpa : repository;
@@ -189,14 +196,22 @@ public class RiskController {
 
     @GetMapping
     public ResponseEntity<?> list(@RequestHeader(value = "Authorization", required = false) String header) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
         }
-        List<Risk> risks = service.risks();
-        if (risks.isEmpty()) {  // 规则22⑨
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("message", "风险清单为空（数据未初始化）"));
-        }
+        List<Risk> allRisks = service.risks();
+        // 条目裁剪（2026-12-08 治理批修真实数据越权）：原实现直接取全量风险清单，
+        // 任何登录用户可见**所有项目**的风险计数——与 FR-M27「逐项目鉴权、无权限项目不出现」冲突。
+        // 口径：projectCode 为 null ＝全局对象（所有人可见）；非 null ＝仅该项目成员可见。
+        java.util.Set<String> visibleProjects = orgController.visibleProjectCodes(user);
+        List<Risk> risks = allRisks.stream()
+                .filter(r -> r.projectCode() == null
+                        || visibleProjects.contains(r.projectCode())
+                        || accessController.decide(user, "approval:read", r.projectCode()).allowed())
+                .toList();
+        // 空态语义：运行时 API 空列表＝正常业务态（200＋空），409「数据未初始化」是门禁口径误用
+        // （2026-12-08 治理批口径修正，与审批中心待办一致）。
         return ResponseEntity.ok(Map.of("items", risks.size(), "total", risks.size()));
     }
 }
