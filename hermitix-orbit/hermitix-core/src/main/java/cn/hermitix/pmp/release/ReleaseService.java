@@ -117,7 +117,7 @@ public final class ReleaseService {
         public enum Reason {
             NOT_FOUND, DUPLICATE, CHECK_INCOMPLETE, CHECK_FAILED,
             ACCEPTANCE_INCOMPLETE, SIGNED_ITEM_READONLY, RELEASE_NOT_DRAFT,
-            ACCEPTANCE_COMPLETED, REJECT_REASON_REQUIRED
+            ACCEPTANCE_COMPLETED, REJECT_REASON_REQUIRED, PROJECT_REQUIRED
         }
 
         private final Reason reason;
@@ -171,6 +171,11 @@ public final class ReleaseService {
             String projectCode) throws RejectedException {
         if (repository.findRelease(code).isPresent()) {
             throw new RejectedException(RejectedException.Reason.DUPLICATE);
+        }
+        // 项目归属必填（2026-12-08 治理批）：发布单无项目归属则既无法按项目裁剪条目，
+        // 也无法按项目视图判定授权（项目上下文为空→只认全局角色），发布本就是项目级活动。
+        if (projectCode == null || projectCode.isBlank()) {
+            throw new RejectedException(RejectedException.Reason.PROJECT_REQUIRED);
         }
         ReleaseOrder order = new ReleaseOrder(code, version, environment,
                 ReleaseStatus.DRAFT, projectCode, Set.of(), null, null);
@@ -390,6 +395,22 @@ public final class ReleaseService {
     /** 发布单列表。 */
     public List<ReleaseOrder> releases() {
         return List.copyOf(repository.releases());
+    }
+
+    /**
+     * 按编号查发布单（2026-12-08 治理批新增：接口侧权限判定需按发布单反查所属项目）。
+     *
+     * <p>发布单带 {@code projectCode}，故按单号即可得到项目上下文——供授权判定使用项目视图。
+     */
+    public Optional<ReleaseOrder> findRelease(String code) {
+        return repository.findRelease(code);
+    }
+
+    /**
+     * 按编号查验收单（2026-12-08 治理批新增：验收单无 projectCode，需经 releaseCode 两级反查）。
+     */
+    public Optional<Acceptance> findAcceptance(String code) {
+        return repository.findAcceptance(code);
     }
 
     /** 验收单列表。 */

@@ -44,7 +44,7 @@ class ReleaseControllerTest {
         mvc.perform(post("/api/v1/release/orders")
                         .header("Authorization", "Bearer " + zhang())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"" + code + "\",\"version\":\"v1.0.0\",\"environment\":\"test\"}"))
+                        .content("{\"code\":\"" + code + "\",\"version\":\"v1.0.0\",\"environment\":\"test\",\"projectCode\":\"p1\"}"))
                 .andExpect(status().isCreated());
         mvc.perform(post("/api/v1/release/orders/" + code + "/sheets")
                         .header("Authorization", "Bearer " + zhang())
@@ -181,5 +181,41 @@ class ReleaseControllerTest {
     void anonymousIsRejected() throws Exception {
         mvc.perform(get("/api/v1/release/orders"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧＋条目裁剪）：有权限放行；无权限 403；非成员不见他人发布单；发布单必须归属项目")
+    void interfaceSidePermissionAndClippingEnforced() throws Exception {
+        // 正例：有 release:write（qa-lead）→ 建发布单放行 201
+        mvc.perform(post("/api/v1/release/orders")
+                        .header("Authorization", "Bearer " + zhang())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"REL-PERM\",\"version\":\"v2.0.0\",\"environment\":\"test\",\"projectCode\":\"p1\"}"))
+                .andExpect(status().isCreated());
+
+        // 反例核心①：有会话但无 release:write → 写 403 统一文案
+        mvc.perform(post("/api/v1/release/orders")
+                        .header("Authorization", "Bearer " + token("wangwu", "Passw0rd-2026"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"REL-NO-PERM\",\"version\":\"v2.0.0\",\"environment\":\"test\",\"projectCode\":\"p1\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：非成员读发布单列表 → 条目裁剪（200 且不含他人项目的单，禁泄露）
+        MvcResult clipped = mvc.perform(get("/api/v1/release/orders")
+                        .header("Authorization", "Bearer " + token("wangwu", "Passw0rd-2026")))
+                .andExpect(status().isOk())
+                .andReturn();
+        String clippedJson = clipped.getResponse().getContentAsString();
+        org.junit.jupiter.api.Assertions.assertFalse(clippedJson.contains("REL-PERM"),
+                "非成员不得见他人项目的发布单（禁数据越权）: " + clippedJson);
+
+        // 反例核心③：发布单必须归属项目（无 projectCode → 409）
+        mvc.perform(post("/api/v1/release/orders")
+                        .header("Authorization", "Bearer " + zhang())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"REL-NO-PROJ\",\"version\":\"v2.0.0\",\"environment\":\"test\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("发布单必须归属项目"));
     }
 }

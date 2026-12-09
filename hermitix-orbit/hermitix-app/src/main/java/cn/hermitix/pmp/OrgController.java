@@ -92,6 +92,18 @@ public class OrgController {
     }
 
     /**
+     * 当前账号可见项目码集合（2026-12-08 治理批新增：供发布域等跨域消费者做条目裁剪）。
+     *
+     * <p>口径（FR-M01）：非成员不见条目——可见项目＝当前账号在册的项目；
+     * {@code OrganizationService} 非 Spring bean（由本控制器手工构建），故经此口对外提供。
+     */
+    java.util.Set<String> visibleProjectCodes(String username) {
+        return service.projects(username, null).stream()
+                .map(OrganizationService.Project::code)
+                .collect(java.util.stream.Collectors.toSet());
+    }
+
+    /**
      * 功能权限判定（FR-M02 接口侧：路由／按钮／接口／导出四方拒绝的统一依据）。
      *
      * <p>口径：组织域**读**走条目裁剪（FR-M01：非成员不见条目），不需功能权限点；

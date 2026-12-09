@@ -48,10 +48,17 @@ public class ReleaseController {
     private final ReleaseService.Repository repository;
     private final ReleaseService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧：无权限一律拒绝）。 */
+    private final AccessController accessController;
+    /** 项目可见性真源（条目裁剪：非成员不见条目；经 OrgController 暴露——OrganizationService 非 bean）。 */
+    private final OrgController orgController;
 
-    public ReleaseController(AuthController authController,
+    public ReleaseController(AuthController authController, AccessController accessController,
+            OrgController orgController,
             org.springframework.beans.factory.ObjectProvider<ReleaseService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
+        this.orgController = orgController;
         ReleaseService.Repository jpa = jpaRepo.getIfAvailable();
         this.repository = jpa != null ? jpa : memoryRepository;
         this.service = new ReleaseService(this.repository);
@@ -165,6 +172,34 @@ public class ReleaseController {
         return repository;
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>口径（2026-12-08 治理批）：发布域是**首个带项目维度**的业务域（ReleaseOrder 带
+     * projectCode）→ 判定走**项目视图**：按发布单／验收单反查所属项目作为上下文；
+     * 反查不到（无上下文）时只认全局角色（fail-closed）。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode,
+            String projectCode) {
+        if (accessController.decide(user, permissionCode, projectCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
+    /** 按发布单号反查所属项目（发布单带 projectCode）；查不到则无上下文（null）。 */
+    private String projectOfRelease(String code) {
+        return service.findRelease(code).map(ReleaseService.ReleaseOrder::projectCode).orElse(null);
+    }
+
+    /** 按验收单号两级反查所属项目（验收单无 projectCode → 经 releaseCode → 发布单）。 */
+    private String projectOfAcceptance(String acceptanceCode) {
+        return service.findAcceptance(acceptanceCode)
+                .map(acceptance -> projectOfRelease(acceptance.releaseCode()))
+                .orElse(null);
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -181,6 +216,7 @@ public class ReleaseController {
             case DUPLICATE -> "对象已存在";
             case NOT_FOUND -> "对象不存在";
             case REJECT_REASON_REQUIRED -> "驳回必填意见";
+            case PROJECT_REQUIRED -> "发布单必须归属项目";
         };
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", message));
     }
@@ -191,7 +227,21 @@ public class ReleaseController {
         if (user == null) {
             return unauthorized();
         }
-        List<Map<String, Object>> items = service.releases().stream().map(o -> {
+        // 读列表走**条目裁剪**（不设功能权限点，同组织域读口径）：本端点是跨项目列表，
+        // 无项目上下文——若按功能权限点判定则只认全局角色，项目级成员连空列表都取不到
+        // （反例：裁剪语义应是「200＋只见自己项目」，不是「403」）。
+        // 条目裁剪（2026-12-08 治理批修真实数据越权）：原实现直接取全量发布单，
+        // 任何登录用户可见**所有项目**的发布单——与 FR-M27「逐项目鉴权、无权限项目不出现」
+        // 口径冲突（对比 OrgController／PortfolioController 均按成员裁剪）。现按可见项目裁剪。
+        Set<String> visibleProjects = orgController.visibleProjectCodes(user);
+        List<ReleaseService.ReleaseOrder> allOrders = service.releases();
+        if (allOrders.isEmpty()) {  // 规则22⑨：全量为空＝数据未初始化（非空断言）
+            return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("message", "发布单列表为空（数据未初始化）"));
+        }
+        List<Map<String, Object>> items = allOrders.stream()
+                .filter(o -> visibleProjects.contains(o.projectCode()))
+                .map(o -> {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("code", o.code());
             row.put("version", o.version());
@@ -199,10 +249,7 @@ public class ReleaseController {
             row.put("status", o.status().label());
             return row;
         }).toList();
-        if (items.isEmpty()) {  // 规则22⑨
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("message", "发布单列表为空（数据未初始化）"));
-        }
+        // 裁剪后为空＝该账号无可见条目（200 空列表，禁误报「数据未初始化」）
         return ResponseEntity.ok(Map.of("items", items, "total", items.size()));
     }
 
@@ -212,6 +259,11 @@ public class ReleaseController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：发布域按项目视图判定
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "release:write", request.projectCode());
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             ReleaseOrder o = service.create(request.code(), request.version(),
@@ -230,6 +282,11 @@ public class ReleaseController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：发布域按项目视图判定
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "release:write", projectOfRelease(code));
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             service.createSheet(code, itemCodes);
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -247,6 +304,11 @@ public class ReleaseController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：发布域按项目视图判定
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "release:write", projectOfRelease(code));
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             service.confirm(code, item, CheckStatus.valueOf(request.status()),
                     request.confirmer());
@@ -263,6 +325,11 @@ public class ReleaseController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：发布域按项目视图判定
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "release:write", projectOfRelease(code));
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             ReleaseOrder o = service.release(code, user);
             return ResponseEntity.ok(Map.of("code", o.code(), "status", o.status().label()));
@@ -277,6 +344,11 @@ public class ReleaseController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：发布域按项目视图判定
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "release:write", projectOfRelease(request.releaseCode()));
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             service.openAcceptance(request.code(), request.releaseCode(),
@@ -295,6 +367,11 @@ public class ReleaseController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：发布域按项目视图判定
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "release:write", projectOfAcceptance(code));
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             service.sign(code, request.requirementCode(),
                     SignVerdict.valueOf(request.verdict()), request.signer());
@@ -312,6 +389,11 @@ public class ReleaseController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：发布域按项目视图判定
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "release:write", projectOfAcceptance(code));
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             service.reopenItem(code, req);
             return ResponseEntity.ok(Map.of("acceptance", code, "requirement", req));
@@ -327,6 +409,11 @@ public class ReleaseController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：发布域按项目视图判定
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "release:write", projectOfAcceptance(code));
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Acceptance a = service.completeAcceptance(code);
             return ResponseEntity.ok(Map.of("code", a.code(), "completed", a.completed()));
@@ -341,6 +428,11 @@ public class ReleaseController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：发布域按项目视图判定
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "release:write", projectOfRelease(code));
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             service.linkRetrospective(code, request.retroCode());
