@@ -113,3 +113,20 @@ body {
 .portfolio-note {
   margin-top: 16px;
 }
+.projects-page {
+  width: min(960px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 48px 0;
+}
+
+.projects-page .page-head h3 {
+  margin: 0 0 8px;
+}
+
+.projects-error {
+  margin-bottom: 16px;
+}
+
+.projects-toolbar {
+  margin-bottom: 16px;
+}
