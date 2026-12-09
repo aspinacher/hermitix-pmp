@@ -130,3 +130,24 @@ body {
 .projects-toolbar {
   margin-bottom: 16px;
 }
+.members-page {
+  width: min(960px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 48px 0;
+}
+
+.members-page .page-head h3 {
+  margin: 0 0 8px;
+}
+
+.members-error {
+  margin-bottom: 16px;
+}
+
+.members-toolbar {
+  margin-bottom: 16px;
+}
+
+.members-note {
+  margin-top: 16px;
+}

@@ -91,7 +91,11 @@ class OrgControllerTest {
         mvc.perform(get("/api/v1/orgs/projects/p-zx").header("Authorization", "Bearer " + zhang()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.owner").value("zhangqm"))
-                .andExpect(jsonPath("$.members[0]").value("zhangqm"));
+                .andExpect(jsonPath("$.members[0]").value("zhangqm"))
+                // 成员明细：加入时间与在册状态的真源透出（2026-12-08 治理批）
+                .andExpect(jsonPath("$.memberDetails[0].username").value("zhangqm"))
+                .andExpect(jsonPath("$.memberDetails[0].joinedAt").isNotEmpty())
+                .andExpect(jsonPath("$.memberDetails[0].active").value(true));
     }
 
     @Test

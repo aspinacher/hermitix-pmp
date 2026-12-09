@@ -283,4 +283,15 @@ public final class OrganizationService {
         return repository.members(projectCode).stream()
                 .filter(m -> m.activeAt(now)).toList();
     }
+
+    /**
+     * 全部成员记录（含已退出；2026-12-08 治理批新增）。
+     *
+     * <p>用途：成员列表页要呈现「加入时间」与「在册／已退出」状态——{@link #members(String)}
+     * 只给在册成员（已退出被过滤），拿不到退出事实。此方法为只读全量视图，
+     * **不改变**既有 {@code members} 的在册语义（禁影响项目可见性等既有口径）。
+     */
+    public List<MemberAssignment> allMembers(String projectCode) {
+        return List.copyOf(repository.members(projectCode));
+    }
 }

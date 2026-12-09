@@ -13,6 +13,7 @@
 
 import { Alert, Button, Card, Descriptions, Drawer, Empty, Space, Spin, Table, Tag, Typography } from 'antd';
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { AuthError, AuthNetworkError } from '../auth/auth.contracts';
 import { useAuth } from '../auth/AuthProvider';
 import {
@@ -131,13 +132,18 @@ export default function ProjectsPage(): React.JSX.Element {
                 title: '操作',
                 key: 'actions',
                 render: (_value: unknown, row: ProjectRow) => (
-                  <Button
-                    size="small"
-                    aria-label={`查看 ${row.code}`}
-                    onClick={() => void openDrill(row)}
-                  >
-                    查看
-                  </Button>
+                  <Space size="small">
+                    <Button
+                      size="small"
+                      aria-label={`查看 ${row.code}`}
+                      onClick={() => void openDrill(row)}
+                    >
+                      查看
+                    </Button>
+                    <Link to={`/projects/members?project=${row.code}`} className="ws-nav-link">
+                      成员
+                    </Link>
+                  </Space>
                 ),
               },
             ]}

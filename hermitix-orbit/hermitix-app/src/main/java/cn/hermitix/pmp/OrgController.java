@@ -219,6 +219,18 @@ static final class InMemoryOrgRepository implements Repository {
         body.put("name", view.project().name());
         body.put("owner", view.project().owner());
         body.put("members", view.members().stream().map(m -> m.username()).toList());
+        // 成员明细（2026-12-08 治理批新增）：加入时间与在册状态的真源透出
+        // ——members 仅给账号，丢弃 joinedAt/退出事实，成员列表页无法呈现。
+        // 保留 members（字符串数组）向后兼容；memberDetails 为新增对象数组。
+        List<Map<String, Object>> details = new ArrayList<>();
+        for (MemberAssignment assignment : service.allMembers(code)) {
+            Map<String, Object> member = new LinkedHashMap<>();
+            member.put("username", assignment.username());
+            member.put("joinedAt", assignment.joinedAt());
+            member.put("active", assignment.activeAt(Instant.now()));
+            details.add(member);
+        }
+        body.put("memberDetails", details);
         return ResponseEntity.ok(body);
     }
 
