@@ -13,11 +13,12 @@
  *     禁在前端编造（原型设计稿扩展，待后端补投影后再接）。
  */
 
-import { Alert, Button, Card, Empty, Select, Space, Statistic, Table, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Descriptions, Drawer, Empty, Select, Space, Spin, Statistic, Table, Tag, Typography } from 'antd';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AuthError, AuthNetworkError } from '../auth/auth.contracts';
 import { useAuth } from '../auth/AuthProvider';
-import { portfolioOverview, type PortfolioRow, type StageFilter } from '../portfolio/portfolio.api';
+import { Link } from 'react-router-dom';
+import { portfolioDetail, portfolioOverview, type PortfolioRow, type StageFilter } from '../portfolio/portfolio.api';
 
 const STAGE_FILTER_OPTIONS: ReadonlyArray<{ value: StageFilter; label: string }> = [
   { value: 'ALL', label: '全部阶段' },
@@ -35,6 +36,9 @@ export default function PortfolioPage(): React.JSX.Element {
   const [filter, setFilter] = useState<StageFilter>('ALL');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [drill, setDrill] = useState<PortfolioRow | null>(null);
+  const [drillLoading, setDrillLoading] = useState(false);
+  const [drillError, setDrillError] = useState<string | null>(null);
 
   const reload = useCallback(async () => {
     if (!token) {
@@ -63,6 +67,30 @@ export default function PortfolioPage(): React.JSX.Element {
   useEffect(() => {
     void reload();
   }, [reload]);
+
+  // 下钻：拉单项目组合视图（与首屏同一只读投影——FR-M27 计数同源）
+  const openDrill = useCallback(
+    async (row: PortfolioRow) => {
+      if (!token) {
+        return;
+      }
+      setDrill(row);
+      setDrillLoading(true);
+      setDrillError(null);
+      try {
+        setDrill(await portfolioDetail(token, row.projectCode));
+      } catch (cause: unknown) {
+        setDrillError(
+          cause instanceof AuthError || cause instanceof AuthNetworkError
+            ? cause.message
+            : '加载项目下钻详情失败，请稍后重试',
+        );
+      } finally {
+        setDrillLoading(false);
+      }
+    },
+    [token],
+  );
 
   const visible = useMemo(
     () => (filter === 'ALL' ? rows : rows.filter((row) => row.stage === filter)),
@@ -146,6 +174,19 @@ export default function PortfolioPage(): React.JSX.Element {
                 key: 'lastReleaseState',
                 render: (value: string) => <Tag>{value}</Tag>,
               },
+              {
+                title: '操作',
+                key: 'actions',
+                render: (_value: unknown, row: PortfolioRow) => (
+                  <Button
+                    size="small"
+                    aria-label={`下钻 ${row.projectCode}`}
+                    onClick={() => void openDrill(row)}
+                  >
+                    下钻
+                  </Button>
+                ),
+              },
             ]}
           />
         )}
@@ -154,6 +195,35 @@ export default function PortfolioPage(): React.JSX.Element {
       <Typography.Paragraph type="secondary" className="portfolio-note">
         汇总只读（不写业务表）；逐项目鉴权，无权限项目不出现且不进计数；组合计数与逐项目明细一致（FR-M27）。
       </Typography.Paragraph>
+      <Drawer
+        title="项目下钻"
+        open={drill !== null}
+        onClose={() => setDrill(null)}
+        width={480}
+        extra={
+          drill && (
+            <Link to="/approvals" className="ws-nav-link">
+              前往我的审批
+            </Link>
+          )
+        }
+      >
+        {drillError && (
+          <Alert type="error" showIcon title={drillError} className="portfolio-error" />
+        )}
+        <Spin spinning={drillLoading}>
+        <Descriptions column={1} size="small">
+          <Descriptions.Item label="项目">{drill?.projectCode ?? ''}</Descriptions.Item>
+          <Descriptions.Item label="所处阶段">{drill?.stage ?? ''}</Descriptions.Item>
+          <Descriptions.Item label="待审批">{drill?.pendingApprovals ?? 0}</Descriptions.Item>
+          <Descriptions.Item label="开放风险">{drill?.openRisks ?? 0}</Descriptions.Item>
+          <Descriptions.Item label="最近发布">{drill?.lastReleaseState ?? ''}</Descriptions.Item>
+        </Descriptions>
+        </Spin>
+        <Typography.Paragraph type="secondary" className="portfolio-note">
+          下钻与首屏计数同源（同一只读投影）；逐项明细与等待时长待后端补项目维度投影后呈现，当前不编造。
+        </Typography.Paragraph>
+      </Drawer>
     </main>
   );
 }

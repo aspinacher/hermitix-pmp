@@ -85,3 +85,33 @@ export async function portfolioOverview(token: string): Promise<PortfolioOvervie
     total: typeof body.total === 'number' ? body.total : items.length,
   };
 }
+/**
+ * 下钻取单项目组合视图（与首屏同一只读投影——FR-M27「组合计数与逐项目明细一致」）。
+ *
+ * <p>口径边界（2026-12-08 治理批）：后端当前只返回四项汇总，**无逐项明细**；
+ * 而待办投影 {@code PendingApproval} 不含 projectCode，前端无法可靠按项目反查明细
+ * （变更单需经基线二次反查，违背「同一只读投影」且脆弱）。
+ * 故抽屉展示单行四项＋跳转「我的审批」，逐项明细待后端补 projectCode 投影后再接——
+ * **禁在前端编造明细或等待时长**。
+ *
+ * <p>无权限或不存在统一 409「对象不存在」（后端禁存在性泄露），前端原样透传。
+ */
+export async function portfolioDetail(token: string, projectCode: string): Promise<PortfolioRow> {
+  const body = await send<{
+    projectCode?: string;
+    stage?: string;
+    pendingApprovals?: number;
+    openRisks?: number;
+    lastReleaseState?: string;
+  }>(PORTFOLIO_ENDPOINTS.detail(projectCode), {
+    method: 'GET',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return {
+    projectCode: body.projectCode ?? projectCode,
+    stage: body.stage ?? '',
+    pendingApprovals: typeof body.pendingApprovals === 'number' ? body.pendingApprovals : 0,
+    openRisks: typeof body.openRisks === 'number' ? body.openRisks : 0,
+    lastReleaseState: body.lastReleaseState ?? 'NONE',
+  };
+}

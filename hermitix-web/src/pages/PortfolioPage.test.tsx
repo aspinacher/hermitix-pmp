@@ -72,6 +72,26 @@ function renderPortfolio(fetchMock: ReturnType<typeof vi.fn>, withToken = true):
   void fetchMock;
 }
 
+/** 下钻专用 mock：总览与单项目详情分别返回（同一只读投影的两条读取路径） */
+function mockFetchWithDetail(
+  overview: unknown,
+  detail: unknown,
+  detailStatus = 200,
+): ReturnType<typeof vi.fn> {
+  return vi.fn().mockImplementation((url: string) => {
+    const target = String(url);
+    if (target.includes('/auth/session')) {
+      return Promise.resolve(
+        jsonResponse({ username: 'zhangqm', expiresAt: '2026-12-09T10:00:00Z' }, 200),
+      );
+    }
+    if (target.includes('/mgmt/portfolio/')) {
+      return Promise.resolve(jsonResponse(detail, detailStatus));
+    }
+    return Promise.resolve(jsonResponse(overview, 200));
+  });
+}
+
 describe('项目组合总览页（FR-M27：受保护入口与计数同源）', () => {
   it('反例：无有效会话时组合总览不可达，直接落登录页', async () => {
     const fetchMock = mockFetch(OVERVIEW);
@@ -144,5 +164,42 @@ describe('项目组合总览页（FR-M27：受保护入口与计数同源）', (
     renderPortfolio(fetchMock);
 
     expect(await screen.findByText('会话无效或已过期')).toBeInTheDocument();
+  });
+
+  it('正例：下钻打开抽屉并展示同源单项目视图（与首屏计数同源）', async () => {
+    const fetchMock = mockFetchWithDetail(OVERVIEW, {
+      projectCode: 'p1',
+      stage: '需求基线',
+      pendingApprovals: 2,
+      openRisks: 1,
+      lastReleaseState: 'RELEASED',
+    });
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderPortfolio(fetchMock);
+    await screen.findByText('p1');
+
+    fireEvent.click(screen.getByRole('button', { name: '下钻 p1' }));
+
+    expect(await screen.findByText('项目下钻')).toBeInTheDocument();
+    await waitFor(() => {
+      const detailCall = fetchMock.mock.calls.find((call) =>
+        String(call[0]).includes('/mgmt/portfolio/p1'),
+      );
+      expect(detailCall).toBeDefined();
+    });
+    expect(screen.getByText('前往我的审批')).toBeInTheDocument();
+  });
+
+  it('反例：下钻无权限或不存在时如实提示（禁显示 0 冒充明细）', async () => {
+    const fetchMock = mockFetchWithDetail(OVERVIEW, { message: '对象不存在' }, 409);
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderPortfolio(fetchMock);
+    await screen.findByText('p1');
+
+    fireEvent.click(screen.getByRole('button', { name: '下钻 p1' }));
+
+    expect(await screen.findByText('对象不存在')).toBeInTheDocument();
   });
 });
