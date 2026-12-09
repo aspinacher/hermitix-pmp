@@ -28,11 +28,28 @@ public class CollaborationController {
     private final InMemoryCollabAuditRepository auditRepo = new InMemoryCollabAuditRepository();
     private final CollaborationService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧：无权限一律拒绝）。 */
+    private final AccessController accessController;
+    /**
+     * 他人工时报告可见口径（2026-12-08 治理批，**多方案并存待用户决策**）：
+     *
+     * <ul>
+     * <li>{@code union}（默认）＝可见 ＝ 本人 ∪ 持 {@code collab:read} 权限者（主管视角）。</li>
+     * <li>{@code self} ＝仅本人可见（最严；主管也看不到下属报告）。</li>
+     * </ul>
+     * 切换：配置 {@code hermitix.access.collab-report-visibility=union|self}。
+     */
+    private final String reportVisibilityMode;
 
-    public CollaborationController(AuthController authController,
+    public CollaborationController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<CollaborationService.Repository> jpaRepo,
-            org.springframework.beans.factory.ObjectProvider<AuditService.Repository> jpaAuditProvider) {
+            org.springframework.beans.factory.ObjectProvider<AuditService.Repository> jpaAuditProvider,
+            @org.springframework.beans.factory.annotation.Value(
+                    "${hermitix.access.collab-report-visibility:union}") String reportVisibilityMode) {
         this.authController = authController;
+        this.accessController = accessController;
+        this.reportVisibilityMode = reportVisibilityMode == null || reportVisibilityMode.isBlank()
+                ? "union" : reportVisibilityMode;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         CollaborationService.Repository jpa = jpaRepo.getIfAvailable();
         CollaborationService.Repository effective = jpa != null ? jpa : repository;
@@ -154,6 +171,36 @@ public class CollaborationController {
     public record WorkHourRequest(String id, String person, double hours) {
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧：路由／按钮／接口／导出四方拒绝的统一依据）。
+     *
+     * <p>口径：协作域数据无项目维度（Iteration/StickyNote/WorkReport 均无 projectCode）→ 判定走全局视图。
+     * 无权限统一 403＋统一文案（与 M02 授权端点同款）。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
+    /** 导出端点的拒绝响应（该端点返回纯文本 CSV，禁混用 JSON 体）。 */
+    private ResponseEntity<String> forbiddenText() {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("无权限执行该操作");
+    }
+
+    /** 他人工时报告是否可见（多方案口径，见字段注释）。 */
+    private boolean reportVisible(String user, String person) {
+        if (user.equals(person)) {
+            return true;
+        }
+        if ("self".equals(reportVisibilityMode)) {
+            return false;
+        }
+        return accessController.decide(user, "collab:read").allowed();
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -177,6 +224,11 @@ public class CollaborationController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：协作域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "collab:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.code() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -195,8 +247,14 @@ public class CollaborationController {
     public ResponseEntity<?> importBoard(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code,
             @RequestBody(required = false) List<CardRequest> request) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：协作域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "collab:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -216,8 +274,14 @@ public class CollaborationController {
     @GetMapping("/iterations/{code}/progress")
     public ResponseEntity<?> progress(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：协作域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "collab:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             double progress = service.progress(code);
@@ -230,8 +294,14 @@ public class CollaborationController {
     @PostMapping("/iterations/{code}/work-hours")
     public ResponseEntity<?> logWork(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code, @RequestBody(required = false) WorkHourRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：协作域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "collab:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null || request.id() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -250,8 +320,14 @@ public class CollaborationController {
     @GetMapping("/meetings/{meetingCode}/minutes")
     public ResponseEntity<?> minutes(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("meetingCode") String meetingCode) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：协作域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "collab:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         return service.minutesOf(meetingCode)
                 .map(doc -> ResponseEntity.ok(Map.<String, Object>of("meeting", meetingCode,
@@ -265,8 +341,14 @@ public class CollaborationController {
     public ResponseEntity<?> attach(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("meetingCode") String meetingCode,
             @RequestBody(required = false) Map<String, String> body) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：协作域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "collab:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (body == null || body.get("minutesDoc") == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -281,8 +363,13 @@ public class CollaborationController {
     @GetMapping("/iterations/{code}/board/export")
     public ResponseEntity<String> exportBoard(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return ResponseEntity.status(401).body("会话无效或已过期");
+        }
+        // 导出亦须拒绝（FR-M02「路由、按钮、接口和导出均拒绝」）
+        if (!accessController.decide(user, "collab:read").allowed()) {
+            return forbiddenText();
         }
         try {
             List<String> lines = service.exportBoardCsv(code);
@@ -301,6 +388,11 @@ public class CollaborationController {
         String user = authController.currentUser(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：协作域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "collab:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (body == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -321,8 +413,14 @@ public class CollaborationController {
     @GetMapping("/iterations/{code}/stickies")
     public ResponseEntity<?> stickies(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：协作域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "collab:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<CollaborationService.StickyNote> stickies = service.stickies(code);
         return ResponseEntity.ok(Map.of("items", stickies.size(), "total", stickies.size()));
@@ -332,8 +430,14 @@ public class CollaborationController {
     @PostMapping("/stickies/{stickyId}/pin")
     public ResponseEntity<?> pin(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("stickyId") String stickyId) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：协作域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "collab:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             CollaborationService.StickyNote sticky = service.togglePin(stickyId);
@@ -350,6 +454,11 @@ public class CollaborationController {
         String user = authController.currentUser(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：协作域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "collab:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (body == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -370,8 +479,14 @@ public class CollaborationController {
     @GetMapping("/iterations/{code}/reports")
     public ResponseEntity<?> reports(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：协作域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "collab:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<CollaborationService.WorkReport> reports = service.reports(code);
         return ResponseEntity.ok(Map.of("items", reports.size(), "total", reports.size()));
@@ -381,8 +496,13 @@ public class CollaborationController {
     @GetMapping("/reports/by-person")
     public ResponseEntity<?> reportsByPerson(@RequestHeader(value = "Authorization", required = false) String header,
             @org.springframework.web.bind.annotation.RequestParam("person") String person) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 他人工时报告可见性（多方案口径：本人 ∪ 持 collab:read 权限者 / 仅本人）
+        if (!reportVisible(user, person)) {
+            return forbiddenIfNoPermission(user, "collab:read");
         }
         List<CollaborationService.WorkReport> reports = service.reportsByPerson(person);
         return ResponseEntity.ok(Map.of("items", reports.size(), "total", reports.size()));

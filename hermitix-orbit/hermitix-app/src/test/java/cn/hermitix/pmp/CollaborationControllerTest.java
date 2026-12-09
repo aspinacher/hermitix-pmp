@@ -35,6 +35,58 @@ class CollaborationControllerTest {
                 .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
     }
 
+    /** 第三演示账号 wangwu：不持任何角色（协作域无权限被测主体）。 */
+    private String tokenAs(String username) throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"" + username + "\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧）：协作域按读/写权限点约束；导出亦拒绝；无权限者不得查他人工时报告")
+    void interfaceSidePermissionEnforced() throws Exception {
+        String h = auth();
+        // 正例：有 collab:write（qa-lead）→ 建迭代放行 201
+        mvc.perform(post("/api/v1/mgmt/collab/iterations").header("Authorization", h)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"IT-PERM\",\"name\":\"有权限建迭代\"}"))
+                .andExpect(status().isCreated());
+
+        // 反例核心①：有会话但无 collab:write → 写 403 统一文案
+        mvc.perform(post("/api/v1/mgmt/collab/iterations").header("Authorization", tokenAs("wangwu"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"IT-NO-PERM\",\"name\":\"无权限建迭代\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 collab:read → 读 403（进度端点）
+        mvc.perform(get("/api/v1/mgmt/collab/iterations/IT-PERM/progress")
+                        .header("Authorization", tokenAs("wangwu")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心③：**导出亦拒绝**（FR-M02「路由、按钮、接口和导出均拒绝」）
+        mvc.perform(get("/api/v1/mgmt/collab/iterations/IT-PERM/board/export")
+                        .header("Authorization", tokenAs("wangwu")))
+                .andExpect(status().isForbidden());
+
+        // 反例核心④：无权限者不得查**他人**工时报告（个人数据越权）
+        mvc.perform(get("/api/v1/mgmt/collab/reports/by-person").param("person", "zhangqm")
+                        .header("Authorization", tokenAs("wangwu")))
+                .andExpect(status().isForbidden());
+        // 正例：本人查本人报告放行 200
+        mvc.perform(get("/api/v1/mgmt/collab/reports/by-person").param("person", "wangwu")
+                        .header("Authorization", tokenAs("wangwu")))
+                .andExpect(status().isOk());
+    }
+
     @Test
     @DisplayName("正反闭环：迭代→非法看板导入拒→合格导入→进度实算→工时登记")
     void fullLifecycle() throws Exception {
