@@ -22,9 +22,18 @@ import java.util.Optional;
  * </ul>
  */
 public final class ApprovalCenterService {
-    /** 待审批项（跨域投影；来源域＋对象编号＋类型＋摘要）。 */
+    /**
+     * 待审批项（跨域投影；来源域＋对象编号＋类型＋摘要＋发起人＋项目维度＋等待小时）。
+     *
+     * <p>项目维度（2026-12-08 治理批新增）：解锁组合总览下钻的逐项明细（原型 m01-20 抽屉）——
+     * CHANGE 经基线快照反查、RELEASE 直接取；DESIGN 无项目维度真源故留空**不编造**
+     * （设计基线记录无 projectCode，加字段需改领域契约＋存量回填，另行批次）。
+     *
+     * <p>等待小时：CHANGE 用 filedAt、DESIGN 用 submittedAt 派生（now − 提交时刻，整小时）；
+     * RELEASE 的 releasedAt 仅在放行后写入（DRAFT 期为 null）故无等待时长真源，留空**不编造**。
+     */
     public record PendingApproval(String source, String code, String kind, String summary,
-            String applicant) {
+            String applicant, String projectCode, Long waitingHours) {
     }
 
     /** 审批动作结果（留痕 id＋动作＋对象）。 */
@@ -52,11 +61,19 @@ public final class ApprovalCenterService {
         }
     }
 
-    /** 变更请求端口（mgmt 同源）。 */
+    /**
+     * 变更请求端口（mgmt 同源）。
+     *
+     * <p>基线查询口（2026-12-08 治理批新增）：变更单自身只有 baselineCode，项目维度需经
+     * 基线快照反查（BaselineSnapshot.projectCode 是唯一真源）——禁前端二次请求反查
+     * （违背「同一只读投影」且脆弱）。基线缺失时返回 empty，项目维度留空**不编造**。
+     */
     public interface ChangeRequestPort {
         List<RequirementBaselineService.ChangeRequest> changeRequests();
 
         void putChangeRequest(RequirementBaselineService.ChangeRequest request);
+        /** 按基线编号查基线快照（项目维度反查用；不存在返回 empty）。 */
+        Optional<RequirementBaselineService.BaselineSnapshot> findBaseline(String baselineCode);
     }
 
     /**
@@ -155,25 +172,43 @@ public final class ApprovalCenterService {
             for (RequirementBaselineService.DesignBaseline baseline : designBaselines.designBaselines()) {
                 if (baseline.status() == RequirementBaselineService.DesignBaselineStatus.PENDING) {
                     items.add(new PendingApproval("DESIGN", baseline.code(), "设计基线评审",
-                            baseline.designRef(), baseline.operator()));
+                            baseline.designRef(), baseline.operator(),
+                            null, waitingHours(baseline.submittedAt())));
                 }
             }
         }
         for (RequirementBaselineService.ChangeRequest cr : changeRequests.changeRequests()) {
             if ("FILED".equals(cr.status())) {
+                // 项目维度经基线快照反查（唯一真源）；基线缺失则留空，不编造
+                String projectCode = changeRequests.findBaseline(cr.baselineCode())
+                        .map(RequirementBaselineService.BaselineSnapshot::projectCode)
+                        .orElse(null);
                 items.add(new PendingApproval("CHANGE", cr.id(), "变更请求",
-                        cr.reason(), cr.applicant()));
+                        cr.reason(), cr.applicant(),
+                        projectCode, waitingHours(cr.filedAt())));
             }
         }
         for (cn.hermitix.pmp.release.ReleaseService.ReleaseOrder order : releases.releases()) {
             if (order.status() == cn.hermitix.pmp.release.ReleaseService.ReleaseStatus.DRAFT) {
+                // 发布单自带 projectCode；等待时长无真源（DRAFT 期无时间戳）故留空
                 items.add(new PendingApproval("RELEASE", order.code(), "发布放行",
-                        order.version() + " → " + order.environment(), order.releaser()));
+                        order.version() + " → " + order.environment(), order.releaser(),
+                        order.projectCode(), null));
             }
         }
         return List.copyOf(items);
     }
 
+    /**
+     * 等待小时（now − 提交时刻，整小时向下取整；提交时刻缺失则无真源，留空）。
+     */
+    private Long waitingHours(Instant filedAt) {
+        if (filedAt == null) {
+            return null;
+        }
+        long seconds = now.getEpochSecond() - filedAt.getEpochSecond();
+        return seconds <= 0 ? 0L : seconds / 3600L;
+    }
     /**
      * 通过（变更 CR：FILED→APPROVED；发布放行：DRAFT→RELEASED；动作留痕）。
      */

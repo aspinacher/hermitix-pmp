@@ -55,6 +55,11 @@ class ApprovalCenterControllerTest {
                 "待办应含发布放行 REL-1: " + pendingJson);
         org.junit.jupiter.api.Assertions.assertTrue(pendingJson.contains("\"source\":\"RELEASE\""),
                 "待办应含 RELEASE 源: " + pendingJson);
+        // 项目维度与等待时长透出（2026-12-08 治理批：解锁组合总览下钻逐项明细）
+        org.junit.jupiter.api.Assertions.assertTrue(pendingJson.contains("\"projectCode\""),
+                "待办应透出 projectCode 字段: " + pendingJson);
+        org.junit.jupiter.api.Assertions.assertTrue(pendingJson.contains("\"waitingHours\""),
+                "待办应透出 waitingHours 字段: " + pendingJson);
         // 不存在对象禁通过（API 侧闸门；正例流转由 core 测试覆盖）
         mvc.perform(post("/api/v1/mgmt/approvals/approve").header("Authorization", h)
                         .contentType(MediaType.APPLICATION_JSON)

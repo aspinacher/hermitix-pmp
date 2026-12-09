@@ -22,6 +22,8 @@ const RAW: PendingApprovalRaw = {
   kind: '变更请求',
   summary: '口径变更',
   applicant: 'zhangqm',
+  projectCode: 'PRJ-A',
+  waitingHours: 6,
 };
 
 describe('审批接口客户端（FR-M28：契约与语义映射）', () => {
@@ -33,13 +35,24 @@ describe('审批接口客户端（FR-M28：契约与语义映射）', () => {
     expect(mapped.objectRef).toBe('口径变更');
     expect(mapped.domain).toBe('CHANGE');
     expect(mapped.applicant).toBe('zhangqm');
+    // 项目维度与等待时长由后端投影透出（前端不编造）
+    expect(mapped.projectCode).toBe('PRJ-A');
+    expect(mapped.waitingHours).toBe(6);
   });
 
   it('正例：后端可空字段映射为空串／null（禁伪造数值冒充业务事实）', () => {
-    const mapped = mapPending({ ...RAW, summary: null, applicant: null });
+    const mapped = mapPending({
+      ...RAW,
+      summary: null,
+      applicant: null,
+      projectCode: null,
+      waitingHours: null,
+    });
 
     expect(mapped.objectRef).toBe('');
     expect(mapped.applicant).toBeNull();
+    expect(mapped.projectCode).toBeNull();
+    expect(mapped.waitingHours).toBeNull();
   });
 
   it('正例：拉取待办走相对路径并带 Bearer 令牌', async () => {

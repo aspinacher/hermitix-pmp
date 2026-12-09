@@ -33,6 +33,10 @@ export interface PendingApprovalRaw {
   readonly kind: string;
   readonly summary: string | null;
   readonly applicant: string | null;
+  /** 项目维度（后端投影；无真源的来源为 null——禁前端编造） */
+  readonly projectCode: string | null;
+  /** 等待小时（后端按提交时刻派生；无真源为 null） */
+  readonly waitingHours: number | null;
 }
 
 /** 页面使用的待办项（原型 m01-21 语义） */
@@ -49,6 +53,10 @@ export interface PendingApproval {
   readonly applicant: string | null;
   /** 审批动作所用的来源标识（与 domain 同值，后端动作接口按此定位） */
   readonly source: string;
+  /** 项目维度（解锁组合总览下钻逐项明细；无真源为 null） */
+  readonly projectCode: string | null;
+  /** 等待小时（无真源为 null——禁编造等待时长） */
+  readonly waitingHours: number | null;
 }
 
 /** 审批动作结果 */
@@ -99,6 +107,9 @@ export function mapPending(raw: PendingApprovalRaw): PendingApproval {
     domain: raw.source,
     applicant: raw.applicant,
     source: raw.source,
+    // 项目维度与等待时长（后端投影；无真源为 null——禁前端编造）
+    projectCode: raw.projectCode ?? null,
+    waitingHours: typeof raw.waitingHours === 'number' ? raw.waitingHours : null,
   };
 }
 

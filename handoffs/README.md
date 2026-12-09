@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md、handoffs/README-LEDGER-2026-12-07.md、handoffs/README-LEDGER-2026-12-08.md
-- 全量台账合计：220 份（本索引近 60 批＋归档分册）
+- 全量台账合计：221 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 161 | [handoffs/研发阶段切片S51-QA-28批.md](handoffs/研发阶段切片S51-QA-28批.md) | 研发阶段切片S51-QA-28批 | f395889 | 2026-12-08 |
 | 162 | [handoffs/治理批-研发阶段收口评估.md](handoffs/治理批-研发阶段收口评估.md) | 治理批-研发阶段收口评估 | 51fac9d | 2026-12-08 |
 | 163 | [handoffs/治理批-稳定性复验与口径抽查.md](handoffs/治理批-稳定性复验与口径抽查.md) | 治理批-稳定性复验与口径抽查 | acd8935 | 2026-12-08 |
 | 164 | [handoffs/治理批-技术债盘点与attachMinutes接线.md](handoffs/治理批-技术债盘点与attachMinutes接线.md) | 治理批-技术债盘点与attachMinutes接线 | 99718a2 | 2026-12-08 |
@@ -80,5 +79,6 @@
 | 218 | [handoffs/功能批-前端我的审批页.md](handoffs/功能批-前端我的审批页.md) | 功能批-前端我的审批页 | 7d2fec7 | 2026-12-09 |
 | 219 | [handoffs/功能批-前端项目组合总览页.md](handoffs/功能批-前端项目组合总览页.md) | 功能批-前端项目组合总览页 | 2f4c847 | 2026-12-09 |
 | 220 | [handoffs/功能批-组合总览下钻抽屉.md](handoffs/功能批-组合总览下钻抽屉.md) | 功能批-组合总览下钻抽屉 | 8dae9bf | 2026-12-09 |
+| 221 | [handoffs/治理批-审批待办项目维度投影.md](handoffs/治理批-审批待办项目维度投影.md) | 治理批-审批待办项目维度投影 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。

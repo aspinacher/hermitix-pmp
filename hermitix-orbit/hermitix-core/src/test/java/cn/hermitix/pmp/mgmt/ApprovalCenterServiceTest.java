@@ -1,6 +1,7 @@
 package cn.hermitix.pmp.mgmt;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -26,6 +27,8 @@ class ApprovalCenterServiceTest {
 
     private static final class InMemoryChanges implements ApprovalCenterService.ChangeRequestPort {
         private final List<RequirementBaselineService.ChangeRequest> data = new ArrayList<>();
+        /** 基线快照（项目维度反查真源）。 */
+        private final List<RequirementBaselineService.BaselineSnapshot> baselines = new ArrayList<>();
 
         @Override
         public List<RequirementBaselineService.ChangeRequest> changeRequests() {
@@ -36,6 +39,11 @@ class ApprovalCenterServiceTest {
         public void putChangeRequest(RequirementBaselineService.ChangeRequest request) {
             data.removeIf(c -> c.id().equals(request.id()));
             data.add(request);
+        }
+        @Override
+        public java.util.Optional<RequirementBaselineService.BaselineSnapshot> findBaseline(
+                String baselineCode) {
+            return baselines.stream().filter(b -> b.baselineCode().equals(baselineCode)).findFirst();
         }
     }
 
@@ -145,6 +153,10 @@ class ApprovalCenterServiceTest {
     void setUp() throws Exception {
         changes.data.add(new RequirementBaselineService.ChangeRequest("CR-1", "BL-1",
                 "口径变更", "zhangqm", Instant.parse("2026-12-07T09:00:00Z"), "FILED"));
+        // 基线快照（变更单项目维度的反查真源：BL-1 → PRJ-A）
+        changes.baselines.add(RequirementBaselineService.BaselineSnapshot.build(
+                "BL-1", "REQ", 1, "PRJ-A", Instant.parse("2026-12-07T08:00:00Z"),
+                "zhangqm", List.of("FR-1")));
         releases.data.add(new ReleaseService.ReleaseOrder("REL-1", "v1.0.0", "test",
                 ReleaseService.ReleaseStatus.DRAFT, "PRJ-A", Set.of(), "zhangqm", null));
         service = new ApprovalCenterService(changes, releases, new AuditService(auditRepo),
@@ -188,5 +200,40 @@ class ApprovalCenterServiceTest {
                 releases.releases().get(0).status());
         // 待审批清空
         assertTrue(service.pending().isEmpty());
+    }
+
+    @Test
+    @DisplayName("正例：待审批投影含项目维度与等待时长（变更经基线反查＋发布单直取；解锁下钻明细）")
+    void pendingCarriesProjectAndWaiting() {
+        List<PendingApproval> items = service.pending();
+
+        PendingApproval change = items.stream()
+                .filter(p -> p.source().equals("CHANGE"))
+                .findFirst().orElseThrow();
+        // 项目维度经基线快照反查（唯一真源）
+        assertEquals("PRJ-A", change.projectCode());
+        // 等待时长＝now − filedAt（09:00 → 10:00＝1 小时）
+        assertEquals(1L, change.waitingHours());
+
+        PendingApproval release = items.stream()
+                .filter(p -> p.source().equals("RELEASE"))
+                .findFirst().orElseThrow();
+        // 发布单自带 projectCode
+        assertEquals("PRJ-A", release.projectCode());
+        // DRAFT 期无时间戳真源 → 等待时长留空（禁编造）
+        assertNull(release.waitingHours());
+    }
+
+    @Test
+    @DisplayName("反例：基线缺失时项目维度留空（禁编造项目归属）")
+    void missingBaselineLeavesProjectUnset() {
+        changes.data.add(new RequirementBaselineService.ChangeRequest("CR-ORPHAN", "BL-NONE",
+                "孤儿变更", "zhangqm", Instant.parse("2026-12-07T09:00:00Z"), "FILED"));
+
+        PendingApproval orphan = service.pending().stream()
+                .filter(p -> p.code().equals("CR-ORPHAN"))
+                .findFirst().orElseThrow();
+
+        assertNull(orphan.projectCode());
     }
 }

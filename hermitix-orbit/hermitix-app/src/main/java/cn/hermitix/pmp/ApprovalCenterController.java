@@ -66,6 +66,11 @@ public class ApprovalCenterController {
         public void putChangeRequest(RequirementBaselineService.ChangeRequest request) {
             delegate.putChangeRequest(request);
         }
+        @Override
+        public java.util.Optional<RequirementBaselineService.BaselineSnapshot> findBaseline(
+                String baselineCode) {
+            return delegate.findBaseline(baselineCode);
+        }
     }
 
     /**
@@ -183,6 +188,10 @@ public class ApprovalCenterController {
             row.put("kind", p.kind());
             row.put("summary", p.summary());
             row.put("applicant", p.applicant());
+            // 项目维度与等待时长（2026-12-08 治理批）：解锁组合总览下钻逐项明细；
+            // 无真源者留 null（禁编造——前端按缺值显示「—」）
+            row.put("projectCode", p.projectCode());
+            row.put("waitingHours", p.waitingHours());
             return row;
         }).toList();
         // 空态语义：列表无待办是正常业务态，返回 200＋空数组（原型 m01-21 空态块）；

@@ -19,6 +19,7 @@ import { AuthError, AuthNetworkError } from '../auth/auth.contracts';
 import { useAuth } from '../auth/AuthProvider';
 import { Link } from 'react-router-dom';
 import { portfolioDetail, portfolioOverview, type PortfolioRow, type StageFilter } from '../portfolio/portfolio.api';
+import { pendingApprovals, type PendingApproval } from '../approvals/approvals.api';
 
 const STAGE_FILTER_OPTIONS: ReadonlyArray<{ value: StageFilter; label: string }> = [
   { value: 'ALL', label: '全部阶段' },
@@ -39,6 +40,8 @@ export default function PortfolioPage(): React.JSX.Element {
   const [drill, setDrill] = useState<PortfolioRow | null>(null);
   const [drillLoading, setDrillLoading] = useState(false);
   const [drillError, setDrillError] = useState<string | null>(null);
+  /** 下钻逐项明细（审批待办按项目过滤；同一只读投影——与首屏计数同源）。 */
+  const [drillItems, setDrillItems] = useState<PendingApproval[]>([]);
 
   const reload = useCallback(async () => {
     if (!token) {
@@ -87,6 +90,14 @@ export default function PortfolioPage(): React.JSX.Element {
         );
       } finally {
         setDrillLoading(false);
+      }
+      // 逐项明细：审批待办按项目过滤（后端已补 projectCode 投影——同一只读投影）
+      // 明细拉取失败不阻断详情展示（如实标记空明细，不伪造条目）
+      try {
+        const all = await pendingApprovals(token);
+        setDrillItems(all.filter((item) => item.projectCode === row.projectCode));
+      } catch {
+        setDrillItems([]);
       }
     },
     [token],
@@ -220,8 +231,46 @@ export default function PortfolioPage(): React.JSX.Element {
           <Descriptions.Item label="最近发布">{drill?.lastReleaseState ?? ''}</Descriptions.Item>
         </Descriptions>
         </Spin>
+        <Typography.Title level={5} style={{ marginTop: 24 }}>
+          待审批与开放风险明细
+        </Typography.Title>
+        {drillItems.length === 0 ? (
+          <Empty description="该项目暂无待审批明细" />
+        ) : (
+          <Table<PendingApproval>
+            rowKey={(row) => `${row.source}:${row.approvalNo}`}
+            dataSource={drillItems}
+            pagination={false}
+            size="small"
+            columns={[
+              { title: '事项', dataIndex: 'approvalNo', key: 'approvalNo' },
+              {
+                title: '类型',
+                dataIndex: 'approvalType',
+                key: 'approvalType',
+                render: (value: string) => <Tag>{value}</Tag>,
+              },
+              {
+                title: '等待',
+                dataIndex: 'waitingHours',
+                key: 'waitingHours',
+                render: (value: number | null) =>
+                  value === null ? '—' : `${value} 小时`,
+              },
+              {
+                title: '入口',
+                key: 'entry',
+                render: () => (
+                  <Link to="/approvals" className="ws-nav-link">
+                    审批单
+                  </Link>
+                ),
+              },
+            ]}
+          />
+        )}
         <Typography.Paragraph type="secondary" className="portfolio-note">
-          下钻与首屏计数同源（同一只读投影）；逐项明细与等待时长待后端补项目维度投影后呈现，当前不编造。
+          下钻明细与首屏计数同源（同一只读投影：后端审批待办按项目维度投影）；无真源字段显示「—」，不编造。
         </Typography.Paragraph>
       </Drawer>
     </main>
