@@ -34,6 +34,45 @@ class KnowledgeControllerTest {
         return "Bearer " + result.getResponse().getContentAsString()
                 .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
     }
+    private String wangwu() throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"wangwu\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧＋FR-M25 无权限不可检索）：检索需 knowledge:read；沉淀需 knowledge:write；分享签发需 knowledge:share")
+    void permissionEnforced() throws Exception {
+        // 正例：有 knowledge:read → 检索文档树放行 200
+        mvc.perform(get("/api/v1/mgmt/knowledge/docs").header("Authorization", auth()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 knowledge:read → 检索 403（FR-M25「无权限不可检索」）
+        mvc.perform(get("/api/v1/mgmt/knowledge/docs")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 knowledge:write → 沉淀知识条目 403
+        mvc.perform(post("/api/v1/mgmt/knowledge/items")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心③：无 knowledge:share → 分享签发 403（凭据式访问独立授权）
+        mvc.perform(post("/api/v1/mgmt/knowledge/shares")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @Test
     @DisplayName("正反闭环：建文档→父不存在拒→经验无来源拒→汇聚重放幂等→分享→解析")

@@ -28,10 +28,13 @@ public class KnowledgeController {
     private final InMemoryKnowledgeRepository repository = new InMemoryKnowledgeRepository();
     private final KnowledgeService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧＋FR-M25「无权限不可检索」）。 */
+    private final AccessController accessController;
 
-    public KnowledgeController(AuthController authController,
+    public KnowledgeController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<KnowledgeService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         KnowledgeService.Repository jpa = jpaRepo.getIfAvailable();
         KnowledgeService.Repository effective = jpa != null ? jpa : repository;
@@ -103,6 +106,21 @@ public class KnowledgeController {
     public record ShareRequest(String targetCode) {
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>口径（FR-M25 知识与经验）：检索需 {@code knowledge:read}；沉淀（文档树／经验条目／报告汇聚）需
+     * {@code knowledge:write}；**分享引用签发与解析同需 {@code knowledge:share}**（凭据式访问，与制品下载令牌同模式）。
+     * 无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -127,6 +145,11 @@ public class KnowledgeController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M25「无权限不可检索」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "knowledge:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.code() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -147,6 +170,11 @@ public class KnowledgeController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M25「无权限不可检索」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "knowledge:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.code() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -164,8 +192,14 @@ public class KnowledgeController {
     @PostMapping("/reports")
     public ResponseEntity<?> ingest(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestBody(required = false) ReportRequest request) {
+        String user = authController.currentUser(header);
         if (authController.currentUser(header) == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M25「无权限不可检索」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "knowledge:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null || request.reportId() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -184,6 +218,11 @@ public class KnowledgeController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M25「无权限不可检索」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "knowledge:share");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.targetCode() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -200,8 +239,14 @@ public class KnowledgeController {
     @PostMapping("/shares/{id}/resolve")
     public ResponseEntity<?> resolve(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("id") String id) {
+        String user = authController.currentUser(header);
         if (authController.currentUser(header) == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M25「无权限不可检索」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "knowledge:share");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             ShareRef share = service.resolveShare(id);
@@ -214,14 +259,18 @@ public class KnowledgeController {
 
     @GetMapping("/docs")
     public ResponseEntity<?> docs(@RequestHeader(value = "Authorization", required = false) String header) {
+        String user = authController.currentUser(header);
         if (authController.currentUser(header) == null) {
             return unauthorized();
         }
-        List<DocNode> docs = service.docs();
-        if (docs.isEmpty()) {  // 规则22⑨
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("message", "文档树为空（数据未初始化）"));
+        // 功能权限判定（FR-M02 接口侧＋FR-M25「无权限不可检索」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "knowledge:read");
+        if (forbidden != null) {
+            return forbidden;
         }
+        List<DocNode> docs = service.docs();
+        // 空态语义：运行时 API 空列表＝正常业务态（200＋空数组）；
+        // 409「数据未初始化」是门禁口径误用于运行时 API（2026-12-08 治理批口径修正）。
         return ResponseEntity.ok(Map.of("items", docs.size(), "total", docs.size()));
     }
 }
