@@ -88,3 +88,28 @@ body {
   display: inline-block;
   color: #1677ff;
 }
+.portfolio-page {
+  width: min(960px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 48px 0;
+}
+
+.portfolio-page .page-head h3 {
+  margin: 0 0 8px;
+}
+
+.portfolio-error {
+  margin-bottom: 16px;
+}
+
+.portfolio-stats {
+  margin-bottom: 16px;
+}
+
+.portfolio-filters {
+  margin-bottom: 16px;
+}
+
+.portfolio-note {
+  margin-top: 16px;
+}

@@ -99,6 +99,9 @@ export default function WorkspacePage(): React.JSX.Element {
         </Typography.Paragraph>
         {/* aria-label 固定可访问名（antd 对中文按钮自动插空格） */}
         <Space>
+          <Link to="/portfolio" className="ws-nav-link">
+            项目组合总览
+          </Link>
           <Link to="/approvals" className="ws-nav-link">
             我的审批
           </Link>

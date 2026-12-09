@@ -17,6 +17,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useAuth, type AuthStatus } from '../auth/AuthProvider';
 import ApprovalsPage from '../pages/ApprovalsPage';
+import PortfolioPage from '../pages/PortfolioPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -45,6 +46,14 @@ export default function AppRoutes(): React.JSX.Element {
         element={
           <RequireAuth status={status}>
             <ApprovalsPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/portfolio"
+        element={
+          <RequireAuth status={status}>
+            <PortfolioPage />
           </RequireAuth>
         }
       />
