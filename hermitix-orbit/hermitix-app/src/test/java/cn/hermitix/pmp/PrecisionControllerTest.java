@@ -38,6 +38,38 @@ class PrecisionControllerTest {
     private String zhang() throws Exception {
         return token("zhangqm", "Passw0rd-2026");
     }
+    private String wangwu() throws Exception {
+        return token("wangwu", "Passw0rd-2026");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧＋FR-M24 精准测试）：查看需 precision:read；生成需 precision:write；采纳/驳回/标陈旧需 precision:adopt")
+    void permissionEnforced() throws Exception {
+        // 正例：有 precision:read → 推荐清单放行 200
+        mvc.perform(get("/api/v1/testing/recommendations").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 precision:read → 查看推荐清单 403
+        mvc.perform(get("/api/v1/testing/recommendations")
+                        .header("Authorization", "Bearer " + wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 precision:write → 生成推荐 403（带最小 body）
+        mvc.perform(post("/api/v1/testing/recommendations")
+                        .header("Authorization", "Bearer " + wangwu())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"simulateFailure\":false}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心③：无 precision:adopt → 采纳推荐 403（推荐处置决策独立授权；该端点无 body）
+        mvc.perform(post("/api/v1/testing/recommendations/REC-NO-PERM/adopt")
+                        .header("Authorization", "Bearer " + wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @BeforeEach
     void login() throws Exception {

@@ -36,10 +36,13 @@ public class PrecisionController {
     private final InMemoryPrecisionRepository repository = new InMemoryPrecisionRepository();
     private final PrecisionService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧＋FR-M24 精准测试「记录采纳结果」）。 */
+    private final AccessController accessController;
 
-    public PrecisionController(AuthController authController,
+    public PrecisionController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<PrecisionService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         PrecisionService.Repository jpa = jpaRepo.getIfAvailable();
         PrecisionService.Repository effective = jpa != null ? jpa : repository;
@@ -76,6 +79,21 @@ public class PrecisionController {
         return authController.currentUser(header);
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>口径（FR-M24 精准测试）：查看推荐需 {@code precision:read}；生成推荐需 {@code precision:write}；
+     * **采纳／驳回／标陈旧需 {@code precision:adopt}**（推荐处置决策，独立授权以记录采纳结果）。
+     * 无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -99,6 +117,11 @@ public class PrecisionController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M24 精准测试）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "precision:read");
+        if (forbidden != null) {
+            return forbidden;
+        }
         List<Map<String, Object>> items = service.recommendations().stream().map(r -> {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("code", r.code());
@@ -107,10 +130,9 @@ public class PrecisionController {
             row.put("failNote", r.failNote());
             return row;
         }).toList();
-        if (items.isEmpty()) {  // 规则22⑨
-            return ResponseEntity.status(HttpStatus.CONFLICT)
-                    .body(Map.of("message", "推荐集列表为空（数据未初始化）"));
-        }
+        // 空态语义：推荐集是**按需生成**的派生数据（无变更即无推荐，初始为空是正常业务态）
+        // → 200＋空数组；409「数据未初始化」是门禁口径误用于运行时 API（2026-12-08 治理批口径修正，
+        // 与风险清单／审计清单／文档树一致）。
         return ResponseEntity.ok(Map.of("items", items, "total", items.size()));
     }
 
@@ -120,6 +142,11 @@ public class PrecisionController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M24 精准测试）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "precision:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             Recommendation r = service.generate(request.code(), request.changeRef(),
@@ -138,6 +165,11 @@ public class PrecisionController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M24 精准测试）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "precision:adopt");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Recommendation r = service.adopt(code, user);
             return ResponseEntity.ok(Map.of("code", r.code(), "status", r.status().label()));
@@ -153,6 +185,11 @@ public class PrecisionController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M24 精准测试）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "precision:adopt");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Recommendation r = service.reject(code, user, body.reason());
             return ResponseEntity.ok(Map.of("code", r.code(), "status", r.status().label()));
@@ -167,6 +204,11 @@ public class PrecisionController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M24 精准测试）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "precision:adopt");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             Recommendation r = service.markStale(code);

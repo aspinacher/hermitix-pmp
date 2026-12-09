@@ -180,6 +180,9 @@ public class AccessController {
             points.add(new PermissionPoint("release:write", "release", "write", "发布", "维护发布"));
             points.add(new PermissionPoint("collab:read", "collab", "read", "协作", "查看协作数据"));
             points.add(new PermissionPoint("collab:write", "collab", "write", "协作", "维护协作数据"));
+            points.add(new PermissionPoint("precision:read", "precision", "read", "精准", "查看精准推荐"));
+            points.add(new PermissionPoint("precision:write", "precision", "write", "精准", "生成精准推荐"));
+            points.add(new PermissionPoint("precision:adopt", "precision", "adopt", "精准", "采纳驳回或标陈旧推荐"));
             points.add(new PermissionPoint("review:read", "review", "read", "评审", "查看评审单与意见"));
             points.add(new PermissionPoint("review:write", "review", "write", "评审", "发起评审与登记意见"));
             points.add(new PermissionPoint("review:decide", "review", "decide", "评审", "评审通过或驳回"));
@@ -232,6 +235,11 @@ public class AccessController {
             // qa-lead 增需求域授权（测试工程师做需求追溯与维护合理；FR-M06）
             // qa-lead 增立项域授权（测试工程师维护立项与干系人合理；FR-M06）
             // qa-lead 增评审域授权（测试工程师发起评审与登记意见合理）
+            // qa-lead 增精准域授权（测试工程师生成推荐合理）
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "precision:read", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "precision:write", DataScope.ALL, seedFrom, null));
+            // 推荐处置（采纳/驳回/标陈旧）属决策动作（FR-M24「记录采纳结果」）→ platform-admin 持有
+            grants.add(new AuthorizationService.RoleGrant("platform-admin", "precision:adopt", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "review:read", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "review:write", DataScope.ALL, seedFrom, null));
             // 评审通过／驳回属关键状态变更（需求文档「管理闭环…关键状态变更有权限与留痕」）→ platform-admin 持有
