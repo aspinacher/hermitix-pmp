@@ -151,3 +151,28 @@ body {
 .members-note {
   margin-top: 16px;
 }
+.permissions-page {
+  width: min(960px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 48px 0;
+}
+
+.permissions-page .page-head h3 {
+  margin: 0 0 8px;
+}
+
+.permissions-error {
+  margin-bottom: 16px;
+}
+
+.permissions-toolbar {
+  margin-bottom: 16px;
+}
+
+.permissions-summary {
+  margin-bottom: 16px;
+}
+
+.permissions-note {
+  margin-top: 16px;
+}

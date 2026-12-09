@@ -61,5 +61,6 @@
 | 38 | [handoffs/治理批-稳定性复验与口径抽查.md](handoffs/治理批-稳定性复验与口径抽查.md) | 治理批-稳定性复验与口径抽查 | acd8935 | 2026-12-08 |
 | 39 | [handoffs/治理批-技术债盘点与attachMinutes接线.md](handoffs/治理批-技术债盘点与attachMinutes接线.md) | 治理批-技术债盘点与attachMinutes接线 | 99718a2 | 2026-12-08 |
 | 40 | [handoffs/治理批-打磨第三轮-no-op盘点与测试补齐.md](handoffs/治理批-打磨第三轮-no-op盘点与测试补齐.md) | 治理批-打磨第三轮-no-op盘点与attachMinutes测试补齐 | ab0ff50 | 2026-12-08 |
+| 41 | [handoffs/治理批-MemberRolePort角色授权映射接线.md](handoffs/治理批-MemberRolePort角色授权映射接线.md) | 治理批-MemberRolePort角色授权映射接线 | 1a57583 | 2026-12-08 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
