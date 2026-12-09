@@ -40,10 +40,13 @@ public class TestPlanController {
     private final InMemoryPlanRepository repository = new InMemoryPlanRepository();
     private final TestPlanService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧：无权限一律拒绝）。 */
+    private final AccessController accessController;
 
-    public TestPlanController(AuthController authController,
+    public TestPlanController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<TestPlanService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         TestPlanService.Repository jpa = jpaRepo.getIfAvailable();
         TestPlanService.Repository effective = jpa != null ? jpa : repository;
@@ -94,6 +97,20 @@ public class TestPlanController {
         return authController.currentUser(header);
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧：路由／按钮／接口／导出四方拒绝的统一依据）。
+     *
+     * <p>口径：计划域数据无项目维度（TestPlan 无 projectCode）→ 判定走全局视图；
+     * 项目级角色需带项目上下文才生效。无权限统一 403＋统一文案（与 M02 授权端点同款）。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -117,6 +134,11 @@ public class TestPlanController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：计划域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "plan:read");
+        if (forbidden != null) {
+            return forbidden;
+        }
         List<Map<String, Object>> items = service.plans().stream().map(p -> {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("code", p.code());
@@ -139,6 +161,11 @@ public class TestPlanController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：计划域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "plan:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             TestPlan p = service.create(request.code(), request.name(), user);
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -154,6 +181,11 @@ public class TestPlanController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：计划域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "plan:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             TestPlan p = service.transition(code,
@@ -171,6 +203,11 @@ public class TestPlanController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：计划域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "plan:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             service.attachCase(code, caseCode);
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -186,6 +223,11 @@ public class TestPlanController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：计划域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "plan:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             TestPlanService.PlanExecution r = service.recordExecution(request.id(), code,
@@ -206,6 +248,11 @@ public class TestPlanController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧）：计划域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "plan:read");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             PlanProgress p = service.progress(code);
             return ResponseEntity.ok(Map.of(
@@ -225,6 +272,11 @@ public class TestPlanController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧）：计划域按读/写权限点约束
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "plan:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             TestPlan p = service.complete(code);

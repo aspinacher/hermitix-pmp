@@ -138,4 +138,33 @@ class TestPlanControllerTest {
         mvc.perform(get("/api/v1/testing/plans"))
                 .andExpect(status().isUnauthorized());
     }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧）：计划域按读/写权限点约束；有权限放行、无权限 403")
+    void interfaceSidePermissionEnforced() throws Exception {
+        // 正例：有 plan:read（qa-lead）→ 读计划列表放行
+        mvc.perform(get("/api/v1/testing/plans").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isOk());
+
+        // 正例：有 plan:write → 建计划放行
+        mvc.perform(post("/api/v1/testing/plans")
+                        .header("Authorization", "Bearer " + zhang())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"PL-PERM\",\"name\":\"有权限建计划\"}"))
+                .andExpect(status().isCreated());
+
+        // 反例核心①：有会话但无 plan:read → 读 403 统一文案
+        mvc.perform(get("/api/v1/testing/plans")
+                        .header("Authorization", "Bearer " + token("wangwu", "Passw0rd-2026")))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 plan:write → 写 403 统一文案
+        mvc.perform(post("/api/v1/testing/plans")
+                        .header("Authorization", "Bearer " + token("wangwu", "Passw0rd-2026"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"PL-NO-PERM\",\"name\":\"无权限建计划\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
 }

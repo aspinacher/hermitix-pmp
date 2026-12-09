@@ -51,8 +51,12 @@ class AccessControllerTest {
     void catalogSearchable() throws Exception {
         mvc.perform(get("/api/v1/access/catalog"))
                 .andExpect(status().isOk())
-                // 目录随缺陷域接入扩展为 6 项（2026-12-08 治理批：case:read/write＋defect:read/write＋report:export＋org:manage）
-                .andExpect(jsonPath("$.total").value(6));
+                // 目录随缺陷域/计划域接入扩展为 8 项（2026-12-08 治理批：case:read/write＋defect:read/write＋plan:read/write＋report:export＋org:manage）
+                .andExpect(jsonPath("$.total").value(8));
+        // 计划域权限点可按模块命名空间检索（目录按域分组口径）
+        mvc.perform(get("/api/v1/access/catalog").param("keyword", "plan"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(2));
         // 缺陷域权限点可按模块命名空间检索（目录按域分组口径）
         mvc.perform(get("/api/v1/access/catalog").param("keyword", "defect"))
                 .andExpect(status().isOk())

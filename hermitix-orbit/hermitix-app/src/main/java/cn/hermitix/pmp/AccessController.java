@@ -164,6 +164,8 @@ public class AccessController {
             // 与缺陷域接口侧判定配套——禁「目录有、判定无」的半截口径）
             points.add(new PermissionPoint("defect:read", "defect", "read", "缺陷", "查看缺陷"));
             points.add(new PermissionPoint("defect:write", "defect", "write", "缺陷", "维护缺陷"));
+            points.add(new PermissionPoint("plan:read", "plan", "read", "计划", "查看计划"));
+            points.add(new PermissionPoint("plan:write", "plan", "write", "计划", "维护计划"));
             points.add(new PermissionPoint("report:export", "report", "export", "报告", "导出报告"));
             points.add(new PermissionPoint("org:manage", "org", "manage", "组织", "组织管理"));
             roles.add(new AuthorizationService.Role("qa-lead", "测试组长", DataScope.PROJECT, true));
@@ -180,6 +182,9 @@ public class AccessController {
             // qa-lead 增缺陷域授权（测试组长管缺陷合理；否则缺陷域接口侧判定会拒演示账号）
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "defect:read", DataScope.PROJECT, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "defect:write", DataScope.PROJECT, seedFrom, null));
+            // qa-lead 增计划域授权（测试组长订计划合理；否则计划域接口侧判定会拒演示账号）
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "plan:read", DataScope.PROJECT, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "plan:write", DataScope.PROJECT, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("org-admin", "org:manage", DataScope.ORG, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("platform-admin", "org:manage", DataScope.ALL, seedFrom, null));
             members.add(new AuthorizationService.MemberRole("zhangqm", "qa-lead", seedFrom, null));
