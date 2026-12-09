@@ -8,6 +8,7 @@ import java.util.UUID;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
 
 interface AuthUserJpaRepository extends JpaRepository<AuthUserEntity, String> {
 }
@@ -25,7 +26,10 @@ interface AuthRiskJpaRepository extends JpaRepository<AuthRiskEntity, String> {
  */
 @Component
 @ConditionalOnProperty(name = "hermitix.persistence.auth", havingValue = "jpa")
-class AuthJpaAdapter implements AuthenticationService.UserStore, AuthenticationService.RiskStore {
+// 事务边界：会话撤销（deleteById）与过期清理（delete 派生）无自带事务，缺事务则 remove 不可靠
+// （2026-12-08 治理批口径，与其余域适配器一致）。
+@Transactional
+public class AuthJpaAdapter implements AuthenticationService.UserStore, AuthenticationService.RiskStore {
     private final AuthUserJpaRepository users;
     private final AuthSessionJpaRepository sessions;
     private final AuthRiskJpaRepository risks;

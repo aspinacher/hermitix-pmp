@@ -29,8 +29,11 @@ import org.springframework.web.bind.annotation.RestController;
  *   <li>GET  /api/v1/auth/session —— 会话自检（200/401，消息禁区分无效/过期/已撤销）。</li>
  * </ul>
  *
- * <p>装配说明（治理边界）：本控制器的用户/会话/风控存储目前用内存实现（BASE-03
- * 骨架延续）；持久化（切片 DDL＋可重复初始化，IR-13）按规划逐片替换，接口不变。
+ * <p>装配说明（2026-12-08 治理批修正）：本控制器此前**永远**使用内存实现（BASE-03 骨架延续），
+ * 导致 {@code AuthJpaAdapter}（auth 域 jpa 适配器）成为死代码——即便开启
+ * {@code hermitix.persistence.auth=jpa}，用户/会话/风控仍只存内存，重启即全部丢失。
+ * 现与其余各域同口径：注入 {@code ObjectProvider<AuthJpaAdapter>}，开启时消费**生效持久化仓**，
+ * 缺省仍用内存仓（双模式可选，接口不变）。
  * 演示种子账号仅在应用就绪且无同名账号时写入（幂等，禁覆盖存量）。
  */
 @RestController
@@ -41,21 +44,35 @@ public class AuthController {
 
     private final InMemoryAuthStores stores;
     private final AuthenticationService service;
+    /** jpa 模式的生效适配器（缺省为空＝内存模式）。 */
+    private final cn.hermitix.pmp.infra.AuthJpaAdapter jpaAdapter;
 
-    public AuthController() {
+    public AuthController(
+            org.springframework.beans.factory.ObjectProvider<cn.hermitix.pmp.infra.AuthJpaAdapter> jpaAuth) {
         this.stores = new InMemoryAuthStores();
-        this.service = new AuthenticationService(stores.users(), stores.sessions(), stores.risks());
+        this.jpaAdapter = jpaAuth.getIfAvailable();
+        // 生效仓：jpa 开启走持久化（会话跨重启有效），缺省走内存（开发态零依赖）。
+        // 用户/风控两端口由适配器直接实现；会话端口是适配器的内聚类（find 签名与用户端口冲突）。
+        this.service = this.jpaAdapter != null
+                ? new AuthenticationService(this.jpaAdapter, this.jpaAdapter.sessions(), this.jpaAdapter)
+                : new AuthenticationService(stores.users(), stores.sessions(), stores.risks());
     }
 
     /** 幂等种子：演示账号（真实实施由组织切片 S3 的用户供给替代）。 */
     @EventListener(ApplicationReadyEvent.class)
     public void seedDemoUser() {
+        PasswordHasher hasher = new PasswordHasher();
+        String hash = hasher.hash(DEMO_PASSWORD);
+        String secret = Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        if (jpaAdapter != null) {
+            // jpa 模式：经适配器 seedUser 写入（其内含幂等判断，禁绕过——直写仓会覆盖存量口令哈希）
+            jpaAdapter.seedUser(DEMO_USER, hash, secret);
+            return;
+        }
         if (stores.users().find(DEMO_USER).isPresent()) {
             return;
         }
-        PasswordHasher hasher = new PasswordHasher();
-        stores.user(DEMO_USER, hasher.hash(DEMO_PASSWORD),
-                Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes()));
+        stores.user(DEMO_USER, hash, secret);
     }
 
     public record LoginRequest(String username, String password, String totp) {
