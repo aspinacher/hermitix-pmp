@@ -1,16 +1,12 @@
 /**
- * risks.api.ts —— 「风险计数」接口客户端（FR-M26 / G57 前端切片）。
+ * risks.api.ts —— 「风险清单」接口客户端（FR-M26 / G94 前端切片）。
  *
  * 契约真源＝hermitix-orbit RiskController：
- *   - GET /api/v1/mgmt/risks → 200 {items: <计数>, total: <计数>}
+ *   - GET /api/v1/mgmt/risks → 200 {items:[{code,title,level,state,projectCode,owner}], total}
  *     （空列表＝正常业务态 200，禁把 409 门禁口径误用于运行时 API）
  *
- * **口径限制（后端现状，诚实登记）**：本端点只返回**计数**（items 与 total 均为
- * 数量），不透出风险明细行——前端只能展示计数卡，无明细列表。明细列表演进
- * 属后端投影扩展（登记遗留）。
- *
- * 条目裁剪口径（FR-M27，后端已落地）：计数按调用者可见项目裁剪——
- * 前端不做二次过滤，也不做计数补偿。
+ * 条目裁剪口径（FR-M27，后端已落地）：列表按调用者可见项目裁剪（projectCode null
+ * ＝全局对象所有人可见）——前端不做二次过滤，也不做计数补偿。
  *
  * 反硬编码纪律：端点路径是接口契约（相对路径走 dev/preview 代理），禁写绝对地址。
  */
@@ -22,9 +18,18 @@ export const RISK_ENDPOINTS = {
   list: '/api/v1/mgmt/risks',
 } as const;
 
-export interface RiskCountResponse {
-  /** 计数（后端把 items 与 total 均填为数量——契约现状） */
-  readonly items: number;
+/** 风险行（后端字段直映；projectCode null＝全局对象） */
+export interface RiskRow {
+  readonly code: string;
+  readonly title: string;
+  readonly level: string;
+  readonly state: string;
+  readonly projectCode: string | null;
+  readonly owner: string;
+}
+
+export interface RiskListResponse {
+  readonly items: readonly RiskRow[];
   readonly total: number;
 }
 
@@ -56,9 +61,9 @@ async function send<T>(path: string, init: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-/** 拉取风险计数（空列表＝正常业务态） */
-export async function riskCount(token: string): Promise<RiskCountResponse> {
-  return send<RiskCountResponse>(RISK_ENDPOINTS.list, {
+/** 拉取风险明细列表（后端已按调用者可见项目裁剪） */
+export async function riskList(token: string): Promise<RiskListResponse> {
+  return send<RiskListResponse>(RISK_ENDPOINTS.list, {
     method: 'GET',
     headers: { Authorization: `Bearer ${token}` },
   });

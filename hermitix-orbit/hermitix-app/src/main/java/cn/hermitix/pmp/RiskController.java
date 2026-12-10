@@ -5,6 +5,7 @@ import cn.hermitix.pmp.mgmt.RiskService;
 import cn.hermitix.pmp.mgmt.RiskService.RejectedException;
 import cn.hermitix.pmp.mgmt.RiskService.Repository;
 import cn.hermitix.pmp.mgmt.RiskService.Risk;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -212,6 +213,18 @@ public class RiskController {
                 .toList();
         // 空态语义：运行时 API 空列表＝正常业务态（200＋空），409「数据未初始化」是门禁口径误用
         // （2026-12-08 治理批口径修正，与审批中心待办一致）。
-        return ResponseEntity.ok(Map.of("items", risks.size(), "total", risks.size()));
+        List<Map<String, Object>> rows = risks.stream().map(r -> {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("code", r.code());
+            row.put("title", r.title());
+            row.put("level", r.level());
+            row.put("state", r.state());
+            row.put("projectCode", r.projectCode());
+            row.put("owner", r.owner());
+            return row;
+        }).toList();
+        // 空态语义：运行时 API 空列表＝正常业务态（200＋空），409「数据未初始化」是门禁口径误用
+        // （2026-12-08 治理批口径修正，与审批中心待办一致）。
+        return ResponseEntity.ok(Map.of("items", rows, "total", rows.size()));
     }
 }

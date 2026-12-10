@@ -1,21 +1,20 @@
 /**
- * RisksPage.tsx —— 「风险计数」页（FR-M26 / G57 前端切片）。
+ * RisksPage.tsx —— 「风险清单」页（FR-M26 / G94 前端切片）。
  *
  * 口径：
- *   - 计数为后端条目裁剪结果（FR-M27）：前端不做二次过滤、不做计数补偿。
- *   - 空列表＝正常业务态（200），禁误报「数据未初始化」。
- *   - **明细限制（后端现状）**：端点只返回计数（items 与 total 均为数量），
- *     前端只能展示计数卡——明细列表待后端投影扩展（登记遗留）。
+ *   - 列表为后端条目裁剪结果（FR-M27）：前端不做二次过滤、不做计数补偿。
+ *   - 空列表＝正常业务态（200 空数组，禁误报「数据未初始化」）。
+ *   - projectCode null＝全局对象（显示「全局」）。
  *   - 错误态 fail-closed 显式呈现（禁留白屏）。
  */
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthProvider';
-import { riskCount, type RiskCountResponse } from '../risks/risks.api';
+import { riskList, type RiskRow } from '../risks/risks.api';
 
 export default function RisksPage(): React.JSX.Element {
   const { token } = useAuth();
-  const [count, setCount] = useState<RiskCountResponse | null>(null);
+  const [rows, setRows] = useState<readonly RiskRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,11 +27,11 @@ export default function RisksPage(): React.JSX.Element {
       setLoading(true);
       setError(null);
       try {
-        const data = await riskCount(token);
+        const list = await riskList(token);
         if (cancelled) {
           return;
         }
-        setCount(data);
+        setRows(list.items);
       } catch (err) {
         if (cancelled) {
           return;
@@ -58,16 +57,36 @@ export default function RisksPage(): React.JSX.Element {
           {error}
         </div>
       ) : (
-        <section className="risk-count" aria-label="风险计数">
+        <section className="risk-list" aria-label="风险明细">
           {loading ? (
             <p className="loading">加载中…</p>
-          ) : count === null ? (
-            <p className="empty">暂无风险数据</p>
+          ) : rows.length === 0 ? (
+            <p className="empty">暂无可见风险</p>
           ) : (
-            <div className="count-card">
-              <span className="count-label">可见项目内风险计数</span>
-              <span className="count-value">{String(count.total)}</span>
-            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>编号</th>
+                  <th>标题</th>
+                  <th>等级</th>
+                  <th>状态</th>
+                  <th>项目</th>
+                  <th>负责人</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.code}>
+                    <td>{row.code}</td>
+                    <td>{row.title}</td>
+                    <td>{row.level}</td>
+                    <td>{row.state}</td>
+                    <td>{row.projectCode ?? '全局'}</td>
+                    <td>{row.owner}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </section>
       )}
