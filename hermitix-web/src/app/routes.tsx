@@ -79,6 +79,7 @@ import StubControlPage from '../pages/StubControlPage';
 import KnowledgeCreatePage from '../pages/KnowledgeCreatePage';
 import MonitorRecordPage from '../pages/MonitorRecordPage';
 import KnowledgeItemPage from '../pages/KnowledgeItemPage';
+import PerfReportPage from '../pages/PerfReportPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -134,6 +135,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/testing/perf/reports"
+        element={
+          <RequireAuth status={status}>
+            <PerfReportPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/mgmt/knowledge/items"
         element={
