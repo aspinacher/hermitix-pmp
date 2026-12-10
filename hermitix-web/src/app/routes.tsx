@@ -57,6 +57,7 @@ import CaseDiffPage from '../pages/CaseDiffPage';
 import PlanProgressPage from '../pages/PlanProgressPage';
 import StakeholdersPage from '../pages/StakeholdersPage';
 import ImpactPage from '../pages/ImpactPage';
+import AutomationRunsPage from '../pages/AutomationRunsPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -112,6 +113,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/testing/automation/runs"
+        element={
+          <RequireAuth status={status}>
+            <AutomationRunsPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/mgmt/trace/impact"
         element={
