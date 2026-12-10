@@ -68,6 +68,7 @@ import CharterCreatePage from '../pages/CharterCreatePage';
 import RequirementCreatePage from '../pages/RequirementCreatePage';
 import MilestoneCreatePage from '../pages/MilestoneCreatePage';
 import CaseCreatePage from '../pages/CaseCreatePage';
+import RiskRegisterPage from '../pages/RiskRegisterPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -123,6 +124,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/mgmt/risks/register"
+        element={
+          <RequireAuth status={status}>
+            <RiskRegisterPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/testing/cases/create"
         element={
