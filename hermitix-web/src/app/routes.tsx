@@ -33,6 +33,7 @@ import DesignReviewsPage from '../pages/DesignReviewsPage';
 import RisksPage from '../pages/RisksPage';
 import DataRowsPage from '../pages/DataRowsPage';
 import ArtifactsPage from '../pages/ArtifactsPage';
+import OpsEventsPage from '../pages/OpsEventsPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -88,6 +89,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/mgmt/ops/incidents"
+        element={
+          <RequireAuth status={status}>
+            <OpsEventsPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/release/artifacts"
         element={
