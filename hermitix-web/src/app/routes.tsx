@@ -70,6 +70,7 @@ import MilestoneCreatePage from '../pages/MilestoneCreatePage';
 import CaseCreatePage from '../pages/CaseCreatePage';
 import RiskRegisterPage from '../pages/RiskRegisterPage';
 import ChaosCreatePage from '../pages/ChaosCreatePage';
+import PolicyDefinePage from '../pages/PolicyDefinePage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -125,6 +126,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/access/policies/define"
+        element={
+          <RequireAuth status={status}>
+            <PolicyDefinePage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/testing/chaos/create"
         element={
