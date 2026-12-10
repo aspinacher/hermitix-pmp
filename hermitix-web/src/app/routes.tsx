@@ -36,6 +36,7 @@ import ArtifactsPage from '../pages/ArtifactsPage';
 import OpsEventsPage from '../pages/OpsEventsPage';
 import ChaosRunsPage from '../pages/ChaosRunsPage';
 import KnowledgeDocsPage from '../pages/KnowledgeDocsPage';
+import NotificationsPage from '../pages/NotificationsPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -91,6 +92,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/settings/notifications"
+        element={
+          <RequireAuth status={status}>
+            <NotificationsPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/mgmt/knowledge/docs"
         element={
