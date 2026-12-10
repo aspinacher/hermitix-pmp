@@ -48,6 +48,7 @@ import LayoutViewPage from '../pages/LayoutViewPage';
 import StubRulesPage from '../pages/StubRulesPage';
 import GlobalSearchPage from '../pages/GlobalSearchPage';
 import MilestonesPage from '../pages/MilestonesPage';
+import BrokenLinksPage from '../pages/BrokenLinksPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -103,6 +104,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/mgmt/trace/broken-links"
+        element={
+          <RequireAuth status={status}>
+            <BrokenLinksPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/mgmt/charters/milestones"
         element={
