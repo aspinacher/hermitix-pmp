@@ -34,6 +34,7 @@ import RisksPage from '../pages/RisksPage';
 import DataRowsPage from '../pages/DataRowsPage';
 import ArtifactsPage from '../pages/ArtifactsPage';
 import OpsEventsPage from '../pages/OpsEventsPage';
+import ChaosRunsPage from '../pages/ChaosRunsPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -89,6 +90,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/testing/chaos/scenarios/CS-1/runs"
+        element={
+          <RequireAuth status={status}>
+            <ChaosRunsPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/mgmt/ops/incidents"
         element={
