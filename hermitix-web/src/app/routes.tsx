@@ -74,6 +74,7 @@ import PolicyDefinePage from '../pages/PolicyDefinePage';
 import StubRuleAddPage from '../pages/StubRuleAddPage';
 import AutomationSpecPage from '../pages/AutomationSpecPage';
 import PerfScriptPage from '../pages/PerfScriptPage';
+import PerfScenarioPage from '../pages/PerfScenarioPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -129,6 +130,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/testing/perf/scenarios"
+        element={
+          <RequireAuth status={status}>
+            <PerfScenarioPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/testing/perf/scripts"
         element={
