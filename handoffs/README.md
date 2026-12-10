@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md、handoffs/README-LEDGER-2026-12-07.md、handoffs/README-LEDGER-2026-12-08.md
-- 全量台账合计：253 份（本索引近 60 批＋归档分册）
+- 全量台账合计：254 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 194 | [handoffs/治理批-运维域JPA持久化投影.md](handoffs/治理批-运维域JPA持久化投影.md) | 治理批-运维域JPA持久化投影 | 6c5db6f | 2026-12-08 |
 | 195 | [handoffs/治理批-通知域JPA持久化投影.md](handoffs/治理批-通知域JPA持久化投影.md) | 治理批-通知域JPA持久化投影 | b07465a | 2026-12-08 |
 | 196 | [handoffs/治理批-持久化覆盖盘点.md](handoffs/治理批-持久化覆盖盘点.md) | 治理批-持久化覆盖盘点 | 60a9ea4 | 2026-12-08 |
 | 197 | [handoffs/治理批-布局域JPA持久化投影.md](handoffs/治理批-布局域JPA持久化投影.md) | 治理批-布局域JPA持久化投影 | 89e5ba2 | 2026-12-08 |
@@ -80,5 +79,6 @@
 | 251 | [handoffs/治理批-用例域挂项目空间一级纵切.md](handoffs/治理批-用例域挂项目空间一级纵切.md) | 治理批-用例域挂项目空间一级纵切 | 53550f8 | 2026-12-10 |
 | 252 | [handoffs/治理批-缺陷域挂项目空间一级纵切.md](handoffs/治理批-缺陷域挂项目空间一级纵切.md) | 治理批-缺陷域挂项目空间一级纵切 | b2db7a9 | 2026-12-10 |
 | 253 | [handoffs/治理批-计划域挂L1试做回滚与重做预案.md](handoffs/治理批-计划域挂L1试做回滚与重做预案.md) | 治理批-计划域挂L1试做回滚与重做预案 | 034461e | 2026-12-10 |
+| 254 | [handoffs/治理批-三域列表读裁剪.md](handoffs/治理批-三域列表读裁剪.md) | 治理批-三域列表读裁剪 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。

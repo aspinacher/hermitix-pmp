@@ -190,21 +190,27 @@ static final class InMemoryCaseRepository implements Repository {
         if (user == null) {
             return unauthorized();
         }
-        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
-        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "case:read");
-        if (forbidden != null) {
-            return forbidden;
-        }
-        List<Map<String, Object>> items = service.cases().stream().map(c -> {
+        // 读裁剪（FR-M19＋FR-M27，G41）：全局视图有 case:read → 全量；
+        // 否则按条目 projectCode 逐条判定（项目空间 L1），可见条目保留；全部不可见 → 403。
+        boolean globalRead = accessController.decide(user, "case:read").allowed();
+        List<Map<String, Object>> items = service.cases().stream()
+                .filter(c -> globalRead
+                        || accessController.decide(user, "case:read", c.projectCode()).allowed())
+                .map(c -> {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("code", c.code());
             row.put("title", c.title());
             row.put("module", c.module());
+            row.put("projectCode", c.projectCode());
             row.put("currentVersion", c.currentVersion());
             row.put("status", c.status().label());
             row.put("referenced", c.isReferenced());
             return row;
         }).toList();
+        if (!globalRead && items.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", "无权限执行该操作"));
+        }
         if (items.isEmpty()) {  // 规则22⑨
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "用例列表为空（数据未初始化）"));

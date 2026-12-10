@@ -145,19 +145,25 @@ public class TestPlanController {
         if (user == null) {
             return unauthorized();
         }
-        // 功能权限判定（FR-M02 接口侧）：计划域按读/写权限点约束
-        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "plan:read");
-        if (forbidden != null) {
-            return forbidden;
-        }
-        List<Map<String, Object>> items = service.plans().stream().map(p -> {
+        // 读裁剪（FR-M19＋FR-M27，G41）：全局视图有 plan:read → 全量；
+        // 否则按条目 projectCode 逐条判定（项目空间 L1），可见条目保留；全部不可见 → 403。
+        boolean globalRead = accessController.decide(user, "plan:read").allowed();
+        List<Map<String, Object>> items = service.plans().stream()
+                .filter(p -> globalRead
+                        || accessController.decide(user, "plan:read", p.projectCode()).allowed())
+                .map(p -> {
             Map<String, Object> row = new LinkedHashMap<>();
             row.put("code", p.code());
             row.put("name", p.name());
             row.put("owner", p.owner());
+            row.put("projectCode", p.projectCode());
             row.put("status", p.status().label());
             return row;
         }).toList();
+        if (!globalRead && items.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", "无权限执行该操作"));
+        }
         if (items.isEmpty()) {  // 规则22⑨
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "计划列表为空（数据未初始化）"));
