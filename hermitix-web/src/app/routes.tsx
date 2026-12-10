@@ -45,6 +45,7 @@ import DeliveryCountsPage from '../pages/DeliveryCountsPage';
 import TraceMatrixPage from '../pages/TraceMatrixPage';
 import AccessPoliciesPage from '../pages/AccessPoliciesPage';
 import LayoutViewPage from '../pages/LayoutViewPage';
+import StubRulesPage from '../pages/StubRulesPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -100,6 +101,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/release/stubs/rules"
+        element={
+          <RequireAuth status={status}>
+            <StubRulesPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/access/layout/view"
         element={
