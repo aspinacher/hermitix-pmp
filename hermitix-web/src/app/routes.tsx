@@ -35,6 +35,7 @@ import DataRowsPage from '../pages/DataRowsPage';
 import ArtifactsPage from '../pages/ArtifactsPage';
 import OpsEventsPage from '../pages/OpsEventsPage';
 import ChaosRunsPage from '../pages/ChaosRunsPage';
+import KnowledgeDocsPage from '../pages/KnowledgeDocsPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -90,6 +91,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/mgmt/knowledge/docs"
+        element={
+          <RequireAuth status={status}>
+            <KnowledgeDocsPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/testing/chaos/scenarios/CS-1/runs"
         element={
