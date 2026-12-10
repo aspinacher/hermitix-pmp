@@ -81,6 +81,7 @@ import MonitorRecordPage from '../pages/MonitorRecordPage';
 import KnowledgeItemPage from '../pages/KnowledgeItemPage';
 import PerfReportPage from '../pages/PerfReportPage';
 import RequirementTransitionPage from '../pages/RequirementTransitionPage';
+import CharterTransitionPage from '../pages/CharterTransitionPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -136,6 +137,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/mgmt/charters/transition"
+        element={
+          <RequireAuth status={status}>
+            <CharterTransitionPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/mgmt/requirements/transition"
         element={
