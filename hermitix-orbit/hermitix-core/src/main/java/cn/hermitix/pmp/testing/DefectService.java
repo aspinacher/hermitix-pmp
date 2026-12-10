@@ -192,9 +192,20 @@ public final class DefectService {
      * 分类统计（FR-M11「分类统计与明细一致」：按严重度统计 sum=total 恒等式，服务端实算）。
      */
     public Map<String, Integer> stats() {
+        return stats(d -> true);
+    }
+
+    /**
+     * 分类统计（可见性过滤形态——FR-M19「无权限内容不出现在结果与计数中」：
+     * 谓词由控制器按调用者可见项目传入，仅统计可见条目，sum=total 恒等式不变）。
+     */
+    public Map<String, Integer> stats(java.util.function.Predicate<Defect> visible) {
         Map<String, Integer> bySeverity = new LinkedHashMap<>();
         int total = 0;
         for (Defect d : repository.defects()) {
+            if (!visible.test(d)) {
+                continue;
+            }
             bySeverity.merge(d.severity(), 1, Integer::sum);
             total++;
         }

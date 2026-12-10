@@ -51,6 +51,8 @@ public class AuthController {
      * 的拒绝路径被测主体（各域接口侧 403 的验证需要这样一个主体）。
      */
     public static final String THIRD_DEMO_USER = "wangwu";
+    /** 第四演示账号（G41 读裁剪专用：无角色测试主体，读裁剪测试对其授项目角色——与 wangwu 隔离，防跨类 seed 污染）。 */
+    public static final String FOURTH_DEMO_USER = "zhangsan";
     private static final String DEMO_PASSWORD = "Passw0rd-2026";
 
     private final InMemoryAuthStores stores;
@@ -82,6 +84,7 @@ public class AuthController {
             jpaAdapter.seedUser(SECOND_DEMO_USER, hash, secret);
             // 第三演示账号（无任何角色——403 拒绝路径被测主体）
             jpaAdapter.seedUser(THIRD_DEMO_USER, hash, secret);
+            jpaAdapter.seedUser(FOURTH_DEMO_USER, hash, secret);
             return;
         }
         if (stores.users().find(DEMO_USER).isPresent()) {
@@ -92,11 +95,15 @@ public class AuthController {
             if (stores.users().find(THIRD_DEMO_USER).isEmpty()) {
                 stores.user(THIRD_DEMO_USER, hash, secret);
             }
+            if (stores.users().find(FOURTH_DEMO_USER).isEmpty()) {
+                stores.user(FOURTH_DEMO_USER, hash, secret);
+            }
             return;
         }
         stores.user(DEMO_USER, hash, secret);
         stores.user(SECOND_DEMO_USER, hash, secret);
         stores.user(THIRD_DEMO_USER, hash, secret);
+        stores.user(FOURTH_DEMO_USER, hash, secret);
     }
 
     public record LoginRequest(String username, String password, String totp) {

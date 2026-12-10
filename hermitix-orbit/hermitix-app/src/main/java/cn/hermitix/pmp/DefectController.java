@@ -251,17 +251,52 @@ public class DefectController {
         }
     }
 
+
+
+    @GetMapping
+    public ResponseEntity<?> defects(@RequestHeader(value = "Authorization", required = false) String header) {
+        String user = authController.currentUser(header);
+        if (user == null) {
+            return unauthorized();
+        }
+        // 读裁剪（FR-M19＋FR-M27，G42）：与用例/计划列表同构口径
+        boolean globalRead = accessController.decide(user, "defect:read").allowed();
+        List<Map<String, Object>> items = service.defects().stream()
+                .filter(d -> globalRead
+                        || accessController.decide(user, "defect:read", d.projectCode()).allowed())
+                .map(d -> {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("code", d.code());
+            row.put("title", d.title());
+            row.put("severity", d.severity());
+            row.put("projectCode", d.projectCode());
+            row.put("status", d.status().label());
+            row.put("sourceCase", d.sourceCase());
+            return row;
+        }).toList();
+        if (!globalRead && items.isEmpty()) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", "无权限执行该操作"));
+        }
+        return ResponseEntity.ok(Map.of("items", items, "total", items.size()));
+    }
     @GetMapping("/stats")
     public ResponseEntity<?> stats(@RequestHeader(value = "Authorization", required = false) String header) {
         String user = authController.currentUser(header);
         if (user == null) {
             return unauthorized();
         }
-        // 功能权限判定（FR-M02 接口侧）：无权限统一 403
-        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "defect:read");
-        if (forbidden != null) {
-            return forbidden;
+        // 读裁剪（FR-M19，G42）：全局读权全量聚合；项目视图有任一可见条目 → 按可见项目重算聚合（无权限内容不出现在计数中）；全不可见 → 403
+        boolean globalRead = accessController.decide(user, "defect:read").allowed();
+        if (!globalRead) {
+            boolean anyVisible = service.defects().stream()
+                    .anyMatch(d -> accessController.decide(user, "defect:read", d.projectCode()).allowed());
+            if (!anyVisible) {
+                return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                        .body(Map.of("message", "无权限执行该操作"));
+            }
         }
-        return ResponseEntity.ok(service.stats());
+        return ResponseEntity.ok(service.stats(d -> globalRead
+                || accessController.decide(user, "defect:read", d.projectCode()).allowed()));
     }
 }
