@@ -1,75 +1,85 @@
 /**
- * ChaosRunsPage.tsx —— 「混沌演练计数」页（FR-M20 / G61 前端切片）。
+ * ChaosRunsPage.tsx —— 「混沌演练记录」页（FR-M20 / G95 前端切片）。
  *
  * 口径：
- *   - 计数为后端返回结果（chaos:read 权限判定在后端）：前端不本地补偿。
- *   - **明细限制（后端现状）**：端点只返回计数（items 与 total 均为数量），
- *     前端只能展示计数卡——明细列表待后端投影扩展（诚实登记，同风险计数页口径）。
+ *   - 列表为后端返回结果（chaos:read 权限判定在后端）：前端不本地补偿。
+ *   - 查询表单：输入场景编号→演练记录明细（编号/状态/注入结果）。
+ *   - 空列表＝正常业务态（200 空数组）。
  *   - 错误态 fail-closed 显式呈现（禁留白屏）。
  */
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useAuth } from '../auth/AuthProvider';
-import { chaosRuns, type ChaosRunsResponse } from '../chaos/chaos.api';
+import { chaosRuns, type ChaosRunRow } from '../chaos/chaos.api';
 
 export default function ChaosRunsPage(): React.JSX.Element {
   const { token } = useAuth();
-  const [count, setCount] = useState<ChaosRunsResponse | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [code, setCode] = useState('');
+  const [rows, setRows] = useState<readonly ChaosRunRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    let cancelled = false;
-    async function load(): Promise<void> {
-      if (token === null) {
-        return;
-      }
-      setLoading(true);
-      setError(null);
-      try {
-        const data = await chaosRuns(token, 'CS-1');
-        if (cancelled) {
-          return;
-        }
-        setCount(data);
-      } catch (err) {
-        if (cancelled) {
-          return;
-        }
-        setError(err instanceof Error ? err.message : '请求失败，请稍后重试');
-      } finally {
-        if (!cancelled) {
-          setLoading(false);
-        }
-      }
+  async function onQuery(event: React.FormEvent): Promise<void> {
+    event.preventDefault();
+    if (token === null || code === '') {
+      return;
     }
-    void load();
-    return () => {
-      cancelled = true;
-    };
-  }, [token]);
+    setBusy(true);
+    setError(null);
+    setRows(null);
+    try {
+      const data = await chaosRuns(token, code);
+      setRows(data.items);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : '请求失败，请稍后重试');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <main className="chaos-page">
-      <h1>混沌演练</h1>
+      <h1>混沌演练记录</h1>
       {error !== null ? (
         <div className="page-error" role="alert">
           {error}
         </div>
-      ) : (
-        <section className="chaos-count" aria-label="演练计数">
-          {loading ? (
-            <p className="loading">加载中…</p>
-          ) : count === null ? (
-            <p className="empty">暂无演练数据</p>
+      ) : null}
+      <section className="chaos-query" aria-label="演练记录查询">
+        <form onSubmit={(e) => void onQuery(e)}>
+          <label>
+            场景编号
+            <input value={code} onChange={(e) => setCode(e.target.value)} required />
+          </label>
+          <button type="submit" disabled={busy}>
+            查询演练记录
+          </button>
+        </form>
+        {rows !== null ? (
+          rows.length === 0 ? (
+            <p className="empty">暂无演练记录</p>
           ) : (
-            <div className="count-card">
-              <span className="count-label">场景 CS-1 演练计数</span>
-              <span className="count-value">{String(count.total)}</span>
-            </div>
-          )}
-        </section>
-      )}
+            <table>
+              <thead>
+                <tr>
+                  <th>执行编号</th>
+                  <th>状态</th>
+                  <th>注入结果</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id}>
+                    <td>{row.id}</td>
+                    <td>{row.state}</td>
+                    <td>{row.injectionResult === '' ? '—' : row.injectionResult}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )
+        ) : null}
+      </section>
     </main>
   );
 }

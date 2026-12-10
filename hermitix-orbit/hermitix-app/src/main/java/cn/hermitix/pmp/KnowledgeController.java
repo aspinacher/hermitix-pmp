@@ -268,9 +268,16 @@ public class KnowledgeController {
         if (forbidden != null) {
             return forbidden;
         }
-        List<DocNode> docs = service.docs();
+        List<Map<String, Object>> rows = service.docs().stream().map(d -> {
+            Map<String, Object> row = new java.util.LinkedHashMap<>();
+            row.put("code", d.code());
+            row.put("title", d.title());
+            row.put("parentCode", d.parentCode() == null ? "" : d.parentCode());
+            row.put("author", d.author());
+            return row;
+        }).toList();
         // 空态语义：运行时 API 空列表＝正常业务态（200＋空数组）；
         // 409「数据未初始化」是门禁口径误用于运行时 API（2026-12-08 治理批口径修正）。
-        return ResponseEntity.ok(Map.of("items", docs.size(), "total", docs.size()));
+        return ResponseEntity.ok(Map.of("items", rows, "total", rows.size()));
     }
 }

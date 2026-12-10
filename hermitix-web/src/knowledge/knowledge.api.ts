@@ -1,15 +1,11 @@
 /**
- * knowledge.api.ts —— 「知识文档计数」接口客户端（FR-M25 / G62 前端切片）。
+ * knowledge.api.ts —— 「知识文档」接口客户端（FR-M25 / G95 前端切片）。
  *
  * 契约真源＝hermitix-orbit KnowledgeController：
- *   - GET /api/v1/mgmt/knowledge/docs → 200 {items: <计数>, total: <计数>}
+ *   - GET /api/v1/mgmt/knowledge/docs → 200 {items:[{code,title,parentCode,author}], total}
  *     （空列表＝正常业务态 200，禁把 409 门禁口径误用于运行时 API）
  *
- * **口径限制（后端现状，诚实登记）**：本端点只返回**计数**（items 与 total 均为
- * 数量），不透出文档明细行——前端只能展示计数卡。明细列表演进属后端投影扩展。
- *
- * 权限口径（FR-M02＋FR-M25）：查询需 knowledge:read——403 由后端统一拒绝，
- * 前端不本地补偿。
+ * 权限口径（FR-M02＋FR-M25）：查看需 knowledge:read——403 由后端统一拒绝，前端不本地补偿。
  *
  * 反硬编码纪律：端点路径是接口契约（相对路径走 dev/preview 代理），禁写绝对地址。
  */
@@ -21,9 +17,16 @@ export const KNOWLEDGE_ENDPOINTS = {
   docs: '/api/v1/mgmt/knowledge/docs',
 } as const;
 
+/** 文档行（code 为文档码；parentCode 为父文档码，可为空串） */
+export interface KnowledgeDocRow {
+  readonly code: string;
+  readonly title: string;
+  readonly parentCode: string;
+  readonly author: string;
+}
+
 export interface KnowledgeDocsResponse {
-  /** 计数（后端把 items 与 total 均填为数量——契约现状） */
-  readonly items: number;
+  readonly items: readonly KnowledgeDocRow[];
   readonly total: number;
 }
 
@@ -55,8 +58,8 @@ async function send<T>(path: string, init: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-/** 拉取知识文档计数（空列表＝正常业务态） */
-export async function knowledgeDocsCount(token: string): Promise<KnowledgeDocsResponse> {
+/** 拉取知识文档列表（空列表＝正常业务态） */
+export async function knowledgeDocs(token: string): Promise<KnowledgeDocsResponse> {
   return send<KnowledgeDocsResponse>(KNOWLEDGE_ENDPOINTS.docs, {
     method: 'GET',
     headers: { Authorization: `Bearer ${token}` },

@@ -1,20 +1,19 @@
 /**
- * KnowledgeDocsPage.tsx —— 「知识文档计数」页（FR-M25 / G62 前端切片）。
+ * KnowledgeDocsPage.tsx —— 「知识文档」页（FR-M25 / G95 前端切片）。
  *
  * 口径：
- *   - 计数为后端返回结果（knowledge:read 权限判定在后端）：前端不本地补偿。
- *   - **明细限制（后端现状）**：端点只返回计数（items 与 total 均为数量），
- *     前端只能展示计数卡——明细列表待后端投影扩展（诚实登记，同风险/混沌页口径）。
+ *   - 列表为后端返回结果（knowledge:read 权限判定在后端）：前端不本地补偿。
+ *   - 空列表＝正常业务态（200 空数组，禁误报「数据未初始化」）。
  *   - 错误态 fail-closed 显式呈现（禁留白屏）。
  */
 
 import { useEffect, useState } from 'react';
 import { useAuth } from '../auth/AuthProvider';
-import { knowledgeDocsCount, type KnowledgeDocsResponse } from '../knowledge/knowledge.api';
+import { knowledgeDocs, type KnowledgeDocRow } from '../knowledge/knowledge.api';
 
 export default function KnowledgeDocsPage(): React.JSX.Element {
   const { token } = useAuth();
-  const [count, setCount] = useState<KnowledgeDocsResponse | null>(null);
+  const [rows, setRows] = useState<readonly KnowledgeDocRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -27,11 +26,11 @@ export default function KnowledgeDocsPage(): React.JSX.Element {
       setLoading(true);
       setError(null);
       try {
-        const data = await knowledgeDocsCount(token);
+        const data = await knowledgeDocs(token);
         if (cancelled) {
           return;
         }
-        setCount(data);
+        setRows(data.items);
       } catch (err) {
         if (cancelled) {
           return;
@@ -57,16 +56,32 @@ export default function KnowledgeDocsPage(): React.JSX.Element {
           {error}
         </div>
       ) : (
-        <section className="knowledge-count" aria-label="文档计数">
+        <section className="knowledge-list" aria-label="文档明细">
           {loading ? (
             <p className="loading">加载中…</p>
-          ) : count === null ? (
-            <p className="empty">暂无知识文档数据</p>
+          ) : rows.length === 0 ? (
+            <p className="empty">暂无知识文档</p>
           ) : (
-            <div className="count-card">
-              <span className="count-label">知识库文档计数</span>
-              <span className="count-value">{String(count.total)}</span>
-            </div>
+            <table>
+              <thead>
+                <tr>
+                  <th>编号</th>
+                  <th>标题</th>
+                  <th>父文档</th>
+                  <th>作者</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.code}>
+                    <td>{row.code}</td>
+                    <td>{row.title}</td>
+                    <td>{row.parentCode === '' ? '—' : row.parentCode}</td>
+                    <td>{row.author}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </section>
       )}

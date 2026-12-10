@@ -1,9 +1,9 @@
 /**
- * chaos.api.ts —— 「混沌演练记录」接口客户端（FR-M20 / G61 前端切片）。
+ * chaos.api.ts —— 「混沌演练记录」接口客户端（FR-M20 / G95 前端切片）。
  *
  * 契约真源＝hermitix-orbit ChaosController：
- *   - GET /api/v1/testing/chaos/scenarios/{code}/runs → 200 {items: <计数>, total: <计数>}
- *     （契约现状：items 与 total 均为数量——明细投影待后端扩展，诚实登记）
+ *   - GET /api/v1/testing/chaos/scenarios/{code}/runs → 200 {items:[{id,scenarioCode,state,injectionResult}], total}
+ *     （空列表＝正常业务态 200，禁把 409 门禁口径误用于运行时 API）
  *
  * 权限口径（FR-M02）：查询需 chaos:read——403 由后端统一拒绝，前端不本地补偿。
  *
@@ -17,9 +17,16 @@ export const CHAOS_ENDPOINTS = {
   runs: (code: string): string => `/api/v1/testing/chaos/scenarios/${encodeURIComponent(code)}/runs`,
 } as const;
 
+/** 演练行（id 为执行标识；state 为状态机 RUNNING→COMPLETED/ABORTED；injectionResult 为注入结果） */
+export interface ChaosRunRow {
+  readonly id: string;
+  readonly scenarioCode: string;
+  readonly state: string;
+  readonly injectionResult: string | null;
+}
+
 export interface ChaosRunsResponse {
-  /** 计数（后端把 items 与 total 均填为数量——契约现状） */
-  readonly items: number;
+  readonly items: readonly ChaosRunRow[];
   readonly total: number;
 }
 
@@ -51,7 +58,7 @@ async function send<T>(path: string, init: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-/** 拉取某场景演练记录计数（契约现状：items 与 total 均为数量） */
+/** 拉取某场景演练记录（空列表＝正常业务态） */
 export async function chaosRuns(token: string, code: string): Promise<ChaosRunsResponse> {
   return send<ChaosRunsResponse>(CHAOS_ENDPOINTS.runs(code), {
     method: 'GET',
