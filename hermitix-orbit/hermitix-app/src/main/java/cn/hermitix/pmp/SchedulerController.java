@@ -27,10 +27,13 @@ public class SchedulerController {
     private final InMemorySchedulerRepository repository = new InMemorySchedulerRepository();
     private final SchedulerService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧）。 */
+    private final AccessController accessController;
 
-    public SchedulerController(AuthController authController,
+    public SchedulerController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<SchedulerService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         SchedulerService.Repository jpa = jpaRepo.getIfAvailable();
         SchedulerService.Repository effective = jpa != null ? jpa : repository;
@@ -105,6 +108,26 @@ public class SchedulerController {
             String detail) {
     }
 
+    /**
+     * 解析会话用户（其余控制器同款辅助；无会话返回 null）。
+     */
+    private String user(String header) {
+        return authController.currentUser(header);
+    }
+
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>FR-M02 接口侧＋执行平面调度：节点注册/心跳/认领/回执/偏移/采样全属执行平面写入，统一需 scheduler:write。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -125,8 +148,14 @@ public class SchedulerController {
     @PostMapping("/nodes")
     public ResponseEntity<?> register(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestBody(required = false) RegisterRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋执行平面调度：节点注册/心跳/认领/回执/偏移/采样全属执行平面写入，统一需 scheduler:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "scheduler:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null || request.nodeId() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -144,8 +173,14 @@ public class SchedulerController {
     @PostMapping("/nodes/{nodeId}/heartbeat")
     public ResponseEntity<?> heartbeat(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("nodeId") String nodeId) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋执行平面调度：节点注册/心跳/认领/回执/偏移/采样全属执行平面写入，统一需 scheduler:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "scheduler:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             Node node = service.heartbeat(nodeId);
@@ -158,8 +193,14 @@ public class SchedulerController {
     @PostMapping("/claims")
     public ResponseEntity<?> claim(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestBody ClaimRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋执行平面调度：节点注册/心跳/认领/回执/偏移/采样全属执行平面写入，统一需 scheduler:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "scheduler:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             Node node = service.claim(request.nodeId(), request.taskId());
@@ -173,8 +214,14 @@ public class SchedulerController {
     @PostMapping("/reports")
     public ResponseEntity<?> report(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestBody ReportRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋执行平面调度：节点注册/心跳/认领/回执/偏移/采样全属执行平面写入，统一需 scheduler:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "scheduler:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             SchedulerService.TaskReport report = service.progress(request.taskId(),
@@ -190,8 +237,14 @@ public class SchedulerController {
     public ResponseEntity<?> offset(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestParam("taskId") String taskId, @RequestParam("offset") int offset,
             @RequestBody(required = false) Map<String, String> body) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋执行平面调度：节点注册/心跳/认领/回执/偏移/采样全属执行平面写入，统一需 scheduler:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "scheduler:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             int committed = service.commitOffset(taskId, offset);
@@ -204,8 +257,14 @@ public class SchedulerController {
     @PostMapping("/samples")
     public ResponseEntity<?> sample(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestParam("taskId") String taskId) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋执行平面调度：节点注册/心跳/认领/回执/偏移/采样全属执行平面写入，统一需 scheduler:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "scheduler:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         service.persistSample(taskId);
         return ResponseEntity.status(HttpStatus.CREATED)

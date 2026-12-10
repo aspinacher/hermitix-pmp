@@ -33,6 +33,44 @@ class SchedulerControllerTest {
         return "Bearer " + result.getResponse().getContentAsString()
                 .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
     }
+    private String wangwu() throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"wangwu\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02＋执行平面调度）：节点注册等执行平面写入统一需 scheduler:write")
+    void permissionEnforced() throws Exception {
+        // 正例：有 scheduler:write → 节点注册放行 2xx（body required=false，给最小合法 body）
+        mvc.perform(post("/api/v1/testing/scheduler/nodes")
+                        .header("Authorization", auth())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nodeId\":\"ND-PERM\",\"address\":\"10.0.0.9:8080\"}"))
+                .andExpect(status().is2xxSuccessful());
+
+        // 反例核心①：无 scheduler:write → 节点注册 403（body required=false，反例不带 body）
+        mvc.perform(post("/api/v1/testing/scheduler/nodes")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 scheduler:write → 认领任务 403（@RequestBody 必需，带最小合法 body）
+        mvc.perform(post("/api/v1/testing/scheduler/claims")
+                        .header("Authorization", wangwu())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"nodeId\":\"ND-1\",\"taskId\":\"T-1\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @Test
     @DisplayName("正反闭环：注册→未心跳拒接→心跳续租→领取→重复领拒→乱序回执不覆盖→位点闸门")

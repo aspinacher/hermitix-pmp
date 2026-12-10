@@ -180,6 +180,9 @@ public class AccessController {
             points.add(new PermissionPoint("release:write", "release", "write", "发布", "维护发布"));
             points.add(new PermissionPoint("collab:read", "collab", "read", "协作", "查看协作数据"));
             points.add(new PermissionPoint("collab:write", "collab", "write", "协作", "维护协作数据"));
+            points.add(new PermissionPoint("accesspolicy:read", "accesspolicy", "read", "访问策略", "查看访问策略与命中"));
+            points.add(new PermissionPoint("accesspolicy:write", "accesspolicy", "write", "访问策略", "定义策略与评估"));
+            points.add(new PermissionPoint("scheduler:write", "scheduler", "write", "调度", "执行节点注册认领与回执"));
             points.add(new PermissionPoint("delivery:read", "delivery", "read", "交付投递", "查看送达计数"));
             points.add(new PermissionPoint("delivery:write", "delivery", "write", "交付投递", "投递与已读回执"));
             points.add(new PermissionPoint("layout:read", "layout", "read", "布局", "查看工作台布局"));
@@ -270,6 +273,10 @@ public class AccessController {
             // qa-lead 增性能/UI/安全域授权（测试工程师执行对应专项测试合理）
             // qa-lead 增用例评审/自动化/挡板域授权（FR-M10 版本与评审＋FR-M16 挡板联调）
             // qa-lead 增交付投递/布局/通知域授权（FR-M30 布局自定义＋通知/送达个人域读写）
+            // qa-lead 增访问策略/调度域授权（平台层策略运维＋执行平面调度回执）
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "accesspolicy:read", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "accesspolicy:write", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "scheduler:write", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "delivery:read", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "delivery:write", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "layout:read", DataScope.ALL, seedFrom, null));

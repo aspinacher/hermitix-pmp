@@ -29,10 +29,13 @@ public class AccessPolicyController {
     private final InMemoryPolicyRepository repository = new InMemoryPolicyRepository();
     private final AccessPolicyService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧）。 */
+    private final AccessController accessController;
 
-    public AccessPolicyController(AuthController authController,
+    public AccessPolicyController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<AccessPolicyService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         AccessPolicyService.Repository jpa = jpaRepo.getIfAvailable();
         AccessPolicyService.Repository effective = jpa != null ? jpa : repository;
@@ -87,6 +90,26 @@ public class AccessPolicyController {
     public record EvaluateRequest(String user, String role, String ip) {
     }
 
+    /**
+     * 解析会话用户（其余控制器同款辅助；无会话返回 null）。
+     */
+    private String user(String header) {
+        return authController.currentUser(header);
+    }
+
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>FR-M02 接口侧＋访问策略域：查看策略与命中需 accesspolicy:read；定义/改效果/评估需 accesspolicy:write（评估会记命中）。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -108,6 +131,11 @@ public class AccessPolicyController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋访问策略域：查看策略与命中需 accesspolicy:read；定义/改效果/评估需 accesspolicy:write（评估会记命中）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "accesspolicy:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.code() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -126,8 +154,14 @@ public class AccessPolicyController {
     @PostMapping("/{code}/effect")
     public ResponseEntity<?> updateEffect(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code, @RequestBody(required = false) UpdateRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋访问策略域：查看策略与命中需 accesspolicy:read；定义/改效果/评估需 accesspolicy:write（评估会记命中）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "accesspolicy:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             service.updatePolicy(code, Effect.valueOf(request.effect()), null);
@@ -140,8 +174,14 @@ public class AccessPolicyController {
     @PostMapping("/{code}/evaluation")
     public ResponseEntity<?> evaluate(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code, @RequestBody(required = false) EvaluateRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋访问策略域：查看策略与命中需 accesspolicy:read；定义/改效果/评估需 accesspolicy:write（评估会记命中）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "accesspolicy:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         Decision decision = service.evaluate(code,
                 request == null ? "anonymous" : request.user(),
@@ -155,8 +195,14 @@ public class AccessPolicyController {
     @GetMapping("/{code}/hits")
     public ResponseEntity<?> hits(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋访问策略域：查看策略与命中需 accesspolicy:read；定义/改效果/评估需 accesspolicy:write（评估会记命中）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "accesspolicy:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<AccessPolicyService.HitRecord> hits = service.hits(code);
         return ResponseEntity.ok(Map.of("items", hits.size(), "total", hits.size()));
@@ -164,8 +210,14 @@ public class AccessPolicyController {
 
     @GetMapping
     public ResponseEntity<?> list(@RequestHeader(value = "Authorization", required = false) String header) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋访问策略域：查看策略与命中需 accesspolicy:read；定义/改效果/评估需 accesspolicy:write（评估会记命中）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "accesspolicy:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<Policy> policies = service.policies();
         if (policies.isEmpty()) {  // 规则22⑨

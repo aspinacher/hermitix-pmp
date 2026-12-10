@@ -34,6 +34,39 @@ class AccessPolicyControllerTest {
         return "Bearer " + result.getResponse().getContentAsString()
                 .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
     }
+    private String wangwu() throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"wangwu\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02＋访问策略域）：查看策略与命中需 accesspolicy:read；定义需 accesspolicy:write")
+    void permissionEnforced() throws Exception {
+        // 正例：有 accesspolicy:read → 查看策略列表放行 200
+        mvc.perform(get("/api/v1/access/policies").header("Authorization", auth()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 accesspolicy:read → 查看策略列表 403
+        mvc.perform(get("/api/v1/access/policies")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 accesspolicy:write → 定义策略 403（body required=false，反例不带 body）
+        mvc.perform(post("/api/v1/access/policies")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @Test
     @DisplayName("正反闭环：策略定义→判定 ALLOW（留痕）→IP 段外 DENY→时效未到拒变更→命中查询")
