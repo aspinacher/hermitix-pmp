@@ -21,6 +21,7 @@ import MembersPage from '../pages/MembersPage';
 import MyPermissionsPage from '../pages/MyPermissionsPage';
 import PortfolioPage from '../pages/PortfolioPage';
 import ProjectsPage from '../pages/ProjectsPage';
+import DefectsPage from '../pages/DefectsPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -73,6 +74,14 @@ export default function AppRoutes(): React.JSX.Element {
         element={
           <RequireAuth status={status}>
             <ProjectsPage />
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/defects"
+        element={
+          <RequireAuth status={status}>
+            <DefectsPage />
           </RequireAuth>
         }
       />
