@@ -53,8 +53,12 @@ public class OpenIntegrationController {
                                 "DF-EXT-" + sourceRef, sourceRef, title, severity, projectCode, reporter);
                         return defect.code();
                     } catch (DefectService.RejectedException e) {
-                        // 幂等：重放返回既有编号（同 sourceRef 幂等口径）
-                        return "DF-EXT-" + sourceRef;
+                        if (e.reason() == DefectService.RejectedException.Reason.DUPLICATE) {
+                            // 幂等：重放返回既有编号（同 sourceRef 幂等口径——仅 DUPLICATE 类）
+                            return "DF-EXT-" + sourceRef;
+                        }
+                        // G44：守卫拒绝（PROJECT_REQUIRED 等）不得被幂等吞——上抛经 500 口径暴露
+                        throw new IllegalStateException("缺陷转出被领域守卫拒绝: " + e.getMessage(), e);
                     }
                 }, java.time.Instant.now());
     }
