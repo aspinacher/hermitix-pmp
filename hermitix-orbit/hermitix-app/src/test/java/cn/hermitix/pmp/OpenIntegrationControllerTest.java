@@ -148,19 +148,19 @@ class OpenIntegrationControllerTest {
         // 错误签名拒
         mvc.perform(post("/api/v1/access/open/defect-sync").header("Authorization", h)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"externalRef\":\"EXT-TH\",\"keyId\":\"KEY-TDS\",\"signature\":\"wrong\",\"title\":\"注入\",\"severity\":\"P1\"}"))
+                        .content("{\"externalRef\":\"EXT-TH\",\"keyId\":\"KEY-TDS\",\"signature\":\"wrong\",\"title\":\"注入\",\"severity\":\"P1\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("签名校验失败，拒绝访问"));
         // 正确签名同步过
         mvc.perform(post("/api/v1/access/open/defect-sync").header("Authorization", h)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"externalRef\":\"EXT-TH\",\"keyId\":\"KEY-TDS\",\"signature\":\"" + goodSig + "\",\"title\":\"注入\",\"severity\":\"P1\"}"))
+                        .content("{\"externalRef\":\"EXT-TH\",\"keyId\":\"KEY-TDS\",\"signature\":\"" + goodSig + "\",\"title\":\"注入\",\"severity\":\"P1\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.defectCode").value("DF-EXT-EXT-TH"));
         // 重放幂等
         mvc.perform(post("/api/v1/access/open/defect-sync").header("Authorization", h)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"externalRef\":\"EXT-TH\",\"keyId\":\"KEY-TDS\",\"signature\":\"" + goodSig + "\",\"title\":\"注入\",\"severity\":\"P1\"}"))
+                        .content("{\"externalRef\":\"EXT-TH\",\"keyId\":\"KEY-TDS\",\"signature\":\"" + goodSig + "\",\"title\":\"注入\",\"severity\":\"P1\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.defectCode").value("DF-EXT-EXT-TH"));
     }
@@ -177,7 +177,7 @@ class OpenIntegrationControllerTest {
         String sig = cn.hermitix.pmp.access.OpenIntegrationService.hmacSha256(payload, "hash-df");
         mvc.perform(post("/api/v1/access/open/defect-sync").header("Authorization", h)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"externalRef\":\"EXT-DF\",\"keyId\":\"KEY-DF\",\"signature\":\"" + sig + "\",\"title\":\"数据面缺陷\",\"severity\":\"P2\"}"))
+                        .content("{\"externalRef\":\"EXT-DF\",\"keyId\":\"KEY-DF\",\"signature\":\"" + sig + "\",\"title\":\"数据面缺陷\",\"severity\":\"P2\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isCreated());
         // 数据面反查：内部缺陷已落库且元数据正确
         var defect = openController.defectRepository().find("DF-EXT-EXT-DF").orElseThrow();

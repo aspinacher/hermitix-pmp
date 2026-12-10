@@ -170,7 +170,7 @@ public final class OpenIntegrationService {
      * 返回内部缺陷编号。
      */
     public interface DefectSinkPort {
-        String createDefect(String title, String severity, String sourceRef, String reporter);
+        String createDefect(String title, String severity, String sourceRef, String projectCode, String reporter);
     }
 
     /**
@@ -180,7 +180,7 @@ public final class OpenIntegrationService {
        未配置缺陷接收端（defectSink=null）拒绝——SYNC_SINK_MISSING。
      */
     public String receiveExternalDefect(String externalRef, String keyId, String signature,
-            String title, String severity) throws RejectedException {
+            String title, String severity, String projectCode) throws RejectedException {
         verifyHmac(keyId, externalRef + "|" + title, signature);  // 验签前置（HMAC 口径）
         // 重放幂等：externalRef 已同步过返回原缺陷编号
         Optional<WebhookDelivery> prior = repository.findDelivery("EXT-" + externalRef);
@@ -191,7 +191,7 @@ public final class OpenIntegrationService {
             throw new RejectedException(RejectedException.Reason.NOT_FOUND,
                     "缺陷接收端未配置，同步拒");
         }
-        String defectCode = defectSink.createDefect(title, severity, externalRef, "external");
+        String defectCode = defectSink.createDefect(title, severity, externalRef, projectCode, "external");
         // 同步留痕（state=缺陷编号——降级口径复用：事实落库不丢失）
         repository.putDelivery(new WebhookDelivery("EXT-" + externalRef, externalRef,
                 "defect-sync", defectCode, now));

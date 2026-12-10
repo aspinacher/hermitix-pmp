@@ -46,11 +46,11 @@ public class OpenIntegrationController {
         // 端口反转：sink 经 DefectService 建内部缺陷（横切→领域解耦；QA-54 双消费者共享持久化仓可选）
         DefectService defectService = new DefectService(jpaDef != null ? jpaDef : defectRepo);
         this.service = new OpenIntegrationService(effective,
-                (title, severity, sourceRef, reporter) -> {
+                (title, severity, sourceRef, projectCode, reporter) -> {
                     try {
                         // fromCase 口径复用：来源锚定（sourceCase=externalRef——同步来源保留）
                         DefectService.Defect defect = defectService.fromCase(
-                                "DF-EXT-" + sourceRef, sourceRef, title, severity, "PRJ-AP", reporter);
+                                "DF-EXT-" + sourceRef, sourceRef, title, severity, projectCode, reporter);
                         return defect.code();
                     } catch (DefectService.RejectedException e) {
                         // 幂等：重放返回既有编号（同 sourceRef 幂等口径）
@@ -279,7 +279,7 @@ public class OpenIntegrationController {
     }
 
     public record SyncRequest(String externalRef, String keyId, String signature,
-            String title, String severity) {
+            String title, String severity, String projectCode) {
     }
 
     /**
@@ -304,7 +304,7 @@ public class OpenIntegrationController {
         try {
             String defectCode = service.receiveExternalDefect(request.externalRef(),
                     request.keyId(), request.signature(), request.title(),
-                    request.severity());
+                    request.severity(), request.projectCode());
             return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                     "externalRef", request.externalRef(), "defectCode", defectCode));
         } catch (RejectedException failure) {

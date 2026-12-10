@@ -145,7 +145,7 @@ class AutomationServiceTest {
         DefectService defectService = new DefectService(defectRepo,
                 Instant.parse("2026-12-07T10:00:00Z"));
         DefectService.Defect defect = service.toDefect(defectService, "DF-A", "AS-4",
-                "自动化失败", "zhangqm");
+                "自动化失败", "PRJ-AP", "zhangqm");
         assertEquals("AS-4/v1", defect.sourceCase());  // 来源保留（规格+版本）
     }
 

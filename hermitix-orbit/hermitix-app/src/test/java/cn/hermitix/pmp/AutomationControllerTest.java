@@ -107,7 +107,7 @@ class AutomationControllerTest {
         // 转缺陷
         mvc.perform(post("/api/v1/testing/automation/to-defect").header("Authorization", h)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"defectCode\":\"DF-AT\",\"specCode\":\"AS-T\",\"title\":\"自动化失败\"}"))
+                        .content("{\"defectCode\":\"DF-AT\",\"specCode\":\"AS-T\",\"title\":\"自动化失败\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.sourceCase").value("AS-T/v1"));
     }

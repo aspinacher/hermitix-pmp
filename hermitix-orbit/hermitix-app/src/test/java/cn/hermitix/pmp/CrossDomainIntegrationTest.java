@@ -71,7 +71,7 @@ class CrossDomainIntegrationTest {
         String sig = cn.hermitix.pmp.access.OpenIntegrationService.hmacSha256(payload, "hash-x");
         mvc.perform(post("/api/v1/access/open/defect-sync").header("Authorization", h)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"externalRef\":\"EXT-X\",\"keyId\":\"KEY-X\",\"signature\":\"" + sig + "\",\"title\":\"跨域缺陷\",\"severity\":\"P2\"}"))
+                        .content("{\"externalRef\":\"EXT-X\",\"keyId\":\"KEY-X\",\"signature\":\"" + sig + "\",\"title\":\"跨域缺陷\",\"severity\":\"P2\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isCreated());
         // 三域数据贯通断言：缺陷落库（sourceCase 锚定外部来源）
         var defect = openController.defectRepository().find("DF-EXT-EXT-X").orElseThrow();

@@ -130,7 +130,7 @@ public class AutomationController {
             String retryPolicy, Integer attempt) {
     }
 
-    public record ToDefectRequest(String defectCode, String specCode, String title) {
+    public record ToDefectRequest(String defectCode, String specCode, String title, String projectCode) {
     }
 
     /**
@@ -259,7 +259,7 @@ public class AutomationController {
         }
         try {
             DefectService.Defect defect = service.toDefect(defectService,
-                    request.defectCode(), request.specCode(), request.title(), user);
+                    request.defectCode(), request.specCode(), request.title(), request.projectCode(), user);
             return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                     "code", defect.code(), "sourceCase", defect.sourceCase()));
         } catch (Exception failure) {

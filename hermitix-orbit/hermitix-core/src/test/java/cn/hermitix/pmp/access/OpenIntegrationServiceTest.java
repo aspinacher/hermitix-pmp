@@ -51,7 +51,7 @@ class OpenIntegrationServiceTest {
     @BeforeEach
     void setUp() {
         service = new OpenIntegrationService(repository,
-                (title, severity, sourceRef, reporter) -> "DF-EXT",
+                (title, severity, sourceRef, projectCode, reporter) -> "DF-EXT",
                 Instant.parse("2026-12-07T10:00:00Z"));
     }
 
@@ -104,14 +104,14 @@ class OpenIntegrationServiceTest {
         service.issueKey("KEY-E", "外部缺陷系统", true, "hash-e");
         // 验签失败拒
         RejectedException badSig = assertThrows(RejectedException.class,
-                () -> service.receiveExternalDefect("EXT-1", "KEY-E", "wrong", "注入漏洞", "P1"));
+                () -> service.receiveExternalDefect("EXT-1", "KEY-E", "wrong", "注入漏洞", "P1", "PRJ-AP"));
         assertEquals(Reason.SIGNATURE_INVALID, badSig.reason());
         // 正常同步（HMAC 签名口径：payload=externalRef|title，secret=hash-e）
         String goodSig = OpenIntegrationService.hmacSha256("EXT-1|注入漏洞", "hash-e");
-        String defectCode = service.receiveExternalDefect("EXT-1", "KEY-E", goodSig, "注入漏洞", "P1");
+        String defectCode = service.receiveExternalDefect("EXT-1", "KEY-E", goodSig, "注入漏洞", "P1", "PRJ-AP");
         assertEquals("DF-EXT", defectCode);
         // 重放幂等：同 externalRef 返回原缺陷编号
-        String replay = service.receiveExternalDefect("EXT-1", "KEY-E", goodSig, "注入漏洞", "P1");
+        String replay = service.receiveExternalDefect("EXT-1", "KEY-E", goodSig, "注入漏洞", "P1", "PRJ-AP");
         assertEquals("DF-EXT", replay);
     }
 
@@ -123,10 +123,10 @@ class OpenIntegrationServiceTest {
         String goodSig = OpenIntegrationService.hmacSha256(payload, "secret-h");
         // 错误签名拒
         RejectedException badSig = assertThrows(RejectedException.class,
-                () -> service.receiveExternalDefect("EXT-H", "KEY-H", "wrong-sig", "注入漏洞", "P1"));
+                () -> service.receiveExternalDefect("EXT-H", "KEY-H", "wrong-sig", "注入漏洞", "P1", "PRJ-AP"));
         assertEquals(Reason.SIGNATURE_INVALID, badSig.reason());
         // 正确签名同步过
-        String defectCode = service.receiveExternalDefect("EXT-H", "KEY-H", goodSig, "注入漏洞", "P1");
+        String defectCode = service.receiveExternalDefect("EXT-H", "KEY-H", goodSig, "注入漏洞", "P1", "PRJ-AP");
         assertEquals("DF-EXT", defectCode);
     }
 }

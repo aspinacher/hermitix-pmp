@@ -147,14 +147,14 @@ public final class AutomationService {
      * 失败转缺陷（复用 QA-15 口径：保留来源规格+版本）。
      */
     public DefectService.Defect toDefect(DefectService defectService, String defectCode,
-            String specCode, String title, String reporter) throws RejectedException,
+            String specCode, String title, String projectCode, String reporter) throws RejectedException,
             DefectService.RejectedException {
         int version = repository.latestVersion(specCode);
         if (version == 0) {
             throw new RejectedException(RejectedException.Reason.DEFECT_SOURCE_MISSING);
         }
         // 复用 DefectService.fromCase 口径（来源锚定规格版本）
-        return defectService.fromCase(defectCode, specCode + "/v" + version, title, "P2", "PRJ-AP",
+        return defectService.fromCase(defectCode, specCode + "/v" + version, title, "P2", projectCode,
                 reporter);
     }
 
