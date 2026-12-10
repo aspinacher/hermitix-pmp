@@ -51,8 +51,21 @@ class AccessControllerTest {
     void catalogSearchable() throws Exception {
         mvc.perform(get("/api/v1/access/catalog"))
                 .andExpect(status().isOk())
-                // 目录随缺陷/计划/发布/协作/审计/制品/知识/需求/立项/评审/精准/追踪/运维/混沌/数据工厂域接入＋审批可见性扩展为 41 项（2026-12-08 治理批：case:read/write＋defect:read/write＋plan:read/write＋release:read/write＋collab:read/write＋artifact:read/write/download＋knowledge:read/write/share＋requirement:read/write/review＋charter:read/write/stakeholder＋review:read/write/decide＋precision:read/write/adopt＋trace:read/write＋ops:read/write＋chaos:read/write＋datafactory:read/write＋audit:read/purge＋approval:read＋report:export＋org:manage）
-                .andExpect(jsonPath("$.total").value(41));
+                // 目录随缺陷/计划/发布/协作/审计/制品/知识/需求/立项/评审/精准/追踪/运维/混沌/数据工厂/性能/UI/安全域接入＋审批可见性扩展为 47 项（2026-12-08 治理批：case:read/write＋defect:read/write＋plan:read/write＋release:read/write＋collab:read/write＋artifact:read/write/download＋knowledge:read/write/share＋requirement:read/write/review＋charter:read/write/stakeholder＋review:read/write/decide＋precision:read/write/adopt＋trace:read/write＋ops:read/write＋chaos:read/write＋datafactory:read/write＋performance:read/write＋uitest:read/write＋security:read/write＋audit:read/purge＋approval:read＋report:export＋org:manage）
+                .andExpect(jsonPath("$.total").value(47));
+        // 性能/UI/安全权限点可按完整权限点码精确定位（目录检索为子串匹配）
+        mvc.perform(get("/api/v1/access/catalog").param("keyword", "performance:write"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].code").value("performance:write"));
+        mvc.perform(get("/api/v1/access/catalog").param("keyword", "uitest:read"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].code").value("uitest:read"));
+        mvc.perform(get("/api/v1/access/catalog").param("keyword", "security:write"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].code").value("security:write"));
         // 数据工厂权限点可按完整权限点码精确定位（目录检索为子串匹配）
         mvc.perform(get("/api/v1/access/catalog").param("keyword", "datafactory:write"))
                 .andExpect(status().isOk())

@@ -28,10 +28,13 @@ public class UiTestController {
     private final InMemoryUiRepository repository = new InMemoryUiRepository();
     private final UiTestService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧＋UI 用例与基线留痕）。 */
+    private final AccessController accessController;
 
-    public UiTestController(AuthController authController,
+    public UiTestController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<UiTestService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         UiTestService.Repository jpa = jpaRepo.getIfAvailable();
         UiTestService.Repository effective = jpa != null ? jpa : repository;
@@ -95,6 +98,26 @@ public class UiTestController {
     public record BaselineRequest(String breakpoint, String checksum) {
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>口径（UI 专项）：查看用例版本与执行记录需 {@code uitest:read}；维护用例/执行/定基线需 {@code uitest:write}（写入均留痕）。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
+    /**
+     * 解析会话用户（其余控制器同款辅助；无会话返回 null）。
+     */
+    private String user(String header) {
+        return authController.currentUser(header);
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -116,6 +139,11 @@ public class UiTestController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋UI 用例与基线留痕）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "uitest:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.code() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -129,8 +157,14 @@ public class UiTestController {
     @GetMapping("/{code}/versions")
     public ResponseEntity<?> version(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code, @RequestParam(value = "v", required = false) Integer v) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋UI 用例与基线留痕）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "uitest:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         int target = v == null ? repository.latestVersion(code) : v;
         return service.uiCaseVersion(code, target)
@@ -143,8 +177,14 @@ public class UiTestController {
     @PostMapping("/{code}/runs")
     public ResponseEntity<?> run(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code, @RequestBody(required = false) RunRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋UI 用例与基线留痕）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "uitest:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null || request.id() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -164,8 +204,14 @@ public class UiTestController {
     @PostMapping("/{code}/visual")
     public ResponseEntity<?> visual(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code, @RequestBody(required = false) BaselineRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋UI 用例与基线留痕）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "uitest:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -184,8 +230,14 @@ public class UiTestController {
     @GetMapping("/{code}/runs")
     public ResponseEntity<?> runs(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋UI 用例与基线留痕）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "uitest:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<UiRun> runs = service.runs(code);
         return ResponseEntity.ok(Map.of("items", runs.size(), "total", runs.size()));

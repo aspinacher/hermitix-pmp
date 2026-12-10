@@ -34,6 +34,49 @@ class SecurityTestControllerTest {
         return "Bearer " + result.getResponse().getContentAsString()
                 .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
     }
+    private String wangwu() throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"wangwu\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧＋安全证据留痕）：查看用例版本需 security:read；维护用例需 security:write")
+    void permissionEnforced() throws Exception {
+        // 正例：有读取权限 → 正反闭环（FR-M02 接口侧＋安全证据留痕）放行 200
+        // 前置：用 auth()（持写权限）登记用例，保证查询对象存在（测试序独立）
+        mvc.perform(post("/api/v1/testing/security")
+                        .header("Authorization", auth())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"SEC-PERM\",\"carrier\":\"API\",\"script\":\"s1\"}"))
+                .andExpect(status().is2xxSuccessful());
+
+        // 正例：有读取权限 → 查看用例版本放行 200
+        mvc.perform(get("/api/v1/testing/security/SEC-PERM/versions").header("Authorization", auth()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无读取权限 → 查看用例版本 403
+        mvc.perform(get("/api/v1/testing/security/SEC-PERM/versions")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无写入权限 → 保存用例 403（带最小 body）
+        mvc.perform(post("/api/v1/testing/security")
+                        .header("Authorization", wangwu())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @Test
     @DisplayName("正反闭环：登记（版本自增）→版本反查→执行锚定版本→孤立证据拒→锚定后反查")

@@ -28,10 +28,13 @@ public class SecurityTestController {
     private final InMemorySecurityRepository repository = new InMemorySecurityRepository();
     private final SecurityTestService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧＋安全证据留痕）。 */
+    private final AccessController accessController;
 
-    public SecurityTestController(AuthController authController,
+    public SecurityTestController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<SecurityTestService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         SecurityTestService.Repository jpa = jpaRepo.getIfAvailable();
         SecurityTestService.Repository effective = jpa != null ? jpa : repository;
@@ -97,6 +100,26 @@ public class SecurityTestController {
     public record EvidenceRequest(String id, String fileName, String contentRef) {
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>口径（安全专项）：查看用例版本/证据/执行记录需 {@code security:read}；维护用例/执行/挂证据需 {@code security:write}（写入均留痕）。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
+    /**
+     * 解析会话用户（其余控制器同款辅助；无会话返回 null）。
+     */
+    private String user(String header) {
+        return authController.currentUser(header);
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -118,6 +141,11 @@ public class SecurityTestController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋安全证据留痕）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "security:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.code() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -131,8 +159,14 @@ public class SecurityTestController {
     @GetMapping("/{code}/versions")
     public ResponseEntity<?> version(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code, @RequestParam(value = "v", required = false) Integer v) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋安全证据留痕）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "security:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         int target = v == null ? latestVersion(code) : v;
         return service.caseVersion(code, target)
@@ -154,8 +188,14 @@ public class SecurityTestController {
     @PostMapping("/{code}/runs")
     public ResponseEntity<?> run(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code, @RequestBody(required = false) RunRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋安全证据留痕）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "security:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null || request.id() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -175,8 +215,14 @@ public class SecurityTestController {
     @PostMapping("/runs/{runId}/evidences")
     public ResponseEntity<?> evidence(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("runId") String runId, @RequestBody(required = false) EvidenceRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋安全证据留痕）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "security:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null || request.id() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -195,8 +241,14 @@ public class SecurityTestController {
     @GetMapping("/runs/{runId}/evidences")
     public ResponseEntity<?> evidences(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("runId") String runId) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋安全证据留痕）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "security:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<SecurityTestService.SecEvidence> evidences = service.evidences(runId);
         return ResponseEntity.ok(Map.of("items", evidences.size(), "total", evidences.size()));
@@ -205,8 +257,14 @@ public class SecurityTestController {
     @GetMapping("/{code}/runs")
     public ResponseEntity<?> runs(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋安全证据留痕）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "security:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<SecRun> runs = service.runs(code);
         return ResponseEntity.ok(Map.of("items", runs.size(), "total", runs.size()));
