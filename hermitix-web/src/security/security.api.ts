@@ -1,11 +1,11 @@
 /**
- * security.api.ts —— 「安全测试执行计数」接口客户端（FR-M28 安全基线 / G68 前端切片）。
+ * security.api.ts —— 「安全执行记录」接口客户端（FR-M28 安全基线 / G96 前端切片）。
  *
  * 契约真源＝hermitix-orbit SecurityTestController：
- *   - GET /api/v1/testing/security/{code}/runs → 200 {items: <计数>, total: <计数>}
- *     （契约现状：items 与 total 均为数量——明细投影待后端扩展，诚实登记）
+ *   - GET /api/v1/testing/security/{code}/runs → 200 {items:[{id,caseCode,caseVersion,carrier,verdict}], total}
+ *     （空列表＝正常业务态 200，禁把 409 门禁口径误用于运行时 API）
  *
- * 权限口径（FR-M02）：查询需 security:read——403 由后端统一拒绝，前端不本地补偿。
+ * 权限口径（FR-M02）：查看需 security:read——403 由后端统一拒绝，前端不本地补偿。
  *
  * 反硬编码纪律：端点路径是接口契约（相对路径走 dev/preview 代理），禁写绝对地址。
  */
@@ -17,9 +17,17 @@ export const SECURITY_ENDPOINTS = {
   runs: (code: string): string => `/api/v1/testing/security/${encodeURIComponent(code)}/runs`,
 } as const;
 
+/** 执行行（id 为执行标识；carrier 为载体；verdict 为判定，可为空串） */
+export interface SecurityRunRow {
+  readonly id: string;
+  readonly caseCode: string;
+  readonly caseVersion: number;
+  readonly carrier: string;
+  readonly verdict: string | null;
+}
+
 export interface SecurityRunsResponse {
-  /** 计数（后端把 items 与 total 均填为数量——契约现状） */
-  readonly items: number;
+  readonly items: readonly SecurityRunRow[];
   readonly total: number;
 }
 
@@ -51,7 +59,7 @@ async function send<T>(path: string, init: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-/** 拉取某用例安全执行计数（契约现状：items 与 total 均为数量） */
+/** 拉取某用例安全执行记录（空列表＝正常业务态） */
 export async function securityRuns(token: string, code: string): Promise<SecurityRunsResponse> {
   return send<SecurityRunsResponse>(SECURITY_ENDPOINTS.runs(code), {
     method: 'GET',

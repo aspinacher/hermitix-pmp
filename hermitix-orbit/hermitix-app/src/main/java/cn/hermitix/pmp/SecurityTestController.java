@@ -266,7 +266,16 @@ public class SecurityTestController {
         if (forbidden != null) {
             return forbidden;
         }
-        List<SecRun> runs = service.runs(code);
-        return ResponseEntity.ok(Map.of("items", runs.size(), "total", runs.size()));
+        List<Map<String, Object>> rows = service.runs(code).stream().map(r -> {
+            Map<String, Object> row = new java.util.LinkedHashMap<>();
+            row.put("id", r.id());
+            row.put("caseCode", r.caseCode());
+            row.put("caseVersion", r.caseVersion());
+            row.put("carrier", r.carrier().name());
+            row.put("verdict", r.verdict() == null ? "" : r.verdict());
+            return row;
+        }).toList();
+        // 空态语义：运行时 API 空列表＝正常业务态（200＋空）。
+        return ResponseEntity.ok(Map.of("items", rows, "total", rows.size()));
     }
 }
