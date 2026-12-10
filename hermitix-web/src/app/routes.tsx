@@ -32,6 +32,7 @@ import RequirementsPage from '../pages/RequirementsPage';
 import DesignReviewsPage from '../pages/DesignReviewsPage';
 import RisksPage from '../pages/RisksPage';
 import DataRowsPage from '../pages/DataRowsPage';
+import ArtifactsPage from '../pages/ArtifactsPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -87,6 +88,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/release/artifacts"
+        element={
+          <RequireAuth status={status}>
+            <ArtifactsPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/testing/data-rows"
         element={
