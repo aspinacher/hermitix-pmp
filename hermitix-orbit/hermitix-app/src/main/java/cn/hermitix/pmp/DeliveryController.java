@@ -29,10 +29,13 @@ public class DeliveryController {
     private final InMemoryDeliveryRepository repository = new InMemoryDeliveryRepository();
     private final DeliveryService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧）。 */
+    private final AccessController accessController;
 
-    public DeliveryController(AuthController authController,
+    public DeliveryController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<DeliveryService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         DeliveryService.Repository jpa = jpaRepo.getIfAvailable();
         DeliveryService.Repository effective = jpa != null ? jpa : repository;
@@ -69,6 +72,26 @@ public class DeliveryController {
             String channel) {
     }
 
+    /**
+     * 解析会话用户（其余控制器同款辅助；无会话返回 null）。
+     */
+    private String user(String header) {
+        return authController.currentUser(header);
+    }
+
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>FR-M02 接口侧＋送达个人域：查看送达计数需 delivery:read；投递与已读回执需 delivery:write。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -87,8 +110,14 @@ public class DeliveryController {
     @PostMapping
     public ResponseEntity<?> deliver(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestBody(required = false) DeliverRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋送达个人域：查看送达计数需 delivery:read；投递与已读回执需 delivery:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "delivery:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null || request.id() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -107,8 +136,14 @@ public class DeliveryController {
     @PostMapping("/{id}/read")
     public ResponseEntity<?> read(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("id") String id) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋送达个人域：查看送达计数需 delivery:read；投递与已读回执需 delivery:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "delivery:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             Delivery delivery = service.markRead(id);
@@ -121,8 +156,14 @@ public class DeliveryController {
     @GetMapping("/counts")
     public ResponseEntity<?> counts(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestParam("recipient") String recipient) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋送达个人域：查看送达计数需 delivery:read；投递与已读回执需 delivery:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "delivery:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         Counts counts = service.counts(recipient);
         return ResponseEntity.ok(Map.of("total", counts.total(),

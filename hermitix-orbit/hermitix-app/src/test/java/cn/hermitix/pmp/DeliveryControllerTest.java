@@ -34,6 +34,46 @@ class DeliveryControllerTest {
         return "Bearer " + result.getResponse().getContentAsString()
                 .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
     }
+    private String wangwu() throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"wangwu\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02＋送达个人域）：查看送达计数需 delivery:read；投递需 delivery:write")
+    void permissionEnforced() throws Exception {
+        // 前置：用 auth()（持写权限）投递送达，保证查询对象存在（测试序独立）
+        mvc.perform(post("/api/v1/mgmt/delivery")
+                        .header("Authorization", auth())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"id\":\"D-PERM\",\"eventRef\":\"EVT-PERM\",\"recipientId\":\"SH-PERM\",\"channel\":\"email\"}"))
+                .andExpect(status().is2xxSuccessful());
+
+        // 正例：有 delivery:read → 查看送达计数放行 200
+        mvc.perform(get("/api/v1/mgmt/delivery/counts?recipient=SH-PERM").header("Authorization", auth()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 delivery:read → 查看送达计数 403
+        mvc.perform(get("/api/v1/mgmt/delivery/counts?recipient=SH-PERM")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 delivery:write → 投递 403（body required=false，反例不带 body）
+        mvc.perform(post("/api/v1/mgmt/delivery")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @Test
     @DisplayName("正反闭环：投递→未订阅拒→重投幂等→已读→计数恒等式（read+unread=total）")

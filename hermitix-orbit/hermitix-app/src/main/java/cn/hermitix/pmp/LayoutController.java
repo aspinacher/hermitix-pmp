@@ -25,10 +25,13 @@ public class LayoutController {
     private final InMemoryLayoutRepository repository = new InMemoryLayoutRepository();
     private final LayoutService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧）。 */
+    private final AccessController accessController;
 
-    public LayoutController(AuthController authController,
+    public LayoutController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<LayoutService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         LayoutService.Repository jpa = jpaRepo.getIfAvailable();
         LayoutService.Repository effective = jpa != null ? jpa : repository;
@@ -61,6 +64,26 @@ public class LayoutController {
     public record SaveRequest(String breakpoint, String layoutJson) {
     }
 
+    /**
+     * 解析会话用户（其余控制器同款辅助；无会话返回 null）。
+     */
+    private String user(String header) {
+        return authController.currentUser(header);
+    }
+
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>FR-M02 接口侧＋FR-M30 工作台布局自定义：查看布局需 layout:read；保存与重置需 layout:write（个人工作区数据）。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -73,6 +96,11 @@ public class LayoutController {
         String user = authController.currentUser(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M30 工作台布局自定义：查看布局需 layout:read；保存与重置需 layout:write（个人工作区数据）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "layout:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null || request.breakpoint() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -96,6 +124,11 @@ public class LayoutController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M30 工作台布局自定义：查看布局需 layout:read；保存与重置需 layout:write（个人工作区数据）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "layout:read");
+        if (forbidden != null) {
+            return forbidden;
+        }
         String layoutJson = service.load(user, breakpoint);
         return ResponseEntity.ok(Map.of("breakpoint", breakpoint, "layout", layoutJson));
     }
@@ -107,6 +140,11 @@ public class LayoutController {
         String user = authController.currentUser(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M30 工作台布局自定义：查看布局需 layout:read；保存与重置需 layout:write（个人工作区数据）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "layout:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         service.reset(user, breakpoint);
         return ResponseEntity.ok(Map.of("breakpoint", breakpoint, "reset", true));

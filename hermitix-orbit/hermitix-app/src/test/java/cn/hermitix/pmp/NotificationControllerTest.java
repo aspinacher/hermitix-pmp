@@ -38,6 +38,37 @@ class NotificationControllerTest {
     private String zhang() throws Exception {
         return token("zhangqm", "Passw0rd-2026");
     }
+    private String wangwu() throws Exception {
+        return token("wangwu", "Passw0rd-2026");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02＋通知个人域）：查看通知列表需 notification:read；发送需 notification:write")
+    void permissionEnforced() throws Exception {
+        // 前置：用 zhang()（持写权限）发送通知，保证查询对象存在（测试序独立）
+        mvc.perform(post("/api/v1/mgmt/notifications")
+                        .header("Authorization", "Bearer " + zhang())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"id\":\"N-PERM\",\"eventRef\":\"EVT-001\",\"charterCode\":\"CH-01\",\"recipientId\":\"SH-1\",\"content\":\"c1\"}"))
+                .andExpect(status().is2xxSuccessful());
+
+        // 正例：有 notification:read → 查看通知列表放行 200
+        mvc.perform(get("/api/v1/mgmt/notifications?recipient=SH-1").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 notification:read → 查看通知列表 403
+        mvc.perform(get("/api/v1/mgmt/notifications?recipient=SH-1")
+                        .header("Authorization", "Bearer " + wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 notification:write → 发送通知 403（body required=false，反例不带 body）
+        mvc.perform(post("/api/v1/mgmt/notifications")
+                        .header("Authorization", "Bearer " + wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @BeforeEach
     void login() throws Exception {

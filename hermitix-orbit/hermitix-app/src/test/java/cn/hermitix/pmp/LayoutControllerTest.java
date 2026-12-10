@@ -34,6 +34,46 @@ class LayoutControllerTest {
         return "Bearer " + result.getResponse().getContentAsString()
                 .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
     }
+    private String wangwu() throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"wangwu\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02＋FR-M30 布局自定义）：查看布局需 layout:read；保存需 layout:write")
+    void permissionEnforced() throws Exception {
+        // 前置：用 auth()（持写权限）保存布局，保证查询对象存在（测试序独立）
+        mvc.perform(post("/api/v1/access/layout")
+                        .header("Authorization", auth())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"breakpoint\":\"perm\",\"layoutJson\":\"{}\"}"))
+                .andExpect(status().is2xxSuccessful());
+
+        // 正例：有 layout:read → 查看布局放行 200
+        mvc.perform(get("/api/v1/access/layout/perm").header("Authorization", auth()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 layout:read → 查看布局 403
+        mvc.perform(get("/api/v1/access/layout/perm")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 layout:write → 保存布局 403（body required=false，反例不带 body）
+        mvc.perform(post("/api/v1/access/layout")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @Test
     @DisplayName("正反闭环：保存→恢复一致→断点独立→损坏回落默认→重置默认")

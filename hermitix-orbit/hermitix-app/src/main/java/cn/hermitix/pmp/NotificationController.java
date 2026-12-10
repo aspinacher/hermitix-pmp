@@ -36,10 +36,13 @@ public class NotificationController {
     private final InMemoryStakeholderDirectory directory = new InMemoryStakeholderDirectory();
     private final NotificationService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧）。 */
+    private final AccessController accessController;
 
-    public NotificationController(AuthController authController,
+    public NotificationController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<NotificationService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         NotificationService.Repository jpa = jpaRepo.getIfAvailable();
         NotificationService.Repository effective = jpa != null ? jpa : this.repository;
@@ -88,6 +91,19 @@ public class NotificationController {
         return authController.currentUser(header);
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>FR-M02 接口侧＋通知个人域：查看通知列表需 notification:read；发送与已读回执需 notification:write。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -107,6 +123,11 @@ public class NotificationController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋通知个人域：查看通知列表需 notification:read；发送与已读回执需 notification:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "notification:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -129,6 +150,11 @@ public class NotificationController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋通知个人域：查看通知列表需 notification:read；发送与已读回执需 notification:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "notification:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Notification n = service.markRead(id);
             return ResponseEntity.ok(Map.of("id", n.id(), "read", n.read()));
@@ -143,6 +169,11 @@ public class NotificationController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋通知个人域：查看通知列表需 notification:read；发送与已读回执需 notification:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "notification:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<Notification> items = recipient == null ? service.notifications()
                 : service.notificationsFor(recipient);
