@@ -41,6 +41,7 @@ import IterationProgressPage from '../pages/IterationProgressPage';
 import RecommendationsPage from '../pages/RecommendationsPage';
 import UiRunsPage from '../pages/UiRunsPage';
 import SecurityRunsPage from '../pages/SecurityRunsPage';
+import DeliveryCountsPage from '../pages/DeliveryCountsPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -96,6 +97,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/settings/delivery"
+        element={
+          <RequireAuth status={status}>
+            <DeliveryCountsPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/testing/security/runs"
         element={
