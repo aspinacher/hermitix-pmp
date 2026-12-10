@@ -76,6 +76,7 @@ import AutomationSpecPage from '../pages/AutomationSpecPage';
 import PerfScriptPage from '../pages/PerfScriptPage';
 import PerfScenarioPage from '../pages/PerfScenarioPage';
 import StubControlPage from '../pages/StubControlPage';
+import KnowledgeCreatePage from '../pages/KnowledgeCreatePage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -131,6 +132,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/mgmt/knowledge/create"
+        element={
+          <RequireAuth status={status}>
+            <KnowledgeCreatePage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/release/stubs/control"
         element={
