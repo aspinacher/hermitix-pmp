@@ -44,11 +44,14 @@ public class CaseReviewController {
     private final InMemoryReviewCases cases = new InMemoryReviewCases();
     private final CaseReviewService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧）。 */
+    private final AccessController accessController;
 
-    public CaseReviewController(AuthController authController,
+    public CaseReviewController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<CaseReviewService.ReviewPort> jpaReviews,
             org.springframework.beans.factory.ObjectProvider<CaseReviewService.CaseStatusPort> jpaCases) {
         this.authController = authController;
+        this.accessController = accessController;
         // 同源复用：jpa 模式下评审侧与用例侧共用同一 JPA 适配器（TestingJpaAdapter 同时
         // 实现 ReviewPort＋CaseStatusPort）——否则评审仓与用例仓各持一份内存副本，
         // 「建用例→提交评审」跨控制器链路断裂（2026-12-08 治理批真实执行 IT 后暴露）。
@@ -113,6 +116,19 @@ public class CaseReviewController {
         return authController.currentUser(header);
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>FR-M02 接口侧＋FR-M10 版本与评审：查看评审状态需 casereview:read；提交与导入需 casereview:write；通过或驳回需 casereview:decide（关键决策独立授权，同 review:decide 口径）。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -141,6 +157,11 @@ public class CaseReviewController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M10 版本与评审：查看评审状态需 casereview:read；提交与导入需 casereview:write；通过或驳回需 casereview:decide（关键决策独立授权，同 review:decide 口径）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "casereview:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Review r = service.submit(code, user);
             return ResponseEntity.ok(Map.of("case", code, "status", r.status().label()));
@@ -155,6 +176,11 @@ public class CaseReviewController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M10 版本与评审：查看评审状态需 casereview:read；提交与导入需 casereview:write；通过或驳回需 casereview:decide（关键决策独立授权，同 review:decide 口径）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "casereview:decide");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             Review r = service.pass(code, user);
@@ -171,6 +197,11 @@ public class CaseReviewController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M10 版本与评审：查看评审状态需 casereview:read；提交与导入需 casereview:write；通过或驳回需 casereview:decide（关键决策独立授权，同 review:decide 口径）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "casereview:decide");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Review r = service.reject(code, user, body.comment());
             return ResponseEntity.ok(Map.of("case", code, "status", r.status().label()));
@@ -186,6 +217,11 @@ public class CaseReviewController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M10 版本与评审：查看评审状态需 casereview:read；提交与导入需 casereview:write；通过或驳回需 casereview:decide（关键决策独立授权，同 review:decide 口径）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "casereview:read");
+        if (forbidden != null) {
+            return forbidden;
+        }
         return service.reviewOf(code)
                 .map(r -> ResponseEntity.ok(Map.of("case", code,
                         "status", r.status().label(), "comment",
@@ -200,6 +236,11 @@ public class CaseReviewController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M10 版本与评审：查看评审状态需 casereview:read；提交与导入需 casereview:write；通过或驳回需 casereview:decide（关键决策独立授权，同 review:decide 口径）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "casereview:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<ImportRow> parsed = new ArrayList<>();
         for (Map<String, String> row : rows) {

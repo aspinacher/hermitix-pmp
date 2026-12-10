@@ -31,11 +31,14 @@ public class AutomationController {
     private final AutomationService service;
     private final DefectService defectService;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧）。 */
+    private final AccessController accessController;
 
-    public AutomationController(AuthController authController,
+    public AutomationController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<AutomationService.Repository> jpaRepo,
             org.springframework.beans.factory.ObjectProvider<DefectService.Repository> jpaDefect) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         AutomationService.Repository jpa = jpaRepo.getIfAvailable();
         AutomationService.Repository effective = jpa != null ? jpa : repository;
@@ -130,6 +133,26 @@ public class AutomationController {
     public record ToDefectRequest(String defectCode, String specCode, String title) {
     }
 
+    /**
+     * 解析会话用户（其余控制器同款辅助；无会话返回 null）。
+     */
+    private String user(String header) {
+        return authController.currentUser(header);
+    }
+
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>FR-M02 接口侧＋自动化专项：查看脚本版本与执行记录需 automation:read；维护脚本/执行/转缺陷需 automation:write（写入均留痕）。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -154,6 +177,11 @@ public class AutomationController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋自动化专项：查看脚本版本与执行记录需 automation:read；维护脚本/执行/转缺陷需 automation:write（写入均留痕）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "automation:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.code() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -167,8 +195,14 @@ public class AutomationController {
     @GetMapping("/specs/{code}/versions")
     public ResponseEntity<?> versions(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code, @RequestParam(value = "version", required = false) Integer version) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋自动化专项：查看脚本版本与执行记录需 automation:read；维护脚本/执行/转缺陷需 automation:write（写入均留痕）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "automation:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         int target = version == null ? repository.latestVersion(code) : version;
         return service.specVersion(code, target)
@@ -181,8 +215,14 @@ public class AutomationController {
     @PostMapping("/runs")
     public ResponseEntity<?> run(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestBody(required = false) RunRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋自动化专项：查看脚本版本与执行记录需 automation:read；维护脚本/执行/转缺陷需 automation:write（写入均留痕）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "automation:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null || request.id() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -208,6 +248,11 @@ public class AutomationController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋自动化专项：查看脚本版本与执行记录需 automation:read；维护脚本/执行/转缺陷需 automation:write（写入均留痕）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "automation:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.defectCode() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -225,8 +270,14 @@ public class AutomationController {
     @GetMapping("/specs/{code}/runs")
     public ResponseEntity<?> runs(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋自动化专项：查看脚本版本与执行记录需 automation:read；维护脚本/执行/转缺陷需 automation:write（写入均留痕）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "automation:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<AutoRun> runs = service.runs(code);
         return ResponseEntity.ok(Map.of("items", runs.size(), "total", runs.size()));

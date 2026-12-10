@@ -180,6 +180,13 @@ public class AccessController {
             points.add(new PermissionPoint("release:write", "release", "write", "发布", "维护发布"));
             points.add(new PermissionPoint("collab:read", "collab", "read", "协作", "查看协作数据"));
             points.add(new PermissionPoint("collab:write", "collab", "write", "协作", "维护协作数据"));
+            points.add(new PermissionPoint("casereview:read", "casereview", "read", "用例评审", "查看用例评审状态"));
+            points.add(new PermissionPoint("casereview:write", "casereview", "write", "用例评审", "提交用例评审与导入用例"));
+            points.add(new PermissionPoint("casereview:decide", "casereview", "decide", "用例评审", "用例评审通过或驳回"));
+            points.add(new PermissionPoint("automation:read", "automation", "read", "自动化", "查看自动化脚本版本与执行"));
+            points.add(new PermissionPoint("automation:write", "automation", "write", "自动化", "维护自动化脚本与执行转缺陷"));
+            points.add(new PermissionPoint("stub:read", "stub", "read", "挡板", "查看挡板匹配规则"));
+            points.add(new PermissionPoint("stub:write", "stub", "write", "挡板", "注册挡板与运行态热加载"));
             points.add(new PermissionPoint("performance:read", "performance", "read", "性能", "查看性能演练记录"));
             points.add(new PermissionPoint("performance:write", "performance", "write", "性能", "维护性能脚本与发起演练"));
             points.add(new PermissionPoint("uitest:read", "uitest", "read", "UI", "查看UI用例版本与执行"));
@@ -255,6 +262,14 @@ public class AccessController {
             // qa-lead 增混沌域授权（测试工程师执行故障注入演练合理；混沌归 M17 运维值班）
             // qa-lead 增数据工厂授权（测试工程师生成测试数据合理；FR-M12 造数）
             // qa-lead 增性能/UI/安全域授权（测试工程师执行对应专项测试合理）
+            // qa-lead 增用例评审/自动化/挡板域授权（FR-M10 版本与评审＋FR-M16 挡板联调）
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "casereview:read", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "casereview:write", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "casereview:decide", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "automation:read", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "automation:write", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "stub:read", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "stub:write", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "performance:read", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "performance:write", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "uitest:read", DataScope.ALL, seedFrom, null));

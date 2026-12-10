@@ -34,6 +34,46 @@ class StubControllerTest {
         return "Bearer " + result.getResponse().getContentAsString()
                 .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
     }
+    private String wangwu() throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"wangwu\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02＋FR-M16 挡板联调）：查看匹配规则需 stub:read；注册与运行态需 stub:write")
+    void permissionEnforced() throws Exception {
+        // 前置：用 auth()（持写权限）注册挡板，保证查询对象存在（测试序独立）
+        mvc.perform(post("/api/v1/release/stubs")
+                        .header("Authorization", auth())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"STUB-PERM\",\"name\":\"s1\"}"))
+                .andExpect(status().is2xxSuccessful());
+
+        // 正例：有 stub:read → 查看匹配规则放行 200
+        mvc.perform(get("/api/v1/release/stubs/STUB-PERM/rules").header("Authorization", auth()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 stub:read → 查看匹配规则 403
+        mvc.perform(get("/api/v1/release/stubs/STUB-PERM/rules")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 stub:write → 注册挡板 403（body required=false，反例不带 body）
+        mvc.perform(post("/api/v1/release/stubs")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @Test
     @DisplayName("正反闭环：登记→重复登记拒→启动→重复启动拒→热加载（不合格整批拒原配置保留）→合格加载")

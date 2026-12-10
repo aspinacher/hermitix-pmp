@@ -38,6 +38,30 @@ class CaseReviewControllerTest {
     private String zhang() throws Exception {
         return token("zhangqm", "Passw0rd-2026");
     }
+    private String wangwu() throws Exception {
+        return token("wangwu", "Passw0rd-2026");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02＋FR-M10 版本与评审）：查看评审状态需 casereview:read；提交需 casereview:write；通过需 casereview:decide")
+    void permissionEnforced() throws Exception {
+        // 正例：有 casereview:read → 查看种子评审状态放行 200（CASE-01 种子 IN_REVIEW）
+        mvc.perform(get("/api/v1/testing/cases/CASE-01/review").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 casereview:read → 查看评审状态 403
+        mvc.perform(get("/api/v1/testing/cases/CASE-01/review")
+                        .header("Authorization", "Bearer " + wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 casereview:decide → 评审通过 403（关键决策独立授权；端点无 body）
+        mvc.perform(post("/api/v1/testing/cases/CASE-02/review-pass")
+                        .header("Authorization", "Bearer " + wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @BeforeEach
     void login() throws Exception {

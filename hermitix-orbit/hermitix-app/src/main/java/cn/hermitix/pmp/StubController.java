@@ -27,10 +27,13 @@ public class StubController {
     private final InMemoryStubRepository repository = new InMemoryStubRepository();
     private final StubService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧）。 */
+    private final AccessController accessController;
 
-    public StubController(AuthController authController,
+    public StubController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<StubService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         StubService.Repository jpa = jpaRepo.getIfAvailable();
         StubService.Repository effective = jpa != null ? jpa : repository;
@@ -69,6 +72,26 @@ public class StubController {
             String responseTemplate) {
     }
 
+    /**
+     * 解析会话用户（其余控制器同款辅助；无会话返回 null）。
+     */
+    private String user(String header) {
+        return authController.currentUser(header);
+    }
+
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>FR-M02 接口侧＋FR-M16 挡板联调：查看匹配规则需 stub:read；注册/启动/停机/热加载需 stub:write（运行态变更均留痕）。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -92,6 +115,11 @@ public class StubController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M16 挡板联调：查看匹配规则需 stub:read；注册/启动/停机/热加载需 stub:write（运行态变更均留痕）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "stub:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.code() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -112,6 +140,11 @@ public class StubController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M16 挡板联调：查看匹配规则需 stub:read；注册/启动/停机/热加载需 stub:write（运行态变更均留痕）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "stub:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             StubInstance instance = service.start(code, user);
             return ResponseEntity.ok(Map.of("code", instance.code(), "state", instance.state()));
@@ -127,6 +160,11 @@ public class StubController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M16 挡板联调：查看匹配规则需 stub:read；注册/启动/停机/热加载需 stub:write（运行态变更均留痕）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "stub:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             StubInstance instance = service.stop(code, user);
             return ResponseEntity.ok(Map.of("code", instance.code(), "state", instance.state()));
@@ -139,8 +177,14 @@ public class StubController {
     public ResponseEntity<?> hotLoad(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code,
             @RequestBody(required = false) List<RuleRequest> request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M16 挡板联调：查看匹配规则需 stub:read；注册/启动/停机/热加载需 stub:write（运行态变更均留痕）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "stub:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -161,8 +205,14 @@ public class StubController {
     @GetMapping("/{code}/rules")
     public ResponseEntity<?> rules(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M16 挡板联调：查看匹配规则需 stub:read；注册/启动/停机/热加载需 stub:write（运行态变更均留痕）。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "stub:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             List<MatchRule> rules = service.rules(code);
