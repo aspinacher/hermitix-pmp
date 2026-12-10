@@ -44,6 +44,7 @@ import SecurityRunsPage from '../pages/SecurityRunsPage';
 import DeliveryCountsPage from '../pages/DeliveryCountsPage';
 import TraceMatrixPage from '../pages/TraceMatrixPage';
 import AccessPoliciesPage from '../pages/AccessPoliciesPage';
+import LayoutViewPage from '../pages/LayoutViewPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -99,6 +100,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/access/layout/view"
+        element={
+          <RequireAuth status={status}>
+            <LayoutViewPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/access/policies"
         element={
