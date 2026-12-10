@@ -75,6 +75,7 @@ import StubRuleAddPage from '../pages/StubRuleAddPage';
 import AutomationSpecPage from '../pages/AutomationSpecPage';
 import PerfScriptPage from '../pages/PerfScriptPage';
 import PerfScenarioPage from '../pages/PerfScenarioPage';
+import StubControlPage from '../pages/StubControlPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -130,6 +131,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/release/stubs/control"
+        element={
+          <RequireAuth status={status}>
+            <StubControlPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/testing/perf/scenarios"
         element={
