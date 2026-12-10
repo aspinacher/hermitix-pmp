@@ -215,8 +215,16 @@ public class StubController {
             return forbidden;
         }
         try {
-            List<MatchRule> rules = service.rules(code);
-            return ResponseEntity.ok(Map.of("items", rules.size(), "total", rules.size()));
+            List<Map<String, Object>> rows = service.rules(code).stream().map(r -> {
+                Map<String, Object> row = new java.util.LinkedHashMap<>();
+                row.put("id", r.id());
+                row.put("txType", r.txType());
+                row.put("matchCondition", r.matchCondition());
+                row.put("responseTemplate", r.responseTemplate());
+                return row;
+            }).toList();
+            // 空态语义：运行时 API 空列表＝正常业务态（200＋空）。
+            return ResponseEntity.ok(Map.of("items", rows, "total", rows.size()));
         } catch (RejectedException failure) {
             return conflict(failure);
         }

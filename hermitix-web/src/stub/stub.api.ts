@@ -1,13 +1,11 @@
 /**
- * stub.api.ts —— 「挡板匹配规则计数」接口客户端（FR-M16 挡板联调 / G73 前端切片）。
+ * stub.api.ts —— 「挡板匹配规则」接口客户端（FR-M16 挡板联调 / G97 前端切片）。
  *
  * 契约真源＝hermitix-orbit StubController：
- *   - GET /api/v1/release/stubs/{code}/rules → 200 {items: <计数>, total: <计数>}
- *     / 409 {message:对象不存在} / 403 {message:无权限}
- *   （契约现状：items 与 total 均为数量——明细投影待后端扩展，诚实登记）
+ *   - GET /api/v1/release/stubs/{code}/rules → 200 {items:[{id,txType,matchCondition,responseTemplate}], total}
+ *     （空列表＝正常业务态 200；409 挡板不存在透出领域文案）
  *
  * 权限口径（FR-M02）：查看需 stub:read——403 由后端统一拒绝，前端不本地补偿。
- * 注册/启动/停机/热加载需 stub:write（本页只读，不触发写操作）。
  *
  * 反硬编码纪律：端点路径是接口契约（相对路径走 dev/preview 代理），禁写绝对地址。
  */
@@ -19,9 +17,16 @@ export const STUB_ENDPOINTS = {
   rules: (code: string): string => `/api/v1/release/stubs/${encodeURIComponent(code)}/rules`,
 } as const;
 
+/** 规则行（id 为规则标识；txType 为交易类型；matchCondition 为匹配条件；responseTemplate 为响应模板） */
+export interface StubRuleRow {
+  readonly id: string;
+  readonly txType: string;
+  readonly matchCondition: string;
+  readonly responseTemplate: string;
+}
+
 export interface StubRulesResponse {
-  /** 计数（后端把 items 与 total 均填为数量——契约现状） */
-  readonly items: number;
+  readonly items: readonly StubRuleRow[];
   readonly total: number;
 }
 
@@ -53,7 +58,7 @@ async function send<T>(path: string, init: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-/** 拉取某挡板匹配规则计数（409＝挡板不存在，透出领域文案） */
+/** 拉取某挡板匹配规则列表（409＝挡板不存在，透出领域文案） */
 export async function stubRules(token: string, code: string): Promise<StubRulesResponse> {
   return send<StubRulesResponse>(STUB_ENDPOINTS.rules(code), {
     method: 'GET',

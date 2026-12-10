@@ -295,7 +295,17 @@ public class AutomationController {
         if (forbidden != null) {
             return forbidden;
         }
-        List<AutoRun> runs = service.runs(code);
-        return ResponseEntity.ok(Map.of("items", runs.size(), "total", runs.size()));
+        List<Map<String, Object>> rows = service.runs(code).stream().map(r -> {
+            Map<String, Object> row = new java.util.LinkedHashMap<>();
+            row.put("id", r.id());
+            row.put("specCode", r.specCode());
+            row.put("specVersion", r.specVersion());
+            row.put("trigger", r.trigger());
+            row.put("verdict", r.verdict() == null ? "" : r.verdict());
+            row.put("attempt", r.attempt());
+            return row;
+        }).toList();
+        // 空态语义：运行时 API 空列表＝正常业务态（200＋空）。
+        return ResponseEntity.ok(Map.of("items", rows, "total", rows.size()));
     }
 }

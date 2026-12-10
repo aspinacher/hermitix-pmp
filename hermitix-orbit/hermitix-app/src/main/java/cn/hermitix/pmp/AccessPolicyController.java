@@ -204,8 +204,17 @@ public class AccessPolicyController {
         if (forbidden != null) {
             return forbidden;
         }
-        List<AccessPolicyService.HitRecord> hits = service.hits(code);
-        return ResponseEntity.ok(Map.of("items", hits.size(), "total", hits.size()));
+        List<Map<String, Object>> rows = service.hits(code).stream().map(h -> {
+            Map<String, Object> row = new java.util.LinkedHashMap<>();
+            row.put("id", h.id());
+            row.put("policyCode", h.policyCode());
+            row.put("user", h.user());
+            row.put("ip", h.ip());
+            row.put("effect", h.effect().name());
+            return row;
+        }).toList();
+        // 空态语义：运行时 API 空列表＝正常业务态（200＋空）。
+        return ResponseEntity.ok(Map.of("items", rows, "total", rows.size()));
     }
 
     @GetMapping

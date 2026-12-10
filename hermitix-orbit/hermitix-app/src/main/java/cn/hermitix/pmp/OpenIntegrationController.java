@@ -274,12 +274,19 @@ public class OpenIntegrationController {
         if (forbidden != null) {
             return forbidden;
         }
-        List<ApiKey> keys = repository.keys.values().stream().toList();
-        if (keys.isEmpty()) {  // 规则22⑨
+        // 明细投影（secretHash 为敏感哈希禁透出——仅 keyId/holder/revoked 可审计字段）。
+        List<Map<String, Object>> rows = repository.keys.values().stream().map(k -> {
+            Map<String, Object> row = new java.util.LinkedHashMap<>();
+            row.put("keyId", k.keyId());
+            row.put("holder", k.holder());
+            row.put("revoked", k.revoked());
+            return row;
+        }).toList();
+        if (rows.isEmpty()) {  // 规则22⑨
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "API Key 清单为空（数据未初始化）"));
         }
-        return ResponseEntity.ok(Map.of("items", keys.size(), "total", keys.size()));
+        return ResponseEntity.ok(Map.of("items", rows, "total", rows.size()));
     }
 
     public record SyncRequest(String externalRef, String keyId, String signature,
