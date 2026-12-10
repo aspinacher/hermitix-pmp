@@ -34,6 +34,39 @@ class ChaosControllerTest {
         return "Bearer " + result.getResponse().getContentAsString()
                 .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
     }
+    private String wangwu() throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"wangwu\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧＋故障注入高危写）：查看演练记录需 chaos:read；创建场景与注入需 chaos:write")
+    void permissionEnforced() throws Exception {
+        // 正例：有 chaos:read → 演练记录放行 200
+        mvc.perform(get("/api/v1/testing/chaos/scenarios/CHAOS-1/runs").header("Authorization", auth()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 chaos:read → 查看演练记录 403
+        mvc.perform(get("/api/v1/testing/chaos/scenarios/CHAOS-1/runs")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 chaos:write → 创建场景 403（body required=false，反例不带 body）
+        mvc.perform(post("/api/v1/testing/chaos/scenarios")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @Test
     @DisplayName("正反闭环：场景（模板不存在拒）→未声明假设拒→开始→中止回滚→终态再中止拒")

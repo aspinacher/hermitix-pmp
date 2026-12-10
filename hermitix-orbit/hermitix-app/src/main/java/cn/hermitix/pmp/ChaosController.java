@@ -27,10 +27,13 @@ public class ChaosController {
     private final InMemoryChaosRepository repository = new InMemoryChaosRepository();
     private final ChaosService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧＋混沌演练高危写）。 */
+    private final AccessController accessController;
 
-    public ChaosController(AuthController authController,
+    public ChaosController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<ChaosService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         ChaosService.Repository jpa = jpaRepo.getIfAvailable();
         ChaosService.Repository effective = jpa != null ? jpa : repository;
@@ -73,6 +76,21 @@ public class ChaosController {
     public record FinishRequest(String runId, String injectionResult, String rollbackNote) {
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>口径（混沌演练，归 M17 运维值班）：查看演练记录需 {@code chaos:read}；
+     * 创建场景／注入开始／完成／中止属**故障注入高危写**，需 {@code chaos:write}。
+     * 无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -99,6 +117,11 @@ public class ChaosController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋混沌演练高危写）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "chaos:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.code() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -117,8 +140,14 @@ public class ChaosController {
     @PostMapping("/runs")
     public ResponseEntity<?> start(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestBody(required = false) StartRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋混沌演练高危写）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "chaos:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null || request.runId() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -137,8 +166,14 @@ public class ChaosController {
     @PostMapping("/runs/completion")
     public ResponseEntity<?> complete(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestBody(required = false) FinishRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋混沌演练高危写）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "chaos:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             RunRecord run = service.complete(request.runId(),
@@ -152,8 +187,14 @@ public class ChaosController {
     @PostMapping("/runs/abort")
     public ResponseEntity<?> abort(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestBody(required = false) FinishRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋混沌演练高危写）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "chaos:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             RunRecord run = service.abort(request.runId(),
@@ -168,8 +209,14 @@ public class ChaosController {
     @GetMapping("/scenarios/{code}/runs")
     public ResponseEntity<?> runs(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("code") String code) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋混沌演练高危写）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "chaos:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<RunRecord> runs = service.runs(code);
         return ResponseEntity.ok(Map.of("items", runs.size(), "total", runs.size()));
