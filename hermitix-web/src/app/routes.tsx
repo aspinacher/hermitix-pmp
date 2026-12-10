@@ -71,6 +71,7 @@ import CaseCreatePage from '../pages/CaseCreatePage';
 import RiskRegisterPage from '../pages/RiskRegisterPage';
 import ChaosCreatePage from '../pages/ChaosCreatePage';
 import PolicyDefinePage from '../pages/PolicyDefinePage';
+import StubRuleAddPage from '../pages/StubRuleAddPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -126,6 +127,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/release/stubs/rules"
+        element={
+          <RequireAuth status={status}>
+            <StubRuleAddPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/access/policies/define"
         element={
