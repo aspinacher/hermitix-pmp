@@ -84,6 +84,7 @@ import RequirementTransitionPage from '../pages/RequirementTransitionPage';
 import CharterTransitionPage from '../pages/CharterTransitionPage';
 import StakeholderRefPage from '../pages/StakeholderRefPage';
 import KnowledgeSharePage from '../pages/KnowledgeSharePage';
+import StakeholderRemovePage from '../pages/StakeholderRemovePage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -139,6 +140,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/mgmt/stakeholders/remove"
+        element={
+          <RequireAuth status={status}>
+            <StakeholderRemovePage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/mgmt/knowledge/share"
         element={
