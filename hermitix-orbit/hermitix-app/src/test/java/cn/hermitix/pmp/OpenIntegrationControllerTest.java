@@ -39,6 +39,39 @@ class OpenIntegrationControllerTest {
         return "Bearer " + result.getResponse().getContentAsString()
                 .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
     }
+    private String wangwu() throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"wangwu\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02＋FR-M29 开放集成渠道）：查看密钥清单需 openintegration:read；签发需 openintegration:write")
+    void permissionEnforced() throws Exception {
+        // 正例：有 openintegration:read → 查看密钥清单放行 200
+        mvc.perform(get("/api/v1/access/open/keys").header("Authorization", auth()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 openintegration:read → 查看密钥清单 403
+        mvc.perform(get("/api/v1/access/open/keys")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 openintegration:write → 签发密钥 403（body required=false，反例不带 body）
+        mvc.perform(post("/api/v1/access/open/keys")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @Test
     @DisplayName("正反闭环：未批准拒签发→签发→验签过→签名不符拒→Webhook 降级落库→重投 SENT")

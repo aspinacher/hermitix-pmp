@@ -34,6 +34,33 @@ class PortfolioControllerTest {
         return "Bearer " + result.getResponse().getContentAsString()
                 .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
     }
+    private String wangwu() throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"wangwu\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02＋FR-M27 组合总览只读投影）：查看组合总览需 portfolio:read")
+    void permissionEnforced() throws Exception {
+        // 正例：有 portfolio:read → 组合总览放行 200（领域层已按用户逐项目过滤）
+        mvc.perform(get("/api/v1/mgmt/portfolio").header("Authorization", auth()))
+                .andExpect(status().isOk());
+
+        // 反例核心：无 portfolio:read → 组合总览 403
+        mvc.perform(get("/api/v1/mgmt/portfolio")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @Test
     @DisplayName("正例：组合总览（owner 视图逐项目鉴权；total=明细恒等）")

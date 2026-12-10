@@ -23,11 +23,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class PortfolioController {
     private final PortfolioService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧）。 */
+    private final AccessController accessController;
 
-    public PortfolioController(AuthController authController, OrgController orgController,
+    public PortfolioController(AuthController authController, AccessController accessController, OrgController orgController,
             RiskController riskController, ReleaseController releaseController,
             MgmtController mgmtController) {
         this.authController = authController;
+        this.accessController = accessController;
         // 只读消费：org 域项目真源（跨域同源口径）
         // 三端口全接线（QA-32：审批=CR 经基线反查 projectCode＋RELEASE DRAFT 经发布真源反查）
         this.service = new PortfolioService(
@@ -58,6 +61,26 @@ public class PortfolioController {
                         .orElse("NONE"));
     }
 
+    /**
+     * 解析会话用户（其余控制器同款辅助；无会话返回 null）。
+     */
+    private String user(String header) {
+        return authController.currentUser(header);
+    }
+
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>FR-M02 接口侧＋FR-M27 组合总览（只读投影，领域层已按用户逐项目过滤）：查看需 portfolio:read。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -68,6 +91,11 @@ public class PortfolioController {
         String user = authController.currentUser(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M27 组合总览（只读投影，领域层已按用户逐项目过滤）：查看需 portfolio:read。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "portfolio:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         Overview overview = service.overview(user);
         List<Map<String, Object>> rows = overview.rows().stream().map(r -> {
@@ -89,6 +117,11 @@ public class PortfolioController {
         String user = authController.currentUser(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M27 组合总览（只读投影，领域层已按用户逐项目过滤）：查看需 portfolio:read。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "portfolio:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             PortfolioService.PortfolioRow row = service.projectDetail(user, projectCode)

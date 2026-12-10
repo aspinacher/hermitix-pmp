@@ -28,13 +28,16 @@ public class OpenIntegrationController {
     private final InMemoryOpenRepository repository = new InMemoryOpenRepository();
     private final OpenIntegrationService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧）。 */
+    private final AccessController accessController;
 
     private final InMemoryAutoDefects defectRepo = new InMemoryAutoDefects();
 
-    public OpenIntegrationController(AuthController authController,
+    public OpenIntegrationController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<OpenIntegrationService.Repository> jpaRepo,
             org.springframework.beans.factory.ObjectProvider<DefectService.Repository> jpaDefect) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         OpenIntegrationService.Repository jpa = jpaRepo.getIfAvailable();
         OpenIntegrationService.Repository effective = jpa != null ? jpa : repository;
@@ -124,6 +127,26 @@ public class OpenIntegrationController {
             Boolean reachable) {
     }
 
+    /**
+     * 解析会话用户（其余控制器同款辅助；无会话返回 null）。
+     */
+    private String user(String header) {
+        return authController.currentUser(header);
+    }
+
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>FR-M02 接口侧＋FR-M29 开放集成渠道：查看密钥清单需 openintegration:read；签发/验证/Webhook 投递/重投/缺陷同步需 openintegration:write。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -147,6 +170,11 @@ public class OpenIntegrationController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M29 开放集成渠道：查看密钥清单需 openintegration:read；签发/验证/Webhook 投递/重投/缺陷同步需 openintegration:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "openintegration:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.keyId() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -165,8 +193,14 @@ public class OpenIntegrationController {
     @PostMapping("/keys/{keyId}/verify")
     public ResponseEntity<?> verify(@RequestHeader(value = "Authorization", required = false) String header,
             @PathVariable("keyId") String keyId, @RequestBody(required = false) VerifyRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M29 开放集成渠道：查看密钥清单需 openintegration:read；签发/验证/Webhook 投递/重投/缺陷同步需 openintegration:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "openintegration:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             service.verify(keyId, request == null ? null : request.signature());
@@ -179,8 +213,14 @@ public class OpenIntegrationController {
     @PostMapping("/webhooks")
     public ResponseEntity<?> deliver(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestBody(required = false) DeliverRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M29 开放集成渠道：查看密钥清单需 openintegration:read；签发/验证/Webhook 投递/重投/缺陷同步需 openintegration:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "openintegration:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null || request.deliveryId() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -196,8 +236,14 @@ public class OpenIntegrationController {
     @PostMapping("/webhooks/redeliver")
     public ResponseEntity<?> redeliver(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestBody(required = false) DeliverRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M29 开放集成渠道：查看密钥清单需 openintegration:read；签发/验证/Webhook 投递/重投/缺陷同步需 openintegration:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "openintegration:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null || request.deliveryId() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
@@ -215,8 +261,14 @@ public class OpenIntegrationController {
 
     @GetMapping("/keys")
     public ResponseEntity<?> keys(@RequestHeader(value = "Authorization", required = false) String header) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M29 开放集成渠道：查看密钥清单需 openintegration:read；签发/验证/Webhook 投递/重投/缺陷同步需 openintegration:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "openintegration:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<ApiKey> keys = repository.keys.values().stream().toList();
         if (keys.isEmpty()) {  // 规则22⑨
@@ -236,8 +288,14 @@ public class OpenIntegrationController {
     @PostMapping("/defect-sync")
     public ResponseEntity<?> syncDefect(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestBody(required = false) SyncRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M29 开放集成渠道：查看密钥清单需 openintegration:read；签发/验证/Webhook 投递/重投/缺陷同步需 openintegration:write。无权限统一 403＋统一文案。）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "openintegration:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null || request.externalRef() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)

@@ -25,24 +25,52 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 public class OpenApiController {
     private final RequestMappingHandlerMapping handlerMapping;
     private final AuthController authController;
+  /** M02 授权判定（FR-M02 接口侧）。 */
+  private final AccessController accessController;
 
     public OpenApiController(
             @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
             RequestMappingHandlerMapping handlerMapping,
-            AuthController authController) {
+            AuthController authController,
+    AccessController accessController) {
         this.handlerMapping = handlerMapping;
         this.authController = authController;
+    this.accessController = accessController;
     }
 
     /**
      * 导出 OpenAPI 路径清单（运行时反查——导出不漂移）。
      */
+    /**
+     * 解析会话用户（其余控制器同款辅助；无会话返回 null）。
+     */
+    private String user(String header) {
+        return authController.currentUser(header);
+    }
+
+    /**
+     * 功能权限判定（FR-M02 接口侧＋开放API 导出：导出需 openapi:export）。
+     */
+    private ResponseEntity<Map<String, Object>> forbiddenIfNoPermission(String user) {
+        if (accessController.decide(user, "openapi:export").allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(403)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     @GetMapping("/api/v1/openapi")
     public ResponseEntity<Map<String, Object>> export(
             @org.springframework.web.bind.annotation.RequestHeader(value = "Authorization",
                     required = false) String header) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return ResponseEntity.status(401).body(Map.of("message", "会话无效或已过期"));
+        }
+        // 功能权限判定（FR-M02 接口侧＋开放API 导出：导出需 openapi:export）
+        ResponseEntity<Map<String, Object>> forbidden = forbiddenIfNoPermission(user);
+        if (forbidden != null) {
+            return forbidden;
         }
         Map<String, String> paths = new TreeMap<>();  // 排序输出稳定
         for (Map.Entry<RequestMappingInfo, HandlerMethod> entry : handlerMapping

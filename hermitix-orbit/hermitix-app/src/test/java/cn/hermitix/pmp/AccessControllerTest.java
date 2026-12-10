@@ -51,8 +51,21 @@ class AccessControllerTest {
     void catalogSearchable() throws Exception {
         mvc.perform(get("/api/v1/access/catalog"))
                 .andExpect(status().isOk())
-                // 目录随缺陷/计划/发布/协作/审计/制品/知识/需求/立项/评审/精准/追踪/运维/混沌/数据工厂/性能/UI/安全/用例评审/自动化/挡板/交付投递/布局/通知/访问策略/调度域接入＋审批可见性扩展为 63 项（2026-12-08 治理批：case:read/write＋defect:read/write＋plan:read/write＋release:read/write＋collab:read/write＋artifact:read/write/download＋knowledge:read/write/share＋requirement:read/write/review＋charter:read/write/stakeholder＋review:read/write/decide＋precision:read/write/adopt＋trace:read/write＋ops:read/write＋chaos:read/write＋datafactory:read/write＋performance:read/write＋uitest:read/write＋security:read/write＋audit:read/purge＋approval:read＋report:export＋org:manage）
-                .andExpect(jsonPath("$.total").value(63));
+                // 目录随全部 20 域接入（缺陷/计划/发布/协作/审计/制品/知识/需求/立项/评审/精准/追踪/运维/混沌/数据工厂/性能/UI/安全/用例评审/自动化/挡板/交付投递/布局/通知/访问策略/调度/组合/开放集成/开放API）＋审批可见性扩展为 67 项（2026-12-08 治理批：case:read/write＋defect:read/write＋plan:read/write＋release:read/write＋collab:read/write＋artifact:read/write/download＋knowledge:read/write/share＋requirement:read/write/review＋charter:read/write/stakeholder＋review:read/write/decide＋precision:read/write/adopt＋trace:read/write＋ops:read/write＋chaos:read/write＋datafactory:read/write＋performance:read/write＋uitest:read/write＋security:read/write＋audit:read/purge＋approval:read＋report:export＋org:manage）
+                .andExpect(jsonPath("$.total").value(67));
+        // 组合/开放集成/开放API权限点可按完整权限点码精确定位（目录检索为子串匹配）
+        mvc.perform(get("/api/v1/access/catalog").param("keyword", "portfolio:read"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].code").value("portfolio:read"));
+        mvc.perform(get("/api/v1/access/catalog").param("keyword", "openintegration:write"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].code").value("openintegration:write"));
+        mvc.perform(get("/api/v1/access/catalog").param("keyword", "openapi:export"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].code").value("openapi:export"));
         // 访问策略/调度权限点可按完整权限点码精确定位（目录检索为子串匹配）
         mvc.perform(get("/api/v1/access/catalog").param("keyword", "accesspolicy:write"))
                 .andExpect(status().isOk())
@@ -167,10 +180,10 @@ class AccessControllerTest {
         mvc.perform(get("/api/v1/access/catalog").param("keyword", "defect"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.total").value(2));
+        // keyword=export 命中 report:export 与 openapi:export 两条（判据⑨实例三：子串连带命中）
         mvc.perform(get("/api/v1/access/catalog").param("keyword", "export"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.total").value(1))
-                .andExpect(jsonPath("$.items[0].code").value("report:export"));
+                .andExpect(jsonPath("$.total").value(2));
     }
 
     @Test
