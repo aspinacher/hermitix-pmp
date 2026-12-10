@@ -21,7 +21,7 @@
 
 | 序号 | 交接文档 | 主题（文档 H1） | 首次提交 | 日期 |
 |---|---|---|---|---|
-| 1 | [handoffs/BASE-03-工程骨架.md](handoffs/BASE-03-工程骨架.md) | BASE-03 新工程骨架交接文档 | 9e570f2 | 2026-12-01 |
-| 2 | [handoffs/MGMT-管理端扩展批次.md](handoffs/MGMT-管理端扩展批次.md) | 交接文档：管理端扩展批次（FR-M27／FR-M28 落地） | 171dcfe | 2026-12-01 |
+| 1 | [handoffs/BASE-03-工程骨架.md](handoffs/BASE-03-工程骨架.md) | BASE-03 新工程骨架交接文档 | 9e570f28 | 2026-12-01 |
+| 2 | [handoffs/MGMT-管理端扩展批次.md](handoffs/MGMT-管理端扩展批次.md) | 交接文档：管理端扩展批次（FR-M27／FR-M28 落地） | 171dcfe4 | 2026-12-01 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。

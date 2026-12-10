@@ -21,16 +21,16 @@
 
 | 序号 | 交接文档 | 主题（文档 H1） | 首次提交 | 日期 |
 |---|---|---|---|---|
-| 1 | [handoffs/研发阶段切片S1-AUTH-01批.md](handoffs/研发阶段切片S1-AUTH-01批.md) | 研发阶段切片S1-AUTH-01批 | 014184b | 2026-12-07 |
-| 2 | [handoffs/研发阶段切片S2-AUTH-03批.md](handoffs/研发阶段切片S2-AUTH-03批.md) | 研发阶段切片S2-AUTH-03批 | b57b0e8 | 2026-12-07 |
-| 3 | [handoffs/研发阶段切片S3-CORE-01批.md](handoffs/研发阶段切片S3-CORE-01批.md) | 研发阶段切片S3-CORE-01批 | c4d3efa | 2026-12-07 |
-| 4 | [handoffs/研发阶段治理批-文档尺寸拆分与门禁适配.md](handoffs/研发阶段治理批-文档尺寸拆分与门禁适配.md) | 研发阶段治理批-文档尺寸拆分与门禁适配 | 1c68791 | 2026-12-07 |
-| 5 | [handoffs/测试域Maven模块化重构方案-实施细节分册.md](handoffs/测试域Maven模块化重构方案-实施细节分册.md) | 测试域 Maven 模块化重构 · 分册（口径、冲突、验证与下一步） | ac93097 | 2026-12-07 |
-| 6 | [handoffs/研发阶段切片S4-MGMT-01批.md](handoffs/研发阶段切片S4-MGMT-01批.md) | 研发阶段切片S4-MGMT-01批＋规则22补漏 | ac93097 | 2026-12-07 |
-| 7 | [handoffs/研发阶段切片S5-MGMT-02批.md](handoffs/研发阶段切片S5-MGMT-02批.md) | 研发阶段切片S5-MGMT-02批 | 772d681 | 2026-12-07 |
-| 8 | [handoffs/治理批-输入合成静态禁入件交付.md](handoffs/治理批-输入合成静态禁入件交付.md) | 治理批-输入合成静态禁入件交付 | a1022cf | 2026-12-07 |
-| 9 | [handoffs/研发阶段切片S6-MGMT-03批.md](handoffs/研发阶段切片S6-MGMT-03批.md) | 研发阶段切片S6-MGMT-03批 | 5261585 | 2026-12-07 |
-| 10 | [handoffs/研发阶段切片S7-MGMT-04批.md](handoffs/研发阶段切片S7-MGMT-04批.md) | 研发阶段切片S7-MGMT-04批 | e653738 | 2026-12-07 |
-| 11 | [handoffs/研发阶段切片S8-REL-01批.md](handoffs/研发阶段切片S8-REL-01批.md) | 研发阶段切片S8-REL-01批 | 9e72dd3 | 2026-12-07 |
+| 1 | [handoffs/研发阶段切片S1-AUTH-01批.md](handoffs/研发阶段切片S1-AUTH-01批.md) | 研发阶段切片S1-AUTH-01批 | 014184bc | 2026-12-07 |
+| 2 | [handoffs/研发阶段切片S2-AUTH-03批.md](handoffs/研发阶段切片S2-AUTH-03批.md) | 研发阶段切片S2-AUTH-03批 | b57b0e80 | 2026-12-07 |
+| 3 | [handoffs/研发阶段切片S3-CORE-01批.md](handoffs/研发阶段切片S3-CORE-01批.md) | 研发阶段切片S3-CORE-01批 | c4d3efaf | 2026-12-07 |
+| 4 | [handoffs/研发阶段治理批-文档尺寸拆分与门禁适配.md](handoffs/研发阶段治理批-文档尺寸拆分与门禁适配.md) | 研发阶段治理批-文档尺寸拆分与门禁适配 | 1c687914 | 2026-12-07 |
+| 5 | [handoffs/测试域Maven模块化重构方案-实施细节分册.md](handoffs/测试域Maven模块化重构方案-实施细节分册.md) | 测试域 Maven 模块化重构 · 分册（口径、冲突、验证与下一步） | ac930976 | 2026-12-07 |
+| 6 | [handoffs/研发阶段切片S4-MGMT-01批.md](handoffs/研发阶段切片S4-MGMT-01批.md) | 研发阶段切片S4-MGMT-01批＋规则22补漏 | ac930976 | 2026-12-07 |
+| 7 | [handoffs/研发阶段切片S5-MGMT-02批.md](handoffs/研发阶段切片S5-MGMT-02批.md) | 研发阶段切片S5-MGMT-02批 | 772d681d | 2026-12-07 |
+| 8 | [handoffs/治理批-输入合成静态禁入件交付.md](handoffs/治理批-输入合成静态禁入件交付.md) | 治理批-输入合成静态禁入件交付 | a1022cf5 | 2026-12-07 |
+| 9 | [handoffs/研发阶段切片S6-MGMT-03批.md](handoffs/研发阶段切片S6-MGMT-03批.md) | 研发阶段切片S6-MGMT-03批 | 52615857 | 2026-12-07 |
+| 10 | [handoffs/研发阶段切片S7-MGMT-04批.md](handoffs/研发阶段切片S7-MGMT-04批.md) | 研发阶段切片S7-MGMT-04批 | e653738e | 2026-12-07 |
+| 11 | [handoffs/研发阶段切片S8-REL-01批.md](handoffs/研发阶段切片S8-REL-01批.md) | 研发阶段切片S8-REL-01批 | 9e72dd3e | 2026-12-07 |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。
