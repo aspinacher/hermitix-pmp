@@ -61,6 +61,7 @@ import AutomationRunsPage from '../pages/AutomationRunsPage';
 import PerfRunsPage from '../pages/PerfRunsPage';
 import CaseReviewPage from '../pages/CaseReviewPage';
 import MeetingMinutesPage from '../pages/MeetingMinutesPage';
+import PolicyHitsPage from '../pages/PolicyHitsPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -116,6 +117,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/access/policies/hits"
+        element={
+          <RequireAuth status={status}>
+            <PolicyHitsPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/collab/minutes"
         element={
