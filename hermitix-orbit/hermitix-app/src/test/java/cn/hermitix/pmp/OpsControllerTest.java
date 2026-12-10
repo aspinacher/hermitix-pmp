@@ -34,6 +34,41 @@ class OpsControllerTest {
         return "Bearer " + result.getResponse().getContentAsString()
                 .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
     }
+    private String wangwu() throws Exception {
+        long counter = Instant.now().getEpochSecond() / 30;
+        String secret = java.util.Base64.getEncoder().encodeToString("0123456789abcdef0123".getBytes());
+        String code = new cn.hermitix.pmp.auth.TotpVerifier().codeAt(secret, counter);
+        MvcResult result = mvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"username\":\"wangwu\",\"password\":\"Passw0rd-2026\",\"totp\":\"" + code + "\"}"))
+                .andExpect(status().isOk())
+                .andReturn();
+        return "Bearer " + result.getResponse().getContentAsString()
+                .replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧＋FR-M17 操作留痕）：查看事件需 ops:read；维护规则/资源池/事件需 ops:write")
+    void permissionEnforced() throws Exception {
+        // 正例：有 ops:read → 事件列表放行 200
+        mvc.perform(get("/api/v1/mgmt/ops/incidents").header("Authorization", auth()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 ops:read → 查看事件 403
+        mvc.perform(get("/api/v1/mgmt/ops/incidents")
+                        .header("Authorization", wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 ops:write → 定义资源池 403（带最小 body）
+        mvc.perform(post("/api/v1/mgmt/ops/pools")
+                        .header("Authorization", wangwu())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @Test
     @DisplayName("正反闭环：规则冲突拒→资源池动作留痕→事件创建→分派→升级→降级拒")

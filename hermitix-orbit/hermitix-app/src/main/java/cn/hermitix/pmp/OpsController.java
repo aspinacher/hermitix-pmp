@@ -28,11 +28,14 @@ public class OpsController {
     private final InMemoryOpsAuditRepository auditRepo = new InMemoryOpsAuditRepository();
     private final OpsService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧＋FR-M17 运维值班「操作留痕」）。 */
+    private final AccessController accessController;
 
-    public OpsController(AuthController authController,
+    public OpsController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<AuditService.Repository> jpaAudit,
             org.springframework.beans.factory.ObjectProvider<OpsService.Repository> jpaOps) {
         this.authController = authController;
+        this.accessController = accessController;
         AuditService.Repository jpa = jpaAudit.getIfAvailable();
         AuditService.Repository auditEffective = jpa != null ? jpa : auditRepo;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
@@ -112,6 +115,21 @@ public class OpsController {
     public record DispatchRequest(String code, String assignee) {
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>口径（FR-M17 运维值班「操作留痕」）：查看值班事件需 {@code ops:read}；
+     * 维护诊断规则／资源池动作／事件创建分派升级需 {@code ops:write}（写动作均留痕）。
+     * 无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -135,6 +153,11 @@ public class OpsController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M17 运维值班「操作留痕」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "ops:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             DiagRule rule = service.addRule(request.code(), request.condition(),
                     request.priority(), request.action(), user);
@@ -151,6 +174,11 @@ public class OpsController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M17 运维值班「操作留痕」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "ops:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             service.runAction(request.poolName(), request.resourceCode(),
                     request.action(), user);
@@ -164,8 +192,14 @@ public class OpsController {
     @PostMapping("/pools")
     public ResponseEntity<?> definePool(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestBody PoolRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M17 运维值班「操作留痕」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "ops:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<String> resources = service.definePool(request.poolName(),
                 request.resourceCodes());
@@ -180,6 +214,11 @@ public class OpsController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M17 运维值班「操作留痕」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "ops:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             service.openIncident(request.code(), request.summary(), request.level());
             return ResponseEntity.status(HttpStatus.CREATED)
@@ -192,8 +231,14 @@ public class OpsController {
     @PostMapping("/incidents/dispatch")
     public ResponseEntity<?> dispatch(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestBody DispatchRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M17 运维值班「操作留痕」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "ops:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             Incident incident = service.dispatch(request.code(), request.assignee());
@@ -207,8 +252,14 @@ public class OpsController {
     @PostMapping("/incidents/escalate")
     public ResponseEntity<?> escalate(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestBody IncidentRequest request) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M17 运维值班「操作留痕」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "ops:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             Incident incident = service.escalate(request.code(), request.level());
@@ -221,8 +272,14 @@ public class OpsController {
 
     @GetMapping("/incidents")
     public ResponseEntity<?> incidents(@RequestHeader(value = "Authorization", required = false) String header) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M17 运维值班「操作留痕」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "ops:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<Map<String, Object>> items = service.incidents().stream().map(i -> Map.<String, Object>of(
                 "code", i.code(), "summary", i.summary(), "level", i.level(),
