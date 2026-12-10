@@ -82,14 +82,14 @@ class TestingJpaAdapter implements CaseService.Repository, CaseReviewService.Rev
     @Override
     public List<CaseService.TestCase> cases() {
         return cases.findAll().stream().map(e -> new CaseService.TestCase(e.code,
-                e.title, e.module, e.currentVersion,
+                e.title, e.module, e.projectCode, e.currentVersion,
                 CaseService.CaseStatus.valueOf(e.status), csvToSet(e.referencedByCsv))).toList();
     }
 
     @Override
     public Optional<CaseService.TestCase> findCase(String code) {
         return cases.findById(code).map(e -> new CaseService.TestCase(e.code, e.title,
-                e.module, e.currentVersion, CaseService.CaseStatus.valueOf(e.status),
+                e.module, e.projectCode, e.currentVersion, CaseService.CaseStatus.valueOf(e.status),
                 csvToSet(e.referencedByCsv)));
     }
 
@@ -99,6 +99,7 @@ class TestingJpaAdapter implements CaseService.Repository, CaseReviewService.Rev
         e.code = testCase.code();
         e.title = testCase.title();
         e.module = testCase.module();
+        e.projectCode = testCase.projectCode();
         e.currentVersion = testCase.currentVersion();
         e.status = testCase.status().name();
         e.referencedByCsv = String.join(",", testCase.referencedBy());

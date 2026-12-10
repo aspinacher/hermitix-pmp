@@ -113,9 +113,9 @@ class CaseReviewControllerTest {
         mvc.perform(post("/api/v1/testing/case-imports")
                         .header("Authorization", "Bearer " + zhang())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("[{\"code\":\"CASE-A\",\"title\":\"A\",\"module\":\"M01\"},"
-                                + "{\"code\":\"\",\"title\":\"空编号\",\"module\":\"M01\"},"
-                                + "{\"code\":\"CASE-B\",\"title\":\"B\",\"module\":\"M01\"}]"))
+                        .content("[{\"code\":\"CASE-A\",\"title\":\"A\",\"module\":\"M01\",\"projectCode\":\"PRJ-AP\"},"
+                                + "{\"code\":\"\",\"title\":\"空编号\",\"module\":\"M01\",\"projectCode\":\"PRJ-AP\"},"
+                                + "{\"code\":\"CASE-B\",\"title\":\"B\",\"module\":\"M01\",\"projectCode\":\"PRJ-AP\"}]"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("导入存在失败行，整批拒绝"))
                 .andExpect(jsonPath("$.failures[0]").value(org.hamcrest.Matchers.containsString("编号为空")));
@@ -127,8 +127,8 @@ class CaseReviewControllerTest {
         mvc.perform(post("/api/v1/testing/case-imports")
                         .header("Authorization", "Bearer " + zhang())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("[{\"code\":\"CASE-X1\",\"title\":\"X1\",\"module\":\"M01\"},"
-                                + "{\"code\":\"CASE-X2\",\"title\":\"X2\",\"module\":\"M02\"}]"))
+                        .content("[{\"code\":\"CASE-X1\",\"title\":\"X1\",\"module\":\"M01\",\"projectCode\":\"PRJ-AP\"},"
+                                + "{\"code\":\"CASE-X2\",\"title\":\"X2\",\"module\":\"M02\",\"projectCode\":\"PRJ-AP\"}]"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.imported").value(2));
     }

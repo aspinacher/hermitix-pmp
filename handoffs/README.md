@@ -18,9 +18,8 @@
 ## 3. 归档指针（AGENTS 硬规则 22 拆分：近 60 批在主索引，更早按提交年归档）
 
 - 归档分册：　handoffs/README-LEDGER-2026-12-01.md、handoffs/README-LEDGER-2026-12-02.md、handoffs/README-LEDGER-2026-12-03.md、handoffs/README-LEDGER-2026-12-04.md、handoffs/README-LEDGER-2026-12-05.md、handoffs/README-LEDGER-2026-12-06.md、handoffs/README-LEDGER-2026-12-07.md、handoffs/README-LEDGER-2026-12-08.md
-- 全量台账合计：250 份（本索引近 60 批＋归档分册）
+- 全量台账合计：251 份（本索引近 60 批＋归档分册）
 - 校验口径：`--check` 合并主索引＋全部分册覆盖 handoffs/ 全部 .md
-| 191 | [handoffs/治理批-知识域JPA持久化投影.md](handoffs/治理批-知识域JPA持久化投影.md) | 治理批-知识域JPA持久化投影 | e5dcaaa | 2026-12-08 |
 | 192 | [handoffs/治理批-投递域JPA持久化投影.md](handoffs/治理批-投递域JPA持久化投影.md) | 治理批-投递域JPA持久化投影 | b89af14 | 2026-12-08 |
 | 193 | [handoffs/治理批-审计域JPA持久化投影.md](handoffs/治理批-审计域JPA持久化投影.md) | 治理批-审计域JPA持久化投影 | de81e81 | 2026-12-08 |
 | 194 | [handoffs/治理批-运维域JPA持久化投影.md](handoffs/治理批-运维域JPA持久化投影.md) | 治理批-运维域JPA持久化投影 | 6c5db6f | 2026-12-08 |
@@ -80,5 +79,6 @@
 | 248 | [handoffs/治理批-访问策略调度域接口侧接入与策略运维执行平面分权.md](handoffs/治理批-访问策略调度域接口侧接入与策略运维执行平面分权.md) | 治理批-访问策略调度域接口侧接入与策略运维执行平面分权 | 08bb1ec | 2026-12-10 |
 | 249 | [handoffs/治理批-组合开放集成开放接口域接口侧接入与全部域接入收官.md](handoffs/治理批-组合开放集成开放接口域接口侧接入与全部域接入收官.md) | 治理批-组合开放集成开放API域接口侧接入与全部域接入收官 | e987c53 | 2026-12-10 |
 | 250 | [handoffs/治理批-业务数据挂项目空间一级方案裁决.md](handoffs/治理批-业务数据挂项目空间一级方案裁决.md) | 治理批-业务数据挂项目空间一级方案裁决 | e0ec15c | 2026-12-10 |
+| 251 | [handoffs/治理批-用例域挂项目空间一级纵切.md](handoffs/治理批-用例域挂项目空间一级纵切.md) | 治理批-用例域挂项目空间一级纵切 | 未提交 | - |
 
 > 索引自身（本文件）不入表；批次总表行数＝handoffs/ 下批次交接文档数（不含本索引）。

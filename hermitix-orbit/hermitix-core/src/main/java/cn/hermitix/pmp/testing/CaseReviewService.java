@@ -46,7 +46,7 @@ public final class CaseReviewService {
     }
 
     /** 导入行（编号/标题/模块）。 */
-    public record ImportRow(String code, String title, String module) {
+    public record ImportRow(String code, String title, String module, String projectCode) {
         public ImportRow {
             Objects.requireNonNull(code, "code");
             Objects.requireNonNull(title, "title");
@@ -70,7 +70,7 @@ public final class CaseReviewService {
 
         public enum Reason {
             NOT_FOUND, ILLEGAL_TRANSITION, REJECT_REQUIRES_COMMENT,
-            BATCH_ATOMIC_FAILED, CASE_NOT_REVIEWED
+            BATCH_ATOMIC_FAILED, CASE_NOT_REVIEWED, PROJECT_REQUIRED
         }
 
         private final Reason reason;
@@ -182,7 +182,7 @@ public final class CaseReviewService {
                     : target == ReviewStatus.REJECTED
                             ? CaseService.CaseStatus.DRAFT
                             : c.status();
-            cases.putCase(new CaseService.TestCase(c.code(), c.title(), c.module(),
+            cases.putCase(new CaseService.TestCase(c.code(), c.title(), c.module(), c.projectCode(),
                     c.currentVersion(), status, c.referencedBy()));
         });
         return next;
@@ -217,6 +217,11 @@ public final class CaseReviewService {
                 failures.add(where + "：用例已存在（" + row.code() + "）");
             }
         }
+        for (ImportRow row : rows) {
+            if (row.projectCode() == null || row.projectCode().isBlank()) {
+                throw new RejectedException(RejectedException.Reason.PROJECT_REQUIRED);
+            }
+        }
         if (!failures.isEmpty()) {
             // 原子性：一行失败即整批拒，失败行报告随异常透出（API 层原样下发）
             throw new RejectedException(RejectedException.Reason.BATCH_ATOMIC_FAILED,
@@ -224,7 +229,7 @@ public final class CaseReviewService {
         }
         for (ImportRow row : rows) {
             cases.putCase(new CaseService.TestCase(row.code(), row.title(),
-                    row.module(), 0, CaseService.CaseStatus.DRAFT, Set.of()));
+                    row.module(), row.projectCode(), 0, CaseService.CaseStatus.DRAFT, Set.of()));
         }
         return new ImportResult(rows.size(), List.of());
     }

@@ -64,7 +64,7 @@ class CaseReviewServiceTest {
     @BeforeEach
     void setUp() {
         service = new CaseReviewService(reviews, cases, NOW);
-        cases.putCase(new TestCase("CASE-01", "登录", "M01", 1, CaseStatus.DRAFT, Set.of()));
+        cases.putCase(new TestCase("CASE-01", "登录", "M01", "PRJ-AP", 1, CaseStatus.DRAFT, Set.of()));
     }
 
     @Test
@@ -111,11 +111,11 @@ class CaseReviewServiceTest {
     @DisplayName("反例：批量导入原子性——一行失败整批拒＋失败行报告（禁部分导入）")
     void batchImportAtomic() {
         List<ImportRow> rows = List.of(
-                new ImportRow("CASE-A", "用例A", "M01"),
-                new ImportRow("", "空编号", "M01"),
-                new ImportRow("CASE-01", "已存在", "M01"),
-                new ImportRow("CASE-B", "用例B", "M01"),
-                new ImportRow("CASE-A", "批内重复", "M01"));
+                new ImportRow("CASE-A", "用例A", "M01", "PRJ-AP"),
+                new ImportRow("", "空编号", "M01", "PRJ-AP"),
+                new ImportRow("CASE-01", "已存在", "M01", "PRJ-AP"),
+                new ImportRow("CASE-B", "用例B", "M01", "PRJ-AP"),
+                new ImportRow("CASE-A", "批内重复", "M01", "PRJ-AP"));
         RejectedException failure = assertThrows(RejectedException.class,
                 () -> service.importCases(rows));
         assertEquals(Reason.BATCH_ATOMIC_FAILED, failure.reason());
@@ -133,8 +133,8 @@ class CaseReviewServiceTest {
     @DisplayName("正例：批量导入全合法即全落（imported=行数）")
     void batchImportAllSucceed() throws Exception {
         ImportResult result = service.importCases(List.of(
-                new ImportRow("CASE-X1", "X1", "M01"),
-                new ImportRow("CASE-X2", "X2", "M02")));
+                new ImportRow("CASE-X1", "X1", "M01", "PRJ-AP"),
+                new ImportRow("CASE-X2", "X2", "M02", "PRJ-AP")));
         assertEquals(2, result.imported());
         assertTrue(result.failures().isEmpty());
         assertEquals(CaseStatus.DRAFT,

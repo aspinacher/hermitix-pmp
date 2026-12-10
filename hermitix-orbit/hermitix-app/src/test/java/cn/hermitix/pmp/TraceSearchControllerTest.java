@@ -46,7 +46,7 @@ class TraceSearchControllerTest {
         // 建孤儿用例（module 指向不存在需求）→ 断链必含
         mvc.perform(post("/api/v1/testing/cases").header("Authorization", auth())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"CASE-ORPHAN\",\"title\":\"孤儿\",\"module\":\"FR-NOPE\"}"))
+                        .content("{\"code\":\"CASE-ORPHAN\",\"title\":\"孤儿\",\"module\":\"FR-NOPE\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isCreated());
         MvcResult bl = mvc.perform(get("/api/v1/mgmt/trace/broken-links").header("Authorization", auth()))
                 .andExpect(status().isOk())

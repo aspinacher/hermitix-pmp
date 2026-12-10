@@ -60,7 +60,7 @@ class CrossControllerPersistenceIT {
         mvc.perform(post("/api/v1/testing/cases")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"CASE-Q6\",\"title\":\"互通示范\",\"module\":\"M01\"}"))
+                        .content("{\"code\":\"CASE-Q6\",\"title\":\"互通示范\",\"module\":\"M01\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isCreated());
         // 2. CaseReviewController 提交评审（读同一 H2 库——内存模式必失败：种子里没有）
         mvc.perform(post("/api/v1/testing/cases/CASE-Q6/review-submission")

@@ -51,9 +51,9 @@ class TraceQueryServiceTest {
         requirements.data.add(new Requirement("FR-2", "登出", RequirementLevel.P2,
                 RequirementStatus.DRAFT, "zhangqm",
                 Instant.parse("2026-12-07T10:00:00Z"), Set.of()));
-        cases.data.add(new TestCase("CASE-1", "登录用例", "FR-1", 1, CaseStatus.DRAFT,
+        cases.data.add(new TestCase("CASE-1", "登录用例", "FR-1", "PRJ-AP", 1, CaseStatus.DRAFT,
                 Set.of()));
-        cases.data.add(new TestCase("CASE-2", "孤儿用例", "FR-99", 1, CaseStatus.DRAFT,
+        cases.data.add(new TestCase("CASE-2", "孤儿用例", "FR-99", "PRJ-AP", 1, CaseStatus.DRAFT,
                 Set.of()));
     }
 

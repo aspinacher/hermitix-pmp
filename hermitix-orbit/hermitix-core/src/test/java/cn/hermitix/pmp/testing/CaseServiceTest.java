@@ -78,7 +78,7 @@ class CaseServiceTest {
     @BeforeEach
     void setUp() throws Exception {
         service = new CaseService(repository, NOW);
-        service.create("CASE-01", "登录-正确口令", "M01");
+        service.create("CASE-01", "登录-正确口令", "M01", "PRJ-AP");
         service.createVersion("CASE-01", "初版", "zhangqm",
                 List.of(new CaseStep(1, "打开登录页", "显示表单"),
                         new CaseStep(2, "输口令", "进入首页")));
@@ -135,7 +135,7 @@ class CaseServiceTest {
         RejectedException referenced = assertThrows(RejectedException.class,
                 () -> service.deleteCase("CASE-01"));
         assertEquals(Reason.REFERENCED_CASE, referenced.reason());
-        service.create("CASE-02", "未引用", "M01");
+        service.create("CASE-02", "未引用", "M01", "PRJ-AP");
         service.deleteCase("CASE-02");
         assertEquals(CaseStatus.ARCHIVED,
                 repository.findCase("CASE-02").orElseThrow().status());
@@ -166,7 +166,7 @@ class CaseServiceTest {
     @Test
     @DisplayName("反例：执行即引用——回执写入后用例禁删（FR-M10 引用源含执行记录）")
     void executionRegistersReference() throws Exception {
-        service.create("CASE-09", "执行引用", "M01");
+        service.create("CASE-09", "执行引用", "M01", "PRJ-AP");
         service.recordExecution("EX-9", "CASE-09", ExecutionVerdict.PASSED, "zhangqm");
         RejectedException referenced = assertThrows(RejectedException.class,
                 () -> service.deleteCase("CASE-09"));

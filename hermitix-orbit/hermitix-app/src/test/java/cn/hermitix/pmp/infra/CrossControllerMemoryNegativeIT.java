@@ -43,7 +43,7 @@ class CrossControllerMemoryNegativeIT {
         mvc.perform(post("/api/v1/testing/cases")
                         .header("Authorization", "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"CASE-NEG\",\"title\":\"对照\",\"module\":\"M01\"}"))
+                        .content("{\"code\":\"CASE-NEG\",\"title\":\"对照\",\"module\":\"M01\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isCreated());
         // 内存模式下 CaseReviewController 的种子里没有 CASE-NEG → 409
         mvc.perform(post("/api/v1/testing/cases/CASE-NEG/review-submission")

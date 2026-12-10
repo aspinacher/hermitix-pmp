@@ -29,7 +29,7 @@ class TestingJpaAdapterIT {
     @DisplayName("jpa 模式：testing 域 H2 往返（用例＋版本链 append-only）")
     void h2RoundTrip() throws Exception {
         var service = new CaseService(adapter, Instant.parse("2026-12-07T10:00:00Z"));
-        service.create("CASE-J", "JPA 示范", "M01");
+        service.create("CASE-J", "JPA 示范", "M01", "PRJ-AP");
         service.createVersion("CASE-J", "v1", "zhangqm",
                 List.of(new CaseStep(1, "打开", "显示")));
         service.createVersion("CASE-J", "v2", "lisi",

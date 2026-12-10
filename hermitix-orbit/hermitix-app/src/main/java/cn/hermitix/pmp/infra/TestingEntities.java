@@ -19,6 +19,7 @@ class TestCaseEntity {
     String code;
     String title;
     String module;
+    String projectCode;
     int currentVersion;
     String status;
     String referencedByCsv;

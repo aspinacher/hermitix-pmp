@@ -78,7 +78,7 @@ public final class CaseService {
     }
 
     /** 用例（当前版本指针＋引用集＋状态）。 */
-    public record TestCase(String code, String title, String module,
+    public record TestCase(String code, String title, String module, String projectCode,
             int currentVersion, CaseStatus status, Set<String> referencedBy) {
         public TestCase {
             referencedBy = referencedBy == null ? Set.of() : Set.copyOf(referencedBy);
@@ -95,7 +95,7 @@ public final class CaseService {
 
         public enum Reason {
             NOT_FOUND, DUPLICATE, REFERENCED_CASE, ILLEGAL_TRANSITION,
-            VERSION_NOT_FOUND, ILLEGAL_STATUS
+            VERSION_NOT_FOUND, ILLEGAL_STATUS, PROJECT_REQUIRED
         }
 
         private final Reason reason;
@@ -139,12 +139,15 @@ public final class CaseService {
         this.now = now;
     }
     /** 登记用例（默认 DRAFT；编号唯一）。 */
-    public TestCase create(String code, String title, String module)
+    public TestCase create(String code, String title, String module, String projectCode)
             throws RejectedException {
+        if (projectCode == null || projectCode.isBlank()) {
+            throw new RejectedException(RejectedException.Reason.PROJECT_REQUIRED);
+        }
         if (repository.findCase(code).isPresent()) {
             throw new RejectedException(RejectedException.Reason.DUPLICATE);
         }
-        TestCase testCase = new TestCase(code, title, module, 0, CaseStatus.DRAFT, Set.of());
+        TestCase testCase = new TestCase(code, title, module, projectCode, 0, CaseStatus.DRAFT, Set.of());
         repository.putCase(testCase);
         return testCase;
     }
@@ -168,7 +171,7 @@ public final class CaseService {
         CaseVersion version = new CaseVersion(caseCode, next, note, author, now, effective);
         repository.putVersion(version);
         repository.putCase(new TestCase(testCase.code(), testCase.title(),
-                testCase.module(), next, testCase.status(), testCase.referencedBy()));
+                testCase.module(), testCase.projectCode(), next, testCase.status(), testCase.referencedBy()));
         return version;
     }
 
@@ -252,7 +255,7 @@ public final class CaseService {
         Set<String> refs = new LinkedHashSet<>(testCase.referencedBy());
         refs.add(referencer);
         repository.putCase(new TestCase(testCase.code(), testCase.title(),
-                testCase.module(), testCase.currentVersion(), testCase.status(), refs));
+                testCase.module(), testCase.projectCode(), testCase.currentVersion(), testCase.status(), refs));
     }
 
     /**
@@ -267,7 +270,7 @@ public final class CaseService {
             throw new RejectedException(RejectedException.Reason.REFERENCED_CASE);
         }
         repository.putCase(new TestCase(testCase.code(), testCase.title(),
-                testCase.module(), testCase.currentVersion(), CaseStatus.ARCHIVED,
+                testCase.module(), testCase.projectCode(), testCase.currentVersion(), CaseStatus.ARCHIVED,
                 Set.of()));
     }
 
@@ -291,7 +294,7 @@ public final class CaseService {
         Set<String> refs = new LinkedHashSet<>(testCase.referencedBy());
         refs.add(id);
         repository.putCase(new TestCase(testCase.code(), testCase.title(),
-                testCase.module(), testCase.currentVersion(), testCase.status(), refs));
+                testCase.module(), testCase.projectCode(), testCase.currentVersion(), testCase.status(), refs));
         return record;
     }
 

@@ -39,6 +39,37 @@ class CaseControllerTest {
     private String zhang() throws Exception {
         return token("zhangqm", "Passw0rd-2026");
     }
+    private String wangwu() throws Exception {
+        return token("wangwu", "Passw0rd-2026");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02＋业务数据挂 L1）：新建用例必须带 projectCode（缺→409）；项目视图判定生效（无权限→403）")
+    void projectSpaceEnforced() throws Exception {
+        // 正例：带 projectCode 且有权限 → 201
+        mvc.perform(post("/api/v1/testing/cases")
+                        .header("Authorization", "Bearer " + zhang())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"CASE-L1\",\"title\":\"L1\",\"module\":\"M01\",\"projectCode\":\"PRJ-AP\"}"))
+                .andExpect(status().isCreated());
+
+        // 反例核心①：无 projectCode → 409（领域守卫 PROJECT_REQUIRED，先于业务校验）
+        mvc.perform(post("/api/v1/testing/cases")
+                        .header("Authorization", "Bearer " + zhang())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"CASE-NOPC\",\"title\":\"NOPC\",\"module\":\"M01\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("缺少项目空间归属（projectCode 必填）"));
+
+        // 反例核心②：带 projectCode 但无权限（wangwu）→ 403（项目视图判定）
+        mvc.perform(post("/api/v1/testing/cases")
+                        .header("Authorization", "Bearer " + wangwu())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"CASE-L1W\",\"title\":\"L1W\",\"module\":\"M01\",\"projectCode\":\"PRJ-AP\"}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     /** 第二演示账号 lisi：M02 授 org-admin 全局角色，**无** case:* 权限（用例域拒绝路径的被测主体）。 */
     private String lisi() throws Exception {
@@ -54,7 +85,7 @@ class CaseControllerTest {
         mvc.perform(post("/api/v1/testing/cases")
                         .header("Authorization", "Bearer " + zhang())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"" + code + "\",\"title\":\"T\",\"module\":\"M01\"}"))
+                        .content("{\"code\":\"" + code + "\",\"title\":\"T\",\"module\":\"M01\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isCreated());
     }
 

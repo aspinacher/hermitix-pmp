@@ -80,6 +80,16 @@ public class CaseController {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(Map.of("message", "无权限执行该操作"));
     }
+    /**
+     * 项目视图判定重载（FR-M02：项目空间 L1 数据按 projectCode 判定；null code 时仅失败关闭全局角色）。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode, String projectCode) {
+        if (accessController.decide(user, permissionCode, projectCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
 
 static final class InMemoryCaseRepository implements Repository {
         private final Map<String, TestCase> cases = new LinkedHashMap<>();
@@ -130,7 +140,7 @@ static final class InMemoryCaseRepository implements Repository {
                 return;
             }
             Instant seedFrom = Instant.EPOCH;
-            cases.put("CASE-01", new TestCase("CASE-01", "登录-正确口令", "M01", 1,
+            cases.put("CASE-01", new TestCase("CASE-01", "登录-正确口令", "M01", "PRJ-AP", 1,
                     CaseStatus.APPROVED, Set.of()));
             versions.put("CASE-01", new ArrayList<>(List.of(
                     new CaseVersion("CASE-01", 1, "初版", "zhangqm", seedFrom,
@@ -139,7 +149,7 @@ static final class InMemoryCaseRepository implements Repository {
         }
     }
 
-    public record CreateCaseRequest(String code, String title, String module) {
+    public record CreateCaseRequest(String code, String title, String module, String projectCode) {
     }
 
     public record StepRequest(int seq, String action, String expected) {
@@ -169,6 +179,7 @@ static final class InMemoryCaseRepository implements Repository {
             case NOT_FOUND -> "对象不存在";
             case ILLEGAL_TRANSITION -> "状态流转不被允许";
             case ILLEGAL_STATUS -> "状态不被允许";
+            case PROJECT_REQUIRED -> "缺少项目空间归属（projectCode 必填）";
         };
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", message));
     }
@@ -209,12 +220,12 @@ static final class InMemoryCaseRepository implements Repository {
             return unauthorized();
         }
         // 功能权限判定（FR-M02 接口侧）：无权限统一 403
-        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "case:write");
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "case:write", request.projectCode());
         if (forbidden != null) {
             return forbidden;
         }
         try {
-            TestCase c = service.create(request.code(), request.title(), request.module());
+            TestCase c = service.create(request.code(), request.title(), request.module(), request.projectCode());
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(Map.of("code", c.code(), "status", c.status().label()));
         } catch (RejectedException failure) {

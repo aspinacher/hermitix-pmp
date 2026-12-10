@@ -102,9 +102,9 @@ public class CaseReviewController {
 
         void seedDemo() {
             Instant seedFrom = Instant.EPOCH;
-            data.put("CASE-01", new TestCase("CASE-01", "登录-正确口令", "M01", 1,
+            data.put("CASE-01", new TestCase("CASE-01", "登录-正确口令", "M01", "PRJ-AP", 1,
                     CaseStatus.DRAFT, Set.of()));
-            data.put("CASE-02", new TestCase("CASE-02", "登录-错误口令", "M01", 1,
+            data.put("CASE-02", new TestCase("CASE-02", "登录-错误口令", "M01", "PRJ-AP", 1,
                     CaseStatus.DRAFT, Set.of()));
         }
     }
@@ -140,6 +140,7 @@ public class CaseReviewController {
             case REJECT_REQUIRES_COMMENT -> "驳回必须填写意见";
             case BATCH_ATOMIC_FAILED -> "导入存在失败行，整批拒绝";
             case CASE_NOT_REVIEWED -> "对象不存在";
+            case PROJECT_REQUIRED -> "缺少项目空间归属（projectCode 必填）";
             case NOT_FOUND -> "对象不存在";
         };
         Map<String, Object> body = new LinkedHashMap<>();
@@ -245,7 +246,7 @@ public class CaseReviewController {
         List<ImportRow> parsed = new ArrayList<>();
         for (Map<String, String> row : rows) {
             parsed.add(new ImportRow(row.getOrDefault("code", ""),
-                    row.getOrDefault("title", ""), row.getOrDefault("module", "")));
+                    row.getOrDefault("title", ""), row.getOrDefault("module", ""), row.getOrDefault("projectCode", "")));
         }
         try {
             var result = service.importCases(parsed);
