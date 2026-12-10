@@ -180,6 +180,8 @@ public class AccessController {
             points.add(new PermissionPoint("release:write", "release", "write", "发布", "维护发布"));
             points.add(new PermissionPoint("collab:read", "collab", "read", "协作", "查看协作数据"));
             points.add(new PermissionPoint("collab:write", "collab", "write", "协作", "维护协作数据"));
+            points.add(new PermissionPoint("trace:read", "trace", "read", "追溯", "查看追溯矩阵与检索"));
+            points.add(new PermissionPoint("trace:write", "trace", "write", "追溯", "登记追溯意见"));
             points.add(new PermissionPoint("precision:read", "precision", "read", "精准", "查看精准推荐"));
             points.add(new PermissionPoint("precision:write", "precision", "write", "精准", "生成精准推荐"));
             points.add(new PermissionPoint("precision:adopt", "precision", "adopt", "精准", "采纳驳回或标陈旧推荐"));
@@ -236,6 +238,9 @@ public class AccessController {
             // qa-lead 增立项域授权（测试工程师维护立项与干系人合理；FR-M06）
             // qa-lead 增评审域授权（测试工程师发起评审与登记意见合理）
             // qa-lead 增精准域授权（测试工程师生成推荐合理）
+            // qa-lead 增追溯域授权（测试工程师做需求—用例—缺陷追溯合理；FR-M19）
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "trace:read", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "trace:write", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "precision:read", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "precision:write", DataScope.ALL, seedFrom, null));
             // 推荐处置（采纳/驳回/标陈旧）属决策动作（FR-M24「记录采纳结果」）→ platform-admin 持有

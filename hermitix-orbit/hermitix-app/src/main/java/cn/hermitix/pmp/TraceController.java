@@ -45,13 +45,17 @@ public class TraceController {
     private final InMemoryTraceRepository repository = new InMemoryTraceRepository();
     private final TraceabilityService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧＋FR-M19「无权限内容不出现在结果与计数中」）。 */
+    private final AccessController accessController;
 
     private final cn.hermitix.pmp.mgmt.TraceQueryService queryService;
 
-    public TraceController(AuthController authController, CaseController caseController,
+    public TraceController(AuthController authController, AccessController accessController,
+            CaseController caseController,
             MgmtController mgmtController,
             org.springframework.beans.factory.ObjectProvider<TraceabilityService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // FR-M19 全局追溯（只读消费 QA 用例仓——与页面/导出同源）
         this.queryService = new cn.hermitix.pmp.mgmt.TraceQueryService(
                 () -> java.util.List.copyOf(mgmtController.mgmtRepository().requirements()),
@@ -125,6 +129,25 @@ public class TraceController {
         return authController.currentUser(header);
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>口径（FR-M19 检索与追溯）：查看追溯矩阵／差异／影响面／意见／断链／检索／矩阵导出需
+     * {@code trace:read}；登记与解决追溯意见需 {@code trace:write}。无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
+    /** 导出端点的拒绝响应（该端点返回纯文本 CSV，禁混用 JSON 体）。 */
+    private ResponseEntity<String> forbiddenText() {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body("无权限执行该操作");
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -135,6 +158,11 @@ public class TraceController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M19「无权限内容不出现在结果与计数中」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "trace:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<Map<String, Object>> items = service.matrix().stream().map(r -> {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -158,6 +186,11 @@ public class TraceController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M19「无权限内容不出现在结果与计数中」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "trace:read");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             SnapshotDiff d = service.diff(from, to);
             return ResponseEntity.ok(Map.of(
@@ -175,6 +208,11 @@ public class TraceController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M19「无权限内容不出现在结果与计数中」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "trace:read");
+        if (forbidden != null) {
+            return forbidden;
+        }
         return ResponseEntity.ok(Map.of("requirement", code,
                 "impacted", List.copyOf(service.impactOf(code))));
     }
@@ -184,6 +222,11 @@ public class TraceController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M19「无权限内容不出现在结果与计数中」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "trace:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<Map<String, Object>> items = service.comments().stream().map(c -> {
             Map<String, Object> row = new LinkedHashMap<>();
@@ -204,6 +247,11 @@ public class TraceController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M19「无权限内容不出现在结果与计数中」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "trace:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         ReviewComment c = service.addComment(request.id(), request.targetCode(),
                 request.targetKind(), request.author(), request.content());
         return ResponseEntity.status(HttpStatus.CREATED)
@@ -216,6 +264,11 @@ public class TraceController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M19「无权限内容不出现在结果与计数中」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "trace:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             ReviewComment c = service.resolveComment(id, request.resolved());
@@ -230,8 +283,14 @@ public class TraceController {
      */
     @GetMapping("/broken-links")
     public ResponseEntity<?> brokenLinks(@RequestHeader(value = "Authorization", required = false) String header) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M19「无权限内容不出现在结果与计数中」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "trace:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         var links = queryService.brokenLinks();
         List<Map<String, Object>> items = links.stream().map(l -> {
@@ -251,8 +310,14 @@ public class TraceController {
     @GetMapping("/search")
     public ResponseEntity<?> search(@RequestHeader(value = "Authorization", required = false) String header,
             @RequestParam("q") String q) {
-        if (authController.currentUser(header) == null) {
+        String user = user(header);
+        if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M19「无权限内容不出现在结果与计数中」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "trace:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         var hits = queryService.search(q);
         List<Map<String, Object>> items = hits.stream().map(h -> {
@@ -272,8 +337,14 @@ public class TraceController {
      */
     @GetMapping("/matrix/export")
     public ResponseEntity<String> exportMatrix(@RequestHeader(value = "Authorization", required = false) String header) {
-        if (authController.currentUser(header) == null) {
+        String user = authController.currentUser(header);
+        if (user == null) {
             return ResponseEntity.status(401).body("会话无效或已过期");
+        }
+        // 导出亦须拒绝（FR-M02「路由、按钮、接口和导出均拒绝」）；本端点返回纯文本 CSV，
+        // 故拒绝体用纯文本（禁混用 JSON 体）。
+        if (!accessController.decide(user, "trace:read").allowed()) {
+            return forbiddenText();
         }
         StringBuilder csv = new StringBuilder("requirement,cases,brokenRefs\n");
         for (cn.hermitix.pmp.mgmt.TraceQueryService.TraceRow row : queryService.matrix()) {

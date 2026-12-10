@@ -38,6 +38,37 @@ class TraceControllerTest {
     private String zhang() throws Exception {
         return token("zhangqm", "Passw0rd-2026");
     }
+    private String wangwu() throws Exception {
+        return token("wangwu", "Passw0rd-2026");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧＋FR-M19 无权限内容不出现在结果与计数中）：矩阵读取需 trace:read；登记意见需 trace:write；矩阵导出亦拒绝")
+    void permissionEnforced() throws Exception {
+        // 正例：有 trace:read → 追溯矩阵放行 200
+        mvc.perform(get("/api/v1/mgmt/trace/matrix").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 trace:read → 矩阵读取 403（FR-M19「无权限内容不出现在结果与计数中」）
+        mvc.perform(get("/api/v1/mgmt/trace/matrix")
+                        .header("Authorization", "Bearer " + wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 trace:write → 登记追溯意见 403（带最小 body）
+        mvc.perform(post("/api/v1/mgmt/trace/comments")
+                        .header("Authorization", "Bearer " + wangwu())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心③：无 trace:read → 矩阵导出 403（导出亦拒绝；纯文本拒绝体）
+        mvc.perform(get("/api/v1/mgmt/trace/matrix/export")
+                        .header("Authorization", "Bearer " + wangwu()))
+                .andExpect(status().isForbidden());
+    }
+
 
     @BeforeEach
     void login() throws Exception {
