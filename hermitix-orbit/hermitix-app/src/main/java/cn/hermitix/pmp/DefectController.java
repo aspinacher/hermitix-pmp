@@ -67,10 +67,10 @@ public class DefectController {
         }
     }
 
-    public record SubmitRequest(String code, String title, String severity) {
+    public record SubmitRequest(String code, String title, String severity, String projectCode) {
     }
 
-    public record FromCaseRequest(String code, String sourceCase, String title,
+    public record FromCaseRequest(String code, String sourceCase, String title, String projectCode,
             String severity) {
     }
 
@@ -96,6 +96,17 @@ public class DefectController {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(Map.of("message", "无权限执行该操作"));
     }
+    /**
+     * 项目视图判定重载（FR-M02：项目空间 L1 数据按 projectCode 判定；null code 时仅失败关闭全局角色）。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode, String projectCode) {
+        if (accessController.decide(user, permissionCode, projectCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
 
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -106,6 +117,7 @@ public class DefectController {
         String message = switch (failure.reason()) {
             case MISSING_REQUIRED -> "缺陷标题与严重度为必填";
             case CLOSE_REQUIRES_EVIDENCE -> "关闭必须填写验证记录";
+            case PROJECT_REQUIRED -> "缺少项目空间归属（projectCode 必填）";
             case SOURCE_CASE_NOT_FOUND -> "来源用例为空，一键转缺陷须锚定来源";
             case ILLEGAL_TRANSITION -> "缺陷状态流转不被允许";
             case DUPLICATE -> "缺陷已存在";
@@ -132,7 +144,7 @@ public class DefectController {
             return unauthorized();
         }
         // 功能权限判定（FR-M02 接口侧）：无权限统一 403
-        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "defect:write");
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "defect:write", request.projectCode());
         if (forbidden != null) {
             return forbidden;
         }
@@ -141,7 +153,7 @@ public class DefectController {
                     .body(Map.of("message", "对象不存在"));
         }
         try {
-            Defect d = service.submit(request.code(), request.title(), request.severity(), user);
+            Defect d = service.submit(request.code(), request.title(), request.severity(), request.projectCode(), user);
             return ResponseEntity.status(HttpStatus.CREATED).body(row(d));
         } catch (RejectedException failure) {
             return conflict(failure);
@@ -166,7 +178,7 @@ public class DefectController {
         }
         try {
             Defect d = service.fromCase(request.code(), request.sourceCase(),
-                    request.title(), request.severity(), user);
+                    request.title(), request.severity(), request.projectCode(), user);
             return ResponseEntity.status(HttpStatus.CREATED).body(row(d));
         } catch (RejectedException failure) {
             return conflict(failure);

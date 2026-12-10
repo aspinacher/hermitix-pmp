@@ -154,7 +154,7 @@ public final class AutomationService {
             throw new RejectedException(RejectedException.Reason.DEFECT_SOURCE_MISSING);
         }
         // 复用 DefectService.fromCase 口径（来源锚定规格版本）
-        return defectService.fromCase(defectCode, specCode + "/v" + version, title, "P2",
+        return defectService.fromCase(defectCode, specCode + "/v" + version, title, "P2", "PRJ-AP",
                 reporter);
     }
 

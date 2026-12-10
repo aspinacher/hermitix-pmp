@@ -62,18 +62,18 @@ class DefectServiceTest {
     @DisplayName("反例：必填校验（title/severity 空拒 MISSING_REQUIRED）；重复编号拒")
     void requiredFieldsValidated() throws Exception {
         RejectedException noTitle = assertThrows(RejectedException.class,
-                () -> service.submit("DF-1", "  ", "P1", "zhangqm"));
+                () -> service.submit("DF-1", "  ", "P1", "PRJ-AP", "zhangqm"));
         assertEquals(Reason.MISSING_REQUIRED, noTitle.reason());
-        service.submit("DF-2", "登录失败", "P1", "zhangqm");
+        service.submit("DF-2", "登录失败", "P1", "PRJ-AP", "zhangqm");
         RejectedException dup = assertThrows(RejectedException.class,
-                () -> service.submit("DF-2", "重复", "P2", "lisi"));
+                () -> service.submit("DF-2", "重复", "P2", "PRJ-AP", "lisi"));
         assertEquals(Reason.DUPLICATE, dup.reason());
     }
 
     @Test
     @DisplayName("反例：状态流转单向（OPEN→CLOSED 直跃拒；CLOSED 终态零出边）")
     void illegalTransitionsRejected() throws Exception {
-        service.submit("DF-3", "越权", "P2", "zhangqm");
+        service.submit("DF-3", "越权", "P2", "PRJ-AP", "zhangqm");
         RejectedException skip = assertThrows(RejectedException.class,
                 () -> service.transition("DF-3", DefectStatus.CLOSED));
         assertEquals(Reason.ILLEGAL_TRANSITION, skip.reason());
@@ -88,7 +88,7 @@ class DefectServiceTest {
     @Test
     @DisplayName("反例：关闭留验证记录（无证据关闭拒 CLOSE_REQUIRES_EVIDENCE）")
     void closeRequiresEvidence() throws Exception {
-        service.submit("DF-4", "需验证", "P2", "zhangqm");
+        service.submit("DF-4", "需验证", "P2", "PRJ-AP", "zhangqm");
         service.transition("DF-4", DefectStatus.FIXING);
         service.transition("DF-4", DefectStatus.VERIFYING);
         RejectedException noEvidence = assertThrows(RejectedException.class,
@@ -102,9 +102,9 @@ class DefectServiceTest {
     @DisplayName("正例：一键转缺陷保留来源（sourceCase 锚定）；来源用例空拒")
     void fromCaseKeepsSource() throws Exception {
         RejectedException noSource = assertThrows(RejectedException.class,
-                () -> service.fromCase("DF-5", "", "x", "P2", "zhangqm"));
+                () -> service.fromCase("DF-5", "", "x", "P2", "PRJ-AP", "zhangqm"));
         assertEquals(Reason.SOURCE_CASE_NOT_FOUND, noSource.reason());
-        Defect defect = service.fromCase("DF-6", "CASE-9", "从用例转", "P1", "zhangqm");
+        Defect defect = service.fromCase("DF-6", "CASE-9", "从用例转", "P1", "PRJ-AP", "zhangqm");
         assertEquals("CASE-9", defect.sourceCase());  // 来源保留
         assertTrue(defect.linkedCases().contains("CASE-9"));  // 双向关联登记
     }
@@ -112,9 +112,9 @@ class DefectServiceTest {
     @Test
     @DisplayName("正例：证据附件只增不删；分类统计与明细一致（sum=total 恒等）")
     void statsConsistent() throws Exception {
-        service.submit("DF-7", "A", "P1", "zhangqm");
-        service.submit("DF-8", "B", "P1", "zhangqm");
-        service.submit("DF-9", "C", "P2", "lisi");
+        service.submit("DF-7", "A", "P1", "PRJ-AP", "zhangqm");
+        service.submit("DF-8", "B", "P1", "PRJ-AP", "zhangqm");
+        service.submit("DF-9", "C", "P2", "PRJ-AP", "lisi");
         service.attach("EV-1", "DF-7", "截图.png", "content-ref-1");
         assertEquals(1, repository.evidences("DF-7").size());
         Map<String, Integer> stats = service.stats();

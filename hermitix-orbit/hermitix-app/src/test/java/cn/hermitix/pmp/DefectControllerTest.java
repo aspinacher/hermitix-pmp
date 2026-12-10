@@ -42,13 +42,13 @@ class DefectControllerTest {
         // 必填校验拒
         mvc.perform(post("/api/v1/testing/defects").header("Authorization", h)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"DF-T\",\"title\":\"\",\"severity\":\"P1\"}"))
+                        .content("{\"code\":\"DF-T\",\"title\":\"\",\"severity\":\"P1\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.message").value("缺陷标题与严重度为必填"));
         // 一键转缺陷（保留来源）
         mvc.perform(post("/api/v1/testing/defects/from-case").header("Authorization", h)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"DF-FC\",\"sourceCase\":\"CASE-SRC\",\"title\":\"用例转缺陷\",\"severity\":\"P1\"}"))
+                        .content("{\"code\":\"DF-FC\",\"sourceCase\":\"CASE-SRC\",\"title\":\"用例转缺陷\",\"severity\":\"P1\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.sourceCase").value("CASE-SRC"));
         // 流转 OPEN→FIXING→VERIFYING
@@ -122,16 +122,24 @@ class DefectControllerTest {
         mvc.perform(post("/api/v1/testing/defects")
                         .header("Authorization", auth())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"DF-PERM\",\"title\":\"有权限提交\",\"severity\":\"P2\"}"))
+                        .content("{\"code\":\"DF-PERM\",\"title\":\"有权限提交\",\"severity\":\"P2\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isCreated());
 
         // 反例核心①：有会话但无 defect:write → 403 统一文案
         mvc.perform(post("/api/v1/testing/defects")
                         .header("Authorization", authAs("lisi"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"DF-NO-PERM\",\"title\":\"无权限提交\",\"severity\":\"P2\"}"))
+                        .content("{\"code\":\"DF-NO-PERM\",\"title\":\"无权限提交\",\"severity\":\"P2\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心①-补：带 projectCode 但缺码 → 409（领域守卫 PROJECT_REQUIRED，先于业务校验）
+        mvc.perform(post("/api/v1/testing/defects")
+                        .header("Authorization", auth())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"DF-NOPC\",\"title\":\"无项目码\",\"severity\":\"P2\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("缺少项目空间归属（projectCode 必填）"));
 
         // 反例核心②：读端点（统计）同样受 defect:read 约束
         mvc.perform(get("/api/v1/testing/defects/stats")

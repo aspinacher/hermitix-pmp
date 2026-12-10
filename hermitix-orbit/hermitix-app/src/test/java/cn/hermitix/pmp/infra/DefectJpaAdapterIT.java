@@ -25,7 +25,7 @@ class DefectJpaAdapterIT {
         var service = new DefectService(adapter,
                 Instant.parse("2026-12-07T10:00:00Z"));
         // fromCase（来源锚定口径——sourceCase 保留）
-        service.fromCase("DF-J", "EXT-J", "JPA 缺陷", "P1", "external");
+        service.fromCase("DF-J", "EXT-J", "JPA 缺陷", "P1", "PRJ-AP", "external");
         var defect = adapter.find("DF-J").orElseThrow();
         assertEquals("EXT-J", defect.sourceCase());
         // 状态流转（单向链 OPEN→FIXING→VERIFYING→CLOSED）＋verifyNote

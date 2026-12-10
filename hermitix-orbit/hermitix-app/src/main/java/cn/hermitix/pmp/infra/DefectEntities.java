@@ -16,6 +16,7 @@ public class DefectEntities {
         String code;
         String title;
         String severity;
+        String projectCode;
         String status;
         String sourceCase;
         String linkedCasesCsv;

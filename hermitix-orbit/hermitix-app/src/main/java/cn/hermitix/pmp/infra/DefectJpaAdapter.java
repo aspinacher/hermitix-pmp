@@ -44,7 +44,7 @@ public class DefectJpaAdapter implements DefectService.Repository {
     @Override
     public Optional<DefectService.Defect> find(String code) {
         return defects.findById(code).map(e -> new DefectService.Defect(
-                e.code, e.title, e.severity, DefectService.DefectStatus.valueOf(e.status),
+                e.code, e.title, e.severity, e.projectCode, DefectService.DefectStatus.valueOf(e.status),
                 e.sourceCase, java.util.Set.copyOf(csvToSet(e.linkedCasesCsv)), e.verifyNote,
                 e.reporter, e.at));
     }
@@ -55,6 +55,7 @@ public class DefectJpaAdapter implements DefectService.Repository {
         e.code = defect.code();
         e.title = defect.title();
         e.severity = defect.severity();
+        e.projectCode = defect.projectCode();
         e.status = defect.status().name();
         e.sourceCase = defect.sourceCase();
         e.linkedCasesCsv = String.join(",", defect.linkedCases());
@@ -67,7 +68,7 @@ public class DefectJpaAdapter implements DefectService.Repository {
     @Override
     public List<DefectService.Defect> defects() {
         return defects.findAll().stream()
-                .map(e -> new DefectService.Defect(e.code, e.title, e.severity,
+                .map(e -> new DefectService.Defect(e.code, e.title, e.severity, e.projectCode,
                         DefectService.DefectStatus.valueOf(e.status), e.sourceCase,
                         java.util.Set.copyOf(csvToSet(e.linkedCasesCsv)), e.verifyNote,
                         e.reporter, e.at))

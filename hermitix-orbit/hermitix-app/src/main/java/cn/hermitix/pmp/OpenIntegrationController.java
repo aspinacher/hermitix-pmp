@@ -50,7 +50,7 @@ public class OpenIntegrationController {
                     try {
                         // fromCase 口径复用：来源锚定（sourceCase=externalRef——同步来源保留）
                         DefectService.Defect defect = defectService.fromCase(
-                                "DF-EXT-" + sourceRef, sourceRef, title, severity, reporter);
+                                "DF-EXT-" + sourceRef, sourceRef, title, severity, "PRJ-AP", reporter);
                         return defect.code();
                     } catch (DefectService.RejectedException e) {
                         // 幂等：重放返回既有编号（同 sourceRef 幂等口径）

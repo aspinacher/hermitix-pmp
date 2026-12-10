@@ -43,7 +43,7 @@ public final class DefectService {
     }
 
     /** 缺陷记录（锚定来源＋关联用例集＋验证记录）。 */
-    public record Defect(String code, String title, String severity, DefectStatus status,
+    public record Defect(String code, String title, String severity, String projectCode, DefectStatus status,
             String sourceCase, Set<String> linkedCases, String verifyNote,
             String reporter, Instant at) {
         public Defect {
@@ -62,7 +62,7 @@ public final class DefectService {
 
         public enum Reason {
             NOT_FOUND, DUPLICATE, MISSING_REQUIRED, ILLEGAL_TRANSITION,
-            CLOSE_REQUIRES_EVIDENCE, SOURCE_CASE_NOT_FOUND
+            CLOSE_REQUIRES_EVIDENCE, SOURCE_CASE_NOT_FOUND, PROJECT_REQUIRED
         }
 
         private final Reason reason;
@@ -111,15 +111,18 @@ public final class DefectService {
     /**
      * 提交缺陷（反例：必填校验——title/severity 空拒 MISSING_REQUIRED）。
      */
-    public Defect submit(String code, String title, String severity, String reporter)
+    public Defect submit(String code, String title, String severity, String projectCode, String reporter)
             throws RejectedException {
         if (title == null || title.isBlank() || severity == null || severity.isBlank()) {
             throw new RejectedException(RejectedException.Reason.MISSING_REQUIRED);
         }
-        if (repository.find(code).isPresent()) {
+        if (projectCode == null || projectCode.isBlank()) {
+       throw new RejectedException(RejectedException.Reason.PROJECT_REQUIRED);
+   }
+   if (repository.find(code).isPresent()) {
             throw new RejectedException(RejectedException.Reason.DUPLICATE);
         }
-        Defect defect = new Defect(code, title, severity, DefectStatus.OPEN, null,
+        Defect defect = new Defect(code, title, severity, projectCode, DefectStatus.OPEN, null,
                 Set.of(), null, reporter, now);
         repository.put(defect);
         return defect;
@@ -128,14 +131,14 @@ public final class DefectService {
     /**
      * 一键转缺陷（反例：来源用例必须存在——SOURCE_CASE_NOT_FOUND；转换保留来源）。
      */
-    public Defect fromCase(String code, String sourceCase, String title, String severity,
+    public Defect fromCase(String code, String sourceCase, String title, String severity, String projectCode,
             String reporter) throws RejectedException {
         if (sourceCase == null || sourceCase.isBlank()) {
             throw new RejectedException(RejectedException.Reason.SOURCE_CASE_NOT_FOUND);
         }
-        Defect defect = submit(code, title, severity, reporter);
+        Defect defect = submit(code, title, severity, projectCode, reporter);
         // 转换保留来源＋双向关联（缺陷锚定来源用例，关联集含来源）
-        Defect linked = new Defect(defect.code(), defect.title(), defect.severity(),
+        Defect linked = new Defect(defect.code(), defect.title(), defect.severity(), defect.projectCode(),
                 defect.status(), sourceCase, Set.of(sourceCase), null, reporter, now);
         repository.put(linked);
         return linked;
@@ -149,7 +152,7 @@ public final class DefectService {
         if (!allowed.contains(target)) {
             throw new RejectedException(RejectedException.Reason.ILLEGAL_TRANSITION);
         }
-        Defect next = new Defect(current.code(), current.title(), current.severity(),
+        Defect next = new Defect(current.code(), current.title(), current.severity(), current.projectCode(),
                 target, current.sourceCase(), current.linkedCases(), current.verifyNote(),
                 current.reporter(), now);
         repository.put(next);
@@ -168,7 +171,7 @@ public final class DefectService {
         if (current.status() != DefectStatus.VERIFYING) {
             throw new RejectedException(RejectedException.Reason.ILLEGAL_TRANSITION);
         }
-        Defect closed = new Defect(current.code(), current.title(), current.severity(),
+        Defect closed = new Defect(current.code(), current.title(), current.severity(), current.projectCode(),
                 DefectStatus.CLOSED, current.sourceCase(), current.linkedCases(),
                 verifyNote, current.reporter(), now);
         repository.put(closed);
