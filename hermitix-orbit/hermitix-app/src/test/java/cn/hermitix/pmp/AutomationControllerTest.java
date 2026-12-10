@@ -54,7 +54,7 @@ class AutomationControllerTest {
         mvc.perform(post("/api/v1/testing/automation/specs")
                         .header("Authorization", auth())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"AUT-PERM\",\"framework\":\"junit\",\"script\":\"s1\"}"))
+                        .content("{\"code\":\"AUT-PERM\",\"framework\":\"junit\",\"script\":\"s1\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().is2xxSuccessful());
 
         // 正例：有 automation:read → 查看脚本版本放行 200
@@ -81,7 +81,7 @@ class AutomationControllerTest {
         String h = "Bearer " + token();
         mvc.perform(post("/api/v1/testing/automation/specs").header("Authorization", h)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"AS-T\",\"framework\":\"junit\",\"script\":\"s1\"}"))
+                        .content("{\"code\":\"AS-T\",\"framework\":\"junit\",\"script\":\"s1\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.version").value(1));
         // 版本反查

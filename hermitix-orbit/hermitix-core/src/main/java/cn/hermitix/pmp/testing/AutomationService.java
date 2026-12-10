@@ -23,7 +23,7 @@ import java.util.Optional;
  */
 public final class AutomationService {
     /** 规格版本（append-only；框架＋脚本内容锚定）。 */
-    public record SpecVersion(String code, int version, String framework, String script,
+    public record SpecVersion(String code, int version, String projectCode, String framework, String script,
             String author, Instant at) {
     }
 
@@ -38,7 +38,7 @@ public final class AutomationService {
         private static final long serialVersionUID = 1L;
 
         public enum Reason {
-            NOT_FOUND, DUPLICATE, SPEC_NOT_FOUND, DEFECT_SOURCE_MISSING
+            NOT_FOUND, DUPLICATE, SPEC_NOT_FOUND, DEFECT_SOURCE_MISSING, PROJECT_REQUIRED
         }
 
         private final Reason reason;
@@ -90,9 +90,12 @@ public final class AutomationService {
     /**
      * 规格登记（append-only：同 code 版本自增；版本可反查）。
      */
-    public SpecVersion saveSpec(String code, String framework, String script, String author) {
+    public SpecVersion saveSpec(String code, String framework, String script, String projectCode, String author) throws RejectedException {
+        if (projectCode == null || projectCode.isBlank()) {
+            throw new RejectedException(RejectedException.Reason.PROJECT_REQUIRED);
+        }
         int next = repository.latestVersion(code) + 1;
-        SpecVersion spec = new SpecVersion(code, next, framework, script, author, now);
+        SpecVersion spec = new SpecVersion(code, next, projectCode, framework, script, author, now);
         repository.putSpec(spec);
         return spec;
     }

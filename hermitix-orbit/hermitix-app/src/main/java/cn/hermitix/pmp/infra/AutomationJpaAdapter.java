@@ -40,7 +40,7 @@ public class AutomationJpaAdapter implements AutomationService.Repository {
     @Override
     public Optional<AutomationService.SpecVersion> findSpec(String code, int version) {
         return specs.findById(code + "|" + version)
-                .map(e -> new AutomationService.SpecVersion(e.code, e.version,
+                .map(e -> new AutomationService.SpecVersion(e.code, e.version, e.projectCode,
                         e.framework, e.script, e.author, e.at));
     }
 
@@ -57,6 +57,7 @@ public class AutomationJpaAdapter implements AutomationService.Repository {
         e.specKey = spec.code() + "|" + spec.version();
         e.code = spec.code();
         e.version = spec.version();
+        e.projectCode = spec.projectCode();
         e.framework = spec.framework();
         e.script = spec.script();
         e.author = spec.author();

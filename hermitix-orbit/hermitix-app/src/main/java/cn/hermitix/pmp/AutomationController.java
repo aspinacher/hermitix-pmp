@@ -123,7 +123,7 @@ public class AutomationController {
         }
     }
 
-    public record SaveSpecRequest(String code, String framework, String script) {
+    public record SaveSpecRequest(String code, String framework, String script, String projectCode) {
     }
 
     public record RunRequest(String id, String specCode, String trigger, String verdict,
@@ -152,6 +152,17 @@ public class AutomationController {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(Map.of("message", "无权限执行该操作"));
     }
+    /**
+     * 项目视图判定重载（FR-M02：项目空间 L1 数据按 projectCode 判定；null code 时仅失败关闭全局角色）。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode, String projectCode) {
+        if (accessController.decide(user, permissionCode, projectCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
 
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -165,6 +176,7 @@ public class AutomationController {
                     case DEFECT_SOURCE_MISSING -> "来源规格缺失，禁转缺陷";
                     case DUPLICATE -> "对象已存在";
                     case NOT_FOUND -> "对象不存在";
+                    case PROJECT_REQUIRED -> "缺少项目空间归属（projectCode 必填）";
                 }
                 : "对象不存在";
         return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("message", message));
@@ -178,7 +190,7 @@ public class AutomationController {
             return unauthorized();
         }
         // 功能权限判定（FR-M02 接口侧＋自动化专项：查看脚本版本与执行记录需 automation:read；维护脚本/执行/转缺陷需 automation:write（写入均留痕）。无权限统一 403＋统一文案。）
-        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "automation:write");
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "automation:write", request == null ? null : request.projectCode());
         if (forbidden != null) {
             return forbidden;
         }
@@ -186,10 +198,14 @@ public class AutomationController {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
         }
+        try {
         SpecVersion spec = service.saveSpec(request.code(), request.framework(),
-                request.script(), user);
+                request.script(), request.projectCode(), user);
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "code", spec.code(), "version", spec.version()));
+        } catch (AutomationService.RejectedException failure) {
+            return conflict(failure);
+        }
     }
 
     @GetMapping("/specs/{code}/versions")

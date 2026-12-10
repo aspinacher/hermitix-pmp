@@ -103,9 +103,9 @@ class AutomationServiceTest {
 
     @Test
     @DisplayName("正例：规格版本 append-only＋版本可反查")
-    void specVersioned() {
-        SpecVersion v1 = service.saveSpec("AS-1", "junit", "script-v1", "zhangqm");
-        SpecVersion v2 = service.saveSpec("AS-1", "junit", "script-v2", "zhangqm");
+    void specVersioned() throws Exception {
+        SpecVersion v1 = service.saveSpec("AS-1", "junit", "script-v1", "PRJ-AP", "zhangqm");
+        SpecVersion v2 = service.saveSpec("AS-1", "junit", "script-v2", "PRJ-AP", "zhangqm");
         assertEquals(1, v1.version());
         assertEquals(2, v2.version());
         assertEquals("script-v1", service.specVersion("AS-1", 1).orElseThrow().script());
@@ -114,7 +114,7 @@ class AutomationServiceTest {
     @Test
     @DisplayName("正例：领域执行锚定规格版本＋触发方式；记录自持")
     void runAnchorsSpec() throws Exception {
-        service.saveSpec("AS-2", "junit", "s", "zhangqm");
+        service.saveSpec("AS-2", "junit", "s", "PRJ-AP", "zhangqm");
         AutoRun run = service.run("AR-1", "AS-2", "SCHEDULED", "PASSED", "retry=2", 1);
         assertEquals(1, run.specVersion());
         assertEquals("SCHEDULED", run.trigger());
@@ -127,7 +127,7 @@ class AutomationServiceTest {
     @Test
     @DisplayName("反例：连续 3 次失败自动标记 flaky 隔离（重试策略留痕）")
     void flakyIsolation() throws Exception {
-        service.saveSpec("AS-3", "junit", "s", "zhangqm");
+        service.saveSpec("AS-3", "junit", "s", "PRJ-AP", "zhangqm");
         service.run("AR-3", "AS-3", "MANUAL", "FAILED", "retry=2", 1);
         service.run("AR-4", "AS-3", "MANUAL", "FAILED", "retry=2", 1);
         assertTrue(repository.flakyMarked("AS-3") == false);  // 2 次未达阈值
@@ -140,7 +140,7 @@ class AutomationServiceTest {
     @Test
     @DisplayName("正例：失败转缺陷（复用 QA-15 口径——保留来源规格+版本）")
     void failureToDefect() throws Exception {
-        service.saveSpec("AS-4", "junit", "s", "zhangqm");
+        service.saveSpec("AS-4", "junit", "s", "PRJ-AP", "zhangqm");
         InMemoryDefectRepository defectRepo = new InMemoryDefectRepository();
         DefectService defectService = new DefectService(defectRepo,
                 Instant.parse("2026-12-07T10:00:00Z"));
@@ -152,7 +152,7 @@ class AutomationServiceTest {
     @Test
     @DisplayName("趋势统计原始数据：执行历史可回放（PASSED/FAILED 计数）")
     void trendData() throws Exception {
-        service.saveSpec("AS-5", "junit", "s", "zhangqm");
+        service.saveSpec("AS-5", "junit", "s", "PRJ-AP", "zhangqm");
         service.run("AR-6", "AS-5", "MANUAL", "PASSED", "", 1);
         service.run("AR-7", "AS-5", "MANUAL", "FAILED", "", 1);
         long passed = service.runs("AS-5").stream()

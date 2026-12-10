@@ -25,7 +25,7 @@ class AutomationJpaAdapterIT {
         var service = new AutomationService(adapter,
                 Instant.parse("2026-12-07T10:00:00Z"));
         // 规格版本（复合键 code|version）
-        service.saveSpec("AUTO-J", "junit5", "script content", "zhangqm");
+        service.saveSpec("AUTO-J", "junit5", "script content", "PRJ-AP", "zhangqm");
         assertEquals(1, adapter.latestVersion("AUTO-J"));
         assertEquals("script content", adapter.findSpec("AUTO-J", 1).orElseThrow().script());
         // 运行（attempt 重试链——6 参；trigger 取白名单枚举 MANUAL/SCHEDULED/EVENT）

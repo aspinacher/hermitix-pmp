@@ -16,6 +16,7 @@ public class AutomationEntities {
         String specKey;  // code|version 复合键
         String code;
         int version;
+        String projectCode;
         String framework;
         String script;
         String author;
