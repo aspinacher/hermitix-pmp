@@ -63,6 +63,7 @@ import CaseReviewPage from '../pages/CaseReviewPage';
 import MeetingMinutesPage from '../pages/MeetingMinutesPage';
 import PolicyHitsPage from '../pages/PolicyHitsPage';
 import IntegrationKeysPage from '../pages/IntegrationKeysPage';
+import DefectSubmitPage from '../pages/DefectSubmitPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -118,6 +119,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/testing/defects/submit"
+        element={
+          <RequireAuth status={status}>
+            <DefectSubmitPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/integration/keys"
         element={
