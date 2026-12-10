@@ -45,7 +45,7 @@ public class TestPlanJpaAdapter implements TestPlanService.Repository {
     @Override
     public List<TestPlanService.TestPlan> plans() {
         return plans.findAll().stream()
-                .map(e -> new TestPlanService.TestPlan(e.code, e.name, e.owner,
+                .map(e -> new TestPlanService.TestPlan(e.code, e.name, e.owner, e.projectCode,
                         TestPlanService.PlanStatus.valueOf(e.status),
                         csvToSet(e.caseCodesCsv), e.activatedAt))
                 .toList();
@@ -54,7 +54,7 @@ public class TestPlanJpaAdapter implements TestPlanService.Repository {
     @Override
     public Optional<TestPlanService.TestPlan> findPlan(String code) {
         return plans.findById(code).map(e -> new TestPlanService.TestPlan(
-                e.code, e.name, e.owner, TestPlanService.PlanStatus.valueOf(e.status),
+                e.code, e.name, e.owner, e.projectCode, TestPlanService.PlanStatus.valueOf(e.status),
                 csvToSet(e.caseCodesCsv), e.activatedAt));
     }
 
@@ -64,6 +64,7 @@ public class TestPlanJpaAdapter implements TestPlanService.Repository {
         e.code = plan.code();
         e.name = plan.name();
         e.owner = plan.owner();
+        e.projectCode = plan.projectCode();
         e.status = plan.status().name();
         e.caseCodesCsv = String.join(",", plan.caseCodes());
         e.activatedAt = plan.activatedAt();

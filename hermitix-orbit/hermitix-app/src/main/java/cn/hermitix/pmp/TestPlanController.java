@@ -83,7 +83,7 @@ public class TestPlanController {
         }
     }
 
-    public record CreatePlanRequest(String code, String name) {
+    public record CreatePlanRequest(String code, String name, String projectCode) {
     }
 
     public record TransitionRequest(String target) {
@@ -110,6 +110,16 @@ public class TestPlanController {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(Map.of("message", "无权限执行该操作"));
     }
+    /**
+     * 项目视图判定重载（FR-M02：项目空间 L1 数据按 projectCode 判定；null code 时仅失败关闭全局角色）。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode, String projectCode) {
+        if (accessController.decide(user, permissionCode, projectCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
 
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -122,6 +132,7 @@ public class TestPlanController {
             case PLAN_NOT_ACTIVATED -> "计划未激活，禁止该操作";
             case NO_EVIDENCE_FOR_COMPLETE -> "无执行证据，不得显示已完成";
             case CASE_NOT_IN_PLAN -> "用例不在计划范围内";
+            case PROJECT_REQUIRED -> "缺少项目空间归属（projectCode 必填）";
             case DUPLICATE -> "计划已存在";
             case NOT_FOUND -> "对象不存在";
         };
@@ -162,12 +173,12 @@ public class TestPlanController {
             return unauthorized();
         }
         // 功能权限判定（FR-M02 接口侧）：计划域按读/写权限点约束
-        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "plan:write");
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "plan:write", request.projectCode());
         if (forbidden != null) {
             return forbidden;
         }
         try {
-            TestPlan p = service.create(request.code(), request.name(), user);
+            TestPlan p = service.create(request.code(), request.name(), user, request.projectCode());
             return ResponseEntity.status(HttpStatus.CREATED)
                     .body(Map.of("code", p.code(), "status", p.status().label()));
         } catch (RejectedException failure) {

@@ -40,7 +40,7 @@ public final class TestPlanService {
     }
 
     /** 测试计划（编号/名称/负责人/状态）。 */
-    public record TestPlan(String code, String name, String owner, PlanStatus status,
+    public record TestPlan(String code, String name, String owner, String projectCode, PlanStatus status,
             Set<String> caseCodes, Instant activatedAt) {
         public TestPlan {
             caseCodes = caseCodes == null ? Set.of() : Set.copyOf(caseCodes);
@@ -69,7 +69,7 @@ public final class TestPlanService {
 
         public enum Reason {
             NOT_FOUND, DUPLICATE, ILLEGAL_TRANSITION, PLAN_NOT_ACTIVATED,
-            NO_EVIDENCE_FOR_COMPLETE, CASE_NOT_IN_PLAN
+            NO_EVIDENCE_FOR_COMPLETE, CASE_NOT_IN_PLAN, PROJECT_REQUIRED
         }
 
         private final Reason reason;
@@ -109,12 +109,15 @@ public final class TestPlanService {
         this.now = now;
     }
     /** 创建计划（草稿态；编号唯一）。 */
-    public TestPlan create(String code, String name, String owner)
+    public TestPlan create(String code, String name, String owner, String projectCode)
             throws RejectedException {
+        if (projectCode == null || projectCode.isBlank()) {
+            throw new RejectedException(RejectedException.Reason.PROJECT_REQUIRED);
+        }
         if (repository.findPlan(code).isPresent()) {
             throw new RejectedException(RejectedException.Reason.DUPLICATE);
         }
-        TestPlan plan = new TestPlan(code, name, owner, PlanStatus.DRAFT, Set.of(), null);
+        TestPlan plan = new TestPlan(code, name, owner, projectCode, PlanStatus.DRAFT, Set.of(), null);
         repository.putPlan(plan);
         return plan;
     }
@@ -128,7 +131,7 @@ public final class TestPlanService {
         if (!allowed.contains(target)) {
             throw new RejectedException(RejectedException.Reason.ILLEGAL_TRANSITION);
         }
-        TestPlan next = new TestPlan(current.code(), current.name(), current.owner(),
+        TestPlan next = new TestPlan(current.code(), current.name(), current.owner(), current.projectCode(),
                 target, current.caseCodes(),
                 target == PlanStatus.ACTIVE ? now : current.activatedAt());
         repository.putPlan(next);
@@ -147,7 +150,7 @@ public final class TestPlanService {
         }
         Set<String> next = new LinkedHashSet<>(current.caseCodes());
         next.add(caseCode);
-        TestPlan updated = new TestPlan(current.code(), current.name(), current.owner(),
+        TestPlan updated = new TestPlan(current.code(), current.name(), current.owner(), current.projectCode(),
                 current.status(), next, current.activatedAt());
         repository.putPlan(updated);
         return updated;
@@ -213,7 +216,7 @@ public final class TestPlanService {
             // 无执行证据不得显示已完成
             throw new RejectedException(RejectedException.Reason.NO_EVIDENCE_FOR_COMPLETE);
         }
-        TestPlan next = new TestPlan(plan.code(), plan.name(), plan.owner(),
+        TestPlan next = new TestPlan(plan.code(), plan.name(), plan.owner(), plan.projectCode(),
                 PlanStatus.ARCHIVED, plan.caseCodes(), plan.activatedAt());
         repository.putPlan(next);
         return next;

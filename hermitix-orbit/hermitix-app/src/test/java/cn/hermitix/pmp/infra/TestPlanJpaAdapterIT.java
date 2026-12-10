@@ -25,7 +25,7 @@ class TestPlanJpaAdapterIT {
         var service = new TestPlanService(adapter,
                 Instant.parse("2026-12-07T10:00:00Z"));
         // 计划创建→流转 ACTIVE→挂接（attachCase 需激活态）
-        service.create("TP-J", "JPA 计划", "zhangqm");
+        service.create("TP-J", "JPA 计划", "zhangqm", "PRJ-AP");
         service.transition("TP-J", TestPlanService.PlanStatus.ACTIVE);
         service.attachCase("TP-J", "CASE-J1");
         service.attachCase("TP-J", "CASE-J2");

@@ -16,6 +16,7 @@ public class TestPlanEntities {
         String code;
         String name;
         String owner;
+        String projectCode;
         String status;
         String caseCodesCsv;
         Instant activatedAt;

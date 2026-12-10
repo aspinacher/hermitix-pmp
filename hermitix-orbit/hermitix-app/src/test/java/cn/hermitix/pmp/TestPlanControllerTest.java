@@ -44,7 +44,7 @@ class TestPlanControllerTest {
         mvc.perform(post("/api/v1/testing/plans")
                         .header("Authorization", "Bearer " + zhang())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"" + code + "\",\"name\":\"T\"}"))
+                        .content("{\"code\":\"" + code + "\",\"name\":\"T\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isCreated());
         mvc.perform(post("/api/v1/testing/plans/" + code + "/transitions")
                         .header("Authorization", "Bearer " + zhang())
@@ -70,7 +70,7 @@ class TestPlanControllerTest {
         mvc.perform(post("/api/v1/testing/plans")
                         .header("Authorization", "Bearer " + zhang())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"TP-D\",\"name\":\"草稿\"}"))
+                        .content("{\"code\":\"TP-D\",\"name\":\"草稿\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isCreated());
         mvc.perform(post("/api/v1/testing/plans/TP-D/cases/CASE-A")
                         .header("Authorization", "Bearer " + zhang()))
@@ -113,7 +113,8 @@ class TestPlanControllerTest {
                 .andExpect(status().isCreated());
         mvc.perform(post("/api/v1/testing/plans/TP-F/completion")
                         .header("Authorization", "Bearer " + zhang()))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("无执行证据，不得显示已完成"));
         // 全回执后完成
         mvc.perform(post("/api/v1/testing/plans/TP-F/executions")
                         .header("Authorization", "Bearer " + zhang())
@@ -129,7 +130,8 @@ class TestPlanControllerTest {
                         .header("Authorization", "Bearer " + zhang())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"id\":\"EX-3\",\"caseCode\":\"CASE-A\",\"verdict\":\"PASSED\",\"executor\":\"zhangqm\"}"))
-                .andExpect(status().isConflict());
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("计划未激活，禁止该操作"));
     }
 
     @Test
@@ -137,6 +139,18 @@ class TestPlanControllerTest {
     void anonymousIsRejected() throws Exception {
         mvc.perform(get("/api/v1/testing/plans"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02＋业务数据挂 L1）：新建计划必须带 projectCode（缺→409 领域守卫）")
+    void projectSpaceEnforced() throws Exception {
+        // 反例核心：无 projectCode → 409（领域守卫 PROJECT_REQUIRED，先于业务校验）
+        mvc.perform(post("/api/v1/testing/plans")
+                        .header("Authorization", "Bearer " + zhang())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"code\":\"PL-NOPC\",\"name\":\"无项目码\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("缺少项目空间归属（projectCode 必填）"));
     }
 
     @Test
@@ -150,7 +164,7 @@ class TestPlanControllerTest {
         mvc.perform(post("/api/v1/testing/plans")
                         .header("Authorization", "Bearer " + zhang())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"PL-PERM\",\"name\":\"有权限建计划\"}"))
+                        .content("{\"code\":\"PL-PERM\",\"name\":\"有权限建计划\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isCreated());
 
         // 反例核心①：有会话但无 plan:read → 读 403 统一文案
@@ -163,7 +177,7 @@ class TestPlanControllerTest {
         mvc.perform(post("/api/v1/testing/plans")
                         .header("Authorization", "Bearer " + token("wangwu", "Passw0rd-2026"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"PL-NO-PERM\",\"name\":\"无权限建计划\"}"))
+                        .content("{\"code\":\"PL-NO-PERM\",\"name\":\"无权限建计划\",\"projectCode\":\"PRJ-AP\"}"))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("无权限执行该操作"));
     }

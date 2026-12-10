@@ -62,7 +62,7 @@ class TestPlanServiceTest {
     @BeforeEach
     void setUp() throws Exception {
         service = new TestPlanService(repository, NOW);
-        service.create("TP-1", "回归计划", "zhangqm");
+        service.create("TP-1", "回归计划", "zhangqm", "PRJ-AP");
         service.transition("TP-1", PlanStatus.ACTIVE);
         service.attachCase("TP-1", "CASE-01");
         service.attachCase("TP-1", "CASE-02");
@@ -79,7 +79,7 @@ class TestPlanServiceTest {
     @Test
     @DisplayName("反例：草稿态禁挂用例（PLAN_NOT_ACTIVATED，同 M06 立项单口径）")
     void draftPlanCannotAttach() throws Exception {
-        service.create("TP-D", "草稿计划", "zhangqm");
+        service.create("TP-D", "草稿计划", "zhangqm", "PRJ-AP");
         RejectedException failure = assertThrows(RejectedException.class,
                 () -> service.attachCase("TP-D", "CASE-01"));
         assertEquals(Reason.PLAN_NOT_ACTIVATED, failure.reason());
@@ -88,7 +88,7 @@ class TestPlanServiceTest {
     @Test
     @DisplayName("反例：非法跃迁拒绝（草稿→归档直跃拒；归档零出边）")
     void illegalTransitionsRejected() throws Exception {
-        service.create("TP-X", "直跃", "zhangqm");
+        service.create("TP-X", "直跃", "zhangqm", "PRJ-AP");
         RejectedException skip = assertThrows(RejectedException.class,
                 () -> service.transition("TP-X", PlanStatus.ARCHIVED));
         assertEquals(Reason.ILLEGAL_TRANSITION, skip.reason());
