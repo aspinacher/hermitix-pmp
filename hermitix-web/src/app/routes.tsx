@@ -52,6 +52,7 @@ import BrokenLinksPage from '../pages/BrokenLinksPage';
 import TraceCommentsPage from '../pages/TraceCommentsPage';
 import ReviewCommentsPage from '../pages/ReviewCommentsPage';
 import CaseVersionsPage from '../pages/CaseVersionsPage';
+import CaseExecutionsPage from '../pages/CaseExecutionsPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -107,6 +108,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/testing/cases/executions"
+        element={
+          <RequireAuth status={status}>
+            <CaseExecutionsPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/testing/cases/versions"
         element={
