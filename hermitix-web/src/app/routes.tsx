@@ -27,6 +27,7 @@ import TestPlansPage from '../pages/TestPlansPage';
 import AutomationSpecsPage from '../pages/AutomationSpecsPage';
 import ReleaseOrdersPage from '../pages/ReleaseOrdersPage';
 import AuditPage from '../pages/AuditPage';
+import CharterPage from '../pages/CharterPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -82,6 +83,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/mgmt/charters"
+        element={
+          <RequireAuth status={status}>
+            <CharterPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/settings/audit"
         element={
