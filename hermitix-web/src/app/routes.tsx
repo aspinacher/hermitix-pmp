@@ -38,6 +38,7 @@ import ChaosRunsPage from '../pages/ChaosRunsPage';
 import KnowledgeDocsPage from '../pages/KnowledgeDocsPage';
 import NotificationsPage from '../pages/NotificationsPage';
 import IterationProgressPage from '../pages/IterationProgressPage';
+import RecommendationsPage from '../pages/RecommendationsPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -93,6 +94,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/testing/recommendations"
+        element={
+          <RequireAuth status={status}>
+            <RecommendationsPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/collab/iterations/progress"
         element={
