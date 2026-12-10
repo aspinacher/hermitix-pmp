@@ -39,10 +39,13 @@ public class DataFactoryController {
     private final InMemoryDataRepository repository = new InMemoryDataRepository();
     private final DataFactoryService service;
     private final AuthController authController;
+    /** M02 授权判定（FR-M02 接口侧＋FR-M12 造数「数据行可追脚本与取用记录」）。 */
+    private final AccessController accessController;
 
-    public DataFactoryController(AuthController authController,
+    public DataFactoryController(AuthController authController, AccessController accessController,
             org.springframework.beans.factory.ObjectProvider<DataFactoryService.Repository> jpaRepo) {
         this.authController = authController;
+        this.accessController = accessController;
         // Q1 模式：jpa 开关注入持久化仓，缺省 memory（fallback 自持内存仓）
         DataFactoryService.Repository jpa = jpaRepo.getIfAvailable();
         DataFactoryService.Repository effective = jpa != null ? jpa : repository;
@@ -127,6 +130,21 @@ public class DataFactoryController {
         return authController.currentUser(header);
     }
 
+    /**
+     * 功能权限判定（FR-M02 接口侧）。
+     *
+     * <p>口径（FR-M12 造数「数据行可追脚本与取用记录」）：查看数据行与取值池需 {@code datafactory:read}；
+     * 登记脚本／池条目／领取与释放租约／数据行登记需 {@code datafactory:write}（写入均留痕）。
+     * 无权限统一 403＋统一文案。
+     */
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -150,6 +168,11 @@ public class DataFactoryController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M12 造数「数据行可追脚本与取用记录」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "datafactory:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             DslScript s = service.createScript(request.code(), request.name(),
                     request.dsl(), user);
@@ -167,6 +190,11 @@ public class DataFactoryController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M12 造数「数据行可追脚本与取用记录」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "datafactory:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         service.addPoolEntry(pool, request.key(), request.value());
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(Map.of("pool", pool, "key", request.key()));
@@ -179,6 +207,11 @@ public class DataFactoryController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M12 造数「数据行可追脚本与取用记录」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "datafactory:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             Claim c = service.claim(pool, key,
@@ -197,6 +230,11 @@ public class DataFactoryController {
         if (user == null) {
             return unauthorized();
         }
+        // 功能权限判定（FR-M02 接口侧＋FR-M12 造数「数据行可追脚本与取用记录」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "datafactory:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Claim c = service.release(id);
             return ResponseEntity.ok(Map.of("id", c.id(), "released", c.released()));
@@ -211,6 +249,11 @@ public class DataFactoryController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M12 造数「数据行可追脚本与取用记录」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "datafactory:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             DataRow r = service.generateData(request.id(), request.scriptCode(),
@@ -227,6 +270,11 @@ public class DataFactoryController {
         String user = user(header);
         if (user == null) {
             return unauthorized();
+        }
+        // 功能权限判定（FR-M02 接口侧＋FR-M12 造数「数据行可追脚本与取用记录」）
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "datafactory:read");
+        if (forbidden != null) {
+            return forbidden;
         }
         List<Map<String, Object>> items = service.dataRows().stream().map(r -> {
             Map<String, Object> row = new LinkedHashMap<>();

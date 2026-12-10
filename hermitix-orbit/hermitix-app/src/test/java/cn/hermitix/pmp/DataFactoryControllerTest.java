@@ -38,6 +38,32 @@ class DataFactoryControllerTest {
     private String zhang() throws Exception {
         return token("zhangqm", "Passw0rd-2026");
     }
+    private String wangwu() throws Exception {
+        return token("wangwu", "Passw0rd-2026");
+    }
+
+    @Test
+    @DisplayName("正反闭环（FR-M02 接口侧＋FR-M12 造数「数据行可追脚本与取用记录」）：查看数据行需 datafactory:read；登记脚本需 datafactory:write")
+    void permissionEnforced() throws Exception {
+        // 正例：有 datafactory:read → 数据行列表放行 200
+        mvc.perform(get("/api/v1/testing/data-rows").header("Authorization", "Bearer " + zhang()))
+                .andExpect(status().isOk());
+
+        // 反例核心①：无 datafactory:read → 查看数据行 403
+        mvc.perform(get("/api/v1/testing/data-rows")
+                        .header("Authorization", "Bearer " + wangwu()))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+
+        // 反例核心②：无 datafactory:write → 登记脚本 403（带最小 body）
+        mvc.perform(post("/api/v1/testing/scripts")
+                        .header("Authorization", "Bearer " + wangwu())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{}"))
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.message").value("无权限执行该操作"));
+    }
+
 
     @BeforeEach
     void login() throws Exception {
