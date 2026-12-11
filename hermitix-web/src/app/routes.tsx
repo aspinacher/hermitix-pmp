@@ -72,6 +72,7 @@ import RiskRegisterPage from '../pages/RiskRegisterPage';
 import ChaosCreatePage from '../pages/ChaosCreatePage';
 import ChaosRunStartPage from '../pages/ChaosRunStartPage';
 import DataScriptCreatePage from '../pages/DataScriptCreatePage';
+import DataPoolEntryPage from '../pages/DataPoolEntryPage';
 import PolicyDefinePage from '../pages/PolicyDefinePage';
 import StubRuleAddPage from '../pages/StubRuleAddPage';
 import AutomationSpecPage from '../pages/AutomationSpecPage';
@@ -603,6 +604,15 @@ export default function AppRoutes(): React.JSX.Element {
         element={
           <RequireAuth status={status}>
             <PolicyDefinePage />
+          </RequireAuth>
+        }
+      />
+
+      <Route
+        path="/testing/data-pools/entry"
+        element={
+          <RequireAuth status={status}>
+            <DataPoolEntryPage />
           </RequireAuth>
         }
       />
