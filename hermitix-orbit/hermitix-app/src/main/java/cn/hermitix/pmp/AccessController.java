@@ -235,6 +235,7 @@ public class AccessController {
             points.add(new PermissionPoint("audit:read", "audit", "read", "审计", "查看审计日志"));
             points.add(new PermissionPoint("audit:purge", "audit", "purge", "审计", "清理审计日志"));
             points.add(new PermissionPoint("approval:read", "approval", "read", "审批", "查看审批待办"));
+            points.add(new PermissionPoint("approval:write", "approval", "write", "审批", "批准或驳回审批事项"));
             points.add(new PermissionPoint("report:export", "report", "export", "报告", "导出报告"));
             points.add(new PermissionPoint("org:manage", "org", "manage", "组织", "组织管理"));
             roles.add(new AuthorizationService.Role("qa-lead", "测试组长", DataScope.PROJECT, true));
@@ -261,6 +262,8 @@ public class AccessController {
             grants.add(new AuthorizationService.RoleGrant("platform-admin", "audit:purge", DataScope.ALL, seedFrom, null));
             // qa-lead 增审批待办查看权（测试组长需看待办；审批可见性按「成员 ∪ 有权限」并集口径）
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "approval:read", DataScope.ALL, seedFrom, null));
+            // qa-lead 增审批决定权（测试组长审批合理；FR-M02 接口侧 approval:write 判定）
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "approval:write", DataScope.ALL, seedFrom, null));
             // qa-lead 增协作域授权（测试组长参与协作合理；否则协作域接口侧判定会拒演示账号）
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "collab:read", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "collab:write", DataScope.ALL, seedFrom, null));

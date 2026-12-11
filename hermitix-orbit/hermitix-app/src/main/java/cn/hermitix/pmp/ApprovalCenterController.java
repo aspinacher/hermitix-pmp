@@ -179,6 +179,14 @@ public class ApprovalCenterController {
     public record DecideRequest(String source, String code, String reason) {
     }
 
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -261,6 +269,10 @@ public class ApprovalCenterController {
         if (user == null) {
             return unauthorized();
         }
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "approval:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         if (request == null || request.code() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
@@ -280,6 +292,10 @@ public class ApprovalCenterController {
         String user = authController.currentUser(header);
         if (user == null) {
             return unauthorized();
+        }
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "approval:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null || request.code() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
