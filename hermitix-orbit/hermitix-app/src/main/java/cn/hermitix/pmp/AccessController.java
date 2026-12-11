@@ -236,6 +236,8 @@ public class AccessController {
             points.add(new PermissionPoint("audit:purge", "audit", "purge", "审计", "清理审计日志"));
             points.add(new PermissionPoint("approval:read", "approval", "read", "审批", "查看审批待办"));
             points.add(new PermissionPoint("approval:write", "approval", "write", "审批", "批准或驳回审批事项"));
+            points.add(new PermissionPoint("risk:read", "risk", "read", "风险", "查看风险登记与评估"));
+            points.add(new PermissionPoint("risk:write", "risk", "write", "风险", "登记评估升级与归档风险"));
             points.add(new PermissionPoint("report:export", "report", "export", "报告", "导出报告"));
             points.add(new PermissionPoint("org:manage", "org", "manage", "组织", "组织管理"));
             roles.add(new AuthorizationService.Role("qa-lead", "测试组长", DataScope.PROJECT, true));
@@ -264,6 +266,9 @@ public class AccessController {
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "approval:read", DataScope.ALL, seedFrom, null));
             // qa-lead 增审批决定权（测试组长审批合理；FR-M02 接口侧 approval:write 判定）
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "approval:write", DataScope.ALL, seedFrom, null));
+            // qa-lead 增风险域授权（测试工程师登记/评估/升级/归档风险合理；FR-M02 接口侧判定）
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "risk:read", DataScope.ALL, seedFrom, null));
+            grants.add(new AuthorizationService.RoleGrant("qa-lead", "risk:write", DataScope.ALL, seedFrom, null));
             // qa-lead 增协作域授权（测试组长参与协作合理；否则协作域接口侧判定会拒演示账号）
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "collab:read", DataScope.ALL, seedFrom, null));
             grants.add(new AuthorizationService.RoleGrant("qa-lead", "collab:write", DataScope.ALL, seedFrom, null));

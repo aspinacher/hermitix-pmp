@@ -110,6 +110,14 @@ public class RiskController {
         return repository;
     }
 
+    private ResponseEntity<?> forbiddenIfNoPermission(String user, String permissionCode) {
+        if (accessController.decide(user, permissionCode).allowed()) {
+            return null;
+        }
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("message", "无权限执行该操作"));
+    }
+
     private ResponseEntity<?> unauthorized() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(Map.of("message", "会话无效或已过期"));
@@ -133,7 +141,10 @@ public class RiskController {
         if (user == null) {
             return unauthorized();
         }
-        if (request == null || request.code() == null) {
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(user, "risk:write");
+        if (forbidden != null) {
+            return forbidden;
+        }        if (request == null || request.code() == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(Map.of("message", "对象不存在"));
         }
@@ -153,6 +164,10 @@ public class RiskController {
         if (authController.currentUser(header) == null) {
             return unauthorized();
         }
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(authController.currentUser(header), "risk:write");
+        if (forbidden != null) {
+            return forbidden;
+        }
         try {
             Risk risk = service.evaluate(code, request == null ? "P3" : request.level());
             return ResponseEntity.ok(Map.of("code", risk.code(), "state", risk.state()));
@@ -166,6 +181,10 @@ public class RiskController {
             @org.springframework.web.bind.annotation.PathVariable("code") String code) {
         if (authController.currentUser(header) == null) {
             return unauthorized();
+        }
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(authController.currentUser(header), "risk:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         try {
             Risk risk = service.escalateToOps(code);
@@ -181,6 +200,10 @@ public class RiskController {
             @RequestBody(required = false) ArchiveRequest request) {
         if (authController.currentUser(header) == null) {
             return unauthorized();
+        }
+        ResponseEntity<?> forbidden = forbiddenIfNoPermission(authController.currentUser(header), "risk:write");
+        if (forbidden != null) {
+            return forbidden;
         }
         if (request == null) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
