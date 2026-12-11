@@ -77,6 +77,7 @@ import DataPoolClaimPage from '../pages/DataPoolClaimPage';
 import DataPoolReleasePage from '../pages/DataPoolReleasePage';
 import SchedulerNodePage from '../pages/SchedulerNodePage';
 import SchedulerHeartbeatPage from '../pages/SchedulerHeartbeatPage';
+import SchedulerClaimPage from '../pages/SchedulerClaimPage';
 import PolicyDefinePage from '../pages/PolicyDefinePage';
 import StubRuleAddPage from '../pages/StubRuleAddPage';
 import AutomationSpecPage from '../pages/AutomationSpecPage';
@@ -608,6 +609,15 @@ export default function AppRoutes(): React.JSX.Element {
         element={
           <RequireAuth status={status}>
             <PolicyDefinePage />
+          </RequireAuth>
+        }
+      />
+
+      <Route
+        path="/testing/scheduler/claim"
+        element={
+          <RequireAuth status={status}>
+            <SchedulerClaimPage />
           </RequireAuth>
         }
       />
