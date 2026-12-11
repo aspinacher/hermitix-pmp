@@ -86,6 +86,7 @@ import StakeholderRefPage from '../pages/StakeholderRefPage';
 import KnowledgeSharePage from '../pages/KnowledgeSharePage';
 import StakeholderRemovePage from '../pages/StakeholderRemovePage';
 import CharterAttachPage from '../pages/CharterAttachPage';
+import WorkHourLogPage from '../pages/WorkHourLogPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -141,6 +142,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/collab/work-hours"
+        element={
+          <RequireAuth status={status}>
+            <WorkHourLogPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/mgmt/charters/attach"
         element={
