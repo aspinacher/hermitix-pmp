@@ -109,7 +109,6 @@ import ReviewCreatePage from '../pages/ReviewCreatePage';
 import ReviewTransitionPage from '../pages/ReviewTransitionPage';
 import ReviewDecidePage from '../pages/ReviewDecidePage';
 import ReviewCommentPage from '../pages/ReviewCommentPage';
-import DefectCreatePage from '../pages/DefectCreatePage';
 import DefectTransitionPage from '../pages/DefectTransitionPage';
 import DefectClosePage from '../pages/DefectClosePage';
 import DefectEvidencePage from '../pages/DefectEvidencePage';
@@ -251,15 +250,6 @@ export default function AppRoutes(): React.JSX.Element {
         element={
           <RequireAuth status={status}>
             <DefectTransitionPage />
-          </RequireAuth>
-        }
-      />
-
-      <Route
-        path="/defects/create"
-        element={
-          <RequireAuth status={status}>
-            <DefectCreatePage />
           </RequireAuth>
         }
       />

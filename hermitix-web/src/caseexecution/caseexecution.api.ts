@@ -14,7 +14,7 @@
 import { AuthError, AuthNetworkError } from '../auth/auth.contracts';
 
 /** 接口相对路径（契约真源＝hermitix-orbit CaseController） */
-export const CASE_EXECUTION_ENDPOINTS = {
+export const CASE_EXECUTION_WRITE_ENDPOINTS = {
   record: (code: string): string => `/api/v1/testing/cases/${encodeURIComponent(code)}/executions`,
 } as const;
 
@@ -66,7 +66,7 @@ export async function caseExecutionRecord(
   code: string,
   request: CaseExecutionRequest,
 ): Promise<CaseExecutionResponse> {
-  return send<CaseExecutionResponse>(CASE_EXECUTION_ENDPOINTS.record(code), {
+  return send<CaseExecutionResponse>(CASE_EXECUTION_WRITE_ENDPOINTS.record(code), {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(request),

@@ -2,7 +2,7 @@
  * defectclose.api.ts —— 「缺陷关闭」接口客户端（FR-M13 / G151 CRUD 批次续）。
  *
  * 契约真源＝hermitix-orbit DefectController：
- *   - POST /api/v1/defects/{code}/closure {verifyNote?}
+ *   - POST /api/v1/testing/defects/{code}/closure {verifyNote?}
  *     → 200 {…row…} / 409 {message:对象不存在|状态机拒绝} / 403 {message:无权限}
  *   （verifyNote 可省略——后端 null 兜底；关闭为关键状态变更，状态机拒绝由后端判定）
  *
@@ -15,7 +15,7 @@ import { AuthError, AuthNetworkError } from '../auth/auth.contracts';
 
 /** 接口相对路径（契约真源＝hermitix-orbit DefectController） */
 export const DEFECT_CLOSE_ENDPOINTS = {
-  close: (code: string): string => `/api/v1/defects/${encodeURIComponent(code)}/closure`,
+  close: (code: string): string => `/api/v1/testing/defects/${encodeURIComponent(code)}/closure`,
 } as const;
 
 /** 关闭请求体（verifyNote 验证说明可省略——后端 null 兜底） */

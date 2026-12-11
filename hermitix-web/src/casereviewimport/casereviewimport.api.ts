@@ -2,7 +2,7 @@
  * casereviewimport.api.ts —— 「用例评审导入」接口客户端（FR-M10 / G144 CRUD 批次续）。
  *
  * 契约真源＝hermitix-orbit CaseReviewController：
- *   - POST /api/v1/testing/case-reviews/case-imports [{code,title,module,projectCode}...]
+ *   - POST /api/v1/testing/case-imports [{code,title,module,projectCode}...]
  *     → 201 {imported,failures} / 409 {message:对象不存在|导入失败} / 403 {message:无权限}
  *   （批量导入语义：rows 为 Map 数组；imported 成功计数；failures 失败清单）
  *
@@ -16,7 +16,7 @@ import { AuthError, AuthNetworkError } from '../auth/auth.contracts';
 
 /** 接口相对路径（契约真源＝hermitix-orbit CaseReviewController） */
 export const CASE_REVIEW_IMPORT_ENDPOINTS = {
-  import: '/api/v1/testing/case-reviews/case-imports',
+  import: '/api/v1/testing/case-imports',
 } as const;
 
 /** 导入行（Map 形态——与后端 row.getOrDefault 口径一致；字段均可缺省由后端兜底空串） */

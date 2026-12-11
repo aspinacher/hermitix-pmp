@@ -2,7 +2,7 @@
  * defecttransition.api.ts —— 「缺陷状态迁移」接口客户端（FR-M13 / G150 CRUD 批次续）。
  *
  * 契约真源＝hermitix-orbit DefectController：
- *   - POST /api/v1/defects/{code}/transitions {target}
+ *   - POST /api/v1/testing/defects/{code}/transitions {target}
  *     → 200 {…row…} / 409 {message:对象不存在|非法状态|状态机拒绝} / 403 {message:无权限}
  *
  * 权限口径（FR-M02 接口侧）：迁移需 defect:write——403 由后端统一拒绝，前端不本地补偿。
@@ -15,7 +15,7 @@ import { AuthError, AuthNetworkError } from '../auth/auth.contracts';
 
 /** 接口相对路径（契约真源＝hermitix-orbit DefectController） */
 export const DEFECT_TRANSITION_ENDPOINTS = {
-  transition: (code: string): string => `/api/v1/defects/${encodeURIComponent(code)}/transitions`,
+  transition: (code: string): string => `/api/v1/testing/defects/${encodeURIComponent(code)}/transitions`,
 } as const;
 
 /** 迁移请求体（target 为 DefectStatus 枚举名） */

@@ -2,7 +2,7 @@
  * defectevidence.api.ts —— 「缺陷证据上传」接口客户端（FR-M13 / G152 CRUD 批次续）。
  *
  * 契约真源＝hermitix-orbit DefectController：
- *   - POST /api/v1/defects/{code}/evidences {id,fileName,contentRef}
+ *   - POST /api/v1/testing/defects/{code}/evidences {id,fileName,contentRef}
  *     → 201 {id,defect} / 409 {message:对象不存在|重复} / 403 {message:无权限}
  *
  * 权限口径（FR-M02 接口侧）：上传需 defect:write——403 由后端统一拒绝，前端不本地补偿。
@@ -14,7 +14,7 @@ import { AuthError, AuthNetworkError } from '../auth/auth.contracts';
 
 /** 接口相对路径（契约真源＝hermitix-orbit DefectController） */
 export const DEFECT_EVIDENCE_ENDPOINTS = {
-  attach: (code: string): string => `/api/v1/defects/${encodeURIComponent(code)}/evidences`,
+  attach: (code: string): string => `/api/v1/testing/defects/${encodeURIComponent(code)}/evidences`,
 } as const;
 
 /** 上传请求体（id 证据标识；fileName 文件名；contentRef 内容引用） */

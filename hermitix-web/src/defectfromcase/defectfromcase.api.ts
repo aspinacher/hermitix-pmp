@@ -2,7 +2,7 @@
  * defectfromcase.api.ts —— 「用例转缺陷」接口客户端（FR-M13 / G153 CRUD 批次续）。
  *
  * 契约真源＝hermitix-orbit DefectController：
- *   - POST /api/v1/defects/from-case {code,sourceCase,title,projectCode,severity}
+ *   - POST /api/v1/testing/defects/from-case {code,sourceCase,title,projectCode,severity}
  *     → 201 {…row…} / 409 {message:对象不存在|重复} / 403 {message:无权限}
  *
  * 权限口径（FR-M02 接口侧）：转换需 defect:write——403 由后端统一拒绝，前端不本地补偿。
@@ -14,7 +14,7 @@ import { AuthError, AuthNetworkError } from '../auth/auth.contracts';
 
 /** 接口相对路径（契约真源＝hermitix-orbit DefectController） */
 export const DEFECT_FROM_CASE_ENDPOINTS = {
-  fromCase: '/api/v1/defects/from-case',
+  fromCase: '/api/v1/testing/defects/from-case',
 } as const;
 
 /** 转换请求体（code 缺陷码；sourceCase 来源用例；title 标题；projectCode 项目码；severity 严重度） */

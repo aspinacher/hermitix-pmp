@@ -2,9 +2,9 @@
  * casereviewdecide.api.ts —— 「用例评审」接口客户端（FR-M10 / G143 CRUD 批次续）。
  *
  * 契约真源＝hermitix-orbit CaseReviewController：
- *   - POST /api/v1/testing/case-reviews/cases/{code}/review-submission
- *   - POST /api/v1/testing/case-reviews/cases/{code}/review-pass
- *   - POST /api/v1/testing/case-reviews/cases/{code}/review-rejection {comment}
+ *   - POST /api/v1/testing/cases/{code}/review-submission
+ *   - POST /api/v1/testing/cases/{code}/review-pass
+ *   - POST /api/v1/testing/cases/{code}/review-rejection {comment}
  *     → 200 {case,status} / 409 {message:对象不存在|状态机拒绝} / 403 {message:无权限}
  *
  * 权限口径（FR-M02 接口侧＋FR-M10）：
@@ -21,11 +21,11 @@ import { AuthError, AuthNetworkError } from '../auth/auth.contracts';
 /** 接口相对路径（契约真源＝hermitix-orbit CaseReviewController） */
 export const CASE_REVIEW_DECIDE_ENDPOINTS = {
   submit: (code: string): string =>
-    `/api/v1/testing/case-reviews/cases/${encodeURIComponent(code)}/review-submission`,
+    `/api/v1/testing/cases/${encodeURIComponent(code)}/review-submission`,
   pass: (code: string): string =>
-    `/api/v1/testing/case-reviews/cases/${encodeURIComponent(code)}/review-pass`,
+    `/api/v1/testing/cases/${encodeURIComponent(code)}/review-pass`,
   reject: (code: string): string =>
-    `/api/v1/testing/case-reviews/cases/${encodeURIComponent(code)}/review-rejection`,
+    `/api/v1/testing/cases/${encodeURIComponent(code)}/review-rejection`,
 } as const;
 
 /** 驳回请求体（comment 驳回意见——后端领域守卫拒绝空意见） */
