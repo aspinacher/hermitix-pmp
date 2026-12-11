@@ -99,6 +99,7 @@ import UiTestCaseSavePage from '../pages/UiTestCaseSavePage';
 import UiVisualPage from '../pages/UiVisualPage';
 import SecurityRunCreatePage from '../pages/SecurityRunCreatePage';
 import ApprovalDecidePage from '../pages/ApprovalDecidePage';
+import TestCaseCreatePage from '../pages/TestCaseCreatePage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -154,6 +155,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/testing/cases/create"
+        element={
+          <RequireAuth status={status}>
+            <TestCaseCreatePage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/mgmt/approvals/decide"
         element={
