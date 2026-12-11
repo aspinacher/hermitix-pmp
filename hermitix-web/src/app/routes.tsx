@@ -107,6 +107,7 @@ import CaseReviewDecidePage from '../pages/CaseReviewDecidePage';
 import CaseReviewImportPage from '../pages/CaseReviewImportPage';
 import ReviewCreatePage from '../pages/ReviewCreatePage';
 import ReviewTransitionPage from '../pages/ReviewTransitionPage';
+import ReviewDecidePage from '../pages/ReviewDecidePage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -162,6 +163,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/mgmt/reviews/decide"
+        element={
+          <RequireAuth status={status}>
+            <ReviewDecidePage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/mgmt/reviews/transition"
         element={
