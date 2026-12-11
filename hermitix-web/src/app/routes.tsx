@@ -93,6 +93,7 @@ import WorkReportPage from '../pages/WorkReportPage';
 import IterationCreatePage from '../pages/IterationCreatePage';
 import BoardImportPage from '../pages/BoardImportPage';
 import AutomationRunCreatePage from '../pages/AutomationRunCreatePage';
+import AutomationToDefectPage from '../pages/AutomationToDefectPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -148,6 +149,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/testing/automation/to-defect"
+        element={
+          <RequireAuth status={status}>
+            <AutomationToDefectPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/testing/automation/runs-create"
         element={
