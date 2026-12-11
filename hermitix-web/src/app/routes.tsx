@@ -97,6 +97,7 @@ import AutomationToDefectPage from '../pages/AutomationToDefectPage';
 import UiTestRunCreatePage from '../pages/UiTestRunCreatePage';
 import UiTestCaseSavePage from '../pages/UiTestCaseSavePage';
 import UiVisualPage from '../pages/UiVisualPage';
+import SecurityRunCreatePage from '../pages/SecurityRunCreatePage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -152,6 +153,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/testing/security/run-create"
+        element={
+          <RequireAuth status={status}>
+            <SecurityRunCreatePage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/testing/ui/visual"
         element={
