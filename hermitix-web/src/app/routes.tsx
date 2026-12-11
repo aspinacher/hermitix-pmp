@@ -92,6 +92,7 @@ import StickyPinPage from '../pages/StickyPinPage';
 import WorkReportPage from '../pages/WorkReportPage';
 import IterationCreatePage from '../pages/IterationCreatePage';
 import BoardImportPage from '../pages/BoardImportPage';
+import AutomationRunCreatePage from '../pages/AutomationRunCreatePage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -147,6 +148,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/testing/automation/runs-create"
+        element={
+          <RequireAuth status={status}>
+            <AutomationRunCreatePage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/collab/board"
         element={
