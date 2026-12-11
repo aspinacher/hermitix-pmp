@@ -117,6 +117,7 @@ import DefectFromCasePage from '../pages/DefectFromCasePage';
 import TestPlanCreatePage from '../pages/TestPlanCreatePage';
 import TestPlanTransitionPage from '../pages/TestPlanTransitionPage';
 import TestPlanLinkCasePage from '../pages/TestPlanLinkCasePage';
+import TestPlanExecutionPage from '../pages/TestPlanExecutionPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -172,6 +173,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/testing/plans/execution"
+        element={
+          <RequireAuth status={status}>
+            <TestPlanExecutionPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/testing/plans/link-case"
         element={
