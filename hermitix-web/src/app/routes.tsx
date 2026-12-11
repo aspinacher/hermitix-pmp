@@ -89,6 +89,7 @@ import CharterAttachPage from '../pages/CharterAttachPage';
 import WorkHourLogPage from '../pages/WorkHourLogPage';
 import StickyCreatePage from '../pages/StickyCreatePage';
 import StickyPinPage from '../pages/StickyPinPage';
+import WorkReportPage from '../pages/WorkReportPage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -144,6 +145,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/collab/reports"
+        element={
+          <RequireAuth status={status}>
+            <WorkReportPage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/collab/sticky-pin"
         element={
