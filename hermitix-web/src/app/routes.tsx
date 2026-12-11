@@ -95,6 +95,7 @@ import BoardImportPage from '../pages/BoardImportPage';
 import AutomationRunCreatePage from '../pages/AutomationRunCreatePage';
 import AutomationToDefectPage from '../pages/AutomationToDefectPage';
 import UiTestRunCreatePage from '../pages/UiTestRunCreatePage';
+import UiTestCaseSavePage from '../pages/UiTestCaseSavePage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -150,6 +151,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/testing/ui/case-save"
+        element={
+          <RequireAuth status={status}>
+            <UiTestCaseSavePage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/testing/ui/run-create"
         element={
