@@ -2,7 +2,7 @@
  * securityrun.api.ts —— 「安全测试执行登记」接口客户端（FR-M22 / G136 CRUD 批次续）。
  *
  * 契约真源＝hermitix-orbit SecurityTestController：
- *   - POST /api/v1/testing/security/cases/{code}/runs {id,carrier,verdict,finding}
+ *   - POST /api/v1/testing/security/{code}/runs {id,carrier,verdict,finding}
  *     → 201 {id,caseVersion,verdict} / 409 {message:对象不存在} / 403 {message:无权限}
  *
  * 权限口径（FR-M02）：登记执行需 security:write（安全证据留痕）——403 由后端统一拒绝，
@@ -15,7 +15,7 @@ import { AuthError, AuthNetworkError } from '../auth/auth.contracts';
 
 /** 接口相对路径（契约真源＝hermitix-orbit SecurityTestController） */
 export const SECURITY_RUN_CREATE_ENDPOINTS = {
-  run: (code: string): string => `/api/v1/testing/security/cases/${encodeURIComponent(code)}/runs`,
+  run: (code: string): string => `/api/v1/testing/security/${encodeURIComponent(code)}/runs`,
 } as const;
 
 /** 登记请求体（id 执行标识；carrier 载体；verdict 判定；finding 发现） */

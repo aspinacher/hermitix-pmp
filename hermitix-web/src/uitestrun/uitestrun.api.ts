@@ -2,7 +2,7 @@
  * uitestrun.api.ts —— 「UI 测试执行登记」接口客户端（FR-M19 / G133 CRUD 批次续）。
  *
  * 契约真源＝hermitix-orbit UiTestController：
- *   - POST /api/v1/testing/ui/cases/{code}/runs {id,driver,verdict,assertionDetail}
+ *   - POST /api/v1/testing/ui/{code}/runs {id,driver,verdict,assertionDetail}
  *     → 201 {id,caseVersion,verdict} / 409 {message:对象不存在} / 403 {message:无权限}
  *
  * 权限口径（FR-M02）：登记执行需 uitest:write——403 由后端统一拒绝，前端不本地补偿。
@@ -14,7 +14,7 @@ import { AuthError, AuthNetworkError } from '../auth/auth.contracts';
 
 /** 接口相对路径（契约真源＝hermitix-orbit UiTestController） */
 export const UI_RUN_CREATE_ENDPOINTS = {
-  run: (code: string): string => `/api/v1/testing/ui/cases/${encodeURIComponent(code)}/runs`,
+  run: (code: string): string => `/api/v1/testing/ui/${encodeURIComponent(code)}/runs`,
 } as const;
 
 /** 登记请求体（id 执行标识；driver 驱动器；verdict 判定；assertionDetail 断言详情） */

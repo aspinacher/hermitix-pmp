@@ -2,7 +2,7 @@
  * uivisual.api.ts —— 「UI 视觉基线比对」接口客户端（FR-M19 / G135 CRUD 批次续）。
  *
  * 契约真源＝hermitix-orbit UiTestController：
- *   - POST /api/v1/testing/ui/cases/{code}/visual {breakpoint,checksum}
+ *   - POST /api/v1/testing/ui/{code}/visual {breakpoint,checksum}
  *     → 200 {case,breakpoint,result} / 409 {message:对象不存在|基线不存在} / 403 {message:无权限}
  *   （result 为比对结果字符串——后端判定，前端只展示禁本地编造）
  *
@@ -15,7 +15,7 @@ import { AuthError, AuthNetworkError } from '../auth/auth.contracts';
 
 /** 接口相对路径（契约真源＝hermitix-orbit UiTestController） */
 export const UI_VISUAL_ENDPOINTS = {
-  visual: (code: string): string => `/api/v1/testing/ui/cases/${encodeURIComponent(code)}/visual`,
+  visual: (code: string): string => `/api/v1/testing/ui/${encodeURIComponent(code)}/visual`,
 } as const;
 
 /** 比对请求体（breakpoint 断点标识；checksum 基线校验和） */

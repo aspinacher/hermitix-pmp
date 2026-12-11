@@ -2,7 +2,7 @@
  * integrationkeys.api.ts —— 「集成密钥清单」接口客户端（FR-M29 开放集成 / G97 前端切片）。
  *
  * 契约真源＝hermitix-orbit OpenIntegrationController：
- *   - GET /api/v1/openintegration/keys → 200 {items:[{keyId,holder,revoked}], total}
+ *   - GET /api/v1/access/open/keys → 200 {items:[{keyId,holder,revoked}], total}
  *     / 409 {message:API Key 清单为空} / 403 {message:无权限}
  *
  * **安全口径（诚实登记）**：secretHash 为敏感哈希**禁透出**——投影仅含 keyId/holder/revoked
@@ -17,7 +17,7 @@ import { AuthError, AuthNetworkError } from '../auth/auth.contracts';
 
 /** 接口相对路径（契约真源＝hermitix-orbit OpenIntegrationController） */
 export const INTEGRATION_KEY_ENDPOINTS = {
-  keys: '/api/v1/openintegration/keys',
+  keys: '/api/v1/access/open/keys',
 } as const;
 
 /** 密钥行（keyId 为密钥标识；holder 为持有人；revoked 为吊销布尔；secretHash 禁透出） */

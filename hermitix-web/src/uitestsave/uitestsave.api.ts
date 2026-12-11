@@ -2,7 +2,7 @@
  * uitestsave.api.ts —— 「UI 测试用例保存」接口客户端（FR-M19 / G134 CRUD 批次续）。
  *
  * 契约真源＝hermitix-orbit UiTestController：
- *   - POST /api/v1/testing/ui/cases {code,driver,script}
+ *   - POST /api/v1/testing/ui {code,driver,script}
  *     → 201 {code,version} / 409 {message:对象不存在|重复} / 403 {message:无权限}
  *
  * 权限口径（FR-M02）：保存用例需 uitest:write（用例与基线留痕）——403 由后端统一拒绝，
@@ -15,7 +15,7 @@ import { AuthError, AuthNetworkError } from '../auth/auth.contracts';
 
 /** 接口相对路径（契约真源＝hermitix-orbit UiTestController） */
 export const UI_CASE_SAVE_ENDPOINTS = {
-  save: '/api/v1/testing/ui/cases',
+  save: '/api/v1/testing/ui',
 } as const;
 
 /** 保存请求体（code/driver/script 三字段） */
