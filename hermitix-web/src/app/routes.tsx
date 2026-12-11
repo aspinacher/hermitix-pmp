@@ -113,6 +113,7 @@ import DefectCreatePage from '../pages/DefectCreatePage';
 import DefectTransitionPage from '../pages/DefectTransitionPage';
 import DefectClosePage from '../pages/DefectClosePage';
 import DefectEvidencePage from '../pages/DefectEvidencePage';
+import DefectFromCasePage from '../pages/DefectFromCasePage';
 import LoginPage from '../pages/LoginPage';
 import WorkspacePage from '../pages/WorkspacePage';
 
@@ -168,6 +169,15 @@ export default function AppRoutes(): React.JSX.Element {
           </RequireAuth>
         }
       />
+      <Route
+        path="/defects/from-case"
+        element={
+          <RequireAuth status={status}>
+            <DefectFromCasePage />
+          </RequireAuth>
+        }
+      />
+
       <Route
         path="/defects/evidence"
         element={
