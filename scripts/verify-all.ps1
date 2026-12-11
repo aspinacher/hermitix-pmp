@@ -115,6 +115,7 @@ Invoke-Gate "backend" "cd hermitix-orbit && .\mvnw.cmd clean verify --no-transfe
 # and every report has tests > 0. Runs right after the backend gate because that build
 # produces the reports; it cross-checks claimed IT execution against real evidence.
 Invoke-Gate "it-coverage" "$Py tools/srclint/it_coverage_check.py"
+Invoke-Gate "endpoint" "$Py tools/doclint/endpoint_audit.py"
 
 Write-Summary
 Write-Host ""

@@ -97,6 +97,8 @@ jobs:
       - name: 集成测试执行守恒校验（禁 IT 假绿）
         working-directory: .
         run: python tools/srclint/it_coverage_check.py
+      - name: 端点契约审计（前后端契约对齐）
+        run: python tools/doclint/endpoint_audit.py
 
   frontend:
     name: React 测试、类型检查与构建
