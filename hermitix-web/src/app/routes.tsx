@@ -85,6 +85,7 @@ import ReleaseOrderCreatePage from '../pages/ReleaseOrderCreatePage';
 import ReleaseSheetAttachPage from '../pages/ReleaseSheetAttachPage';
 import ReleaseCheckConfirmPage from '../pages/ReleaseCheckConfirmPage';
 import ReleaseExecutePage from '../pages/ReleaseExecutePage';
+import AcceptanceOpenPage from '../pages/AcceptanceOpenPage';
 import PolicyDefinePage from '../pages/PolicyDefinePage';
 import StubRuleAddPage from '../pages/StubRuleAddPage';
 import AutomationSpecPage from '../pages/AutomationSpecPage';
@@ -616,6 +617,15 @@ export default function AppRoutes(): React.JSX.Element {
         element={
           <RequireAuth status={status}>
             <PolicyDefinePage />
+          </RequireAuth>
+        }
+      />
+
+      <Route
+        path="/release/acceptances/open"
+        element={
+          <RequireAuth status={status}>
+            <AcceptanceOpenPage />
           </RequireAuth>
         }
       />
