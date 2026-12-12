@@ -83,6 +83,7 @@ import SchedulerOffsetPage from '../pages/SchedulerOffsetPage';
 import SchedulerSamplePage from '../pages/SchedulerSamplePage';
 import ReleaseOrderCreatePage from '../pages/ReleaseOrderCreatePage';
 import ReleaseSheetAttachPage from '../pages/ReleaseSheetAttachPage';
+import ReleaseCheckConfirmPage from '../pages/ReleaseCheckConfirmPage';
 import PolicyDefinePage from '../pages/PolicyDefinePage';
 import StubRuleAddPage from '../pages/StubRuleAddPage';
 import AutomationSpecPage from '../pages/AutomationSpecPage';
@@ -614,6 +615,15 @@ export default function AppRoutes(): React.JSX.Element {
         element={
           <RequireAuth status={status}>
             <PolicyDefinePage />
+          </RequireAuth>
+        }
+      />
+
+      <Route
+        path="/release/checks/confirm"
+        element={
+          <RequireAuth status={status}>
+            <ReleaseCheckConfirmPage />
           </RequireAuth>
         }
       />
