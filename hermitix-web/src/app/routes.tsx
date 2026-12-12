@@ -91,6 +91,7 @@ import AcceptanceReopenPage from '../pages/AcceptanceReopenPage';
 import AcceptanceCompletePage from '../pages/AcceptanceCompletePage';
 import ReleaseRetroPage from '../pages/ReleaseRetroPage';
 import NotificationReadPage from '../pages/NotificationReadPage';
+import DeliveryReadPage from '../pages/DeliveryReadPage';
 import PolicyDefinePage from '../pages/PolicyDefinePage';
 import StubRuleAddPage from '../pages/StubRuleAddPage';
 import AutomationSpecPage from '../pages/AutomationSpecPage';
@@ -622,6 +623,15 @@ export default function AppRoutes(): React.JSX.Element {
         element={
           <RequireAuth status={status}>
             <PolicyDefinePage />
+          </RequireAuth>
+        }
+      />
+
+      <Route
+        path="/delivery/read"
+        element={
+          <RequireAuth status={status}>
+            <DeliveryReadPage />
           </RequireAuth>
         }
       />
